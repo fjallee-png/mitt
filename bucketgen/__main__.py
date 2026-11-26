@@ -45,7 +45,7 @@ def main(argv=None):
     sub.add_parser('presets')
     s = sub.add_parser('schema')
     s.add_argument('--out')
-    for name in ('resolve', 'build'):
+    for name in ('resolve', 'check', 'build'):
         p = sub.add_parser(name)
         p.add_argument('--preset')
         p.add_argument('--params')
@@ -72,6 +72,13 @@ def main(argv=None):
         fam, spec = _spec(a)
         if a.cmd == 'resolve':
             print(json.dumps(spec, indent=1, ensure_ascii=False))
+            return 0
+        if a.cmd == 'check':                    # geometry + capacity only (a few seconds): what the dialog's Check shows
+            from .pipeline import family_module
+            q = family_module(fam).quick(spec)
+            out = dict(tag=spec['tag'], meta={k: round(v, 2) for k, v in q['meta'].items()}, mass_kg=q['mass_kg'],
+                       capacity=q['capacity'], warnings=q['warnings'], notes=q['notes'])
+            print(json.dumps(out, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, 'item') else str(o)))
             return 0
         from .pipeline import run
         out = a.out or os.path.join(os.getcwd(), f'{spec["tag"]}_{spec["rev"]}')

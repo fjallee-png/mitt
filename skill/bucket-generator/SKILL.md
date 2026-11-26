@@ -1,0 +1,120 @@
+---
+name: "bucket-generator"
+description: "Builds Holmbergs buckets from typed-in parameters with BucketGen (repo fjallee-png/mitt). Produces Fusion 360 packages, STEP, cut-ready DXF flats, stycklista, quote basis, bend sheets, assembly/weld PDFs and an ISO 7451 capacity report, and adds new bucket families. Replaces bucket-dxf-to-fusion. Use for any bucket (skopa) build, resize, variant or new family."
+---
+
+# BucketGen: one engine for every bucket
+
+Filip types the parameters into the Fusion add-in on his PC, or gives them here. In this cloud session you run the same engine. This skill covers:
+- builds and variants,
+- validation,
+- adding families,
+- fixing the engine.
+
+Never hand-model a bucket outside the engine.
+
+## Get the engine
+
+1. **Repository:** `fjallee-png/mitt`. It is attached to this session, or add it with the repo tools. Otherwise use the newest `bucketgen_r*.zip` on Drive › Arbete/Skopor.
+2. **Dependencies:** run `pip install -r requirements.txt`, or create a Python 3.12 venv first. The engine needs:
+   - cadquery-ocp 8.0.1
+   - numpy 2.5
+   - scipy 1.18
+   - shapely 2.2
+   - ezdxf 1.4
+   - matplotlib
+   - PyYAML
+3. **Sanity:** `python -m pytest tests -q` should pass all 9 tests in about 90 s. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
+
+## Build or resize
+
+```
+python -m bucketgen presets
+python -m bucketgen check --preset PL1800_S70 --set width=1900            # widths, mass, capacity in ~5 s
+python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_S70 --out out/PL1900_S70_r1
+```
+
+1. **Settle the inputs:**
+   - Family and preset.
+   - Width and its definition (`width_def`):
+     - `cutting`: cutter length over the sidoslit outer planes at the cutter front
+     - `clear_tips`: between the sidoslit inner faces at their bottom tips
+     - `clear_lip`: between the side plates' inner faces at the lip
+   - Anything else as `--set key=value`, using the keys in `bucketgen/params/<family>.yaml`.
+
+   If Filip gives another width notion, convert it and state the conversion.
+2. **Read `<TAG>_<rev>_summary.json`:**
+   - Status must be OK or WARN.
+   - Read every warning.
+   - Clash pairs must be only contact slivers within the preset's limit.
+   - The mock line must read `MOCK_RESULT: 0 of N parts off`.
+3. **Deliver:**
+   - `<TAG>_<rev>.step`
+   - `_flats.zip`: DXFs, stycklista and quote basis
+   - `_fusion.zip`
+   - `_bockunderlag.pdf`
+   - `_sammanstallning.pdf`
+
+   Add a short summary: mass, widths, ISO 7451 capacity, bend data, checks, open questions.
+4. **Ask before deciding:** propose any geometry tweak and ask Filip before applying it. Templates are not guaranteed to fit.
+
+## Families
+
+- **PL (working):** `docs/families/pl.md` is the rule book. Read it before changing PL.
+- **Next, in order:**
+  1. VA/smal (VA900 MALL)
+  2. tandskopor (tandskopa 5tonni)
+  3. såll/profil (sållskopa 450l s45)
+
+  Reference files are in Drive › Arbete/Skopor/HR and HR delar.
+
+## Add a family (the route PL took)
+
+1. **Inventory the reference model** via the Drive connector:
+   - GA: "sammanställning" or MALL. If it is only a DWG, ask Filip for a DXF export.
+   - Part DXFs and PDFs; layers AM_VIS, TEXT_DMEKO, AM_5.
+   - BOM rows: Det, name, quantity, thickness, material.
+2. **Ask Filip:**
+   - model and variant
+   - thicknesses and grades
+   - joint rules: who stands on whom, ledges, flush or proud
+   - bend tooling
+   - coupler and keps
+   - which template parts are known not to fit
+3. **Fit once and freeze.** Write a `tools/make_<family>_templates.py` that turns the archive data into `families/<family>/data/*.json`. Builds only evaluate rules on those numbers. Stretch, don't scale.
+4. **Write the family code:**
+   - `families/<family>/__init__.py` with `build(spec) -> Build`, `capacity(B)`, `quick(spec)` and `joints()`
+   - `params/<family>.yaml`
+   - one preset
+
+   Use the fixed Det. numbers (see `docs/DECISIONS.md`).
+5. **Validate:**
+   - flats against the template DXFs (deviation report)
+   - all checks
+   - a regression case in `tools/regression.py` and `tests/`
+
+   The add-in dialog picks the family up from the registry automatically.
+
+## Conventions (fixed)
+
+- **Part names:** Swedish, with fixed Det. numbers: 01 Svep … 10 Stag. New types get new numbers.
+- **DXF:**
+  - R2010, mm, one part per file, net shape (OmniWin applies kerf).
+  - Layers CUT (closed LWPOLYLINE, holes as CIRCLE), BEND and TEXT.
+  - Arcs as 3° polylines.
+  - Quantity, thickness and material in the file name.
+  - Mirrored pairs drawn once.
+- **Stycklista:** CSV, `;`, UTF-8 with BOM.
+- **STEP:** AP214 with names and colours. Frame: X width, Y back, Z up; origin at the cutter's front-bottom centre.
+- **Fusion:** plates as sketch + extrude + Move feature; bent parts as STEP bodies; placement check at the end. Never place parts by moving occurrences.
+- **Shop data:**
+  - Press 242 t × 4420 mm. Punches R1/2/3/10/25; V-dies 10–160.
+  - Verified pair: S355 R10/V160 → Ri 16 / K 0.33. Hardox R25: Ri = 25, K per DIN 6935 (provisional).
+  - Plate limit 2000 × 4000 with a 10 mm margin. Ear grade S355J2+N.
+  - Process routing and cutting time are Filip's, in OmniWin.
+
+## Change the engine safely
+
+- After any shared change, run `python tools/regression.py`. It must end with `REGRESSION: OK (0 unexplained)`. Intended differences go into its EXPLAINED list, with the reason.
+- Commit to the session's branch, push, and save a release zip to Drive › Arbete/Skopor (`bucketgen_r<N>.zip`).
+- Record Filip's new decisions in `docs/DECISIONS.md` or the family rule book. Shop data goes in `bucketgen/library/`.

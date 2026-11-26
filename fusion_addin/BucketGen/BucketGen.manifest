@@ -1,0 +1,13 @@
+{
+	"autodeskProduct":	"Fusion",
+	"type":	"addin",
+	"id":	"7c1f6a52-4b0e-4d61-9a39-bucketgen0001",
+	"author":	"Holmbergs / BucketGen",
+	"description":	{
+		"":	"BucketGen: type the bucket's parameters, the engine builds it (STEP, cut-ready DXF flats, stycklista, PDFs) and the bucket lands in a new design."
+	},
+	"version":	"1.0.0",
+	"runOnStartup":	true,
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}

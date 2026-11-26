@@ -125,3 +125,13 @@ def joints(spec, G):
 def capacity(B):
     from .cavity import capacity as _cap
     return _cap(B.geometry, B.parts_ga_fab)
+
+
+def quick(spec):
+    """Geometry, mass and capacity without flats (what the dialog's Check shows; a few seconds)."""
+    from .cavity import capacity as _cap
+    from ...model import DENSITY
+    G = PLGeometry(spec)
+    mass = sum(volume(s) for s in G.parts_ga.values()) * DENSITY
+    return dict(meta={k: float(v) for k, v in G.meta().items()}, mass_kg=round(mass, 1), capacity=_cap(G, G.parts_ga),
+                warnings=G.warnings, notes=G.notes)

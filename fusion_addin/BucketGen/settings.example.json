@@ -1,0 +1,7 @@
+{
+  "_note": "Copy to settings.json (the installer does this). Paths are on your PC.",
+  "python": "C:\\Users\\<you>\\AppData\\Local\\BucketGen\\venv\\Scripts\\python.exe",
+  "engine_root": "C:\\Users\\<you>\\AppData\\Local\\BucketGen\\mitt",
+  "out_root": "C:\\Users\\<you>\\Documents\\BucketGen builds",
+  "open_folder_after_build": true
+}

@@ -1,0 +1,122 @@
+# BucketGen
+
+One engine for all of Holmbergs' buckets. You type the bucket's parameters into a dialog in Fusion 360. The engine builds it and the bucket lands in a new design. Every build also writes cut-ready flats and workshop documents to a folder.
+
+| Output | Details |
+|---|---|
+| Assembly STEP | AP214, named and coloured parts. Frame: X width, Y back, Z up; origin at the cutter's front-bottom centre |
+| Cut-ready DXF flats | R2010, mm, net shape (OmniWin applies kerf). Layers CUT / BEND / TEXT, one part per file, mirrored pairs drawn once |
+| Stycklista | CSV, `;`, UTF-8 with BOM |
+| Quote basis | Cut length, pierces, net and rectangular area per part and per thickness. Cutting time comes from OmniWin plan reports |
+| Bend sheets PDF | Bend positions, angle, Ri/K, punch/die, estimated force, rolling-direction notes |
+| Assembly/weld drawing PDF | Hidden-line views, Det. balloons, main dimensions, ISO 7451 capacity, stycklista, weld schedule |
+| Fusion package | Plates as editable flat sketches + extrude + Move feature, bent parts as STEP bodies, placement check |
+| Report and summary JSON | Mass, CoG, capacity, every check |
+
+## Status (2026-11-26)
+
+| Family | State |
+|---|---|
+| PL planer-/dikesskopor (utan rör) | **Working.** Presets PL1600_S60 and PL1800_S70. Any width, all rule parameters, bent/welded/plain sides, rolled or section-bent svep |
+| VA- och smalskopor | Next. Reference: VA900 MALL 2011-12-08 (DWG, needs a DXF export) and the VA 800 bockat tak set |
+| Tandskopor | Planned. Reference: tandskopa 5tonni |
+| Sållskopor / profilskopor | Planned. Reference: sållskopa 450l s45 |
+
+Regression against Filip's toolkit r2/r3 (`python tools/regression.py`) passes with **0 unexplained differences**:
+
+- **PL1600 @1600 vs r2:** every flat is identical (Hausdorff distance 0.000 mm) and every body is within 0.006 mm. The mass is 462.7 kg, the same as r2.
+- **PL1800 S70 @1800 clear vs r3:** every body is within 0.007 mm, with a symmetric difference of 0.0 mm³ for the bent parts and the keps.
+
+## Install (Windows, Fusion 360)
+
+1. Get this folder onto the PC: clone `fjallee-png/mitt`, or unzip a release from Drive › Arbete/Skopor.
+2. Run the installer:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File install\install_windows.ps1
+   ```
+
+   Optionally add `-OutRoot "G:\My Drive\Arbete\Skopor\builds"`.
+
+   The installer does the following:
+   - finds or installs Python 3.12
+   - creates the engine's own environment in `%LOCALAPPDATA%\BucketGen\venv`. Fusion's Python is never touched.
+   - links the add-in into Fusion's AddIns folder
+   - writes `fusion_addin\BucketGen\settings.json`
+3. In Fusion, open **Utilities › Add-Ins › Scripts and Add-Ins › Add-Ins**, select **BucketGen**, click Run and tick "Run on Startup".
+4. Open **Utilities › Add-ins › BucketGen: New bucket**:
+   1. Pick a preset and change the fields.
+   2. Press **Check** for widths, mass and capacity (about 5 s).
+   3. Press **Build** (about 30 s).
+
+   **BucketGen: Edit bucket** reopens the parameters stored in a BucketGen design so you can change them and regenerate.
+
+## Command line (and the Claude skill)
+
+```
+python -m bucketgen presets
+python -m bucketgen check --preset PL1800_S70 --set width=1900
+python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_S70 --out out/PL1900_S70_r1
+python -m bucketgen build --params job.json --out DIR      # job.json as written by the add-in
+python -m bucketgen schema                                 # parameter definitions + presets (drives the dialog)
+```
+
+`--set` takes the dotted keys from `bucketgen/params/<family>.yaml`, for example `coupler.ear_inside=452`, `thickness.svep=12` or `side.construction=welded_halfmoon`.
+
+## How it works
+
+- **Parameter registry** (`bucketgen/params/<family>.yaml`): every input with its unit, range, choices, Main/Advanced tab and help text. The engine validates against it and the Fusion dialog is generated from it, so new parameters need no add-in change.
+- **Presets** (`bucketgen/presets/<family>/*.yaml`): validated value sets, one reference per family.
+- **Template assets** (`bucketgen/families/<family>/data/*.json`):
+  - The values once fitted to the archive drawings: profile, Det. 3 points and front edge, sidoslit contour, facet plane, wall fit.
+  - These are extracted once (`tools/make_pl_templates.py`), so a build only evaluates rules on numbers.
+  - Template curves are stretched at their datums, never scaled.
+- **Families** (`bucketgen/families/<family>/`):
+  - geometry: OpenCascade solids
+  - flats, developed with the shop's Ri/K pairs
+  - capacity
+  - weld joints
+- **Libraries** (`bucketgen/library/`):
+  - press brake and tooling: 242 t × 4420 mm; R1/2/3/10/25 punches; V10–V160 dies; verified Ri/K pairs
+  - materials
+  - plate limit: 2000 × 4000 with a 10 mm margin
+  - weld joint table, which Filip supplies
+- **Checks on every build:**
+  - clash on all part pairs
+  - plate fit
+  - holes are single circles at the right centre distance
+  - bends: SSAB R/t, die flange, press force and length
+  - Fusion API mock with the placement check
+  - capacity
+
+## Layout
+
+```
+bucketgen/            engine: registry, pipeline, geom/, families/, export/, checks/, library/, params/, presets/
+fusion_addin/         Fusion 360 add-in (dialog from the registry, engine runner, importer)
+install/              Windows installer
+legacy/               Filip's toolkit r2, unchanged (regression reference)
+tests/                pytest (engine, add-in end to end), goldens (r2 builds, r3 package)
+tools/                template extraction, keps check, regression, part comparison
+docs/                 decisions, family rule books
+skill/                the Claude skill (bucket-generator) that replaces bucket-dxf-to-fusion
+```
+
+## Tests
+
+```
+python -m pytest tests -q        # 9 tests: keps rule vs V2, registry, bends, holes, capacity, r2/r3 regression, add-in end to end
+python tools/check_keps.py       # KEPS_RULE_CHECK: OK
+python tools/regression.py       # REGRESSION: OK (0 unexplained)
+```
+
+## Adding a family
+
+The VA, tand and såll work follows this route:
+
+1. Inventory the reference model's GA and part DXFs. Fit the joint rules once, and write the template asset.
+2. Write `families/<family>/` (geometry, flats, capacity, joints), `params/<family>.yaml` and one preset.
+3. Compare the reference preset's flats with the template DXFs (deviation report). Explain every deviation and ask Filip before applying a geometry tweak.
+4. Add the regression case. The dialog picks the new family up from the registry with no add-in change.
+
+See `docs/DECISIONS.md` and `docs/families/pl.md`.

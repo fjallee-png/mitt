@@ -231,11 +231,13 @@ def check_placement(built):
 
 def add_parameters(design, params, log):
     for k, v in params.items():
+        if not isinstance(v, (int, float)):
+            continue
         name = re.sub(r'[^A-Za-z0-9_]', '_', 'pkg_' + k)
         try:
             if design.userParameters.itemByName(name):
                 continue
-            unit = 'deg' if k in ('plan', 'lean', 'det5_th1', 'bend_deg') else 'mm'
+            unit = 'deg' if (k in ('plan', 'lean', 'det5_th1', 'bend_deg') or k.endswith('_deg')) else 'mm'
             expr = '%s %s' % (v, unit)
             design.userParameters.add(name, adsk.core.ValueInput.createByString(expr), unit,
                                       'From DXF-to-3D package (documentation only; rebuild package to change)')
