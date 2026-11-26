@@ -17,7 +17,7 @@ def pl1600(width=1600.0, keps_method='rule', tag='PL1600', rev='r1'):
                 keps=dict(enabled=True, method=keps_method, len_clearance=8.0, slot_clear=2.0, slot_min_depth=72.4132795759,
                           bend=dict(ri=13.5, k=0.385, punch='R10', die='V80')),
                 checks=dict(clash_max_cm3=0.21, hole_cc={'08': 480.0}),
-                accepted=dict(r_t_below_ssab=['03 Sida med bockad halvmåne']), welds=dict(mode='guide'))
+                accepted=dict(r_t_below_ssab=['03 Sida med bockad halvmåne'], near_press_limit=['09 Keps']), welds=dict(mode='guide'))
 
 
 def pl1800(clear_tips=1800.0, ear_inside=452.0, keps_method='rule', tag='PL1800_S70', rev='r1'):
@@ -33,4 +33,4 @@ def pl1800(clear_tips=1800.0, ear_inside=452.0, keps_method='rule', tag='PL1800_
                 keps=dict(enabled=True, method=keps_method, len_clearance=8.0, slot_clear=2.0, slot_min_depth=72.4132795759,
                           bend=dict(ri=13.5, k=0.385, punch='R10', die='V80')),
                 checks=dict(clash_max_cm3=0.10, hole_cc={'08': 600.0}),
-                accepted=dict(r_t_below_ssab=['03 Sida med bockad halvmåne']), welds=dict(mode='guide'))
+                accepted=dict(r_t_below_ssab=['03 Sida med bockad halvmåne'], near_press_limit=['09 Keps']), welds=dict(mode='guide'))

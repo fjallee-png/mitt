@@ -23,5 +23,5 @@ coupler: {type: S70_P1800, ear_inside: 452.0, ear_t: 30.0}
 keps: {enabled: true, method: rule, len_clearance: 8.0, slot_clear: 2.0, slot_min_depth: 72.4132795759,
        bend: {ri: 13.5, k: 0.385, punch: R10, die: V80}}   # Filip 2026-11-26: Ri 13.5, K 0.36-0.41 (mid 0.385)
 checks: {clash_max_cm3: 0.10, hole_cc: {'08': 600.0}}
-accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne']}
+accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne'], near_press_limit: ['09 Keps']}   # Filip 2026-11-26
 welds: {mode: guide}   # Filip 2026-11-26: guideline sizes; 'strict' for e.g. mine-pit buckets

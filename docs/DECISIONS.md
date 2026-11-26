@@ -48,6 +48,7 @@
 | Keps bend | Ri 13.5 mm on R10/V80; K best between 0.36 and 0.41. BucketGen uses 0.385, the middle, which keeps the flat within ±0.24 mm of either end of the range. V2's outer dimensions are kept; the bend centre moves 0.56 mm, the straights shorten 0.26 mm each |
 | Plate rolls | 16 mm 1.4404 over the full width, about 2 m; top roll at least Ø300 (Filip's estimate) |
 | Widest Hardox svep rolled | Hardox 450, 10 mm, 1800 mm: the roll check's known job (taken as the width under the rolls) |
+| Wide keps | Acceptable: a keps bend near the press limit (PL2000 S70: about 225 t of 242) and tapered ends shorter than V80 needs. Accepted conditions stay as notes and no longer raise a build to WARN; over 242 t still fails |
 
 ## Findings during the PL port
 

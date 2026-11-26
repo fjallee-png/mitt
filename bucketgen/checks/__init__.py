@@ -73,7 +73,8 @@ def holes(build, expected=None):
 
 
 def bends(build):
-    """SSAB R/t (Hardox), die flange, press tonnage and length for every bend the flats declare."""
+    """SSAB R/t (Hardox), die flange, press tonnage and length for every bend the flats declare.
+    Conditions Filip has accepted (spec 'accepted') stay as notes and do not raise the status."""
     tool, mats = _lib('tooling.json'), _lib('materials.json')['grades']
     press_t, press_l = tool['press']['tonnage_t'], tool['press']['length_mm']
     rows, status = [], 'OK'
@@ -135,8 +136,11 @@ def bends(build):
                         row['notes'].append('force %.0f t > press %d t' % (P, press_t))
                         worse('FAIL')
                     elif P > 0.85 * press_t:
-                        row['notes'].append('force %.0f t within 15 %% of the press limit (estimate)' % P)
-                        worse('WARN')
+                        if b['part'] in build.spec.get('accepted', {}).get('near_press_limit', []):
+                            row['notes'].append('force %.0f t within 15 %% of the press limit (estimate; accepted by Filip)' % P)
+                        else:
+                            row['notes'].append('force %.0f t within 15 %% of the press limit (estimate)' % P)
+                            worse('WARN')
                 if b.get('flange') is not None and b.get('kind') != 'section':
                     need = die_min_flange(v, b['angle'])
                     row['min_flange'] = round(need, 1)
@@ -161,7 +165,6 @@ def bends(build):
                         if b['part'] in accepted:
                             row['notes'].append('Ri/t %.2f < SSAB %.1f (accepted by Filip; bend across the rolling direction)'
                                                 % (rt, lims[0]['across']))
-                            worse('WARN')
                         else:
                             row['notes'].append('Ri/t %.2f < SSAB %.1f' % (rt, lims[0]['across']))
                             worse('FAIL')
