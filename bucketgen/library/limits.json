@@ -1,0 +1,5 @@
+{
+  "_source": "Filip 2026-11-26",
+  "plate": {"width": 2000, "length": 4000, "margin": 10},
+  "clash_report_min_mm3": 50
+}

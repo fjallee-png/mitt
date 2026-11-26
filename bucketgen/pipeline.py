@@ -1,0 +1,107 @@
+"""One build, end to end: geometry -> cut data, STEP, Fusion package, tables -> checks -> zips + report.
+
+    from bucketgen.pipeline import run
+    summary = run(spec, out_dir)
+"""
+import importlib
+import json
+import os
+import shutil
+import time
+import zipfile
+
+import numpy as np
+
+from .model import DENSITY
+from .export.dxf import write_flats
+from .export.step import write_assembly
+from .export.fusion import write_package, BUILDER
+from .export.tables import write_stycklista, write_quote
+from . import checks as C
+
+
+def family_module(name):
+    return importlib.import_module(f'bucketgen.families.{name}')
+
+
+def _zipdir(src, dst):
+    with zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as z:
+        for d, _, fs in os.walk(src):
+            if '__pycache__' in d:
+                continue
+            for f in fs:
+                z.write(os.path.join(d, f), os.path.relpath(os.path.join(d, f), src))
+
+
+def _clean(o):
+    if isinstance(o, dict):
+        return {k: _clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_clean(v) for v in o]
+    if isinstance(o, (np.floating, np.integer, np.bool_)):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    return o
+
+
+def run(spec, out_dir, do_checks=True, log=print):
+    t0 = time.time()
+    fam = family_module(spec['family'])
+    log(f"Building {spec['tag']} ({spec['family']}/{spec['template']}, {spec['rev']}) -> {out_dir}")
+    B = fam.build(spec)
+    tag, rev = B.tag, B.rev
+    os.makedirs(out_dir, exist_ok=True)
+    flats_dir = os.path.join(out_dir, 'flats')
+    if os.path.isdir(flats_dir):
+        shutil.rmtree(flats_dir)
+    os.makedirs(flats_dir)
+    write_flats(B, flats_dir)
+    write_stycklista(B, os.path.join(flats_dir, f'{tag}_{rev}_stycklista.csv'))
+    write_assembly(os.path.join(out_dir, f'{tag}_{rev}.step'), {n: p.solid for n, p in B.parts.items() if not p.placeholder})
+    fz = os.path.join(out_dir, 'fusion')
+    pack = write_package(B, fz)
+    quote = write_quote(B, os.path.join(out_dir, f'{tag}_{rev}_quote.json'), os.path.join(flats_dir, f'{tag}_{rev}_underlag_offert.csv'))
+    cap = fam.capacity(B) if hasattr(fam, 'capacity') else None
+    log('  geometry + exports %.1f s' % (time.time() - t0))
+    chk = {}
+    if do_checks:
+        t1 = time.time()
+        cs = spec.get('checks', {})
+        chk['clash'] = C.clash(B, cs.get('clash_max_cm3', 0.25))
+        chk['plate_fit'] = C.plate_fit(B)
+        chk['holes'] = C.holes(B, cs.get('hole_cc'))
+        chk['bends'] = C.bends(B)
+        chk['fusion_mock'] = C.fusion_mock(os.path.join(fz, f'{tag}_parts.json'), os.path.join(BUILDER, 'PL_bucket_builder.py'))
+        log('  checks %.1f s' % (time.time() - t1))
+    _zipdir(flats_dir, os.path.join(out_dir, f'{tag}_{rev}_flats.zip'))
+    _zipdir(fz, os.path.join(out_dir, f'{tag}_{rev}_fusion.zip'))
+    mass = round(sum(e['mass_kg'] for e in pack['parts']), 1)
+    flats = {}
+    for f in B.flats:
+        key = f'{f.det} {f.title}' + (' (alt)' if f.subdir else '')
+        flats[key] = dict(file=f.file, flat=f.ext, qty=f.qty, material=f.material, t=f.thickness, **f.report)
+    report = dict(tag=tag, rev=rev, family=B.family, model=B.model, title=B.title, mass_total=mass,
+                  meta={k: round(float(v), 3) for k, v in B.meta.items()}, flats=flats, capacity=cap,
+                  quote_per_thickness=quote['per_thickness'], checks=chk, warnings=B.warnings, notes=B.notes, spec=spec)
+    report = _clean(report)
+    with open(os.path.join(out_dir, f'{tag}_{rev}_report.json'), 'w', encoding='utf-8') as fh:
+        json.dump(report, fh, indent=1, ensure_ascii=False)
+    status = 'OK'
+    for c in chk.values():
+        if c['status'] == 'FAIL':
+            status = 'FAIL'
+        elif c['status'] == 'WARN' and status == 'OK':
+            status = 'WARN'
+    summary = dict(tag=tag, rev=rev, status=status, mass_kg=mass, width=B.meta.get('W_cut'), clear_tips=B.meta.get('clear_tips'),
+                   capacity=cap, checks={k: v['status'] for k, v in chk.items()},
+                   clash=chk.get('clash', {}).get('pairs'), mock=chk.get('fusion_mock', {}).get('lines'),
+                   warnings=B.warnings,
+                   deliverables=[f'{tag}_{rev}.step', f'{tag}_{rev}_flats.zip', f'{tag}_{rev}_fusion.zip', f'{tag}_{rev}_report.json',
+                                 f'flats/{tag}_{rev}_stycklista.csv', f'flats/{tag}_{rev}_underlag_offert.csv'],
+                   seconds=round(time.time() - t0, 1))
+    summary = _clean(summary)
+    with open(os.path.join(out_dir, f'{tag}_{rev}_summary.json'), 'w', encoding='utf-8') as fh:
+        json.dump(summary, fh, indent=1, ensure_ascii=False)
+    B.report = report
+    return summary, B

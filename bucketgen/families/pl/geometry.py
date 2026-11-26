@@ -1,0 +1,622 @@
+"""PL grading buckets ('utan rör' construction): one parameter-driven geometry for every PL template set.
+
+Unifies toolkit r2's plb_build.py (PL1600) and pl1800_build.py (PL1800). All template-derived numbers come from the
+template asset (families/pl/data/<MODEL>.json, extracted once by tools/make_pl_templates.py); every rule value comes from
+the resolved spec. Construction order and tolerances follow r2, so a build at the r2 parameters reproduces r2.
+
+Frame during construction: GA side-view coordinates, Y = GA x (towards the back), Z = GA y (up), X = lateral (+ right).
+The final frame (exports) has the floor horizontal and the origin at the cutter's front-bottom centre.
+
+Joint rules (Filip, PL1600 2026-11, carried over to PL1800):
+  * sides stand on the sweep's inner surface, outer face LEDGE inboard of the sweep edge (corner weld)
+  * half-moon: bent from the side plate (R25 punch, Ri = punch for Hardox), flange standing on the sweep with the same ledge
+  * sidoslit: in the side plane, inner face flush with the side, proud outside, standing on the cutter
+  * roof on the walls' top edges, flush with their outer faces, notched around the sidoslit tops, 90 deg flange
+  * Det 5 between the side plates' inner faces; cutter butt to the lip, top flush with the floor's inner surface
+"""
+import json
+import math
+import os
+
+import numpy as np
+from OCP.gp import gp_Trsf, gp_Ax1, gp_GTrsf, gp_Mat, gp_XYZ, gp_Ax2, gp_Pnt, gp_Dir, gp_Vec
+from OCP.BRepBuilderAPI import BRepBuilderAPI_GTransform
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
+from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
+from scipy.optimize import brentq
+
+from ...geom.cad import (face, prism, common, cut, fuse, halfspace, slab, transform, mirror_x, poly_segs, centroid, bbox)
+from ...geom.occ_util import read_step, solids
+from ...geom.bend import bent_strip, din6935_k
+
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
+
+
+def load_template(model):
+    with open(os.path.join(DATA, f'{model}.json'), encoding='utf-8') as fh:
+        return json.load(fh)
+
+
+def _A(v):
+    return np.asarray(v, float)
+
+
+def _lines(pts, closed=True):
+    out = []
+    n = len(pts)
+    for i in range(n if closed else n - 1):
+        a_, b_ = np.asarray(pts[i], float), np.asarray(pts[(i + 1) % n], float)
+        if np.linalg.norm(a_ - b_) > 1e-6:
+            out.append(('L', a_, b_))
+    return out
+
+
+def yz(y, z, x=0.0):
+    return np.array([x, y, z], float)
+
+
+def mir(v):
+    v = np.array(v, float)
+    v[0] = -v[0]
+    return v
+
+
+def unify(s_):
+    u_ = ShapeUpgrade_UnifySameDomain(s_, True, True, False)
+    u_.Build()
+    return u_.Shape()
+
+
+def xshift(s, dx):
+    t_ = gp_Trsf()
+    t_.SetTranslation(gp_Vec(dx, 0, 0))
+    return transform(s, t_)
+
+
+class PLGeometry:
+    """Builds every PL part from a resolved spec. Attributes mirror r2's module globals so the flat routines port 1:1."""
+
+    def __init__(self, spec):
+        self.spec = spec
+        self.tpl = tpl = load_template(spec['template'])
+        th = spec['thickness']
+        self.T_SWEEP, self.T_SIDE, self.T_SLIT = th['svep'], th['sida'], th['slit']
+        self.T_TAK, self.T_TAKF, self.T_SKAR = th['tak'], th['takf'], th['skar']
+        self.W_SKAR = spec['skar_w']
+        self.T_MONE = self.T_SIDE
+        self.LEDGE = spec['ledge']
+        self.notes, self.warnings = [], []
+        self._profile()
+        self._side_template()
+        self._walls()
+        self._regions()
+        self._svep()
+        self._side_and_slit()
+        self._halfmoon()
+        self._roof_and_det5()
+        self._cutter()
+        self._coupler_and_keps()
+        self._assemble()
+
+    # ------------------------------------------------------------------ sweep profile (mid-surface)
+    def _profile(self):
+        P = self.tpl['profile']
+        self.lip_mid = _A(P['lip_mid'])
+        self.a12 = math.radians(P['a_floor_deg'])
+        self.uf = np.array([math.cos(self.a12), math.sin(self.a12)])
+        self.Lf, self.ARC_C, self.Rm, self.Lb_tpl = P['Lf'], _A(P['C']), P['Rm'], P['Lb']
+        self.th0, self.dth = P['th0_deg'], P['dth_deg']
+        self.thm, self.th1 = self.th0 + self.dth / 2, self.th0 + self.dth
+        self.La = self.Rm * math.radians(self.dth)
+        self.nf = np.array([-math.sin(self.a12), math.cos(self.a12)])          # floor interior normal (YZ)
+        t = self.T_SWEEP
+        self.lip_in = self.lip_mid + self.nf * t / 2
+        self.lip_out = self.lip_mid - self.nf * t / 2
+        self.Yb_mid = self.ARC_C[0] + self.Rm
+        self.Yb_in, self.Yb_out = self.Yb_mid - t / 2, self.Yb_mid + t / 2
+        self.V_in = np.array([self.Yb_in, self.lip_in[1] + (self.Yb_in - self.lip_in[0]) * math.tan(self.a12)])
+        self.R_in, self.R_out = self.Rm - t / 2, self.Rm + t / 2
+        self.T_in, self.T_out = self.arcpt(self.R_in, self.th0), self.arcpt(self.R_out, self.th0)
+        self.Bk_in, self.Bk_out = self.arcpt(self.R_in, self.th1), self.arcpt(self.R_out, self.th1)
+        self.front_top = self.lip_in - self.W_SKAR * self.uf
+
+    def arcpt(self, R, deg):
+        return self.ARC_C + R * np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg))])
+
+    def prof(self, s):
+        """mid-surface point and unit tangent at mid-surface arclength s from the lip"""
+        if s <= self.Lf:
+            return self.lip_mid + self.uf * s, self.uf
+        if s <= self.Lf + self.La:
+            th = math.radians(self.th0) + (s - self.Lf) / self.Rm
+            return self.ARC_C + self.Rm * np.array([math.cos(th), math.sin(th)]), np.array([-math.sin(th), math.cos(th)])
+        p0 = np.array([self.ARC_C[0] + self.Rm, self.ARC_C[1]])
+        return p0 + np.array([0, 1.0]) * (s - self.Lf - self.La), np.array([0, 1.0])
+
+    def outer_prof(self, s):
+        P_, tng = self.prof(s)
+        return P_ + np.array([tng[1], -tng[0]]) * self.T_SWEEP / 2
+
+    def inner_prof(self, s):
+        P_, tng = self.prof(s)
+        return P_ - np.array([tng[1], -tng[0]]) * self.T_SWEEP / 2
+
+    # ------------------------------------------------------------------ Det 3 template frame
+    def _side_template(self):
+        sp = self.tpl['side_pts']
+        self.A, self.B, self.Cc, self.D, self.Ept = (_A(sp[k]) for k in ('A', 'B', 'Cc', 'D', 'Ept'))
+        M = np.array([self.B - self.A, -(self.Cc - self.D)]).T
+        tt = np.linalg.solve(M, self.D - self.A)
+        self.Vf = self.A + tt[0] * (self.B - self.A)
+        self.FA = (self.A - self.Vf) / np.linalg.norm(self.A - self.Vf)
+        GA_ = np.array([-self.FA[1], self.FA[0]])
+        self.GA_ = -GA_ if GA_ @ (self.D - self.Vf) < 0 else GA_
+        self.flat_ang = math.degrees(math.acos(((self.A - self.Vf) @ (self.D - self.Vf)) /
+                                               np.linalg.norm(self.A - self.Vf) / np.linalg.norm(self.D - self.Vf)))
+        self.tipB = _A(self.tpl['sidoslit']['tipB'])
+
+    def side_planes(self, p):
+        b, c, X0 = p
+        n = np.array([1.0, -b, -c])
+        n /= np.linalg.norm(n)
+        return n, np.array([X0, self.V_in[0], self.V_in[1]])
+
+    def Xface(self, p, Y, Z, offset_in=0.0):
+        """X of the outer face at (Y, Z); offset_in > 0 moves inward along the normal"""
+        b, c, X0 = p
+        n, _ = self.side_planes(p)
+        return X0 + b * (Y - self.V_in[0]) + c * (Z - self.V_in[1]) - offset_in / n[0]
+
+    def side_frame(self, p):
+        """frame in the side plate's INNER face, origin at the virtual corner on the sweep inner surfaces"""
+        b, c, X0 = p
+        n, _ = self.side_planes(p)
+        V = np.array([self.Xface(p, *self.V_in, self.T_SIDE), self.V_in[0], self.V_in[1]])
+        dY, dZ = -math.cos(self.a12), -math.sin(self.a12)
+        f = np.array([b * dY + c * dZ, dY, dZ])
+        f /= np.linalg.norm(f)
+        k = np.array([c, 0, 1.0])
+        k /= np.linalg.norm(k)
+        g = np.cross(n, f)
+        g /= np.linalg.norm(g)
+        if g @ k < 0:
+            g = -g
+        return V, f, g, k, n
+
+    def det3_to3d(self, Q, p=None):
+        V, f, g, k, n = self.side_frame(self.p if p is None else p)
+        q = np.asarray(Q) - self.Vf
+        return V + (q @ self.FA) * f + (q @ self.GA_) * g
+
+    def flat3d(self, q):
+        return self.det3_to3d(q, self.p)
+
+    # ------------------------------------------------------------------ walls + width rule
+    def _walls(self):
+        s, w = self.spec, self.tpl['wall']
+        self.PLAN, self.LEAN = s['plan_deg'], s['lean_deg']
+        self.b, self.c = -math.tan(math.radians(self.PLAN)), math.tan(math.radians(self.LEAN))
+        self.X0_REF = w['X0']
+        if abs(self.PLAN - w['plan_deg']) > 1e-9 or abs(self.LEAN - w['lean_deg']) > 1e-9:
+            self.notes.append('Wall plan %.2f° / lean %.2f° differ from the template fit (%.2f° / %.2f°): walls rotated about '
+                              'the virtual floor corner; no re-fit.' % (self.PLAN, self.LEAN, w['plan_deg'], w['lean_deg']))
+        defn, val = s['width_def'], s['width']
+        f_at = self.width_funcs()
+        if val is None:
+            self.DX = 0.0
+        else:
+            self.DX = (val - f_at[defn](self.X0_REF)) / 2           # every width is 2 * (X0 + const)
+        self.p = (self.b, self.c, self.X0_REF + self.DX)
+        self.W_CUT = f_at['cutting'](self.p[2])
+        self.CLEAR_TIPS = f_at['clear_tips'](self.p[2])
+        self.CLEAR_LIP = f_at['clear_lip'](self.p[2])
+        self.FC = _A(self.tpl['facet']['FC']) + np.array([self.DX, 0, 0])
+        self.FN = _A(self.tpl['facet']['FN'])
+        self.n_out, self.Pout = self.side_planes(self.p)
+        self.P_inR = self.Pout - self.T_SIDE * self.n_out
+
+    def width_funcs(self):
+        b, c = self.b, self.c
+        return {
+            'cutting': lambda X0: 2 * self.Xface((b, c, X0), *self.front_top, offset_in=self.T_SIDE - self.T_SLIT),
+            'clear_tips': lambda X0: 2 * self.det3_to3d(self.tipB, (b, c, X0))[0],
+            'clear_lip': lambda X0: 2 * self.Xface((b, c, X0), *self.lip_in, self.T_SIDE),
+        }
+
+    # ------------------------------------------------------------------ helpers
+    def yz_prism(self, segs2d, x0, x1):
+        segs = []
+        for s in segs2d:
+            if s[0] == 'L':
+                segs.append(('L', yz(*s[1], x=x0), yz(*s[2], x=x0)))
+            else:
+                segs.append(('A', yz(*s[1], x=x0), yz(*s[2], x=x0), yz(*s[3], x=x0)))
+        return prism(face(segs), (x1 - x0, 0, 0))
+
+    def facet_X(self, Y, Z):
+        FC, FN = self.FC, self.FN
+        return FC[0] - (FN[1] * (Y - FC[1]) + FN[2] * (Z - FC[2])) / FN[0]
+
+    # ------------------------------------------------------------------ roof lines, sweep top, regions
+    def _regions(self):
+        Dp = self.det3_to3d(self.D)
+        Ep = self.det3_to3d(self.Ept)
+        d = (Ep - Dp)[1:]
+        d /= np.linalg.norm(d)
+        nu = np.array([d[1], -d[0]])
+        if nu[1] < 0:
+            nu = -nu
+        self.Dp, self.d, self.nu, self.ub = Dp, d, nu, -d
+        self.RB_bot = Dp[1:] + d * ((self.Yb_out - Dp[1]) / d[0])
+        self.RB_top = self.RB_bot + self.T_TAK * nu
+        rule = self.tpl['profile']['back_rule']
+        self.Z_TOP_TEMPLATE = self.ARC_C[1] + self.Lb_tpl
+        if rule == 'roof_underside':          # sweep back trimmed to the roof underside (Filip, PL1800)
+            self.Z_TOP = float(self.RB_bot[1] + (self.Yb_mid - self.RB_bot[0]) * d[1] / d[0])
+        else:
+            self.Z_TOP = self.Z_TOP_TEMPLATE
+        self.top_in, self.top_out = np.array([self.Yb_in, self.Z_TOP]), np.array([self.Yb_out, self.Z_TOP])
+        self.Lb = self.Z_TOP - self.ARC_C[1]
+        self.L_SW = self.Lf + self.La + self.Lb
+        bend = self.spec['bend']['roof']
+        self.RI, self.KF = bend['ri'], bend['k']
+        rf = self.tpl['roof']
+        self.T_TPL = rf['t_template']
+        self.L_MAIN = rf['main'] + self.bd(90, self.T_TPL) / 2       # template lengths kept as outer-mould-line lengths
+        self.L_FL = rf['flange'] + self.bd(90, self.T_TPL) / 2
+        self.P0 = self.RB_top + d * self.L_MAIN
+        self.below_Dline = halfspace(yz(*self.RB_bot), np.array([0, -nu[0], -nu[1]]))
+        uf = self.uf
+
+        def interior(lip, T_, R, Bk, top):
+            F0 = lip - 3000 * uf
+            Yfar = F0[0] - 1500
+            segs = _lines([F0, T_], False) + [('A', T_, self.arcpt(R, self.thm), Bk)] + \
+                _lines([Bk, top, top + [0, 3000], [Yfar, top[1] + 3000], [Yfar, F0[1]], F0], False)
+            return self.yz_prism(segs, -3000, 3000)
+        self.IN_inner = interior(self.lip_in, self.T_in, self.R_in, self.Bk_in, self.top_in)
+        Pout, n_out, P_inR = self.Pout, self.n_out, self.P_inR
+        self.inside_out_R, self.inside_out_L = halfspace(Pout, -n_out), halfspace(mir(Pout), -mir(n_out))
+        self.inside_in_R, self.inside_in_L = halfspace(P_inR, -n_out), halfspace(mir(P_inR), -mir(n_out))
+        P_ledge = Pout + self.LEDGE * n_out
+        self.inside_ledge_R, self.inside_ledge_L = halfspace(P_ledge, -n_out), halfspace(mir(P_ledge), -mir(n_out))
+        self.facetkeep_R, self.facetkeep_L = halfspace(self.FC, self.FN), halfspace(mir(self.FC), mir(self.FN))
+        self.XB = 0.5 * self.W_CUT + 700.0                          # prism half-extent; trimmed by the wall half-spaces
+
+    def bd(self, angle_deg, t):
+        a_ = math.radians(angle_deg)
+        return 2 * (self.RI + t) * math.tan(a_ / 2) - a_ * (self.RI + self.KF * t)
+
+    @property
+    def halfmoon(self):
+        return self.spec['side']['construction'] in ('bent_halfmoon', 'welded_halfmoon')
+
+    # ------------------------------------------------------------------ 01 Svep
+    def _svep(self):
+        L = _lines
+        prof_segs = L([self.lip_in, self.T_in], False) + [('A', self.T_in, self.arcpt(self.R_in, self.thm), self.Bk_in)] + \
+            L([self.Bk_in, self.top_in, self.top_out, self.Bk_out], False) + \
+            [('A', self.Bk_out, self.arcpt(self.R_out, self.thm), self.T_out)] + L([self.T_out, self.lip_out, self.lip_in], False)
+        svep = self.yz_prism(prof_segs, -self.XB, self.XB)
+        keep = [self.inside_ledge_R, self.inside_ledge_L]
+        if self.halfmoon:
+            keep += [self.facetkeep_R, self.facetkeep_L]
+        for h in keep:
+            svep = common(svep, h)
+        self.svep = svep
+
+    # ------------------------------------------------------------------ 03 Sida (front edge) + 06 Sidoslit
+    def _side_and_slit(self):
+        sf = self.tpl['side_front']
+        segs = [[s[0]] + [_A(q) for q in s[1:]] for s in sf['segs']]
+        A = self.A
+        first_end = segs[0][-1] if segs[0][0] == 'L' else segs[0][1]
+        A_ext = A + (A - first_end) / np.linalg.norm(A - first_end) * sf['ext_start']
+        last = segs[-1][-1]
+        prev = segs[-1][-2]
+        E_ext = last + (last - prev) / np.linalg.norm(last - prev) * sf['ext_end']
+        front2d = [('L', A_ext, A)] + [tuple(s) for s in segs] + [('L', last, E_ext)]
+        f3 = self.flat3d
+        butt_back = [(s[0],) + tuple(f3(q) for q in s[1:]) for s in front2d] + \
+            [('L', f3(E_ext), f3(E_ext + [2500, 0])), ('L', f3(E_ext + [2500, 0]), f3(A_ext + [2500, 0])),
+             ('L', f3(A_ext + [2500, 0]), f3(A_ext))]
+        self.front2d, self.butt_back = front2d, butt_back
+        n_out = self.n_out
+        tr = gp_Trsf()
+        tr.SetTranslation(gp_Vec(*(-20 * n_out)))
+        self.behind_butt = transform(prism(face(butt_back), 60 * n_out), tr)
+        trD = gp_Trsf()
+        trD.SetTranslation(gp_Vec(*(-500 * n_out)))
+        self.behind_butt_deep = transform(prism(face(butt_back), 560 * n_out), trD)
+        # sidoslit
+        ss = self.tpl['sidoslit']
+        if ss['kind'] == 'segs':
+            slit_f = face([(s[0],) + tuple(f3(_A(q)) for q in s[1:]) for s in ss['segs']])
+        else:
+            slit_f = face(poly_segs([f3(_A(q)) for q in ss['pts']]))
+        tr2 = gp_Trsf()
+        tr2.SetTranslation(gp_Vec(*(-2 * n_out)))
+        self.sidoslit = common(transform(prism(slit_f, (self.T_SLIT + 4) * n_out), tr2), slab(self.P_inR, n_out, 0, self.T_SLIT))
+
+    # ------------------------------------------------------------------ 03 Sida med bockad halvmåne / welded / plain
+    def _halfmoon(self):
+        n_out, FN, FC, P_inR = self.n_out, self.FN, self.FC, self.P_inR
+        T_SIDE = self.T_SIDE
+        self.M_out = FC + self.LEDGE * FN
+        self.M_in = FC + (self.LEDGE + self.T_MONE) * FN                 # flange outer / inner face planes (normal FN)
+        self.nf_out = nf_out = -FN
+        lvec = np.cross(n_out, FN)
+        self.lvec = lvec = lvec / np.linalg.norm(lvec)                 # bend axis direction
+        self.theta_b = theta_b = math.acos(float(np.clip(n_out @ nf_out, -1, 1)))
+        hm = self.spec['bend']['halfmoon']
+        self.RI_B = RI_B = hm['ri']
+        self.KF_B = hm['k'] if hm.get('k') is not None else din6935_k(RI_B, T_SIDE)
+        Cb = np.linalg.solve(np.array([n_out, nf_out, lvec]), np.array([n_out @ P_inR - RI_B, nf_out @ self.M_in - RI_B, lvec @ P_inR]))
+        self.Cb = Cb
+        self.Ts_i, self.Tf_i = Cb + RI_B * n_out, Cb + RI_B * nf_out
+        self.Ts_o, self.Tf_o = Cb + (RI_B + T_SIDE) * n_out, Cb + (RI_B + T_SIDE) * nf_out
+        g_s = np.cross(lvec, n_out)
+        g_s /= np.linalg.norm(g_s)
+        self.g_s = -g_s if g_s @ FN < 0 else g_s
+        g_f = np.cross(lvec, FN)
+        g_f /= np.linalg.norm(g_f)
+        self.g_f = -g_f if g_f @ n_out > 0 else g_f
+        self.bis = bis = (n_out + nf_out) / np.linalg.norm(n_out + nf_out)
+        LB = 1600.0
+        g_f = self.g_f
+        bprof = [('A', self.Ts_i, Cb + RI_B * bis, self.Tf_i), ('L', self.Tf_i, self.Tf_i + LB * g_f),
+                 ('L', self.Tf_i + LB * g_f, self.Tf_o + LB * g_f), ('L', self.Tf_o + LB * g_f, self.Tf_o),
+                 ('A', self.Tf_o, Cb + (RI_B + T_SIDE) * bis, self.Ts_o), ('L', self.Ts_o, self.Ts_i)]
+        trL = gp_Trsf()
+        trL.SetTranslation(gp_Vec(*(-2000.0 * lvec)))
+        bendfl = transform(prism(face(bprof), 4000.0 * lvec), trL)
+        side_up = slab(self.Pout, -n_out, 0, T_SIDE)
+        for h_ in (self.IN_inner, self.below_Dline, self.behind_butt, halfspace(self.Ts_i, self.g_s)):
+            side_up = common(side_up, h_)
+        for h_ in (self.IN_inner, self.below_Dline, self.behind_butt_deep):
+            bendfl = common(bendfl, h_)
+        self.sidab = fuse(side_up, bendfl)
+        # welded equivalents under the same rule
+        sida_w = slab(self.Pout, -n_out, 0, T_SIDE)
+        for h_ in (self.IN_inner, self.below_Dline, self.behind_butt, halfspace(self.M_in, FN)):
+            sida_w = common(sida_w, h_)
+        self.sida_w = sida_w
+        mone_w = common(common(common(halfspace(self.M_out, FN), halfspace(self.M_in, -FN)), self.IN_inner), self.inside_out_R)
+        self.mone_w = common(mone_w, self.behind_butt_deep)
+        # plain side (no half-moon): stands on the sweep along the whole curve
+        sida_p = slab(self.Pout, -n_out, 0, T_SIDE)
+        for h_ in (self.IN_inner, self.below_Dline, self.behind_butt):
+            sida_p = common(sida_p, h_)
+        self.sida_plain = sida_p
+
+    # ------------------------------------------------------------------ 02 Tak + 05 Takförstärkning
+    def _roof_and_det5(self):
+        P0, nu, d, ub, RI = self.P0, self.nu, self.d, self.ub, self.RI
+        T_TAK, T_TAKF = self.T_TAK, self.T_TAKF
+        self.CR = CR = P0 - (RI + T_TAK) * nu - (RI + T_TAK) * d
+        b45 = (nu + d) / np.linalg.norm(nu + d)
+        T_top, T_fo = P0 - (RI + T_TAK) * d, P0 - (RI + T_TAK) * nu       # outer tangents (roof top / flange front)
+        T_fi, T_bi = CR + RI * d, CR + RI * nu                           # inner tangents (flange back / roof underside)
+        L = _lines
+        roof_segs = L([self.RB_top, T_top], False) + [('A', T_top, CR + (RI + T_TAK) * b45, T_fo)] + \
+            L([T_fo, P0 - self.L_FL * nu, P0 - self.L_FL * nu + T_TAK * ub, T_fi], False) + [('A', T_fi, CR + RI * b45, T_bi)] + \
+            L([T_bi, self.RB_top - T_TAK * nu, self.RB_top], False)
+        XR = 0.5 * self.W_CUT + 400.0
+        tak = self.yz_prism(roof_segs, -XR, XR)
+        for h_ in (self.inside_out_R, self.inside_out_L):
+            tak = common(tak, h_)
+        self.tak = cut(cut(tak, self.sidoslit), mirror_x(self.sidoslit))
+        d5 = self.tpl['det5']
+        self.DET5_DEG = DEG = self.spec['det5_deg']
+        self.det5_legs = (d5['leg_hi'], d5['leg_lo'])
+
+        def leg_mid(flat):                       # template flat leg (to the bend line, drawn for t_template) -> mid-line leg
+            return flat + self.bd(DEG, d5['t_template']) / 2 - (T_TAKF / 2) * math.tan(math.radians(DEG / 2))
+        self.L1, self.L2 = L1, L2 = leg_mid(d5['leg_hi']), leg_mid(d5['leg_lo'])
+        self.Q1 = Q1 = P0 - self.L_FL * nu + (T_TAK / 2) * ub
+
+        def det5_end(th1):
+            s1 = math.cos(th1) * ub + math.sin(th1) * nu
+            s2 = math.cos(th1 + math.radians(DEG)) * ub + math.sin(th1 + math.radians(DEG)) * nu
+            Q2 = Q1 + L1 * s1
+            return Q2, Q2 + L2 * s2, s2
+        fth = lambda th: nu @ (det5_end(th)[1] - self.RB_top) + T_TAK
+        lo, hi = (math.radians(a) for a in d5['th1_bracket_deg'])
+        self.th1 = th1 = brentq(fth, lo, hi)
+        self.Q2, self.Q3, self.s2 = det5_end(th1)
+        self.s1_ = math.cos(th1) * ub + math.sin(th1) * nu
+        takf_segs, self.C5 = bent_strip(Q1, self.s1_, L1, self.Q3, self.s2, T_TAKF, RI)
+        takf = self.yz_prism(takf_segs, -XR, XR)
+        self.below_roof_bot = halfspace(yz(*(self.RB_top - T_TAK * nu)), np.array([0, -nu[0], -nu[1]]))
+        for h_ in (self.inside_in_R, self.inside_in_L, self.below_roof_bot):
+            takf = common(takf, h_)
+        self.takf = cut(takf, self.tak)
+
+    # ------------------------------------------------------------------ 07 Skär
+    def _cutter(self):
+        nf = self.nf
+        self.skar = self.yz_prism(_lines([self.lip_in, self.front_top, self.front_top - self.T_SKAR * nf, self.lip_in - self.T_SKAR * nf]),
+                                  -self.W_CUT / 2, self.W_CUT / 2)
+        self.sidoslit = cut(self.sidoslit, self.skar)
+        self.SLIT_TIP_BEHIND_FRONT = float((self.det3_to3d(self.tipB)[1:] - self.front_top) @ self.uf)
+
+    # ------------------------------------------------------------------ 08 öron, 09 keps, 10 stag
+    def _coupler_and_keps(self):
+        from .keps import build_keps, V2
+        cp = self.spec['coupler']
+        nu, ub, P0 = self.nu, self.ub, self.P0
+        K = solids(read_step(os.path.join(DATA, 'keps_v2.step')))   # 0,3 outer gussets; 1,2 ear gussets; 4,5 end plates; 6,7 ears; 8 keps
+        self.K = K
+        e_x = np.array([0, -nu[0], -nu[1]])
+        e_y = np.array([0, ub[0], ub[1]])
+        e_z = np.array([1.0, 0, 0])
+        o_ = yz(*P0) - 5 * e_x - 83 * e_y - 192.5 * e_z               # V2 frame anchored at the roof's front-top corner
+        TS = gp_Trsf()
+        TS.SetValues(e_x[0], e_y[0], e_z[0], o_[0], e_x[1], e_y[1], e_z[1], o_[1], e_x[2], e_y[2], e_z[2], o_[2])
+        self.TS, self.e_x, self.e_y, self.e_z, self.o_ = TS, e_x, e_y, e_z, o_
+        att = o_ + 25.0 * e_x + 85.0 * e_y + 192.5 * e_z              # keps attachment at the box front (V2 point)
+        self.L_KEPS = 2 * self.Xface(self.p, att[1], att[2]) - self.spec['keps']['len_clearance']
+        self.coupler = cp['type']
+        if cp['type'] == 'S60_V2':
+            self._s60_v2(K, TS)
+        elif cp['type'] == 'S70_P1800':
+            self._s70_p1800(K, TS)
+        else:
+            raise ValueError('PL: coupler %r has no builder yet' % cp['type'])
+        kp = self.spec['keps']
+        if kp.get('enabled', True):
+            if kp.get('method', 'rule') == 'v2_scaled':        # r2 behaviour, kept only for regression diagnostics
+                kf = self.L_KEPS / V2['length']
+                if abs(kf - 1) > 1e-4:
+                    g_ = gp_GTrsf()
+                    g_.SetVectorialPart(gp_Mat(1, 0, 0, 0, 1, 0, 0, 0, kf))
+                    g_.SetTranslationPart(gp_XYZ(0, 0, 192.5 * (1 - kf)))
+                    keps = transform(BRepBuilderAPI_GTransform(K[8], g_, True).Shape(), TS)
+                else:
+                    keps = transform(K[8], TS)
+                self.keps_info = dict(method='v2_scaled', scale=kf)
+                self.warnings.append('Keps built by the legacy r2 method (V2 STEP scaled along its length).')
+            else:
+                keps, self.keps_info = build_keps(self, K)
+            for e_ in self.ears:
+                keps = cut(keps, e_)
+            keps = cut(keps, self.tak)
+            # notched around the sidoslit tops (r3 PL1800 behaviour, applied to every model; removes r2's
+            # 0.08 cm3 keps/sidoslit contact sliver on PL1600)
+            self.keps = cut(cut(keps, self.sidoslit), mirror_x(self.sidoslit))
+        else:
+            self.keps, self.keps_info = None, dict(method='none')
+
+    def _s60_v2(self, K, TS):
+        """S60 from Filip's 'Overfill protection and Coupler V2.step'; pin centres corrected 480.53 -> 480.00."""
+        cc = self.spec['coupler'].get('pin_cc', 480.0)
+
+        def fix_holes(ear):
+            z0, z1 = round(bbox(ear)[0][2], 3), round(bbox(ear)[1][2], 3)    # exact plate faces (bbox carries a tolerance gap)
+            ear = fuse(ear, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(-96.107, 533.523, z0), gp_Dir(0, 0, 1)), 30.30, z1 - z0).Shape())
+            ear = unify(ear)                     # merge the fill's end faces into the plate faces (else the flat keeps the old hole)
+            newc = np.array([-96.058, 52.988]) + cc * np.array([-0.049, 480.535]) / np.linalg.norm([-0.049, 480.535])
+            return unify(cut(ear, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(newc[0], newc[1], z0 - 1), gp_Dir(0, 0, 1)), 30.25, z1 - z0 + 2).Shape()))
+        self.ear_local = fix_holes(K[7])
+        ears = [transform(fix_holes(K[i]), TS) for i in (6, 7)]
+        self.ears = ears
+        self.ear_names = {'08 S60 öra H': ears[1], '08 S60 öra V': ears[0]}
+        self.ear_flat_src = self.ear_local
+        self.ear_t = 20.0
+        self.EAR_CC = cc
+        self.ear_planes_local = [(0.0, 20.0), (365.0, 385.0)]           # V2 local z of the two ears (keps slots)
+        self.gussets = [transform(K[i], TS) for i in (0, 1, 2, 3)]
+        self.gusset_flat_src = {'yttre': K[3], 'inre': K[1]}
+        self.stag_outer_local = 467.5                                      # V2: outer stag mid-plane +-467.5 from the keps centre
+        self.coupler_name = 'S60'
+        if abs(self.W_CUT - 1600.0) > 0.5:
+            self.warnings.append('S60 stag positions kept where the V2 STEP has them (ear gussets +-182.5, outer +-467.5). '
+                                 'At widths other than PL1600 Filip has not decided the rule: confirm.')
+
+    def _s70_p1800(self, K, TS):
+        """S70 ears from 'Nest Plans Databas/P1800 30mm S70 Grindar': seat on the roof top, hook against the flange face."""
+        cp = self.spec['coupler']
+        tpl = self.tpl['ear_s70']
+        self.EAR_IN = EAR_IN = cp['ear_inside']
+        self.T_EAR = T_EAR = cp.get('ear_t', tpl['t'])
+        EO = np.array(tpl['outline'])
+        self.EAR_CC, self.EAR_R, self.V_SEAT = tpl['cc'], tpl['hole_r'], tpl['seat_v']
+        _face = EO[(EO[:, 1] > self.V_SEAT + 10) & (np.abs(EO[:, 0]) < 3)]
+        self.U_FACE = float(np.median(_face[:, 0])) if len(_face) else 0.0
+        P0, ub, nu = self.P0, self.ub, self.nu
+
+        def ear_pt(u, v, x):
+            return np.array([x, *(P0 + (u - self.U_FACE) * ub + (self.V_SEAT - v) * nu)])
+        self.ear_pt = ear_pt
+
+        def ear_solid(x_in):
+            pts = [ear_pt(u, v, x_in) for u, v in EO[:-1]]
+            sol = prism(face(poly_segs(pts)), (T_EAR, 0, 0))
+            for uc in (0.0, self.EAR_CC):
+                cc_ = ear_pt(uc, 0.0, x_in - 1)
+                sol = cut(sol, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(*cc_), gp_Dir(1, 0, 0)), self.EAR_R, T_EAR + 2).Shape())
+            return sol
+        ear_R = unify(ear_solid(EAR_IN / 2))
+        ear_L = mirror_x(ear_R)
+        self.ears = [ear_L, ear_R]
+        self.ear_names = {'08 S70 öra H': ear_R, '08 S70 öra V': ear_L}
+        self.ear_flat_src = ear_R
+        self.ear_t = T_EAR
+        self.PIN_FRONT, self.PIN_REAR = ear_pt(0, 0, 0)[1:], ear_pt(self.EAR_CC, 0, 0)[1:]
+        self.X_EAR_MID = X_EAR_MID = EAR_IN / 2 + T_EAR / 2
+        g_in = [transform(K[i], TS) for i in (1, 2)]                        # V2 ear-plane gussets at -/+182.5
+        g_in = [xshift(g_in[0], -(X_EAR_MID - 182.5)), xshift(g_in[1], X_EAR_MID - 182.5)]
+        g_in = [cut(g_in[0], ear_L), cut(g_in[1], ear_R)]
+        g_out_raw = [transform(K[i], TS) for i in (0, 3)]                   # V2 outer gussets at -/+467.5
+        cen_go = centroid(g_out_raw[1])
+        self.X_SIDE_MID = X_SIDE_MID = self.Xface(self.p, cen_go[1], cen_go[2], self.T_SIDE / 2)
+        self.X_GUSSET_OUT = X_GO = (X_EAR_MID + X_SIDE_MID) / 2              # outer stag midway between ear and side mid-planes
+        g_out = [xshift(g_out_raw[0], -(X_GO - 467.5)), xshift(g_out_raw[1], X_GO - 467.5)]
+        self.gussets = [g_out[0], g_in[0], g_in[1], g_out[1]]
+        self.gusset_flat_src = {'yttre': g_out[1], 'inre': g_in[1]}
+        self.stag_outer_local = X_GO
+        self.coupler_name = 'S70'
+
+    # ------------------------------------------------------------------ final frame
+    def _assemble(self):
+        side_kind = self.spec['side']['construction']
+        if side_kind == 'bent_halfmoon':
+            side = self.sidab
+        elif side_kind == 'welded_halfmoon':
+            side = self.sida_w
+        else:
+            side = self.sida_plain
+        cn = self.coupler_name
+        parts = {'01 Svep': self.svep, '02 Tak': self.tak, '03 Sida H': side, '03 Sida V': mirror_x(side),
+                 '05 Takförstärkning': self.takf, '06 Sidoslit H': self.sidoslit, '06 Sidoslit V': mirror_x(self.sidoslit),
+                 '07 Skär': self.skar}
+        if side_kind == 'welded_halfmoon':
+            parts['04 Halvmåne H'] = self.mone_w
+            parts['04 Halvmåne V'] = mirror_x(self.mone_w)
+        parts.update(self.ear_names)
+        if self.keps is not None:
+            parts['09 Keps'] = self.keps
+        for i, gs in enumerate(self.gussets):
+            parts[f'10 {cn} stag {i + 1}'] = gs
+        self.parts_ga = parts
+        fb = self.front_top - self.T_SKAR * self.nf
+        rotT = gp_Trsf()
+        rotT.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(1, 0, 0)), -self.a12)
+        ca, sa = math.cos(-self.a12), math.sin(-self.a12)
+        self.ca, self.sa = ca, sa
+        self.fb_r = fb_r = np.array([fb[0] * ca - fb[1] * sa, fb[0] * sa + fb[1] * ca])
+        trn = gp_Trsf()
+        trn.SetTranslation(gp_Vec(0, -fb_r[0], -fb_r[1]))
+        self.FINAL = trn.Multiplied(rotT)
+
+    def to_final_pt(self, q):
+        q = np.asarray(q, float)
+        ca, sa, fb_r = self.ca, self.sa, self.fb_r
+        return np.array([q[0], q[1] * ca - q[2] * sa - fb_r[0], q[1] * sa + q[2] * ca - fb_r[1]])
+
+    def to_final_vec(self, v):
+        v = np.asarray(v, float)
+        ca, sa = self.ca, self.sa
+        return np.array([v[0], v[1] * ca - v[2] * sa, v[1] * sa + v[2] * ca])
+
+    def final(self, shape):
+        return transform(shape, self.FINAL)
+
+    def meta(self):
+        m = dict(W_cut=self.W_CUT, clear_tips=self.CLEAR_TIPS, clear_lip=self.CLEAR_LIP, DX=self.DX, plan=self.PLAN, lean=self.LEAN,
+                 ledge=self.LEDGE, X0=self.p[2],
+                 sweep_lip=2 * (self.Xface(self.p, *self.lip_mid) + self.LEDGE / self.n_out[0]),
+                 sweep_top=2 * (self.Xface(self.p, self.ARC_C[0] + self.Rm, self.Z_TOP) + self.LEDGE / self.n_out[0]),
+                 roof_back=2 * self.Xface(self.p, *self.RB_bot), roof_bend=2 * self.Xface(self.p, *(self.P0 - self.T_TAK * self.nu)),
+                 keps_len=self.L_KEPS, det5_th1=math.degrees(self.th1), det5_deg=self.DET5_DEG, bend_deg=math.degrees(self.theta_b),
+                 flange_ledge=self.LEDGE, slit_tip_behind_cutter_front=self.SLIT_TIP_BEHIND_FRONT,
+                 sweep_top_trim=self.Z_TOP_TEMPLATE - self.Z_TOP)
+        if self.coupler == 'S70_P1800':
+            m.update(ear_inside=self.EAR_IN, ear_mid_x=self.X_EAR_MID, gusset_out_x=self.X_GUSSET_OUT,
+                     side_mid_x_at_gusset=self.X_SIDE_MID,
+                     pin_front_above_roof=float((self.PIN_FRONT - self.P0) @ self.nu),
+                     pin_front_ahead_of_face=float(-(self.PIN_FRONT - self.P0) @ self.ub))
+        for k, v in (self.keps_info or {}).items():
+            if isinstance(v, (int, float)):
+                m['keps_' + k] = v
+        return m
