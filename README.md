@@ -9,7 +9,7 @@ One engine for all of Holmbergs' buckets. You type the bucket's parameters into 
 | Stycklista | CSV, `;`, UTF-8 with BOM |
 | Quote basis | Cut length, pierces, net and rectangular area per part and per thickness. Cutting time comes from OmniWin plan reports |
 | Bend sheets PDF | Bend positions, angle, Ri/K, punch/die, estimated force, rolling-direction notes |
-| Assembly/weld drawing PDF | Hidden-line views, Det. balloons, main dimensions, ISO 7451 capacity, stycklista, weld schedule |
+| Assembly/weld drawing PDF | Hidden-line views, Det. balloons, main dimensions, ISO 7451 capacity, stycklista, weld schedule (UTKAST sizes until Filip confirms) |
 | Fusion package | Plates as editable flat sketches + extrude + Move feature, bent parts as STEP bodies, placement check |
 | Report and summary JSON | Mass, CoG, capacity, every check |
 
@@ -17,7 +17,7 @@ One engine for all of Holmbergs' buckets. You type the bucket's parameters into 
 
 | Family | State |
 |---|---|
-| PL planer-/dikesskopor (utan rör) | **Working.** Presets PL1600_S60 and PL1800_S70. Any width, all rule parameters, bent/welded/plain sides, rolled or section-bent svep |
+| PL planer-/dikesskopor (utan rör) | **Working.** Presets PL1600_S60 and PL1800_S70. Any width, all rule parameters, bent/welded/plain sides, rolled (default) or section-bent svep, keps with its own flat |
 | VA- och smalskopor | Next. Reference: VA900 MALL 2011-12-08 (DWG, needs a DXF export) and the VA 800 bockat tak set |
 | Tandskopor | Planned. Reference: tandskopa 5tonni |
 | Sållskopor / profilskopor | Planned. Reference: sållskopa 450l s45 |
@@ -105,7 +105,7 @@ skill/                the Claude skill (bucket-generator) that replaces bucket-d
 ## Tests
 
 ```
-python -m pytest tests -q        # 9 tests: keps rule vs V2, registry, bends, holes, capacity, r2/r3 regression, add-in end to end
+python -m pytest tests -q        # 11 tests: keps rule vs V2, keps flat, registry, bends, holes, capacity, welds, r2/r3 regression, add-in
 python tools/check_keps.py       # KEPS_RULE_CHECK: OK
 python tools/regression.py       # REGRESSION: OK (0 unexplained)
 ```

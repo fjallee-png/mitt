@@ -30,29 +30,43 @@
 | Regression | Within ±0.5 mm / ±0.5 % of r2/r3; larger differences listed and explained |
 | Order | PL port → Fusion dialog → VA/smal → tandskopor → såll/profil |
 
+## Filip's answers, 2026-11-26 (round 2)
+
+| Topic | Decision |
+|---|---|
+| Sidoslit | r3's outline is the correct one (finding 2 closed) |
+| Keps flat | Yes, cut it. Bent with R10 + V80 (Ri 13 as V2 models it; K 0.35 per DIN 6935, provisional until measured) |
+| Keps and stag grade | S355J2+N |
+| Svep | Mostly rolled (preset default `forming: rolled`). Section bends, when chosen, use R10 / V160 |
+| Weld sizes | "You draft, I correct": sizes from the draft rule in `export/welds.py`, marked UTKAST until Filip confirms them in `library/welds.json` |
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.
-2. **The r3 sidoslit differs from r2's.** Its area is +6.4 %, it is 766 mm tall instead of 802, and it lies up to 45 mm off r2's outline. Neither the r2 README nor the skill documents the rule. BucketGen uses the r3 outline, mapped into the Det. 3 frame; it lies in the side's inner-face plane to within 0.002 mm. **Open: confirm that r3's sidoslit is the intended one.**
+2. **The r3 sidoslit differs from r2's.** Its area is +6.4 %, it is 766 mm tall instead of 802, and it lies up to 45 mm off r2's outline. BucketGen uses the r3 outline, mapped into the Det. 3 frame; it lies in the side's inner-face plane to within 0.002 mm. **Confirmed by Filip (2026-11-26): r3 is correct.**
 3. **Keps rule details,** measured exactly from `keps_v2.step`:
    - V2 section: legs at 75.000° and 200.000°, a 55° bend with Ri 13 at t 10, extruded 1485 mm.
    - The "20°" end taper is really 100 mm over 275 mm (19.983°). Exactly 20° would miss V2 by about 0.25 cm³.
    - V2's "72.4" slot depth is 72.41328 mm.
    - The ear-depth rule measures the ear's deepest point over the leg's full thickness (its inner face). That gives r3's 76.209 for S70 and 72.80 for V2's own S60 ears, so the PL1600 slots are 0.40 mm deeper than V2's. `check_keps` therefore rebuilds V2 with V2's own slot depth, as a construction check.
    - The keps is notched around the sidoslit tops, which is what r3 did on PL1800; BucketGen applies it to every model. On PL1600 this removes r2's 0.08 cm³ keps/sidoslit contact sliver.
-4. **PL1800 clash limit.** The side/sidoslit arc-chord slivers are 0.07 cm³ with the r3 outline (r2: 0.05 cm³). The accepted limit is set to 0.10 cm³. A later clean-up is to make the sidoslit's back edge use the side's exact front-edge arcs.
+4. **PL1800 clash limit.** The side/sidoslit slivers are 0.07 cm³ with the r3 outline (r2: 0.05 cm³). The accepted limit is set to 0.10 cm³. They are arc chords of the as-fabricated side (built from its polygon flat) against the sidoslit, the same mechanism as PL1600's accepted 0.14 cm³, so snapping the sidoslit edge would not remove them.
+6. **Keps flat.**
+   - The flat is developed from the same rule regions as the solid: leg 1 + BA (55°, Ri 13, K 0.35) + leg 2, 298.2 mm wide, with the sidoslit notches projected over both faces.
+   - Check: t · area + θ·t²·(0.5 − K)·L equals the solid's volume to 0.001 %.
+   - In V80 the tapered ends are short of the 45.1 mm the die needs on 3 mm (PL1600) and 12 mm (PL1800) per end. Leg 1 keeps 75–78 mm at the slots.
+   - Estimated force 201 t for PL1800 (S355 at 630 MPa upper bound).
 5. **Press force estimate** (SSAB formula; constants to verify against SSAB's current brochure):
    - The svep section bends for PL1800 in V160 peak at about 150 t.
    - The roof is 124 t, Det. 5 is 120 t and the half-moon is 89 t. All are within 242 t.
 
 ## Open questions for Filip
 
-- **Sidoslit:** is r3's PL1800 sidoslit outline the intended one? (finding 2)
 - **S60 stag:** the rule for the stag positions at PL widths other than 1600. They are kept at the V2 positions for now, and the build warns.
-- **Keps flat:** should the keps get a cut-ready flat? It is a bent t10 part with Ri 13 from V2. Today it is listed from STEP, as in r2/r3.
-- **Svep section-bend tooling:** the force estimate assumes V160. Which punch and die?
+- **Keps K-factor:** measure R10/V80 on t10 S355 and replace the provisional K 0.35 (`keps.bend.k`).
+- **Plate rolls:** capacity (max width × thickness, min radius) for the rolled-svep check.
 - **Profile changes for PL:** depth and radius are fixed per template set today; width and every rule are free. Changing the profile needs rule-derived side and sidoslit outlines, which is the next PL step.
-- **Weld joint table** per family (a-mått, one/two-sided, continuous/intermittent).
+- **Weld table:** correct the UTKAST sizes on the weld sheet; confirmed sizes go into `library/welds.json`.
 - **Data for later phases:**
   - VA900 MALL as DXF
   - Combi adapter models and STEP

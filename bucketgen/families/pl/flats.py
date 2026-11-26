@@ -39,6 +39,8 @@ def flat_svep(G, tag, mat):
     sw = G.spec.get('sweep', {})
     nb = int(sw.get('n_bends', 12))
     forming = sw.get('forming', 'either')
+    punch, die = sw.get('punch'), sw.get('die')
+    tool = ' (%s)' % '/'.join(x for x in (punch, die) if x) if (punch or die) else ''
     step = G.dth / nb
     cc = G.La / (nb - 1)
     bends, bend_data = [], []
@@ -47,15 +49,18 @@ def flat_svep(G, tag, mat):
             s_ = G.Lf + k * cc
             h = sweep_halfwidth(G, s_)
             bends.append(((-h, s_), (h, s_), _fmt(step) + '°' if k == 0 else ''))
-            bend_data.append(dict(part='01 Svep', angle=step, length=2 * h, ri=None, k=0.5, t=G.T_SWEEP, mat=mat, kind='section'))
+            bend_data.append(dict(part='01 Svep', angle=step, length=2 * h, ri=None, k=0.5, t=G.T_SWEEP, mat=mat, kind='section',
+                                  punch=punch, die=die))
     else:
         for s_, txt in ((G.Lf, 'valsstart'), (G.Lf + G.La, 'valsslut')):
             h = sweep_halfwidth(G, s_)
             bends.append(((-h, s_), (h, s_), txt))
+        wmax = 2 * max(sweep_halfwidth(G, s_) for s_ in np.linspace(G.Lf, G.Lf + G.La, 50))
+        bend_data.append(dict(part='01 Svep', angle=G.dth, length=wmax, ri=G.R_in, k=0.5, t=G.T_SWEEP, mat=mat, kind='rolled'))
     roll = 'Valsas Ri %.1f / %s°' % (G.R_in, _fmt(G.dth))
-    sect = 'kantbockas %d x %s° (c/c %.1f)' % (nb, _fmt(step), cc)
+    sect = 'kantbockas %d x %s° (c/c %.1f)%s' % (nb, _fmt(step), cc, tool)
     if forming == 'section':
-        how, row = 'Kantbockas %d x %s° (c/c %.1f)' % (nb, _fmt(step), cc), '%d x %s° kantbockning' % (nb, _fmt(step))
+        how, row = 'Kantbockas %d x %s° (c/c %.1f)%s' % (nb, _fmt(step), cc, tool), '%d x %s° kantbockning%s' % (nb, _fmt(step), tool)
     elif forming == 'rolled':
         how, row = roll + ' mellan linjerna', 'Valsas Ri %.1f/%s°' % (G.R_in, _fmt(G.dth))
     else:
@@ -329,6 +334,57 @@ class BentSide:
                        bends=[(self.bend_a, self.bend_b, f'{Bd["theta_deg"]:.1f}° (Ri {Bd["Ri"]:.0f}, K {Bd["K"]})')], label=label,
                        note=f'Spegelvänt par; bock {Bd["theta_deg"]:.1f}° längs {Bd["bend_len"]:.0f} mm', volume=volume(self.solid),
                        bend_data=bd, report=rep)
+
+
+# ---------------------------------------------------------------------------------------------- 09 Keps
+def flat_keps(G, tag, mat):
+    """Cut-ready keps flat (Filip 2026-11-26): R10 + V80, Ri 13 (V2's radius), K per the spec (DIN 6935 0.35, provisional)."""
+    from .keps import keps_flat, notch_hulls, flange_profile, V2
+    from ...geom.cad import cut
+    kb = G.spec['keps'].get('bend', {})
+    ri, kf = kb.get('ri', V2['ri']), kb.get('k', 0.35)
+    punch, die = kb.get('punch', 'R10'), kb.get('die', 'V80')
+    inv = G.TS.Inverted()
+    removed = transform(cut(G.keps_rule, G.keps), inv)            # sidoslit notches (+ anything else cut after the rule)
+    hulls, other = notch_hulls(removed)
+    if other:
+        G.warnings.append('Keps: %d cut piece(s) off leg 1 (%s mm3) are not in the flat.' % (len(other), other))
+    F = keps_flat(G.L_KEPS, G.stag_outer_local, G.keps_slots, ri, kf, hulls)
+    poly = F['poly']
+    P = np.array(poly.exterior.coords)
+    v = float(str(die).lstrip('Vv'))
+    need = die_min_flange(v, F['angle'])
+    xs, f1, f2 = flange_profile(poly, F['y_bend'])
+    short = f2 < need
+    def run_from(mask):
+        n = 0
+        for flag in mask:
+            if not flag:
+                break
+            n += 1
+        return n
+    dx = (xs[-1] - xs[0]) / (len(xs) - 1)
+    short_ends = [round(run_from(short) * dx, 1), round(run_from(short[::-1]) * dx, 1)]
+    leg1_min = float(f1.min())
+    slot_depth = max(s[2] for s in G.keps_slots)
+    label = [f'{tag} 09 Keps  t={_fmt(V2["t"])}  {mat}  1 st',
+             'Bock %.0f° med %s-stans, %s (Ri %.0f enl. V2 / K %.2f, provisoriskt). Bocklinje mitt i bockzonen.'
+             % (F['angle'], punch, die, ri, kf),
+             'Urtag för öronen %.1f djup från kanten, fas %.0f/%.0f vid yttre stag (x = ±%.1f), R15. Hak runt sidoslitarnas toppar.'
+             % (slot_depth, V2['taper_drop'], V2['taper_run'], G.stag_outer_local)]
+    if max(short_ends) > 0:
+        label.append('Avfasade ändar smalare än %s kräver (%.0f mm från bocklinjen) på %.0f / %.0f mm: lämna som de är.'
+                     % (die, need, *short_ends))
+    if leg1_min < need:
+        G.warnings.append('Keps: leg 1 only %.1f mm from the bend line at the slots; %s needs %.1f.' % (leg1_min, die, need))
+    bd = [dict(part='09 Keps', angle=F['angle'], length=G.L_KEPS, ri=ri, k=kf, t=V2['t'], mat=mat, punch=punch, die=die,
+               flange=float(min(f1.max(), f2.max())), short_ends=short_ends if max(short_ends) > 0 else None)]
+    return FlatDef(det='09', title='Keps', qty=1, material=mat, thickness=V2['t'], loops=[P], bends=[(*F['bend'], '%.0f° (Ri %.0f, K %.2f)'
+                   % (F['angle'], ri, kf))], label=label,
+                   note='Bock %.0f° (%s/%s); urtag vid öronen; fas vid yttre stag (x = ±%.1f)' % (F['angle'], punch, die, G.stag_outer_local),
+                   volume=volume(G.keps), bend_data=bd,
+                   report=dict(width=round(F['width'], 1), BA=round(F['BA'], 2), bend_deg=round(F['angle'], 2), die_min_flange=round(need, 1),
+                               leg1_min_flange=round(leg1_min, 1), short_ends=short_ends, notches=len(hulls)))
 
 
 # ---------------------------------------------------------------------------------------------- planar parts

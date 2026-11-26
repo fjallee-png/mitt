@@ -39,6 +39,8 @@ def test_registry_presets_resolve_and_validate():
     for pre, ref in (('PL1600_S60', specs.pl1600()), ('PL1800_S70', specs.pl1800())):
         fam, s = registry.resolve(preset=pre)
         s.pop('preset')
+        assert s['sweep']['forming'] == 'rolled'               # Filip: mostly rolled; the regression keeps r2's 'either'
+        s['sweep']['forming'] = ref['sweep']['forming']
         assert fam == 'pl' and s == ref
     with pytest.raises(registry.SpecError):
         registry.resolve(preset='PL1800_S70', overrides={'width': 9000})
@@ -96,3 +98,38 @@ def test_capacity_heap_matches_rectangle_formula(regression):
     cap = regression['PL1800'][1].report['capacity']
     assert abs(cap['heap_l'] - cap['heap_formula_l']) / cap['heap_formula_l'] < 0.01
     assert cap['struck_l'] > 0 and cap['heaped_l'] > cap['struck_l']
+
+
+def test_keps_flat_matches_the_solid(regression):
+    """Keps flat (R10/V80, Ri 13, K 0.35): developed width, slot depth and t * area vs the solid (bend-zone K correction)."""
+    import math
+    from shapely.geometry import Polygon
+    from bucketgen.families.pl.keps import V2, legs, bend_angle_deg
+    from bucketgen.geom.cad import volume
+    L1, L2 = legs()
+    for name in ('PL1600', 'PL1800'):
+        r, b, out = regression[name]
+        f = next(x for x in b.flats if x.det == '09')
+        th, t, k = math.radians(bend_angle_deg()), V2['t'], b.spec['keps']['bend']['k']
+        assert abs(f.report['width'] - (L1.s_free + th * (13 + k * t) + L2.s_free)) < 0.1
+        A = Polygon(f.loops[0]).area
+        L = b.geometry.L_KEPS
+        vol = volume(b.geometry.keps)
+        assert abs(t * A + th * t * t * (0.5 - k) * L - vol) / vol < 0.002
+        assert f.report['notches'] == 2 and f.report['leg1_min_flange'] > f.report['die_min_flange']
+        # slot depth in the flat = the 3D slot depth
+        P = Polygon(f.loops[0])
+        x_slot = (b.geometry.keps_slots[0][0] + b.geometry.keps_slots[0][1]) / 2
+        from shapely.geometry import LineString
+        cut_ = P.intersection(LineString([(x_slot, -5), (x_slot, 400)]))
+        y_low = min(c[1] for g in getattr(cut_, 'geoms', [cut_]) for c in g.coords)
+        assert abs(y_low - b.geometry.keps_slots[0][2]) < 0.05
+
+
+def test_weld_rows_draft_until_confirmed(regression):
+    from bucketgen.export.welds import weld_rows
+    rows = weld_rows(regression['PL1800'][1])
+    assert len(rows) == 11 and all(r['size'] not in ('', '—') for r in rows)
+    assert all(r['status'] == 'UTKAST' for r in rows)                      # nothing confirmed yet in library/welds.json
+    sizes = {r['joint']: r['size'] for r in rows}
+    assert sizes['01 Svep – 03 Sida'] == 'a5' and sizes['06 Sidoslit – 03 Sida'] == 's10 genomsvetsad'

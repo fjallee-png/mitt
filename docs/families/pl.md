@@ -19,7 +19,7 @@ All three are linear in the wall position, so any one sets the build and all are
 
 **Sweep (01)**
 - Hardox 450, t 10.
-- Rolled Ri 482.5 / 78°, or section-bent 12 × 6.5°.
+- Rolled Ri 482.5 / 78° (usual, Filip 2026-11-26), or section-bent 12 × 6.5° on R10 / V160.
 - Flat developed on the mid-surface (K 0.5), with the bend lines marked.
 
 **Sides (03)**
@@ -80,7 +80,7 @@ All three are linear in the wall position, so any one sets the build and all are
 - Inner stag in the ear mid-planes; outer stag midway between the ear and side mid-planes (±543.5 at 1800 clear).
 
 **Sidoslit**
-- **(BucketGen)** the r3 outline (see DECISIONS, finding 2).
+- The r3 outline (confirmed by Filip 2026-11-26).
 
 ## Keps rule (r3; reconstructed exactly in BucketGen, `families/pl/keps.py`)
 
@@ -92,6 +92,19 @@ All three are linear in the wall position, so any one sets the build and all are
   - R15 mouth rounds.
 - **Notch (BucketGen):** the keps is notched around the sidoslit tops (r3 PL1800 behaviour, now applied to all models).
 - **Check:** `tools/check_keps.py` must print `KEPS_RULE_CHECK: OK`. It rebuilds V2 to 0.0000 mm³.
+- **Flat (Filip 2026-11-26):** S355J2+N t10, bent 55° with R10 + V80, Ri 13 (V2), K 0.35 per DIN 6935 (provisional).
+  - Developed from the same rule regions as the solid. Sidoslit notches are projected over both faces.
+  - The tapered ends shorter than V80 needs (3 / 12 mm) are left as they are.
+
+## Weld sizes
+
+- The weld sheet lists the PL joints with their rule (type), the plates that meet and the reachable sides.
+- Sizes are Filip's confirmed entries in `library/welds.json`, otherwise the draft rule (`export/welds.py`), marked UTKAST:
+  - fillet: a = 0.5 × the thinner plate (whole mm, at least a3), continuous
+  - butt: full penetration, s = the thinner plate
+  - skär–svep: s + a underneath
+  - tak–sida: a inside + corner weld
+- One-sided where the Det. 5 box is closed.
 
 ## Validation, every build
 

@@ -31,11 +31,11 @@ TOL_MM, TOL_PCT = 0.5, 0.5
 # Differences that are intended (rule changes since the golden), with the reason. Keyed by (case, part/flat prefix).
 EXPLAINED = {
     ('PL1600', '09 Keps'): 'r3 keps rule (V2 section extruded, slots by the ear rule 72.8 deep, notched at the sidoslit tops) '
-                           'replaces r2\'s V2 STEP stretched by 1.0007 along its length',
+                           'replaces r2\'s V2 STEP stretched by 1.0007 along its length; new keps flat (Filip 2026-11-26)',
     ('PL1600', '08 S60 öra'): 'ear grade S355J2+N (Filip 2026-11-26) instead of "enl. STEP": file name/material only',
     ('PL1800', '06 Sidoslit'): 'r3 sidoslit outline (vs r2 flats); bodies match r3',
     ('PL1800', '02 Tak'): 'roof notch follows the r3 sidoslit (vs r2 flats); body matches r3',
-    ('PL1800', '09 Keps'): 'r3 keps (vs r2)',
+    ('PL1800', '09 Keps'): 'new keps flat (Filip 2026-11-26: R10/V80); body matches r3',
 }
 
 

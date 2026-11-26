@@ -85,7 +85,8 @@ def run(spec, out_dir, do_checks=True, log=print):
     for f in B.flats:
         key = f'{f.det} {f.title}' + (' (alt)' if f.subdir else '')
         flats[key] = dict(file=f.file, flat=f.ext, qty=f.qty, material=f.material, t=f.thickness, **f.report)
-    report = dict(tag=tag, rev=rev, family=B.family, model=B.model, title=B.title, mass_total=mass,
+    from .export.welds import weld_rows
+    report = dict(tag=tag, rev=rev, family=B.family, model=B.model, title=B.title, mass_total=mass, welds=weld_rows(B),
                   meta={k: round(float(v), 3) for k, v in B.meta.items()}, flats=flats, capacity=cap,
                   quote_per_thickness=quote['per_thickness'], checks=chk, warnings=B.warnings, notes=B.notes, spec=spec)
     report = _clean(report)

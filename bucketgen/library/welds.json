@@ -1,4 +1,4 @@
 {
-  "_source": "To be supplied by Filip per family (a-mått, one/two-sided, continuous/intermittent). Until then joints are shown without sizes.",
-  "pl": []
+  "_source": "Filip's confirmed weld sizes per family and joint (the joint names are those on the weld sheet). Joints not listed here use the draft rule in bucketgen/export/welds.py and are marked UTKAST. Format: {\"<family>\": {\"<joint>\": {\"size\": \"a5\", \"sides\": \"2-sidig\", \"run\": \"kontinuerlig\"}}}",
+  "pl": {}
 }

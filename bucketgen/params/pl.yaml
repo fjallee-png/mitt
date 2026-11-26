@@ -46,6 +46,8 @@ params:
   - {key: materials.06, label: "06 Sidoslit grade", type: grade, tab: main, group: Plates}
   - {key: materials.07, label: "07 Skär grade", type: grade, tab: main, group: Plates}
   - {key: materials.08, label: "08 Öra grade", type: grade, tab: advanced, group: Plates}
+  - {key: materials.09, label: "09 Keps grade", type: grade, tab: advanced, group: Plates}
+  - {key: materials.10, label: "10 Stag grade", type: grade, tab: advanced, group: Plates}
   - {key: ledge, label: Ledge (sweep edge outside the side plates), type: float, unit: mm, min: 0, max: 40, tab: advanced, group: Rules}
   - {key: plan_deg, label: Wall plan taper, type: float, unit: deg, min: 0, max: 25, tab: advanced, group: Rules,
      help: "Changing it from the template fit rotates the walls about the virtual floor corner (no re-fit)"}
@@ -62,5 +64,10 @@ params:
   - {key: bend.halfmoon.k, label: "Half-moon K (empty = DIN 6935)", type: float, nullable: true, min: 0.2, max: 0.5, tab: advanced, group: Bending}
   - {key: bend.halfmoon.punch, label: "Half-moon punch", type: punch, tab: advanced, group: Bending}
   - {key: bend.halfmoon.die, label: "Half-moon die", type: die, tab: advanced, group: Bending}
-  - {key: sweep.die, label: "Svep section-bend die (force estimate)", type: die, tab: advanced, group: Bending}
+  - {key: sweep.punch, label: "Svep section-bend punch", type: punch, tab: advanced, group: Bending}
+  - {key: sweep.die, label: "Svep section-bend die", type: die, tab: advanced, group: Bending}
+  - {key: keps.bend.k, label: "Keps bend K-factor (Ri 13 from V2)", type: float, min: 0.2, max: 0.5, tab: advanced, group: Bending,
+     help: "DIN 6935 for Ri 13 / t10 = 0.35 (provisional until measured on R10/V80)"}
+  - {key: keps.bend.punch, label: "Keps bend punch", type: punch, tab: advanced, group: Bending}
+  - {key: keps.bend.die, label: "Keps bend die", type: die, tab: advanced, group: Bending}
   - {key: checks.clash_max_cm3, label: Accepted contact sliver, type: float, unit: cm3, min: 0, max: 2, tab: advanced, group: Checks}

@@ -2,7 +2,7 @@
 from ...model import Build, AsmPart
 from ...geom.cad import mirror_x, volume
 from .geometry import PLGeometry
-from .flats import flat_svep, flat_tak, flat_takf, BentSide, planar_flat, _fmt
+from .flats import flat_svep, flat_tak, flat_takf, flat_keps, BentSide, planar_flat, _fmt
 
 FAMILY = 'pl'
 
@@ -70,10 +70,10 @@ def build(spec):
     for nm, src, rr in (('yttre', G.gusset_flat_src['yttre'], yt_row), ('inre', G.gusset_flat_src['inre'], in_row)):
         B.flats.append(planar_flat(src, '10', f'{cn} stag {nm}', 2, m('10'), 10, lab(f'10 {cn} stag {nm}', 10, m('10'), 2, 'spegelvänd 1 av 2'), rr))
     if G.keps is not None:
-        ki = G.keps_info
-        B.extra_rows.append(['09', 'Keps (bockad, regel: V2-profil)', 1, m('09'), 10, None, volume(G.keps),
-                             'Längd %.0f; urtag %.0f djup vid öronen; fas vid yttre stag (x = ±%.1f)'
-                             % (G.L_KEPS, ki.get('slot_depth') or 0, G.stag_outer_local)])
+        if getattr(G, 'keps_rule', None) is not None and G.keps_info.get('method') != 'v2_scaled':
+            B.flats.append(flat_keps(G, tag, m('09')))
+        else:
+            B.extra_rows.append(['09', 'Keps (enl. V2 STEP, skalad)', 1, m('09'), 10, None, volume(G.keps), 'Längd %.0f' % G.L_KEPS])
     # ------------------------------------------------------------ assembly (final frame, sides as fabricated)
     parts = dict(G.parts_ga)
     if side_fab is not None:
@@ -101,24 +101,39 @@ def build(spec):
 
 
 def joints(spec, G):
-    """Weld joints by rule (Filip, PL1600/PL1800 Nov 2026). Sizes come from library/welds.json (Filip's joint table)."""
+    """Weld joints by rule (Filip, PL1600/PL1800 Nov 2026): what meets what and how (type), the weld kind, the plate
+    thicknesses that meet and the reachable sides. Sizes: Filip's confirmed table (library/welds.json) or the draft rule
+    (export/welds.py), marked UTKAST until he confirms."""
+    th = spec['thickness']
+    sv, sd, sl, tk, tf, sk = th['svep'], th['sida'], th['slit'], th['tak'], th['takf'], th['skar']
     led = '%.0f' % G.LEDGE
-    j = [dict(joint='01 Svep – 03 Sida', type='Hörnfog: sidan står på svepets insida, ytteryta %s mm innanför svepkanten' % led)]
+    two, closed = '2-sidig', '1-sidig (lådan stängd)'
+    j = [dict(joint='01 Svep – 03 Sida', kind='fillet', t=(sv, sd), sides=two,
+              type='Hörnfog: sidan står på svepets insida, ytteryta %s mm innanför svepkanten' % led)]
     c = spec['side']['construction']
     if c == 'bent_halfmoon':
-        j.append(dict(joint='01 Svep – 03 halvmånefläns', type='Flänsen står på svepkurvan, %s mm avsats; utvändig fog 34–53°, invändigt 5–7 mm fasgap' % led))
+        j.append(dict(joint='01 Svep – 03 halvmånefläns', kind='fillet', t=(sv, sd), sides=two,
+                      type='Flänsen står på svepkurvan, %s mm avsats; utvändig fog 34–53°, invändigt 5–7 mm fasgap' % led))
     elif c == 'welded_halfmoon':
-        j += [dict(joint='01 Svep – 04 Halvmåne', type='Halvmånen står på svepet, %s mm avsats, utsida mot avsatsen' % led),
-              dict(joint='03 Sida – 04 Halvmåne', type='Sidans kordakant står på halvmånens insida')]
-    j += [dict(joint='06 Sidoslit – 03 Sida', type='Stumfog mot sidans framkant, svetsas inifrån; insida i liv med sidan'),
-          dict(joint='06 Sidoslit – 07 Skär', type='Sidosliten står på skäret'),
-          dict(joint='07 Skär – 01 Svep', type='Stumfog mot svepläppen, ovansida i liv med golvets insida'),
-          dict(joint='02 Tak – 03 Sida', type='Taket på sidornas överkant, i liv med ytterytorna; hak runt sidoslitarna'),
-          dict(joint='05 Takförstärkning – 02 Tak', type='Benet mot flänsen kant-mot-kant, andra benet mot takets undersida'),
-          dict(joint='05 Takförstärkning – 03 Sida', type='Mellan sidornas insidor'),
-          dict(joint='08 Öra – 02 Tak', type='Öronen på taket, kroken mot flänsens framsida' if G.coupler == 'S70_P1800' else 'Enligt V2'),
-          dict(joint='09 Keps – 02 Tak / 08 Öra', type='Keps vid takets framhörn; urtag runt öronen'),
-          dict(joint='10 Stag – 09 Keps / 02 Tak', type='Stag i öronens mittplan och mellan öra och sida')]
+        j += [dict(joint='01 Svep – 04 Halvmåne', kind='fillet', t=(sv, sd), sides=two,
+                   type='Halvmånen står på svepet, %s mm avsats, utsida mot avsatsen' % led),
+              dict(joint='03 Sida – 04 Halvmåne', kind='fillet', t=(sd, sd), sides=two, type='Sidans kordakant står på halvmånens insida')]
+    j += [dict(joint='06 Sidoslit – 03 Sida', kind='butt', t=(sl, sd), sides='inifrån',
+               type='Stumfog mot sidans framkant, svetsas inifrån; insida i liv med sidan'),
+          dict(joint='06 Sidoslit – 07 Skär', kind='fillet', t=(sl, sk), sides=two, type='Sidosliten står på skäret'),
+          dict(joint='07 Skär – 01 Svep', kind='butt_step', t=(sk, sv), sides='ovan stum, under käl',
+               type='Stumfog mot svepläppen, ovansida i liv med golvets insida'),
+          dict(joint='02 Tak – 03 Sida', kind='corner', t=(tk, sd), sides=two,
+               type='Taket på sidornas överkant, i liv med ytterytorna; hak runt sidoslitarna'),
+          dict(joint='05 Takförstärkning – 02 Tak', kind='fillet', t=(tf, tk), sides=closed,
+               type='Benet mot flänsen kant-mot-kant, andra benet mot takets undersida'),
+          dict(joint='05 Takförstärkning – 03 Sida', kind='fillet', t=(tf, sd), sides=closed, type='Mellan sidornas insidor'),
+          dict(joint='08 Öra – 02 Tak', kind='fillet', t=(G.ear_t, tk), sides=two,
+               type='Öronen på taket, kroken mot flänsens framsida' if G.coupler == 'S70_P1800' else 'Enligt V2'),
+          dict(joint='09 Keps – 02 Tak / 08 Öra', kind='fillet', t=(10.0, min(tk, G.ear_t)), sides=two,
+               type='Keps vid takets framhörn; urtag runt öronen'),
+          dict(joint='10 Stag – 09 Keps / 02 Tak', kind='fillet', t=(10.0, 10.0), sides=two,
+               type='Stag i öronens mittplan och mellan öra och sida')]
     return j
 
 

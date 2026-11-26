@@ -12,14 +12,15 @@ lean_deg: 3.0
 thickness: {svep: 10.0, sida: 8.0, slit: 20.0, tak: 10.0, takf: 10.0, skar: 25.0}
 skar_w: 250.0
 materials: {'01': Hardox 450, '02': S355J2+N, '03': Hardox 450, '05': S355J2+N, '06': Hardox 400, '07': Hardox 500,
-            '08': S355J2+N, '09': enl. STEP, '10': enl. STEP}
+            '08': S355J2+N, '09': S355J2+N, '10': S355J2+N}
 bend:
   roof: {ri: 16.0, k: 0.33, punch: R10, die: V160}
   halfmoon: {ri: 25.0, k: 0.45, punch: R25, die: V160}
 det5_deg: 42.0
-sweep: {n_bends: 12, forming: either, die: V160}
+sweep: {n_bends: 12, forming: rolled, punch: R10, die: V160}   # Filip 2026-11-26: mostly rolled; section bends R10/V160
 side: {construction: bent_halfmoon}
 coupler: {type: S60_V2, pin_cc: 480.0}
-keps: {enabled: true, method: rule, len_clearance: 8.0, slot_clear: 2.0, slot_min_depth: 72.4132795759}
+keps: {enabled: true, method: rule, len_clearance: 8.0, slot_clear: 2.0, slot_min_depth: 72.4132795759,
+       bend: {ri: 13.0, k: 0.35, punch: R10, die: V80}}   # flat cut (Filip 2026-11-26); K per DIN 6935, provisional
 checks: {clash_max_cm3: 0.21, hole_cc: {'08': 480.0}}
 accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne']}

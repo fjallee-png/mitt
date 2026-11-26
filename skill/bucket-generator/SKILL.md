@@ -24,7 +24,7 @@ Never hand-model a bucket outside the engine.
    - ezdxf 1.4
    - matplotlib
    - PyYAML
-3. **Sanity:** `python -m pytest tests -q` should pass all 9 tests in about 90 s. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
+3. **Sanity:** `python -m pytest tests -q` should pass all 11 tests in about 90 s. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
 
 ## Build or resize
 
@@ -110,6 +110,10 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
 - **Shop data:**
   - Press 242 t × 4420 mm. Punches R1/2/3/10/25; V-dies 10–160.
   - Verified pair: S355 R10/V160 → Ri 16 / K 0.33. Hardox R25: Ri = 25, K per DIN 6935 (provisional).
+  - Keps: R10/V80, Ri 13, K 0.35 (provisional).
+  - Svep: usually rolled; section bends on R10/V160.
+  - Keps and stag S355J2+N.
+- **Weld sizes:** the weld sheet shows draft sizes (UTKAST, rule in `export/welds.py`). When Filip corrects them, write his sizes into `library/welds.json` (`{"pl": {"<joint>": {"size": "a5", "sides": "2-sidig", "run": "kontinuerlig"}}}`). They then print as "bekräftad".
   - Plate limit 2000 × 4000 with a 10 mm margin. Ear grade S355J2+N.
   - Process routing and cutting time are Filip's, in OmniWin.
 

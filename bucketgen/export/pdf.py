@@ -95,16 +95,17 @@ def bend_sheets(build, fn):
                 bd = f.bend_data[k - 1] if k - 1 < len(f.bend_data) else (f.bend_data[0] if f.bend_data else {})
                 ang = bd.get('angle')
                 ri, kf = bd.get('ri'), bd.get('k')
-                die = bd.get('die') or build.spec.get('sweep', {}).get('die', '')
-                punch = bd.get('punch') or ''
+                rolled = bd.get('kind') == 'rolled'
+                die = '' if rolled else (bd.get('die') or build.spec.get('sweep', {}).get('die', ''))
+                punch = '' if rolled else (bd.get('punch') or '')
                 length = float(np.linalg.norm(np.asarray(b) - np.asarray(a)))
                 pos = (np.asarray(a)[1] + np.asarray(b)[1]) / 2 - ymin
                 force = ''
                 if rm and die:
                     force = '%.0f t' % ssab_punch_force_t(length, f.thickness, rm, float(str(die).lstrip('Vv')))
-                vals = [str(k), ('%.2f°' % ang) if ang is not None else (note or '—'),
-                        (('%g / %s' % (ri, kf)) if ri else ('— / %s' % kf if kf else '—')),
-                        ' '.join(x for x in (punch, die) if x) or '—', '%.0f' % length, '%.1f' % pos, force]
+                vals = [str(k), (note or '—') if rolled else (('%.2f°' % ang) if ang is not None else (note or '—')),
+                        ('Ri %.1f (valsas)' % ri) if rolled else (('%g / %s' % (ri, kf)) if ri else ('— / %s' % kf if kf else '—')),
+                        'valsning' if rolled else (' '.join(x for x in (punch, die) if x) or '—'), '%.0f' % length, '%.1f' % pos, force]
                 for x, v in zip(xs, vals):
                     tx.text(x, y, v, fontsize=8.5)
                 y -= 0.022
@@ -115,7 +116,10 @@ def bend_sheets(build, fn):
                      'Kraft: uppskattning enligt SSAB (P = c b t² Rm / (W 9800)); press %d t / %d mm.'
                      % (tool['press']['tonnage_t'], tool['press']['length_mm'])]
             if 'Hardox' in f.material:
-                notes.append('Hardox: bocklinjen tvärs valsriktningen (SSAB). Ri följer stansen.')
+                if any(b.get('kind') == 'rolled' for b in f.bend_data):
+                    notes.append('Hardox: valsaxeln tvärs plåtens valsriktning (SSAB).')
+                else:
+                    notes.append('Hardox: bocklinjen tvärs valsriktningen (SSAB). Ri följer stansen.')
             notes += [l for l in f.label[1:]]
             for r in (f.report or {}).items():
                 pass
@@ -268,25 +272,25 @@ def assembly_drawing(build, fn):
         y = 0.98
         tx.text(0, y, 'Svetsförteckning (ISO 2553)', fontsize=13, weight='bold')
         y -= 0.04
-        table = {j.get('joint'): j for j in _lib('welds.json').get(build.family, [])}
-        joints = getattr(build, 'joints', [])
-        if not table:
-            tx.text(0, y, 'Fogtabell saknas för familjen (library/welds.json): svetsmått anges av Filip. Fogarna nedan är regelbaserade.',
-                    fontsize=9, color='#c0392b')
-            y -= 0.035
-        cols = [0, 0.035, 0.22, 0.74, 0.82, 0.90]
-        for x, h in zip(cols, ['Nr', 'Fog', 'Typ / förberedelse (regel)', 'a-mått', 'Sidor', 'Utförande']):
+        from .welds import weld_rows, DRAFT_NOTE
+        rows = weld_rows(build)
+        if any(r['status'] == 'UTKAST' for r in rows):
+            for line in _wrap(DRAFT_NOTE, 150):
+                tx.text(0, y, line, fontsize=9, color='#c0392b')
+                y -= 0.022
+            y -= 0.012
+        cols = [0, 0.03, 0.19, 0.60, 0.74, 0.84, 0.93]
+        for x, h in zip(cols, ['Nr', 'Fog', 'Typ / förberedelse (regel)', 'Mått', 'Sidor', 'Utförande', 'Status']):
             tx.text(x, y, h, fontsize=9, weight='bold')
         y -= 0.028
-        for k, j in enumerate(joints, 1):
-            w = table.get(j['joint'], {})
-            lines = _wrap(j['type'], 95)
-            vals = [str(k), j['joint'], lines[0], w.get('a', '—'), w.get('sides', '—'), w.get('run', '—')]
+        for k, r in enumerate(rows, 1):
+            lines = _wrap(r['type'], 80)
+            vals = [str(k), r['joint'], lines[0], r['size'], r['sides'], r['run'], r['status']]
             for x, v in zip(cols, vals):
-                tx.text(x, y, str(v), fontsize=8.5)
+                tx.text(x, y, str(v), fontsize=8.3, color='#c0392b' if (v == 'UTKAST') else 'k')
             for extra in lines[1:]:
                 y -= 0.02
-                tx.text(cols[2], y, extra, fontsize=8.5)
+                tx.text(cols[2], y, extra, fontsize=8.3)
             y -= 0.026
         _title_block(fig, build, 'Svetsförteckning', 'blad 2/2')
         pdf.savefig(fig)

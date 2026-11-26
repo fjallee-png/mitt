@@ -478,6 +478,7 @@ class PLGeometry:
                 self.warnings.append('Keps built by the legacy r2 method (V2 STEP scaled along its length).')
             else:
                 keps, self.keps_info = build_keps(self, K)
+            self.keps_rule = keps                              # before the ear/roof/sidoslit cuts (the flat needs both)
             for e_ in self.ears:
                 keps = cut(keps, e_)
             keps = cut(keps, self.tak)

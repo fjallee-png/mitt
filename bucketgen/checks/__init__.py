@@ -92,8 +92,13 @@ def bends(build):
             t = b['t']
             row = dict(part=b['part'], angle=round(b['angle'], 2), length=round(b['length'], 1), t=t, material=mat,
                        punch=b.get('punch'), die=b.get('die'), notes=[])
-            die = b.get('die') or build.spec.get('sweep', {}).get('die')
-            if b.get('kind') == 'section' and not b.get('die'):
+            if b.get('kind') == 'rolled':
+                row['notes'].append('rolled Ri %.1f over %.1f mm width; plate rolls not yet in the library, capacity not checked'
+                                    % (b['ri'], b['length']))
+                rows.append(row)
+                continue
+            die = b.get('die')
+            if b.get('kind') == 'section' and not die:
                 die = build.spec.get('sweep', {}).get('die', 'V160')
                 row['notes'].append('svep section-bend tooling assumed %s' % die)
             if die:
