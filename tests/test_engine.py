@@ -151,7 +151,8 @@ def test_roll_check_flags_width_and_unknown_moment():
     from bucketgen import checks as C
     b = types.SimpleNamespace(spec={}, flats=[types.SimpleNamespace(subdir='', bend_data=[
         dict(part='01 Svep', angle=78, length=1346.5, plate_width=1747.4, ri=472.2, k=0.5, t=10, mat='Hardox 450', kind='rolled')])])
-    assert C.bends(b)['status'] == 'OK'                                   # PL1800: the known job
-    b.flats[0].bend_data[0].update(length=1600, plate_width=2100)
     r = C.bends(b)
-    assert r['status'] == 'FAIL' and r['bends'][0]['roll_index'] > 1.01   # wider than the rolls, beyond the known moment
+    assert r['status'] == 'OK' and abs(r['bends'][0]['roll_index'] - 1346.5 / 1800) < 1e-3   # PL1800 vs the known job (Hardox 450 t10 x 1800)
+    b.flats[0].bend_data[0].update(length=1900, plate_width=2100)
+    r = C.bends(b)
+    assert r['status'] == 'FAIL' and r['bends'][0]['roll_index'] > 1.01   # plate wider than the rolls, moment beyond the known job

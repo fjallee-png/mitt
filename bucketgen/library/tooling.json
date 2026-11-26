@@ -68,8 +68,8 @@
         "material": "Hardox 450",
         "rp_mpa": 1250,
         "t_mm": 10,
-        "width_mm": 1346.5,
-        "source": "PL1800 svep rolled zone (Hardox 450 t10, widest at the floor/arc tangent: 1346.5 mm); Filip mostly rolls the svep. Inference until Filip names the widest Hardox svep rolled. Hardox 450 typical yield 1250 MPa (SSAB)."
+        "width_mm": 1800,
+        "source": "Filip 2026-11-26: widest Hardox svep rolled: Hardox 450, 10 mm, 1800 mm (taken as the width under the rolls). Hardox 450 typical yield 1250 MPa (SSAB)."
       }
     ],
     "rule": "whole plate width <= max_width (it passes the rolls); rolled-zone bending-moment index Rp t^2 w against the larger reference: above 1 (+1 %) = beyond what is known to roll (WARN)",

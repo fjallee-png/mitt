@@ -20,7 +20,7 @@ All three are linear in the wall position, so any one sets the build and all are
 **Sweep (01)**
 - Hardox 450, t 10.
 - Rolled Ri 482.5 / 78° (usual, Filip 2026-11-26), or section-bent 12 × 6.5° on R10 / V160.
-- **Rolls:** 16 mm 1.4404 over the full 2 m; top roll about Ø300. The check: plate ≤ 2000 wide; Ri ≥ about 180; bending moment within the known job (PL1800 svep: Hardox 450 t10 over a 1346.5 mm rolled zone).
+- **Rolls:** 16 mm 1.4404 over the full 2 m; top roll about Ø300. The check: plate ≤ 2000 wide; Ri ≥ about 180; bending moment within the known job (Hardox 450 t10 rolled over 1800 mm, Filip).
 - Flat developed on the mid-surface (K 0.5), with the bend lines marked.
 
 **Sides (03)**

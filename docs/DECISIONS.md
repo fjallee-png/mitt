@@ -47,6 +47,7 @@
 | Weld sizes | Not mission critical: buckets are not welded to a strict procedure (maybe the largest mine-pit buckets). `welds.mode: guide` (default) prints guideline sizes ("riktvärde"); `strict` marks them UTKAST to confirm; `none` lists joints only |
 | Keps bend | Ri 13.5 mm on R10/V80; K best between 0.36 and 0.41. BucketGen uses 0.385, the middle, which keeps the flat within ±0.24 mm of either end of the range. V2's outer dimensions are kept; the bend centre moves 0.56 mm, the straights shorten 0.26 mm each |
 | Plate rolls | 16 mm 1.4404 over the full width, about 2 m; top roll at least Ø300 (Filip's estimate) |
+| Widest Hardox svep rolled | Hardox 450, 10 mm, 1800 mm: the roll check's known job (taken as the width under the rolls) |
 
 ## Findings during the PL port
 
@@ -70,11 +71,12 @@
 
 7. **Plate rolls vs the 1.4404 rating** (inference, medium confidence).
    - Scaled by bending moment (yield × t² × width), "16 mm 1.4404 over 2 m" equals Hardox 450 t10 over only about 900–1150 mm. That uses Rp0.2 220–280 MPa for 1.4404 and about 1250 MPa for Hardox 450.
-   - The PL svep rolled zone is about 1340 mm, so the stainless rating understates what the rolls do in practice.
-   - The check therefore uses the larger of the rating and the known job (PL1800 svep). Its other checks:
+   - Filip has rolled Hardox 450 t10 over 1800 mm, so the stainless rating understates what the rolls do in practice.
+   - The check therefore uses the larger of the rating and the known job (Hardox 450 t10 × 1800). Its other checks:
      - whole plate width ≤ 2000 mm
      - inside radius ≥ about 1.2 × the top-roll radius (180 mm; inference)
-   - PL2000 S70 reaches 1.15 × the known moment and gets a WARN.
+   - PL1800 sits at 0.75 and PL2000 S70 at 0.86 of the known moment.
+   - The moment grows with t²: Hardox 450 t12 warns above about 1250 mm rolled width, t15 above about 800 mm.
 8. **Keps at larger widths.** The taper grows with the keps length:
    - PL2000 S70's tapered ends are 62 mm short of V80's 45 mm flange at each end.
    - The keps bend needs about 225 t (S355 at 630 MPa upper bound), which gives a WARN at > 85 % of 242 t.
@@ -82,7 +84,6 @@
 ## Open questions for Filip
 
 - **S60 stag:** the rule for the stag positions at PL widths other than 1600. They are kept at the V2 positions for now, and the build warns.
-- **Widest Hardox svep rolled so far:** the roll check takes PL1800's rolled zone (Hardox 450 t10, 1346.5 mm) as the known job.
 - **Profile changes for PL:** depth and radius are fixed per template set today; width and every rule are free. Changing the profile needs rule-derived side and sidoslit outlines, which is the next PL step.
 - **Data for later phases:**
   - VA900 MALL as DXF

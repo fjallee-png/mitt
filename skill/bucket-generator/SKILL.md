@@ -112,7 +112,7 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
   - Verified pair: S355 R10/V160 → Ri 16 / K 0.33. Hardox R25: Ri = 25, K per DIN 6935 (provisional).
   - Keps: R10/V80, Ri 13.5, K 0.385 (Filip: 0.36–0.41).
   - Svep: usually rolled; section bends on R10/V160.
-  - Plate rolls: 16 mm 1.4404 over 2 m; top roll about Ø300. Roll check: plate width ≤ 2000, Ri ≥ about 180, moment within the known job (PL1800 svep).
+  - Plate rolls: 16 mm 1.4404 over 2 m; top roll about Ø300. Roll check: plate width ≤ 2000, Ri ≥ about 180, moment within the known job (Hardox 450 t10 over 1800 mm).
   - Keps and stag S355J2+N.
 - **Weld sizes:** not mission critical; buckets are welded to shop practice.
   - The weld sheet prints guideline sizes ("riktvärde", rule in `export/welds.py`).
