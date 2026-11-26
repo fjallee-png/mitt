@@ -1,0 +1,9 @@
+# BucketGen engine (Python 3.12). Pinned to the versions toolkit r2 was tested with.
+cadquery-ocp==8.0.1
+numpy==2.5.*
+scipy==1.18.*
+shapely==2.2.*
+ezdxf==1.4.*
+matplotlib==3.11.*
+PyYAML==6.0.*
+pytest

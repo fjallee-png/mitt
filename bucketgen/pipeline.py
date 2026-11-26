@@ -63,6 +63,10 @@ def run(spec, out_dir, do_checks=True, log=print):
     pack = write_package(B, fz)
     quote = write_quote(B, os.path.join(out_dir, f'{tag}_{rev}_quote.json'), os.path.join(flats_dir, f'{tag}_{rev}_underlag_offert.csv'))
     cap = fam.capacity(B) if hasattr(fam, 'capacity') else None
+    B.report = dict(capacity=cap)
+    from .export.pdf import bend_sheets, assembly_drawing
+    bend_sheets(B, os.path.join(out_dir, f'{tag}_{rev}_bockunderlag.pdf'))
+    assembly_drawing(B, os.path.join(out_dir, f'{tag}_{rev}_sammanstallning.pdf'))
     log('  geometry + exports %.1f s' % (time.time() - t0))
     chk = {}
     if do_checks:
@@ -98,7 +102,8 @@ def run(spec, out_dir, do_checks=True, log=print):
                    clash=chk.get('clash', {}).get('pairs'), mock=chk.get('fusion_mock', {}).get('lines'),
                    warnings=B.warnings,
                    deliverables=[f'{tag}_{rev}.step', f'{tag}_{rev}_flats.zip', f'{tag}_{rev}_fusion.zip', f'{tag}_{rev}_report.json',
-                                 f'flats/{tag}_{rev}_stycklista.csv', f'flats/{tag}_{rev}_underlag_offert.csv'],
+                                 f'flats/{tag}_{rev}_stycklista.csv', f'flats/{tag}_{rev}_underlag_offert.csv',
+                                 f'{tag}_{rev}_bockunderlag.pdf', f'{tag}_{rev}_sammanstallning.pdf'],
                    seconds=round(time.time() - t0, 1))
     summary = _clean(summary)
     with open(os.path.join(out_dir, f'{tag}_{rev}_summary.json'), 'w', encoding='utf-8') as fh:

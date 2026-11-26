@@ -96,7 +96,30 @@ def build(spec):
     B.notes.append('Width: cutting %.1f, clear between sidoslit tips %.1f, clear at the lip %.1f (input: %s).'
                    % (G.W_CUT, G.CLEAR_TIPS, G.CLEAR_LIP, spec['width_def']))
     B.geometry = G
+    B.joints = joints(spec, G)
     return B
+
+
+def joints(spec, G):
+    """Weld joints by rule (Filip, PL1600/PL1800 Nov 2026). Sizes come from library/welds.json (Filip's joint table)."""
+    led = '%.0f' % G.LEDGE
+    j = [dict(joint='01 Svep – 03 Sida', type='Hörnfog: sidan står på svepets insida, ytteryta %s mm innanför svepkanten' % led)]
+    c = spec['side']['construction']
+    if c == 'bent_halfmoon':
+        j.append(dict(joint='01 Svep – 03 halvmånefläns', type='Flänsen står på svepkurvan, %s mm avsats; utvändig fog 34–53°, invändigt 5–7 mm fasgap' % led))
+    elif c == 'welded_halfmoon':
+        j += [dict(joint='01 Svep – 04 Halvmåne', type='Halvmånen står på svepet, %s mm avsats, utsida mot avsatsen' % led),
+              dict(joint='03 Sida – 04 Halvmåne', type='Sidans kordakant står på halvmånens insida')]
+    j += [dict(joint='06 Sidoslit – 03 Sida', type='Stumfog mot sidans framkant, svetsas inifrån; insida i liv med sidan'),
+          dict(joint='06 Sidoslit – 07 Skär', type='Sidosliten står på skäret'),
+          dict(joint='07 Skär – 01 Svep', type='Stumfog mot svepläppen, ovansida i liv med golvets insida'),
+          dict(joint='02 Tak – 03 Sida', type='Taket på sidornas överkant, i liv med ytterytorna; hak runt sidoslitarna'),
+          dict(joint='05 Takförstärkning – 02 Tak', type='Benet mot flänsen kant-mot-kant, andra benet mot takets undersida'),
+          dict(joint='05 Takförstärkning – 03 Sida', type='Mellan sidornas insidor'),
+          dict(joint='08 Öra – 02 Tak', type='Öronen på taket, kroken mot flänsens framsida' if G.coupler == 'S70_P1800' else 'Enligt V2'),
+          dict(joint='09 Keps – 02 Tak / 08 Öra', type='Keps vid takets framhörn; urtag runt öronen'),
+          dict(joint='10 Stag – 09 Keps / 02 Tak', type='Stag i öronens mittplan och mellan öra och sida')]
+    return j
 
 
 def capacity(B):

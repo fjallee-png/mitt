@@ -1,0 +1,66 @@
+# PL grading buckets ("planerings-/dikesskopor", utan rör). Parameter registry: drives validation AND the Fusion dialog.
+# key: dotted path in the resolved spec. tab: main | advanced. type: float | int | choice | bool | str.
+family: pl
+title: PL grading bucket (utan rör)
+groups: [Job, Width, Construction, Coupler, Plates, Bending, Rules, Checks]
+params:
+  - {key: tag, label: Tag (file prefix), type: str, tab: main, group: Job, help: "e.g. PL1800_S70; file names start with it"}
+  - {key: rev, label: Revision, type: str, tab: main, group: Job, default: r1}
+  - {key: template, label: Template set, type: choice, tab: main, group: Job,
+     choices: [{value: PL1600, label: "PL1600 utan rör MALL"}, {value: PL1800, label: "PL1800 (pl 1800 s70 ny)"}],
+     help: "Profile, Det 3 front edge, sidoslit and roof/Det 5 lengths come from this template set"}
+  - {key: width_def, label: Width definition, type: choice, tab: main, group: Width,
+     choices: [{value: cutting, label: "Cutting width (cutter length, over the sidoslit outer planes at the cutter front)"},
+               {value: clear_tips, label: "Clear width between the sidoslit inner faces at their bottom tips"},
+               {value: clear_lip, label: "Inside width between the side plates at the lip"}],
+     help: "All three are reported for every build"}
+  - {key: width, label: Width, type: float, unit: mm, min: 600, max: 3000, tab: main, group: Width}
+  - {key: side.construction, label: Side construction, type: choice, tab: main, group: Construction,
+     choices: [{value: bent_halfmoon, label: "Half-moon bent from the side plate (one piece)"},
+               {value: welded_halfmoon, label: "Welded half-moon (separate Det 04)"},
+               {value: plain, label: "Plain side, no half-moon (rule variant, no template)"}]}
+  - {key: sweep.forming, label: Svep forming, type: choice, tab: main, group: Construction,
+     choices: [{value: section, label: "Press brake, section bends"}, {value: rolled, label: "Plate rolls"},
+               {value: either, label: "Mark both (as r2)"}]}
+  - {key: sweep.n_bends, label: Svep section bends, type: int, min: 4, max: 40, tab: main, group: Construction}
+  - {key: coupler.type, label: Coupler, type: choice, tab: main, group: Coupler,
+     choices: [{value: S60_V2, label: "S60 (Overfill protection and Coupler V2.step)"},
+               {value: S70_P1800, label: "S70 (P1800 30mm S70 Grindar ears)"}],
+     help: "S30-S45, S50, S80, OilQuick, Lehnhoff, pin-on and tilt brackets join the library when their sources are supplied"}
+  - {key: coupler.ear_inside, label: Ear inside width, type: float, unit: mm, min: 200, max: 800, tab: main, group: Coupler,
+     when: {coupler.type: S70_P1800}, help: "Filip: S70 452 +-1"}
+  - {key: coupler.pin_cc, label: Pin centres, type: float, unit: mm, min: 300, max: 800, tab: advanced, group: Coupler,
+     when: {coupler.type: S60_V2}, help: "V2 STEP corrected 480.53 -> 480.00"}
+  - {key: keps.enabled, label: Keps (overfill guard), type: bool, tab: main, group: Coupler}
+  - {key: thickness.svep, label: "01 Svep t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
+  - {key: thickness.sida, label: "03 Sida t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
+  - {key: thickness.tak, label: "02 Tak t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
+  - {key: thickness.takf, label: "05 Takförstärkning t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
+  - {key: thickness.slit, label: "06 Sidoslit t", type: float, unit: mm, min: 8, max: 40, tab: main, group: Plates}
+  - {key: thickness.skar, label: "07 Skär t", type: float, unit: mm, min: 10, max: 60, tab: main, group: Plates}
+  - {key: skar_w, label: "07 Skär width (flat bar)", type: float, unit: mm, min: 100, max: 500, tab: main, group: Plates}
+  - {key: materials.01, label: "01 Svep grade", type: grade, tab: main, group: Plates}
+  - {key: materials.02, label: "02 Tak grade", type: grade, tab: main, group: Plates}
+  - {key: materials.03, label: "03 Sida grade", type: grade, tab: main, group: Plates}
+  - {key: materials.05, label: "05 Takförstärkning grade", type: grade, tab: advanced, group: Plates}
+  - {key: materials.06, label: "06 Sidoslit grade", type: grade, tab: main, group: Plates}
+  - {key: materials.07, label: "07 Skär grade", type: grade, tab: main, group: Plates}
+  - {key: materials.08, label: "08 Öra grade", type: grade, tab: advanced, group: Plates}
+  - {key: ledge, label: Ledge (sweep edge outside the side plates), type: float, unit: mm, min: 0, max: 40, tab: advanced, group: Rules}
+  - {key: plan_deg, label: Wall plan taper, type: float, unit: deg, min: 0, max: 25, tab: advanced, group: Rules,
+     help: "Changing it from the template fit rotates the walls about the virtual floor corner (no re-fit)"}
+  - {key: lean_deg, label: Wall outward lean, type: float, unit: deg, min: -5, max: 30, tab: advanced, group: Rules}
+  - {key: det5_deg, label: "Det 5 bend angle", type: float, unit: deg, min: 10, max: 90, tab: advanced, group: Rules}
+  - {key: keps.len_clearance, label: Keps shorter than the side outer planes by, type: float, unit: mm, min: 0, max: 40, tab: advanced, group: Rules}
+  - {key: keps.slot_clear, label: Keps slot clearance per side, type: float, unit: mm, min: 0, max: 10, tab: advanced, group: Rules}
+  - {key: keps.slot_min_depth, label: Keps slot minimum depth (V2), type: float, unit: mm, min: 20, max: 140, tab: advanced, group: Rules}
+  - {key: bend.roof.ri, label: "Roof/Det 5 bend Ri", type: float, unit: mm, min: 1, max: 80, tab: advanced, group: Bending}
+  - {key: bend.roof.k, label: "Roof/Det 5 K-factor", type: float, min: 0.2, max: 0.5, tab: advanced, group: Bending}
+  - {key: bend.roof.punch, label: "Roof/Det 5 punch", type: punch, tab: advanced, group: Bending}
+  - {key: bend.roof.die, label: "Roof/Det 5 die", type: die, tab: advanced, group: Bending}
+  - {key: bend.halfmoon.ri, label: "Half-moon bend Ri", type: float, unit: mm, min: 1, max: 80, tab: advanced, group: Bending}
+  - {key: bend.halfmoon.k, label: "Half-moon K (empty = DIN 6935)", type: float, nullable: true, min: 0.2, max: 0.5, tab: advanced, group: Bending}
+  - {key: bend.halfmoon.punch, label: "Half-moon punch", type: punch, tab: advanced, group: Bending}
+  - {key: bend.halfmoon.die, label: "Half-moon die", type: die, tab: advanced, group: Bending}
+  - {key: sweep.die, label: "Svep section-bend die (force estimate)", type: die, tab: advanced, group: Bending}
+  - {key: checks.clash_max_cm3, label: Accepted contact sliver, type: float, unit: cm3, min: 0, max: 2, tab: advanced, group: Checks}

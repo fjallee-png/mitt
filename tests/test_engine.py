@@ -1,0 +1,98 @@
+"""BucketGen engine tests.  Run:  python -m pytest tests -q        (the regression test takes ~45 s)"""
+import math
+import os
+import sys
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, 'tests'))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+
+from bucketgen import registry                                       # noqa: E402
+from bucketgen.geom.bend import din6935_k, bend_deduction, ssab_punch_force_t, die_min_flange   # noqa: E402
+
+
+def test_din6935_k():
+    assert din6935_k(25, 10) == 0.42          # PL1800 half-moon (r2: K 0.42)
+    assert din6935_k(25, 8) == 0.45           # PL1600 half-moon (r2 keeps 0.45)
+    assert din6935_k(60, 10) == 0.5           # Ri/t >= 5: neutral fibre in the middle
+
+
+def test_verified_roof_pair_reproduces_template_flange():
+    # Filip's verified pair R10/V160 -> Ri 16 / K 0.33: an OML flange of 120.67 + bd/2 develops back to 120.67 from the bend line
+    ri, k, t = 16.0, 0.33, 10.0
+    bd = bend_deduction(90, ri, t, k)
+    oml = 120.67 + bd / 2
+    from_bend_line = (oml - (ri + t)) + math.radians(90) * (ri + k * t) / 2
+    assert abs(from_bend_line - 120.67) < 1e-9
+
+
+def test_press_force_and_die_flange():
+    assert 195 < ssab_punch_force_t(1800, 10, 1400, 160) < 210      # Hardox 450 t10, 1.8 m in V160: about 200 t (inference)
+    assert abs(die_min_flange(160, 45.4) - 86.7) < 0.1             # skill: V160 needs about 87 mm at 45 deg
+
+
+def test_registry_presets_resolve_and_validate():
+    import specs
+    for pre, ref in (('PL1600_S60', specs.pl1600()), ('PL1800_S70', specs.pl1800())):
+        fam, s = registry.resolve(preset=pre)
+        s.pop('preset')
+        assert fam == 'pl' and s == ref
+    with pytest.raises(registry.SpecError):
+        registry.resolve(preset='PL1800_S70', overrides={'width': 9000})
+    with pytest.raises(registry.SpecError):
+        registry.resolve(preset='PL1800_S70', overrides={'materials.01': 'Hardox 999'})
+    sch = registry.schema()
+    keys = {p['key'] for p in sch['families']['pl']['params']}
+    assert {'width', 'width_def', 'coupler.type', 'side.construction'} <= keys
+
+
+def test_keps_rule_rebuilds_v2():
+    from bucketgen.families.pl.keps import keps_local, V2
+    from bucketgen.geom.occ_util import read_step, solids
+    from bucketgen.geom.cad import volume, cut
+    K = solids(read_step(os.path.join(ROOT, 'bucketgen', 'families', 'pl', 'data', 'keps_v2.step')))
+    slots = [(z0 - 2, z1 + 2, V2['slot_depth']) for z0, z1 in V2['ear_planes']]
+    body, _ = keps_local(V2['length'], V2['taper_corner'], slots)
+    assert volume(cut(body, K[8])) + volume(cut(K[8], body)) <= 0.2        # KEPS_RULE_CHECK: 0.0002 cm3
+
+
+@pytest.fixture(scope='module')
+def regression():
+    import regression as R
+    out = os.path.join(ROOT, 'out', 'pytest_regression')
+    import specs
+    r16, b16 = R.case('PL1600', specs.pl1600(), os.path.join(R.GOLD, 'r2_PL1600'), 'PL1600_parts.json',
+                      os.path.join(R.GOLD, 'r2_PL1600', 'flats'), 'PL1600', out)
+    r18, b18 = R.case('PL1800', specs.pl1800(), os.path.join(R.GOLD, 'r3_PL1800_S70'), 'PL1800_S70_parts.json',
+                      os.path.join(R.GOLD, 'r2_PL1800_S70', 'flats'), 'PL1800_S70', out)
+    return dict(PL1600=(r16, b16, out), PL1800=(r18, b18, out))
+
+
+def test_regression_r2_r3(regression):
+    for name, (r, b, out) in regression.items():
+        assert not r['failures'], (name, r['failures'])
+        assert r['summary']['checks']['fusion_mock'] == 'OK'
+        assert r['summary']['checks']['clash'] == 'OK'
+        assert r['summary']['checks']['plate_fit'] == 'OK'
+    assert regression['PL1600'][0]['summary']['mass_kg'] == 462.7          # r2
+
+
+def test_holes_are_single_circles_at_pin_centres(regression):
+    import ezdxf, glob
+    for name, cc in (('PL1600', 480.0), ('PL1800', 600.0)):
+        r, b, out = regression[name]
+        fn = glob.glob(os.path.join(out, b.tag + '_' + b.rev, 'flats', '*_08_*.dxf'))[0]
+        msp = ezdxf.readfile(fn).modelspace()
+        circ = list(msp.query('CIRCLE[layer=="CUT"]'))
+        assert len(circ) == 2
+        d = math.dist((circ[0].dxf.center.x, circ[0].dxf.center.y), (circ[1].dxf.center.x, circ[1].dxf.center.y))
+        assert abs(d - cc) < 0.05
+
+
+def test_capacity_heap_matches_rectangle_formula(regression):
+    cap = regression['PL1800'][1].report['capacity']
+    assert abs(cap['heap_l'] - cap['heap_formula_l']) / cap['heap_formula_l'] < 0.01
+    assert cap['struck_l'] > 0 and cap['heaped_l'] > cap['struck_l']

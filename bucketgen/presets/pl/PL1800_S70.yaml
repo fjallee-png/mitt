@@ -1,0 +1,25 @@
+# PL1800 utan rör + S70 + keps (r3 rules, Filip 25 Nov 2026). Reference preset: regression vs r3.
+family: pl
+template: PL1800
+tag: PL1800_S70
+rev: r1
+title: utan rör + S70
+width_def: clear_tips
+width: 1800.0
+ledge: 10.0
+plan_deg: 10.4
+lean_deg: 2.1
+thickness: {svep: 10.0, sida: 10.0, slit: 20.0, tak: 12.0, takf: 12.0, skar: 30.0}
+skar_w: 300.0
+materials: {'01': Hardox 450, '02': S355J2+N, '03': Hardox 450, '05': S355J2+N, '06': Hardox 400, '07': Hardox 500,
+            '08': S355J2+N, '09': enl. STEP, '10': enl. STEP}
+bend:
+  roof: {ri: 16.0, k: 0.33, punch: R10, die: V160}
+  halfmoon: {ri: 25.0, k: null, punch: R25, die: V160}
+det5_deg: 30.0
+sweep: {n_bends: 14, forming: either, die: V160}
+side: {construction: bent_halfmoon}
+coupler: {type: S70_P1800, ear_inside: 452.0, ear_t: 30.0}
+keps: {enabled: true, method: rule, len_clearance: 8.0, slot_clear: 2.0, slot_min_depth: 72.4132795759}
+checks: {clash_max_cm3: 0.10, hole_cc: {'08': 600.0}}
+accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne']}

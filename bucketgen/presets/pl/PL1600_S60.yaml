@@ -1,0 +1,25 @@
+# PL1600 utan rör + Engcon S60 + keps (toolkit r2/r3 rules, Filip Nov 2026). Reference preset: regression vs r2.
+family: pl
+template: PL1600
+tag: PL1600
+rev: r1
+title: utan rör + S60
+width_def: cutting
+width: 1600.0
+ledge: 10.0
+plan_deg: 10.5
+lean_deg: 3.0
+thickness: {svep: 10.0, sida: 8.0, slit: 20.0, tak: 10.0, takf: 10.0, skar: 25.0}
+skar_w: 250.0
+materials: {'01': Hardox 450, '02': S355J2+N, '03': Hardox 450, '05': S355J2+N, '06': Hardox 400, '07': Hardox 500,
+            '08': S355J2+N, '09': enl. STEP, '10': enl. STEP}
+bend:
+  roof: {ri: 16.0, k: 0.33, punch: R10, die: V160}
+  halfmoon: {ri: 25.0, k: 0.45, punch: R25, die: V160}
+det5_deg: 42.0
+sweep: {n_bends: 12, forming: either, die: V160}
+side: {construction: bent_halfmoon}
+coupler: {type: S60_V2, pin_cc: 480.0}
+keps: {enabled: true, method: rule, len_clearance: 8.0, slot_clear: 2.0, slot_min_depth: 72.4132795759}
+checks: {clash_max_cm3: 0.21, hole_cc: {'08': 480.0}}
+accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne']}
