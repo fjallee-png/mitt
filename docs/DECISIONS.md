@@ -86,8 +86,8 @@
 
 - **S60 stag:** the rule for the stag positions at PL widths other than 1600. They are kept at the V2 positions for now, and the build warns.
 - **Profile changes for PL:** depth and radius are fixed per template set today; width and every rule are free. Changing the profile needs rule-derived side and sidoslit outlines, which is the next PL step.
+- **VA/smal:** VA900 MALL received as DXF (2026-11-26). The inventory and its questions are in `docs/families/va.md`.
 - **Data for later phases:**
-  - VA900 MALL as DXF
   - Combi adapter models and STEP
   - bolt-on edge supplier drawings
   - coupler sources: S30/40/45 (archive), S50, S80, OQ, Lehnhoff, pin-on, tilt brackets

@@ -62,7 +62,7 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
 
 - **PL (working):** `docs/families/pl.md` is the rule book. Read it before changing PL.
 - **Next, in order:**
-  1. VA/smal (VA900 MALL)
+  1. VA/smal (VA900): inventory in `docs/families/va.md`; waiting on Filip's answers
   2. tandskopor (tandskopa 5tonni)
   3. såll/profil (sållskopa 450l s45)
 
@@ -71,9 +71,11 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
 ## Add a family (the route PL took)
 
 1. **Inventory the reference model** via the Drive connector:
-   - GA: "sammanställning" or MALL. If it is only a DWG, ask Filip for a DXF export.
-   - Part DXFs and PDFs; layers AM_VIS, TEXT_DMEKO, AM_5.
+   - GA: "sammanställning" or MALL. The cloud session cannot read DWG. If a file is only a DWG, ask Filip for a DXF: Save As DXF, or ODA File Converter for whole folders.
+   - Part DXFs and PDFs; layers AM_VIS, TEXT_DMEKO, AM_5. The newest cut files are often in the Part Databas and Nest Plans Databas folders, not next to the MALL.
    - BOM rows: Det, name, quantity, thickness, material.
+   - Run `python -I tools/dxf_inventory.py <files> --png grid.png [--entities]`. It prints texts, dimensions, holes and outlines, and draws the files.
+   - Ellipses in a side view with an axis ratio of cos θ mean a plate tilted θ shown in its true shape (VA900: 0.9995 → 1.81°).
 2. **Ask Filip:**
    - model and variant
    - thicknesses and grades
