@@ -1,0 +1,117 @@
+{
+ "01 Svep": {
+  "flat": [
+   1747.4,
+   1472.9
+  ],
+  "lip": 1747.4,
+  "top": 1459.4,
+  "length": 1472.9
+ },
+ "02 Tak": {
+  "flat": [
+   1656.1,
+   796.4
+  ],
+  "back": 1437.8,
+  "bend": 1654.1,
+  "flange_edge": 1646.4
+ },
+ "05 Takförstärkning": {
+  "flat": [
+   1646.3,
+   295.3
+  ],
+  "edge_at_flange": 1646.3,
+  "bend": 1595.7,
+  "edge_at_roof": 1567.4,
+  "legs": [
+   155.6,
+   139.6
+  ]
+ },
+ "03 Sida med bockad halvmåne": {
+  "flat": [
+   1055.2,
+   825.9
+  ],
+  "bend_deg": 46.84,
+  "bend_len": 800.7,
+  "BA": 23.87,
+  "flange_max_from_bend": 331.5,
+  "formable_len_V160": 671.6,
+  "flange_len": 774.6,
+  "short_ends": [
+   47.8,
+   55.2
+  ]
+ },
+ "06 Sidoslit": {
+  "flat": [
+   765.0,
+   942.7
+  ]
+ },
+ "07 Skär": {
+  "flat": [
+   300.0,
+   1851.3
+  ]
+ },
+ "08 S70 öra": {
+  "flat": [
+   740.0,
+   330.0
+  ]
+ },
+ "10 S70 stag yttre": {
+  "flat": [
+   341.3,
+   172.2
+  ]
+ },
+ "10 S70 stag inre": {
+  "flat": [
+   127.1,
+   152.6
+  ]
+ },
+ "alternativ_svetsad": {
+  "03 Sida": [
+   973.5,
+   826.2
+  ],
+  "04 Halvmåne": [
+   792.4,
+   376.9
+  ]
+ },
+ "meta": {
+  "W_cut": 1851.28,
+  "clear_tips": 1800.0,
+  "DX": -27.95,
+  "plan": 10.4,
+  "lean": 2.1,
+  "ledge": 10.0,
+  "X0": 697.67,
+  "clear_lip": 1707.44,
+  "sweep_lip": 1747.4,
+  "sweep_top": 1459.4,
+  "roof_back": 1437.22,
+  "roof_bend": 1679.8,
+  "keps_len": 1670.48,
+  "det5_th1": 17.12,
+  "det5_deg": 30.0,
+  "bend_deg": 46.84,
+  "flange_ledge": 10.0,
+  "slit_tip_behind_cutter_front": 30.79,
+  "sweep_top_trim": 20.1,
+  "ear_inside": 455.0,
+  "ear_mid_x": 242.5,
+  "gusset_out_x": 544.26,
+  "side_mid_x_at_gusset": 846.03,
+  "pin_front_above_roof": 120.0,
+  "pin_front_ahead_of_face": 0.5
+ },
+ "mass_total": 666.7
+}

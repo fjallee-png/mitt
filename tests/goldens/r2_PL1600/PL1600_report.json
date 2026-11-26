@@ -1,0 +1,108 @@
+{
+ "01 Svep": {
+  "flat": [
+   1509.8,
+   1251.4
+  ],
+  "lip": 1509.8,
+  "top": 1302.2,
+  "length": 1251.4
+ },
+ "02 Tak": {
+  "flat": [
+   1476.0,
+   687.2
+  ],
+  "back": 1280.6,
+  "bend": 1474.4,
+  "flange_edge": 1466.0
+ },
+ "05 Takförstärkning": {
+  "flat": [
+   1465.9,
+   375.3
+  ],
+  "edge_at_flange": 1465.9,
+  "bend": 1420.0,
+  "edge_at_roof": 1352.9,
+  "legs": [
+   120.7,
+   254.6
+  ]
+ },
+ "03 Sida med bockad halvmåne": {
+  "flat": [
+   801.1,
+   756.1
+  ],
+  "bend_deg": 45.36,
+  "bend_len": 664.4,
+  "BA": 22.64,
+  "flange_max_from_bend": 223.8,
+  "formable_len_V160": 525.7,
+  "flange_len": 640.6,
+  "short_ends": [
+   53.5,
+   61.4
+  ]
+ },
+ "06 Sidoslit": {
+  "flat": [
+   571.3,
+   818.4
+  ]
+ },
+ "07 Skär": {
+  "flat": [
+   250.0,
+   1600.0
+  ]
+ },
+ "08 S60 öra": {
+  "flat": [
+   709.9,
+   299.4
+  ]
+ },
+ "10 S60 stag yttre": {
+  "flat": [
+   341.4,
+   172.2
+  ]
+ },
+ "10 S60 stag inre": {
+  "flat": [
+   135.6,
+   152.6
+  ]
+ },
+ "alternativ_svetsad": {
+  "03 Sida": [
+   761.9,
+   756.5
+  ],
+  "04 Halvmåne": [
+   658.1,
+   256.5
+  ]
+ },
+ "meta": {
+  "W_cut": 1600.0,
+  "W_cut_MALL": 1795.49,
+  "DX": -97.75,
+  "plan": 10.5,
+  "lean": 3.0,
+  "ledge": 10.0,
+  "clear_tips": 1537.62,
+  "clear_lip": 1474.07,
+  "sweep_lip": 1509.83,
+  "sweep_top": 1302.22,
+  "roof_back": 1280.04,
+  "roof_bend": 1495.71,
+  "keps_len": 1486.01,
+  "det5_th1": -8.77,
+  "bend_deg": 45.36,
+  "flange_ledge": 10.0
+ },
+ "mass_total": 462.7
+}

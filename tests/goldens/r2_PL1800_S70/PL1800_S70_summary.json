@@ -1,0 +1,75 @@
+{
+ "tag": "PL1800_S70",
+ "model": "PL1800",
+ "rev": "r1",
+ "width": 1851.28,
+ "clear_tips": 1800.0,
+ "mass_kg": 666.7,
+ "parameters": {
+  "W_cut": 1851.28,
+  "clear_tips": 1800.0,
+  "DX": -27.95,
+  "plan": 10.4,
+  "lean": 2.1,
+  "ledge": 10.0,
+  "X0": 697.67,
+  "clear_lip": 1707.44,
+  "sweep_lip": 1747.4,
+  "sweep_top": 1459.4,
+  "roof_back": 1437.22,
+  "roof_bend": 1679.8,
+  "keps_len": 1670.48,
+  "det5_th1": 17.12,
+  "det5_deg": 30.0,
+  "bend_deg": 46.84,
+  "flange_ledge": 10.0,
+  "slit_tip_behind_cutter_front": 30.79,
+  "sweep_top_trim": 20.1,
+  "ear_inside": 455.0,
+  "ear_mid_x": 242.5,
+  "gusset_out_x": 544.26,
+  "side_mid_x_at_gusset": 846.03,
+  "pin_front_above_roof": 120.0,
+  "pin_front_ahead_of_face": 0.5
+ },
+ "bent_side": {
+  "flat": [
+   1055.2,
+   825.9
+  ],
+  "bend_deg": 46.84,
+  "bend_len": 800.7,
+  "BA": 23.87,
+  "flange_max_from_bend": 331.5,
+  "formable_len_V160": 671.6,
+  "flange_len": 774.6,
+  "short_ends": [
+   47.8,
+   55.2
+  ]
+ },
+ "checks": {
+  "clash": [
+   [
+    "03 Sida H",
+    "06 Sidoslit H",
+    0.05
+   ],
+   [
+    "03 Sida V",
+    "06 Sidoslit V",
+    0.05
+   ]
+  ],
+  "fusion_mock": [
+   "Placement check: all 15 parts within 1.0 mm of the package positions.",
+   "MOCK_RESULT: 0 of 15 parts off"
+  ]
+ },
+ "deliverables": [
+  "PL1800_S70_r1.step",
+  "PL1800_S70_r1_flats.zip",
+  "PL1800_S70_r1_fusion.zip",
+  "flats/PL1800_S70_r1_stycklista.csv"
+ ]
+}

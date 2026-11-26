@@ -1,0 +1,11 @@
+﻿Det;Benämning;Antal;Material;t [mm];Utbredning B x H [mm];Vikt/st [kg];Anm.
+01;Svep;1;Hardox 450;10;1747.4 x 1472.9;155.4;Valsas Ri 472.2/78° eller 14 x 5.57° kantbockning
+02;Tak;1;S355J2+N;12;1656.1 x 796.4;118.4;Fläns 90° ned, hak för sidoslit
+03;Sida med bockad halvmåne;2;Hardox 450;10;1055.2 x 825.9;35.4;"Spegelvänt par; bock 46.8° längs 801 mm"
+05;Takförstärkning;1;S355J2+N;12;1646.3 x 295.3;44.1;Bock 30° (150° inv.), 156-benet mot flänsen
+06;Sidoslit;2;Hardox 400;20;765.0 x 942.7;26.6;Spegelvänt par
+07;Skär;1;Hardox 500;30;300.0 x 1851.3;130.8;Flatstål 30x300 kapat 1851
+08;S70 öra;2;S355J2+N;30;740.0 x 330.0;25.9;Hål c/c 600.0, Ø70.3 (nest P1800 30mm S70 Grindar)
+09;Keps (bockad, enl. din STEP);1;enl. STEP;10;—;36.2;Längd 1670 (din STEP 1485), urtag för S70-öronen
+10;S70 stag inre;2;enl. STEP;10;127.1 x 152.6;1.0;i öronens mittplan, x = ±242.5
+10;S70 stag yttre;2;enl. STEP;10;341.3 x 172.2;2.0;x = ±544.3

@@ -1,0 +1,86 @@
+{
+ "tag": "PL1600",
+ "model": "PL1600",
+ "rev": "r1",
+ "width": 1600.0,
+ "clear_tips": 1537.62,
+ "mass_kg": 462.7,
+ "parameters": {
+  "W_cut": 1600.0,
+  "W_cut_MALL": 1795.49,
+  "DX": -97.75,
+  "plan": 10.5,
+  "lean": 3.0,
+  "ledge": 10.0,
+  "clear_tips": 1537.62,
+  "clear_lip": 1474.07,
+  "sweep_lip": 1509.83,
+  "sweep_top": 1302.22,
+  "roof_back": 1280.04,
+  "roof_bend": 1495.71,
+  "keps_len": 1486.01,
+  "det5_th1": -8.77,
+  "bend_deg": 45.36,
+  "flange_ledge": 10.0
+ },
+ "bent_side": {
+  "flat": [
+   801.1,
+   756.1
+  ],
+  "bend_deg": 45.36,
+  "bend_len": 664.4,
+  "BA": 22.64,
+  "flange_max_from_bend": 223.8,
+  "formable_len_V160": 525.7,
+  "flange_len": 640.6,
+  "short_ends": [
+   53.5,
+   61.4
+  ]
+ },
+ "checks": {
+  "clash": [
+   [
+    "01 Svep",
+    "06 Sidoslit H",
+    0.21
+   ],
+   [
+    "01 Svep",
+    "06 Sidoslit V",
+    0.21
+   ],
+   [
+    "03 Sida H",
+    "06 Sidoslit H",
+    0.14
+   ],
+   [
+    "03 Sida V",
+    "06 Sidoslit V",
+    0.14
+   ],
+   [
+    "06 Sidoslit H",
+    "09 Keps",
+    0.08
+   ],
+   [
+    "06 Sidoslit V",
+    "09 Keps",
+    0.08
+   ]
+  ],
+  "fusion_mock": [
+   "Placement check: all 15 parts within 1.0 mm of the package positions.",
+   "MOCK_RESULT: 0 of 15 parts off"
+  ]
+ },
+ "deliverables": [
+  "PL1600_r1.step",
+  "PL1600_r1_flats.zip",
+  "PL1600_r1_fusion.zip",
+  "flats/PL1600_r1_stycklista.csv"
+ ]
+}
