@@ -1,12 +1,42 @@
 {
-  "_source": "Rm: SSAB data sheets, typical tensile strength (inference-grade figures for the press-force estimate; verify against the current sheet before relying on a near-limit result). Min R/t: SSAB Hardox guarantees 155 en v4 2024 as recorded in the bucket skill (only Hardox 450, 8-15 mm is recorded).",
-  "density_kg_mm3": 7.85e-6,
+  "_source": "Rm: SSAB data sheets, typical tensile strength (inference-grade figures for the press-force estimate; verify against the current sheet before relying on a near-limit result). Min R/t: SSAB Hardox guarantees 155 en v4 2024 as recorded in the bucket skill (only Hardox 450, 8-15 mm is recorded). Rp: yield for the roll check - S355 EN 10025-2 minimum (t <= 16); Hardox SSAB typical values (inference-grade).",
+  "density_kg_mm3": 7.85e-06,
   "grades": {
-    "S355J2+N":   {"rm_mpa": 630,  "rm_note": "EN 10025-2 upper bound 630 MPa (conservative for force)"},
-    "Hardox 400": {"rm_mpa": 1250, "rm_note": "SSAB typical"},
-    "Hardox 450": {"rm_mpa": 1400, "rm_note": "SSAB typical",
-                   "min_r_t_90": [{"t_range": [8, 15], "across": 3.5, "along": 4.5, "source": "SSAB 155 en v4 2024 (skill)"}]},
-    "Hardox 500": {"rm_mpa": 1550, "rm_note": "SSAB typical"},
-    "enl. STEP":  {"rm_mpa": 630,  "rm_note": "assumed S355 for force estimates"}
+    "S355J2+N": {
+      "rm_mpa": 630,
+      "rm_note": "EN 10025-2 upper bound 630 MPa (conservative for force)",
+      "rp_mpa": 355
+    },
+    "Hardox 400": {
+      "rm_mpa": 1250,
+      "rm_note": "SSAB typical",
+      "rp_mpa": 1000
+    },
+    "Hardox 450": {
+      "rm_mpa": 1400,
+      "rm_note": "SSAB typical",
+      "min_r_t_90": [
+        {
+          "t_range": [
+            8,
+            15
+          ],
+          "across": 3.5,
+          "along": 4.5,
+          "source": "SSAB 155 en v4 2024 (skill)"
+        }
+      ],
+      "rp_mpa": 1250
+    },
+    "Hardox 500": {
+      "rm_mpa": 1550,
+      "rm_note": "SSAB typical",
+      "rp_mpa": 1400
+    },
+    "enl. STEP": {
+      "rm_mpa": 630,
+      "rm_note": "assumed S355 for force estimates",
+      "rp_mpa": 355
+    }
   }
 }

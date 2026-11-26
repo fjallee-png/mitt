@@ -24,7 +24,7 @@ Never hand-model a bucket outside the engine.
    - ezdxf 1.4
    - matplotlib
    - PyYAML
-3. **Sanity:** `python -m pytest tests -q` should pass all 11 tests in about 90 s. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
+3. **Sanity:** `python -m pytest tests -q` should pass all 13 tests in about 90 s. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
 
 ## Build or resize
 
@@ -110,10 +110,14 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
 - **Shop data:**
   - Press 242 t × 4420 mm. Punches R1/2/3/10/25; V-dies 10–160.
   - Verified pair: S355 R10/V160 → Ri 16 / K 0.33. Hardox R25: Ri = 25, K per DIN 6935 (provisional).
-  - Keps: R10/V80, Ri 13, K 0.35 (provisional).
+  - Keps: R10/V80, Ri 13.5, K 0.385 (Filip: 0.36–0.41).
   - Svep: usually rolled; section bends on R10/V160.
+  - Plate rolls: 16 mm 1.4404 over 2 m; top roll about Ø300. Roll check: plate width ≤ 2000, Ri ≥ about 180, moment within the known job (PL1800 svep).
   - Keps and stag S355J2+N.
-- **Weld sizes:** the weld sheet shows draft sizes (UTKAST, rule in `export/welds.py`). When Filip corrects them, write his sizes into `library/welds.json` (`{"pl": {"<joint>": {"size": "a5", "sides": "2-sidig", "run": "kontinuerlig"}}}`). They then print as "bekräftad".
+- **Weld sizes:** not mission critical; buckets are welded to shop practice.
+  - The weld sheet prints guideline sizes ("riktvärde", rule in `export/welds.py`).
+  - Use `welds.mode=strict` for buckets that need confirmed sizes (e.g. mine pits).
+  - Any sizes Filip gives go into `library/welds.json` (`{"pl": {"<joint>": {"size": "a5", "sides": "2-sidig", "run": "kontinuerlig"}}}`) and then print as "bekräftad".
   - Plate limit 2000 × 4000 with a 10 mm margin. Ear grade S355J2+N.
   - Process routing and cutting time are Filip's, in OmniWin.
 

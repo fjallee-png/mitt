@@ -9,7 +9,7 @@ One engine for all of Holmbergs' buckets. You type the bucket's parameters into 
 | Stycklista | CSV, `;`, UTF-8 with BOM |
 | Quote basis | Cut length, pierces, net and rectangular area per part and per thickness. Cutting time comes from OmniWin plan reports |
 | Bend sheets PDF | Bend positions, angle, Ri/K, punch/die, estimated force, rolling-direction notes |
-| Assembly/weld drawing PDF | Hidden-line views, Det. balloons, main dimensions, ISO 7451 capacity, stycklista, weld schedule (UTKAST sizes until Filip confirms) |
+| Assembly/weld drawing PDF | Hidden-line views, Det. balloons, main dimensions, ISO 7451 capacity, stycklista, weld schedule with guideline sizes (strict mode for mine-pit buckets) |
 | Fusion package | Plates as editable flat sketches + extrude + Move feature, bent parts as STEP bodies, placement check |
 | Report and summary JSON | Mass, CoG, capacity, every check |
 
@@ -78,6 +78,7 @@ python -m bucketgen schema                                 # parameter definitio
   - weld joints
 - **Libraries** (`bucketgen/library/`):
   - press brake and tooling: 242 t × 4420 mm; R1/2/3/10/25 punches; V10–V160 dies; verified Ri/K pairs
+  - plate rolls: 16 mm 1.4404 over 2 m; top roll about Ø300
   - materials
   - plate limit: 2000 × 4000 with a 10 mm margin
   - weld joint table, which Filip supplies
@@ -85,7 +86,7 @@ python -m bucketgen schema                                 # parameter definitio
   - clash on all part pairs
   - plate fit
   - holes are single circles at the right centre distance
-  - bends: SSAB R/t, die flange, press force and length
+  - bends: SSAB R/t, die flange, press force and length; rolled parts against the rolls
   - Fusion API mock with the placement check
   - capacity
 
@@ -105,7 +106,7 @@ skill/                the Claude skill (bucket-generator) that replaces bucket-d
 ## Tests
 
 ```
-python -m pytest tests -q        # 11 tests: keps rule vs V2, keps flat, registry, bends, holes, capacity, welds, r2/r3 regression, add-in
+python -m pytest tests -q        # 13 tests: keps rule vs V2, keps flat and radius, registry, bends, rolls, holes, capacity, welds, r2/r3, add-in
 python tools/check_keps.py       # KEPS_RULE_CHECK: OK
 python tools/regression.py       # REGRESSION: OK (0 unexplained)
 ```

@@ -106,12 +106,13 @@ def test_keps_flat_matches_the_solid(regression):
     from shapely.geometry import Polygon
     from bucketgen.families.pl.keps import V2, legs, bend_angle_deg
     from bucketgen.geom.cad import volume
-    L1, L2 = legs()
     for name in ('PL1600', 'PL1800'):
         r, b, out = regression[name]
         f = next(x for x in b.flats if x.det == '09')
+        ri = b.spec['keps']['bend']['ri']
+        L1, L2 = legs(ri)
         th, t, k = math.radians(bend_angle_deg()), V2['t'], b.spec['keps']['bend']['k']
-        assert abs(f.report['width'] - (L1.s_free + th * (13 + k * t) + L2.s_free)) < 0.1
+        assert abs(f.report['width'] - (L1.s_free + th * (ri + k * t) + L2.s_free)) < 0.1
         A = Polygon(f.loops[0]).area
         L = b.geometry.L_KEPS
         vol = volume(b.geometry.keps)
@@ -130,6 +131,27 @@ def test_weld_rows_draft_until_confirmed(regression):
     from bucketgen.export.welds import weld_rows
     rows = weld_rows(regression['PL1800'][1])
     assert len(rows) == 11 and all(r['size'] not in ('', '—') for r in rows)
-    assert all(r['status'] == 'UTKAST' for r in rows)                      # nothing confirmed yet in library/welds.json
+    assert all(r['status'] == 'riktvärde' for r in rows)                   # guideline sizes (welds.mode: guide)
     sizes = {r['joint']: r['size'] for r in rows}
     assert sizes['01 Svep – 03 Sida'] == 'a5' and sizes['06 Sidoslit – 03 Sida'] == 's10 genomsvetsad'
+
+
+def test_keps_section_any_radius_keeps_v2_outline():
+    import numpy as np
+    from bucketgen.families.pl.keps import section, V2
+    g = section(13.0 + 1e-9)                       # generic path at V2's radius = V2 as measured
+    for k in ('leg1_inner', 'leg1_outer', 'leg2_inner', 'leg2_outer', 'bend_centre'):
+        assert np.abs(np.array(g[k], float) - np.array(V2[k], float)).max() < 1e-6
+    s = section(13.5)                               # Filip: Ri 13.5 - free edges stay, tangent points slide 0.26 mm
+    assert s['leg1_inner'][1] == V2['leg1_inner'][1] and s['leg2_outer'][1] == V2['leg2_outer'][1]
+
+
+def test_roll_check_flags_width_and_unknown_moment():
+    import types
+    from bucketgen import checks as C
+    b = types.SimpleNamespace(spec={}, flats=[types.SimpleNamespace(subdir='', bend_data=[
+        dict(part='01 Svep', angle=78, length=1346.5, plate_width=1747.4, ri=472.2, k=0.5, t=10, mat='Hardox 450', kind='rolled')])])
+    assert C.bends(b)['status'] == 'OK'                                   # PL1800: the known job
+    b.flats[0].bend_data[0].update(length=1600, plate_width=2100)
+    r = C.bends(b)
+    assert r['status'] == 'FAIL' and r['bends'][0]['roll_index'] > 1.01   # wider than the rolls, beyond the known moment

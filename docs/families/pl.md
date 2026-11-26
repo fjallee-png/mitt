@@ -20,6 +20,7 @@ All three are linear in the wall position, so any one sets the build and all are
 **Sweep (01)**
 - Hardox 450, t 10.
 - Rolled Ri 482.5 / 78° (usual, Filip 2026-11-26), or section-bent 12 × 6.5° on R10 / V160.
+- **Rolls:** 16 mm 1.4404 over the full 2 m; top roll about Ø300. The check: plate ≤ 2000 wide; Ri ≥ about 180; bending moment within the known job (PL1800 svep: Hardox 450 t10 over a 1346.5 mm rolled zone).
 - Flat developed on the mid-surface (K 0.5), with the bend lines marked.
 
 **Sides (03)**
@@ -92,14 +93,16 @@ All three are linear in the wall position, so any one sets the build and all are
   - R15 mouth rounds.
 - **Notch (BucketGen):** the keps is notched around the sidoslit tops (r3 PL1800 behaviour, now applied to all models).
 - **Check:** `tools/check_keps.py` must print `KEPS_RULE_CHECK: OK`. It rebuilds V2 to 0.0000 mm³.
-- **Flat (Filip 2026-11-26):** S355J2+N t10, bent 55° with R10 + V80, Ri 13 (V2), K 0.35 per DIN 6935 (provisional).
+- **Flat (Filip 2026-11-26):** S355J2+N t10, bent 55° with R10 + V80, Ri 13.5, K 0.385 (Filip: 0.36–0.41). V2's outer dimensions are kept: the bend centre moves along the bisector.
   - Developed from the same rule regions as the solid. Sidoslit notches are projected over both faces.
   - The tapered ends shorter than V80 needs (3 / 12 mm) are left as they are.
 
 ## Weld sizes
 
 - The weld sheet lists the PL joints with their rule (type), the plates that meet and the reachable sides.
-- Sizes are Filip's confirmed entries in `library/welds.json`, otherwise the draft rule (`export/welds.py`), marked UTKAST:
+- Not mission critical (Filip): buckets are welded to shop practice, not a strict procedure.
+- `welds.mode`: `guide` (default) prints guideline sizes ("riktvärde"); `strict` (mine-pit buckets) marks them UTKAST to confirm; `none` lists the joints only.
+- Sizes are Filip's confirmed entries in `library/welds.json` when given, otherwise the rule (`export/welds.py`):
   - fillet: a = 0.5 × the thinner plate (whole mm, at least a3), continuous
   - butt: full penetration, s = the thinner plate
   - skär–svep: s + a underneath

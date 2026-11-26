@@ -93,8 +93,32 @@ def bends(build):
             row = dict(part=b['part'], angle=round(b['angle'], 2), length=round(b['length'], 1), t=t, material=mat,
                        punch=b.get('punch'), die=b.get('die'), notes=[])
             if b.get('kind') == 'rolled':
-                row['notes'].append('rolled Ri %.1f over %.1f mm width; plate rolls not yet in the library, capacity not checked'
-                                    % (b['ri'], b['length']))
+                rolls = tool.get('rolls')
+                w, ri = b['length'], b['ri']
+                row.update(width=round(w, 1), ri=round(ri, 1))
+                if not rolls:
+                    row['notes'].append('rolled Ri %.1f over %.1f mm; plate rolls not in the library, not checked' % (ri, w))
+                    rows.append(row)
+                    continue
+                pw = b.get('plate_width', w)
+                row['plate_width'] = round(pw, 1)
+                if pw > rolls['max_width_mm']:
+                    row['notes'].append('plate %.0f mm wide > rolls %d mm' % (pw, rolls['max_width_mm']))
+                    worse('FAIL')
+                rmin = rolls['top_roll_d_mm'] / 2 * rolls.get('min_ri_factor', 1.2)
+                row['ri_min_estimate'] = round(rmin, 1)
+                if ri < rmin:
+                    row['notes'].append('Ri %.0f below the estimated tightest radius %.0f (top roll about Ø%d)' % (ri, rmin, rolls['top_roll_d_mm']))
+                    worse('WARN')
+                rp = g.get('rp_mpa')
+                if rp:
+                    ref = max(rolls['references'], key=lambda r: r['rp_mpa'] * r['t_mm'] ** 2 * r['width_mm'])
+                    idx = rp * t ** 2 * w / (ref['rp_mpa'] * ref['t_mm'] ** 2 * ref['width_mm'])
+                    row['roll_index'] = round(idx, 3)
+                    if idx > 1.01:
+                        row['notes'].append('bending moment %.2f x the largest known roll job (%s %s t%g x %g mm): check the rolls'
+                                            % (idx, ref['what'], ref['material'], ref['t_mm'], ref['width_mm']))
+                        worse('WARN')
                 rows.append(row)
                 continue
             die = b.get('die')

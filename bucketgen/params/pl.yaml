@@ -2,7 +2,7 @@
 # key: dotted path in the resolved spec. tab: main | advanced. type: float | int | choice | bool | str.
 family: pl
 title: PL grading bucket (utan rör)
-groups: [Job, Width, Construction, Coupler, Plates, Bending, Rules, Checks]
+groups: [Job, Width, Construction, Coupler, Plates, Bending, Rules, Checks, Welds]
 params:
   - {key: tag, label: Tag (file prefix), type: str, tab: main, group: Job, help: "e.g. PL1800_S70; file names start with it"}
   - {key: rev, label: Revision, type: str, tab: main, group: Job, default: r1}
@@ -66,8 +66,14 @@ params:
   - {key: bend.halfmoon.die, label: "Half-moon die", type: die, tab: advanced, group: Bending}
   - {key: sweep.punch, label: "Svep section-bend punch", type: punch, tab: advanced, group: Bending}
   - {key: sweep.die, label: "Svep section-bend die", type: die, tab: advanced, group: Bending}
-  - {key: keps.bend.k, label: "Keps bend K-factor (Ri 13 from V2)", type: float, min: 0.2, max: 0.5, tab: advanced, group: Bending,
-     help: "DIN 6935 for Ri 13 / t10 = 0.35 (provisional until measured on R10/V80)"}
+  - {key: keps.bend.ri, label: "Keps bend inside radius", type: float, unit: mm, min: 5, max: 40, tab: advanced, group: Bending,
+     help: "Filip: 13.5 on R10/V80. V2's outer dimensions are kept; the bend centre moves"}
+  - {key: keps.bend.k, label: "Keps bend K-factor", type: float, min: 0.2, max: 0.5, tab: advanced, group: Bending,
+     help: "Filip: best between 0.36 and 0.41 (0.385 used)"}
   - {key: keps.bend.punch, label: "Keps bend punch", type: punch, tab: advanced, group: Bending}
   - {key: keps.bend.die, label: "Keps bend die", type: die, tab: advanced, group: Bending}
   - {key: checks.clash_max_cm3, label: Accepted contact sliver, type: float, unit: cm3, min: 0, max: 2, tab: advanced, group: Checks}
+  - {key: welds.mode, label: Weld sizes on the drawing, type: choice, tab: advanced, group: Welds,
+     choices: [{value: guide, label: "Guideline sizes (riktvärden); welded to shop practice"},
+               {value: strict, label: "Sizes to confirm before welding (e.g. mine-pit buckets)"},
+               {value: none, label: "Joint list only, no sizes"}]}

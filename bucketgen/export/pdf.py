@@ -272,11 +272,12 @@ def assembly_drawing(build, fn):
         y = 0.98
         tx.text(0, y, 'Svetsförteckning (ISO 2553)', fontsize=13, weight='bold')
         y -= 0.04
-        from .welds import weld_rows, DRAFT_NOTE
+        from .welds import weld_rows, NOTES, mode
         rows = weld_rows(build)
-        if any(r['status'] == 'UTKAST' for r in rows):
-            for line in _wrap(DRAFT_NOTE, 150):
-                tx.text(0, y, line, fontsize=9, color='#c0392b')
+        md = mode(build)
+        if any(r['status'] != 'bekräftad' for r in rows):
+            for line in _wrap(NOTES.get(md, ''), 150):
+                tx.text(0, y, line, fontsize=9, color='#c0392b' if md == 'strict' else '0.25')
                 y -= 0.022
             y -= 0.012
         cols = [0, 0.03, 0.19, 0.60, 0.74, 0.84, 0.93]

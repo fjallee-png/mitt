@@ -48,7 +48,33 @@
       "v": 160
     }
   },
-  "rolls": null,
+  "rolls": {
+    "max_width_mm": 2000,
+    "top_roll_d_mm": 300,
+    "top_roll_note": "Filip's estimate: at least 300 mm",
+    "min_ri_factor": 1.2,
+    "min_ri_note": "inference: tightest inside radius about 1.2 x the top-roll radius on a three-roll bender",
+    "references": [
+      {
+        "what": "rating",
+        "material": "1.4404",
+        "rp_mpa": 280,
+        "t_mm": 16,
+        "width_mm": 2000,
+        "source": "Filip 2026-11-26: '16 mm 1.4404 full width, about 2 m'. Rp0.2 typical 280 MPa (EN 10088-2 minimum 220) - inference"
+      },
+      {
+        "what": "shop practice",
+        "material": "Hardox 450",
+        "rp_mpa": 1250,
+        "t_mm": 10,
+        "width_mm": 1346.5,
+        "source": "PL1800 svep rolled zone (Hardox 450 t10, widest at the floor/arc tangent: 1346.5 mm); Filip mostly rolls the svep. Inference until Filip names the widest Hardox svep rolled. Hardox 450 typical yield 1250 MPa (SSAB)."
+      }
+    ],
+    "rule": "whole plate width <= max_width (it passes the rolls); rolled-zone bending-moment index Rp t^2 w against the larger reference: above 1 (+1 %) = beyond what is known to roll (WARN)",
+    "source": "Filip 2026-11-26"
+  },
   "verified_pairs": [
     {
       "material": "S355",
@@ -84,10 +110,14 @@
       ],
       "punch": "R10",
       "die": "V80",
-      "ri": 13,
-      "k": 0.35,
-      "status": "provisional",
-      "source": "Keps flat (Filip 2026-11-26: R10 + V80). Ri 13 as V2 models it (V80's natural radius for t10 is about that; rule of thumb, unverified); K = 0.325 + 0.25 lg(13/10) = 0.35 per DIN 6935 until measured."
+      "ri": 13.5,
+      "k": 0.385,
+      "status": "shop estimate",
+      "source": "Filip 2026-11-26: keps on R10 + V80, Ri 13.5, K best between 0.36 and 0.41 (0.385 used, the middle: flat width within +-0.24 mm of either end of the range).",
+      "k_range": [
+        0.36,
+        0.41
+      ]
     }
   ],
   "sweep": {
