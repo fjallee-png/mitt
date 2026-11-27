@@ -1,6 +1,6 @@
-# VA / smal family: inventory (draft, 2026-11-26)
+# VA / smal family: inventory and assembly (draft, 2026-11-27)
 
-Status: inventory only. Nothing is built until Filip answers the questions at the end. Figures were measured from the DXFs with `tools/dxf_inventory.py`. "Inference" marks conclusions drawn from geometry rather than read from a drawing.
+Status: reference chosen (VA900 stor) and a 3D mock-up made from its part files. The family builder starts once Filip has answered the round-5 questions at the end. Figures were measured from the DXFs with `tools/dxf_inventory.py`. "Inference" marks conclusions drawn from geometry rather than read from a drawing.
 
 ## Sources on Drive
 
@@ -102,19 +102,63 @@ Status: inventory only. Nothing is built until Filip answers the questions at th
 
 **Back straights.** They are drawn parallel. Flat sides would widen them by 3–4 mm per side. This is a drafting simplification, or trimmed at fit-up.
 
-**Joints.**
-- The side's edge lies on the svep's inner surface.
-- Det 5 reaches 16 mm below the svep's outer face over the svep's front 140 mm.
-- Both point to the svep (and tak) sitting between the sides as an open corner, so the svep width is the inner width. The sides standing on the svep would collide with Det 5.
+**Joints (MALL only).** In the 2011 MALL the side's edge lies on the svep's inner surface and Det 5 reaches below the svep, which pointed to an open corner. For "stor" Filip says the sides sit on top of the svep; that is the rule (round 4).
 
-## Open questions for Filip
+## VA900 stor: plates and assembly (2026-11-27)
 
-1. **Reference.** Which VA900 is the reference preset: the 2011 MALL (flat tak, front pieces with eyes) or the current "stor" set (bent tak, sidoskär, sidoslit, valsmall)?
-2. **Eye.** What is the MALL's Ø144 eye for: a Ø139.7 tube across the mouth? The tube is not in the BOM.
-3. **Joints.** Do the svep and tak sit between the sides (open corner)?
-4. **Taper.** Is the 1.8° side tilt a fixed rule for all VA? Or is it defined as widths at the cutting edge and at the back?
-5. **Width.** What is "900" measured over? The svep is 908 (MALL) or 875.6 (stor) at the cutting edge.
-6. **Plates.** Thicknesses and grades for the stor set: svep, sida, tak, sidoskär, sidoslit, skär. The cutting edge (skär) is in no file found so far.
-7. **Rolling aids.** Should the engine add the roll notches (4 × 6 every 50.6) and a valsmall for every rolled svep?
-8. **Tak bend.** Ri/K and tooling for the bent tak, and the rule for its bend position.
-9. **Couplers.** Which sources to use for S60/S70 on VA (`s60 VA900`, `s70 VA stor`)? And the plasma hole rule: `dia 71.5mm för 20mm plasmaskär` against a Ø70.3 hole. Does a pin hole get a compensation for plasma? PL ears are written net today.
+**Plates**, from the OmniWin nest reports in HR (`(MATERIAL=…)(THICKNESS=…)` headers):
+
+| Nest | Material, t | Parts in it |
+|---|---|---|
+| VA 900 Sidor | Hardox 10 | 2 × sida, "HR" logo plate |
+| VA 900 Tak + Svep | Hardox 10 | svep, tak bockat (bend line on layer 4) |
+| VA 900 Hardox 15mm | Hardox 15 | 2 × sidoslit |
+| VA900 hardox främreslit 25 | Hardox 25 | 2 × sidoskär |
+
+**Couplers on Drive:**
+- `s70 VA-planer stor bockat tak`: S70, holes Ø70.3, c/c 600, a 140 mm front leg for the bent roof
+- `s70 VA stor`: the flat-roof version, Ø71.0
+- `s60 VA900`: Ø60, c/c 480.5
+
+**Mock-up** (`tools/va_stor_mockup.py`, from the six stor DXFs). Findings, with how sure:
+
+- **Sidoskär in the side's plane** (high).
+  - Its outer edge matches the side's front edge within 0.2–1.0 mm on both straights. The corner angles are 108.34° and 108.42°.
+  - Only 0.6 % of its area overlaps the side, and its t 25 = 10 (sida) + 15 (sidoslit).
+  - Placed flush inside, it stands 15 mm proud outside, flush with the sidoslit.
+  - The corner radii differ: R≈367 on the sidoskär, R≈345 on the side. That overlaps 1576 mm², up to about 5 mm, so the engine gives the sidoskär the side's own edge curve.
+  - Its noses reach 357 mm ahead of the side tip, with the bottom at the svep's inner floor level.
+- **Sidoslit** (high). It lies on the side's outer face, concentric with the svep curve. Outer R604.9 = the svep's outside R584.8 + 20.1. Its straight edge sits 20 mm under the svep's outside, and its front end is 182 mm behind the side tip.
+- **Svep** (high).
+  - Ri 574.8 (circle fit residual 0.016 mm), floor 890.3, back 216.7.
+  - Developed 2017.05 = straights + π/2·(Ri + 4.7).
+  - Width 875.6 at the front, at the sides' outer faces (the sides sit on the svep).
+  - The top is trimmed to the roof underside (PL rule).
+- **Tak bockat** (medium).
+  - It lies on the sides' top edges (628.2) from the svep's outside, then on the sidoskär's top edge, bent 90° down at 770 mm.
+  - The 140 mm flange runs down the sidoskär's front-top edge. The S70 ear's 140 mm front leg lies against it, which fixes the ear position along the roof.
+  - Conflict: the sidoskär's top edge is 20.2 mm above the side's top edge, so a 10 mm roof on the sides runs 8 mm per side into it (11–12 cm³).
+- **Widths** (plane model b −0.0270, c +0.0172, outer 875.6 at the svep front):
+
+  | Where | Inside | Over the sidoskär |
+  |---|---|---|
+  | Svep front edge | 855.6 | 905.6 |
+  | Sidoskär nose tips | 874.9 | 924.9 |
+  | Side's top-front corner | 843.4 | 893.4 |
+
+- **Mass without a skär:** 485.5 kg. Assumed: 2 × S70 ears, t30, 452 inside.
+
+## Open questions for Filip (round 5)
+
+1. **Sidoskär:** in the side's plane, flush inside, 15 mm proud outside, with the side's own front-edge curve?
+2. **Sidoslit:** on the side's outside, 20 mm under the svep all along?
+3. **Roof over the sidoskär top:** notched there, or narrowed to fit between the sidoskärs?
+4. **Skär:** is there a cutting-edge plate in front of the svep or under the sidoskär noses (357 mm)? Size and grade?
+5. **S70 ears:** thickness, grade (S355J2+N?) and inside spacing (452 as on PL1800?).
+6. **VA width definition:** over the sidoskär at the svep front edge (905.6 on stor ≈ "900")?
+7. **Roof bend:** Hardox 10 on R10/V80 gives Ri ≈ 13.5.
+   - That is R/t 1.35 against SSAB's 3.5 for Hardox 450 t10.
+   - Force is about 230 t at Rm 1400 over 860 mm, 95 % of 242 t. At Rm 1600 it is about 263 t, over the press.
+   - Which Hardox is it, and is the bend accepted like the PL half-moon?
+
+Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.
