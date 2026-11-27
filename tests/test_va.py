@@ -119,5 +119,5 @@ def test_va500_small_trench_bucket_from_its_drawing():
     # Filip round 16: a leg down the roof flange, the flange minus 15, touching it without overlap
     from bucketgen.geom.cad import volume, common
     from OCP.BRepExtrema import BRepExtrema_DistShapeShape
-    assert any('leg down the roof flange: 115.8' in n for n in G.notes)
+    assert any('leg down the roof flange: 115.8 below the roof top, tapering from 38.0 to 15.0' in n for n in G.notes)
     assert volume(common(G.ear, G.tak)) < 1e-3 and BRepExtrema_DistShapeShape(G.ear, G.tak).Value() < 1e-6

@@ -24,11 +24,12 @@ def _unify(s_):
     return u_.Shape()
 
 
-def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None):
+def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0):
     """cp: the spec's coupler dict (size, ear_t, ear_inside, pin_cc, hole_d). P0: the roof's front-top corner (Y, Z) - the
     outer face of the front flange meets the roof's top face; ub: unit along the roof towards the back; nu: roof normal,
     up. leg_depth: a leg down the front face of the roof flange, this deep below the roof's top face (Filip round 16, VA:
-    the flange minus 15); it continues the plate's front edge straight down, its back face on the flange. Returns a namespace with the ear solids (left, right), names, flat source and the class data, plus notes and
+    the flange minus 15); its back face on the flange, its front edge tapering from the plate's front corner to `leg_tip`
+    wide at the bottom (round 17: not blocky), corners rounded `leg_r`. Returns a namespace with the ear solids (left, right), names, flat source and the class data, plus notes and
     warnings."""
     lib = _lib('couplers.json')
     size = cp['size']
@@ -66,15 +67,22 @@ def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None):
     EO = np.array(ear['outline'])
     R.leg_depth = None
     if leg_depth and float(ear.get('hook_depth') or 0.0) == 0.0:
-        from shapely.geometry import Polygon, box
+        from shapely.geometry import Polygon
         u_front = float(EO[:, 0].min())
         if u_front < R.U_FACE - 1.0:
-            leg = box(u_front, R.V_SEAT - 1.0, R.U_FACE, R.V_SEAT + float(leg_depth))
+            w_tip = min(float(leg_tip), R.U_FACE - u_front)
+            leg = Polygon([(u_front, R.V_SEAT - 1.0), (u_front, R.V_SEAT), (R.U_FACE - w_tip, R.V_SEAT + float(leg_depth)),
+                           (R.U_FACE, R.V_SEAT + float(leg_depth)), (R.U_FACE, R.V_SEAT - 1.0)])
+            if leg_r > 0:                                     # round the tip's two corners only
+                from shapely.geometry import box
+                v_cut = R.V_SEAT + float(leg_depth) - 3 * leg_r
+                upper = leg.intersection(box(-1e4, -1e4, 1e4, v_cut))
+                leg = upper.union(leg.buffer(-leg_r, join_style=1).buffer(leg_r, join_style=1))
             P = Polygon(EO).buffer(0).union(leg)
             EO = np.array(P.exterior.coords)[:-1]
             R.leg_depth = float(leg_depth)
-            R.notes.append('%s ears with a leg down the roof flange: %.1f below the roof top, %.1f wide (round 16).'
-                           % (size, float(leg_depth), R.U_FACE - u_front))
+            R.notes.append('%s ears with a leg down the roof flange: %.1f below the roof top, tapering from %.1f to %.1f wide '
+                           '(rounds 16-17).' % (size, float(leg_depth), R.U_FACE - u_front, w_tip))
         else:
             R.warnings.append('%s ear does not reach ahead of the roof flange: no leg.' % size)
     P0, ub, nu = np.asarray(P0, float), np.asarray(ub, float), np.asarray(nu, float)

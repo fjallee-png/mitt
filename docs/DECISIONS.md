@@ -415,6 +415,8 @@ is the flange minus 15 mm (`coupler.leg`, `coupler.leg_short`, VA default on).
   its back face on the flange (S45: 38 wide).
 - VA500_S45 rebuilt: all checks OK, ear/roof contact without overlap, 350.8 kg. Section: `docs/families/va500_ear_leg.png`.
 - PL keeps its plain S30–S50 ears (round 14); the leg applies to VA only, as asked.
+- **Round 17 (Filip: "too blocky"):** the leg tapers. Its front edge runs from the plate's front corner to a tip
+  `coupler.leg_tip` wide (15) at the bottom, back face on the flange; the tip's corners rounded R5. S45: 38 → 15 wide.
 
 ## Findings during the PL port
 

@@ -226,7 +226,7 @@ Source: `VA 500-vinklad-V2 2018-03-01.dxf` (HR, same folder as the DWG; Filip ro
 - **Built in today's construction** (Filip round 4: the tube eye is replaced by the bent box roof): Det 5 below the roof
   → sidoskär (nose 280, the R200 band 120 wide), its top by the VA900 rule (face perpendicular to the roof, 120 deep,
   top 20 above the roof underside); Det 4 → sidoslit; skär, cross ribs, bent roof; S45 ears with a leg down the roof
-  flange, the flange minus 15 (Filip round 16).
+  flange, the flange minus 15, tapering to a 15 mm tip (Filip rounds 16-17).
 - **Assumed** (to confirm): S45 class; ribs t15 (sidoslit proud 15; the drawing's slitlist stands 16 proud); skär t25;
   roof flange 120 on the sidoskär face; the svep's back straight runs to the roof underside (201.8; the 2018 svep has
   183.4).

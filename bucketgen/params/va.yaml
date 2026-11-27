@@ -31,6 +31,8 @@ params:
      when: {coupler.type: S_GRIND}, help: "Filip round 16: also on the small VA buckets"}
   - {key: coupler.leg_short, label: "Leg shorter than the flange by", type: float, unit: mm, min: 0, max: 100, tab: advanced,
      group: Coupler, nullable: true, when: {coupler.type: S_GRIND}, help: "Filip: 15"}
+  - {key: coupler.leg_tip, label: "Leg width at its tip", type: float, unit: mm, min: 5, max: 100, tab: advanced,
+     group: Coupler, nullable: true, when: {coupler.type: S_GRIND}, help: "The leg tapers from the plate's front corner to this (15)"}
   - {key: coupler.ear_inside, label: Ear inside width, type: float, unit: mm, min: 100, max: 800, tab: main, group: Coupler,
      nullable: true, help: "S-standard S70: 452 +-1 (Filip). Empty with S_GRIND: the class value"}
   - {key: coupler.pin_cc, label: Pin centres, type: float, unit: mm, min: 150, max: 800, tab: advanced, group: Coupler, nullable: true,
