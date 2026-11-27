@@ -140,6 +140,31 @@
 2. **PL1800 half-moon.** Hardox 450 t10 on R25/V160 is 112 t/m at Rm 1400 against the 100 t/m marking. Unchanged since r2, and V160 is the widest die in the shop.
 3. **S60 bracket.** Pull the ears in to 342.0 (nominal 341.5 + 0.5, the same margin as S70's 452 against 451.5), with the keps slots following, or keep V2's 345?
 
+## Filip's answers, 2026-11-27 (round 9, sizes)
+
+| Topic | Decision |
+|---|---|
+| Size range | S30–S70 are all common; S80 and up are rare |
+| Custom geometry | The generator must take a customer's own instructions directly, "from very long sweep with a low roof to custom angles everywhere". Scaling and stretching are per order, not fixed variants. This is why Filip wanted an easy generator in the first place |
+| Shop envelope | No svep wider than 2 m and no Hardox thicker than t10 made so far (as far as Filip knows) |
+| Order | Size handling (parametric profiles, coupler classes) for PL and VA comes before tandskopor: "arguably the most important part" |
+
+**Archive survey** (HR folder titles, all three pages, plus the PL-RT 1400 and PL 900 GA drawings):
+- **Sizes in HR:**
+  - PL: 900, 1000, 1200, 1250, 1300, 1400 (RT S45), 1500 (8 t), 1550, 1600, 1800.
+  - VA: 300/400 to 900. Tooth buckets: 90 l to 2000 l. Smalskopor: S30–S60. Tjälkrok: S30–S70.
+  - Nothing at S80/S90.
+- **Same svep at every size:** a floor straight, one radius and a back straight.
+
+  | Model | Floor | Radius | Arc | Back |
+  |---|---|---|---|---|
+  | PL 900 (GA) | | R299 | 102° | |
+  | PL-RT 1400 (GA) | 460 | R400 | 102° | 92 |
+  | PL1600 (engine, mid-surface) | 395 | Ri 482.5 | 78° | 193 |
+  | PL1800 (engine, mid-surface) | 585 | Ri 472 | 78° | 239 |
+
+- **The small PLs in HR are the older construction:** an eye on the sidoslit for a tube (Ø118 on PL-RT 1400, Ø71 on PL 900), an S355 svep, t10 plate throughout, and a Hardox t20 sidoslit.
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.
