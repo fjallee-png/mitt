@@ -1,0 +1,106 @@
+{
+ "_status": "UTKAST (draft, 2026-11-27): derived and extrapolated, not shop practice yet; Filip to correct.",
+ "_basis": [
+  "HR old tube variants (S355J2G3): PL 900 / PL 1000 / PL-RT 1400 (S45) / PL1300 / PL1500 (8 t) all t10 svep, sides, half-moons and roof; sidoslit Hardox t20; PL1300/1500 skär Hardox 25 (GA BOMs).",
+  "Current presets: PL1600 S60 svep 10 / sida 8 / slit 20 / tak 10 / skär 25x250; PL1800 S70 svep 10 / sida 10 / slit 20 / tak 12 / skär 30x300.",
+  "SSAB: Hardox 450 replaces thicker mild steel at about 25 % less weight (t10 S355 -> about t8 Hardox 450).",
+  "Published: Planeringsskopa Jordbruk (docplayer.se): bracket side plates S40 15, S45/S50 20, S60 25, S70 30; Arkmix: skär S45 20, S60 25; EMA S45 1400 mm 400 l: skär 20x150, 256 kg; Todd/Carrus S60 1600 mm 650 l 485 kg, S70 2000 mm 1150 l 860 kg.",
+  "Tooling (Filip round 8): small buckets with thin plate on V80; Hardox t<8 needs Rp/t >= 3.0 (R25), W/t >= 12 (SSAB Table 2)."
+ ],
+ "classes": {
+  "S30": {
+   "svep": 6,
+   "sida": 6,
+   "tak": 6,
+   "takf": 6,
+   "slit": 15,
+   "skar": 15,
+   "skar_w": 150,
+   "roof_die": "V80",
+   "halfmoon_die": "V80",
+   "machine_t": "<= 2 (S-standard)",
+   "note": "t10 S355 in the old PL 900; Hardox 450 t6 for a 2 t machine"
+  },
+  "S40": {
+   "svep": 8,
+   "sida": 6,
+   "tak": 8,
+   "takf": 8,
+   "slit": 15,
+   "skar": 20,
+   "skar_w": 150,
+   "roof_die": "V80",
+   "halfmoon_die": "V80",
+   "machine_t": "<= 6-7"
+  },
+  "S45": {
+   "svep": 8,
+   "sida": 8,
+   "tak": 8,
+   "takf": 8,
+   "slit": 20,
+   "skar": 20,
+   "skar_w": 200,
+   "roof_die": "V80",
+   "halfmoon_die": "V160",
+   "machine_t": "<= 11",
+   "note": "old PL-RT 1400 S45: t10 S355 everywhere, slit 20"
+  },
+  "S50": {
+   "svep": 8,
+   "sida": 8,
+   "tak": 8,
+   "takf": 8,
+   "slit": 20,
+   "skar": 20,
+   "skar_w": 200,
+   "roof_die": "V80",
+   "halfmoon_die": "V160",
+   "machine_t": "<= 11"
+  },
+  "S60": {
+   "svep": 10,
+   "sida": 8,
+   "tak": 10,
+   "takf": 10,
+   "slit": 20,
+   "skar": 25,
+   "skar_w": 250,
+   "roof_die": "V160",
+   "halfmoon_die": "V160",
+   "machine_t": "<= 18",
+   "note": "PL1600 preset"
+  },
+  "S70": {
+   "svep": 10,
+   "sida": 10,
+   "tak": 12,
+   "takf": 12,
+   "slit": 20,
+   "skar": 30,
+   "skar_w": 300,
+   "roof_die": "V160",
+   "halfmoon_die": "V160",
+   "machine_t": "<= 30",
+   "note": "PL1800 preset"
+  }
+ },
+ "grades": "svep, sida, sidoslit Hardox 450; skär Hardox 500; tak, takförstärkning, ears S355J2+N (Filip rounds 5-7)",
+ "dies": {
+  "V80": {
+   "punch": "R10",
+   "ri": 13.5,
+   "k": 0.385
+  },
+  "V160": {
+   "punch": "R10",
+   "ri": 16.0,
+   "k": 0.33
+  },
+  "halfmoon": {
+   "punch": "R25",
+   "ri": 25.0,
+   "k": null
+  }
+ }
+}

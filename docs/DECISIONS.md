@@ -290,9 +290,31 @@
   | PL1800_S70 | OK | 670.3 kg | 899 / 1213 L |
   | PL1600 with floor +300 and roof −73 | OK | 476.8 kg | 600 / 882 L |
 
+**Plates per class: draft** (`library/plates_by_class.json`, UTKAST, for Filip to correct). Hardox 450 svep, sides and sidoslit; Hardox 500 skär; S355 roof.
+
+| Class (machine) | Svep | Sida | Roof / Det 5 | Sidoslit | Skär | Roof die | Half-moon die |
+|---|---|---|---|---|---|---|---|
+| S30 (≤ 2 t) | 6 | 6 | 6 | 15 | 15 × 150 | V80 | V80 |
+| S40 (≤ 6–7 t) | 8 | 6 | 8 | 15 | 20 × 150 | V80 | V80 |
+| S45 / S50 (≤ 11 t) | 8 | 8 | 8 | 20 | 20 × 200 | V80 | V160 |
+| S60 (≤ 18 t) | 10 | 8 | 10 | 20 | 25 × 250 | V160 | V160 |
+| S70 (≤ 30 t) | 10 | 10 | 12 | 20 | 30 × 300 | V160 | V160 |
+
+- **Basis:**
+  - The old tube buckets in HR are t10 S355 throughout, with Hardox 20 sidoslit and Hardox 25 skär (PL1300/1500).
+  - SSAB: Hardox 450 replaces thicker mild steel at about 25 % less weight, so t10 S355 ≈ t8 Hardox.
+  - Machine classes are from the S-standard's load table.
+- **Published data** (search snippets; the pages themselves are outside this environment's network):
+  - bracket side plates S40 15, S45/S50 20, S60 25, S70 30
+  - skär: S45 20, S60 25
+  - EMA S45, 1400 mm, 400 l: 256 kg, skär 20 × 150
+  - Todd/Carrus S60, 1600 mm, 650 l: 485 kg
+- **Draft preset `PL1200_S45`:** PL1600's profile × 0.8, S45 ears, these plates. OK on every check: 227 kg, ISO 7451 270 / 362 l.
+
 **Open:**
 - **Ears with a hook leg.** As drawn, the front pin is ahead of the flange's front face: PL1800 S70 0.5 mm, V2 S60 30, grindar S60 bent roof 49.9, VA S70 57.5. Centring the pin on a 10–12 mm flange would put those legs 6–53 mm into the flange.
 - **Keps with `S_GRIND`.**
+- **Plate table:** Filip to correct.
 
 ## Findings during the PL port
 

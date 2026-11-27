@@ -1,0 +1,52 @@
+# PL1200 + S45 (UTKAST, Filip round 12): PL1600's profile x 0.8, the shop's S45 ear plates, plates from
+# library/plates_by_class.json (draft). A starting point for small buckets, not a shop-verified model.
+family: pl
+template: PL1600
+tag: PL1200_S45
+rev: r1
+title: utan rör + S45 (utkast)
+width_def: cutting
+width: 1200.0
+ledge: 10.0
+plan_deg: 10.5
+lean_deg: 3.0
+thickness: {svep: 8.0, sida: 8.0, slit: 20.0, tak: 8.0, takf: 8.0, skar: 20.0}
+skar_w: 200.0
+materials: {'01': Hardox 450, '02': S355J2+N, '03': Hardox 450, '05': S355J2+N, '06': Hardox 450, '07': Hardox 500,
+            '08': S355J2+N, '09': S355J2+N, '10': S355J2+N}
+bend:
+  roof: {ri: 13.5, k: 0.385, punch: R10, die: V80}       # small bucket, thin plate: V80 (Filip round 8)
+  halfmoon: {ri: 25.0, k: 0.45, punch: R25, die: V160}  # Hardox t8: W/t >= 14 needs V160 (SSAB Table 2)
+det5_deg: 42.0
+sweep: {n_bends: 12, forming: rolled, punch: R10, die: V160, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
+side: {construction: bent_halfmoon}
+coupler: {type: S_GRIND, size: S45}
+keps: {enabled: false, method: rule, len_clearance: 8.0, slot_clear: 2.0, slot_min_depth: 72.4132795759,
+       bend: {ri: 13.5, k: 0.385, punch: R10, die: V80}}
+# Profile (Filip 2026-11-27: custom instructions per order). GA: back vertical, floor rises floor_deg towards the
+# back, roof rises roof_deg towards the front; radius = svep inside radius; roof_h = roof underside above the arc's
+# back tangent. front / sidoslit: the side plate's true shape (u forward along the floor, v up), angles from the floor.
+# Fitted from the archive template by tools/fit_pl_profile.py (rebuilds it within 0.1-0.5 mm).
+profile: {scale: 0.8, floor_len: 395.09, floor_deg: 12.0, radius: 482.505, roof_h: 193.2579, roof_deg: 1.4039, back_rule: template, back_gap: 0.6579}   # r2: svep back 0.66 below the roof underside
+front:
+  floor_ref: 395.09        # floor length the edge was drawn for: a longer floor re-aims the first straight (Filip round 12)
+  start: -11.6982          # first corner of the side front edge, from the svep inner lip (+ forward)
+  segs:              # straights at absolute angles; len to the next virtual corner, r = fillet there; the last runs to the roof
+    - {deg: 150.4848, len: 525.0569, r: 264.8137}
+    - {deg: 89.446}
+sidoslit:            # band along the front edge: width across the lower straight and its fillet
+  width: 145.2091
+  tip_len: 200.858
+  tip_r: 19.31
+  low_deg: 149.9921
+  upper:             # straights above the band; below_top places a corner under the top edge; the last runs to it
+    - {deg: 77.7377, below_top: 152.3406, r: 36.2}
+    - {deg: 102.8811}
+  top_r: 24.13
+  top_above_roof: 7.0772          # top edge above the roof's top surface, parallel to the roof
+  back_r: [36.1996, 90.2984, 52.328]   # compound rounding onto the front edge: r at the top, r at the edge, tangent point past the corner
+halfmoon: {off_floor: -4.9392, off_back: 5.9719, deg: 45.3608}   # bend line offsets from the svep arc chord (+ into the plate), bend angle
+roof: {length: 577.992, front_behind_slit: 34.8843}   # outer-mould length from the svep back (stays when the floor or roof height changes, Filip round 12); front_behind_slit: the archive relation (35), used when no length
+checks: {clash_max_cm3: 0.21, contacts: {'01|06': 0.5}}
+accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne'], short_ends: {'03 Sida med bockad halvmåne': V160}}
+welds: {mode: guide}
