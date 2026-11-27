@@ -52,7 +52,11 @@ def unit(v):
 class VAGeometry:
     def __init__(self, spec):
         self.spec = spec
-        self.tpl = tpl = load_template(spec['template'])
+        tpl = load_template(spec['template'])
+        if spec.get('profile'):                                           # profile from inputs (families/va/profile.py)
+            from .profile import make_template
+            tpl = make_template(spec, base=tpl)
+        self.tpl = tpl
         self.notes, self.warnings = [], []
         th = spec['thickness']
         self.T_SV, self.T_SIDE, self.T_TAK = th['svep'], th['sida'], th['tak']
@@ -86,8 +90,8 @@ class VAGeometry:
         self.kn = math.sqrt(1 + self.b ** 2 + self.c ** 2)
         self.n_out = np.array([1.0, -self.b, -self.c]) / self.kn         # outward normal of the +X side
         self.tilt_deg = math.degrees(math.atan(math.hypot(self.b, self.c)))
-        t0 = tpl['tilt']
-        if abs(self.b - t0['b']) > 1e-6 or abs(self.c - t0['c']) > 1e-6:
+        t0 = tpl.get('tilt')
+        if t0 and (abs(self.b - t0['b']) > 1e-6 or abs(self.c - t0['c']) > 1e-6):
             self.notes.append('Side tilt %.3f deg (b %.5f, c %.5f) differs from the template fit (b %.5f, c %.5f): side outlines '
                               'are kept in the side view, so their true shapes change slightly.' % (self.tilt_deg, self.b, self.c, t0['b'], t0['c']))
         if s['width_def'] != 'over_sidoskar_front':
@@ -170,6 +174,21 @@ class VAGeometry:
         self.side = common(self.yz_prism(tpl['side'], 0.0, 1600.0), self.slab(-self.T_SIDE, 0.0))
         self.sidoskar = common(self.yz_prism(tpl['sidoskar'], 0.0, 1600.0), self.slab(-self.T_SIDE, -self.T_SIDE + self.T_SK))
         self.sidoslit = common(self.yz_prism(tpl['sidoslit'], 0.0, 1600.0), self.slab(0.0, self.T_SL))
+        # The outlines are side views, so the plate edges come out cut along X: bevelled by the side tilt against the plate.
+        # A plasma cut is square. When the bevel over the side's thickness exceeds 0.5 mm (VA500's ~15 deg sides: 2.6;
+        # VA900's 1.8 deg: 0.3, its shop flats are the side-view outlines), each plate becomes the largest square-edged plate inside its mating geometry: no edge
+        # overlaps a neighbour, the wedge gaps (up to t x tan(tilt)) are welded.
+        bevel = self.T_SIDE * math.tan(math.radians(self.tilt_deg))
+        self.square_edges = bevel > 0.5
+        if self.square_edges:
+            from ...geom.flats import square_edged
+            pl = lambda off: np.array([self.Xout(0, 0, off), 0, 0])
+            self.side = square_edged(self.side, pl(-self.T_SIDE), pl(0.0), self.n_out)
+            self.sidoskar = square_edged(self.sidoskar, pl(-self.T_SIDE), pl(-self.T_SIDE + self.T_SK), self.n_out)
+            self.sidoslit = square_edged(self.sidoslit, pl(0.0), pl(self.T_SL), self.n_out)
+            self.notes.append('Sides lean %.1f deg: the side, sidoskär and sidoslit are square-edged plates inside their mating '
+                              'geometry; wedge gaps up to %.1f mm (t%g) at their edges are welded.'
+                              % (self.tilt_deg, self.T_SK * math.tan(math.radians(self.tilt_deg)), self.T_SK))
         # 01 Svep: floor, arc, back straight up past the roof; sides flush outside; top to the roof underside
         top = self.Z_top_in + 60.0
         ap = lambda R, ph: C + R * np.array([math.sin(ph), -math.cos(ph)])
@@ -186,11 +205,29 @@ class VAGeometry:
         bd = rf['bend']
         self.RI, self.KF = bd['ri'], bd['k']
         self.BA = math.pi / 2 * (self.RI + self.KF * self.T_TAK)
-        self.L1 = rf['flat_to_bend'] - self.BA / 2                     # straight part, inner face
-        self.L2 = rf['length'] - rf['flat_to_bend'] - self.BA / 2      # flange straight
         d, nu, Tt, RI = self.d, self.nu, self.T_TAK, self.RI
         s0 = (self.Y_back + T - self.roof_back[0]) / d[0]
         self.P_back = self.roof_back + s0 * d
+        ftb, length = rf.get('flat_to_bend'), rf.get('length')
+        if ftb is None:
+            # rule (profile inputs): the flange's inner face `flange_behind_face` behind the sidoskär's face (perpendicular to
+            # the roof); VA900 stor: 770 from the back end puts it 34.5 behind, so the sidoskär tops stand 24.5 proud of the
+            # 10 mm flange
+            fc = self.tpl.get('face')
+            if not fc:
+                raise ValueError('VA roof.flat_to_bend is empty and the template has no sidoskär face')
+            fp, fd = _A(fc['point']), _A(fc['dir'])
+            M = np.array([[d[0], -fd[0]], [d[1], -fd[1]]])
+            s_face = float(np.linalg.solve(M, fp - self.P_back)[0])
+            back = float(rf.get('flange_behind_face', 34.5))
+            ftb = s_face - back - RI + self.BA / 2
+            self.notes.append('Roof bend line %.1f from the back end (developed): the flange inside %.1f behind the sidoskär face.'
+                              % (ftb, back))
+        if length is None:
+            length = ftb + float(rf.get('flange') or 140.0)
+        self.ROOF_FTB, self.ROOF_LEN = float(ftb), float(length)
+        self.L1 = ftb - self.BA / 2                                    # straight part, inner face
+        self.L2 = length - ftb - self.BA / 2                           # flange straight
         P1 = self.P_back + self.L1 * d
         self.Cb = Cb = P1 - RI * nu
         P2 = Cb + RI * d
@@ -231,9 +268,42 @@ class VAGeometry:
             self.rib_w = w
         # 08 Ears (S70 for the bent roof): the front leg against the flange's outer face, the base on the roof's top
         cp = self.spec['coupler']
-        self.EAR_IN, self.EAR_T = float(cp['ear_inside']), float(cp['ear_t'])
-        ear = tpl['ear']
         self.Q0 = self.P_back + Tt * nu + (self.L1 + RI + Tt) * d     # roof top face line meets the flange outer face
+        if cp['type'] == 'S_GRIND':
+            # plain S-class ears (families/s_ears.py, Filip rounds 11-14): seat on the roof top, front pin centred on the
+            # roof's front flange
+            from ..s_ears import s_grind_ears
+            R = s_grind_ears(cp, self.Q0, -d, nu, Tt)
+            self.notes += R.notes
+            self.warnings += R.warnings
+            self.ear, self.EAR_IN, self.EAR_T, self.EAR_CC = R.ears[1], R.EAR_IN, R.T_EAR, R.EAR_CC
+            self.ear_holes = [(R.PIN_FRONT, 2 * R.EAR_R), (R.PIN_REAR, 2 * R.EAR_R)]
+            self.coupler_name = R.tag
+            self.coupler_std = dict(size=R.size, std=R.std)
+        elif cp['type'] == 'S70_VA_BENT_ROOF':
+            self._ear_s70_template(cp, d, nu, Tt)
+        else:
+            raise ValueError('VA: coupler %r has no builder' % cp['type'])
+        # assembly (GA frame)
+        P['01 Svep'] = self.svep
+        P['02 Tak'] = self.tak
+        P['03 Sida H'], P['03 Sida V'] = self.side, mirror_x(self.side)
+        P['06 Sidoslit H'], P['06 Sidoslit V'] = self.sidoslit, mirror_x(self.sidoslit)
+        P['07 Skär'] = self.skar
+        P['08 Öra H'], P['08 Öra V'] = self.ear, mirror_x(self.ear)
+        P['12 Sidoskär H'], P['12 Sidoskär V'] = self.sidoskar_both
+        for i, r in enumerate(self.ribs):
+            P['13 Slitlist %02d' % (i + 1)] = r
+        self.parts_ga = P
+        # final frame: origin at the cutting edge's front-bottom centre
+        self.FINAL = gp_Trsf()
+        self.FINAL.SetTranslation(gp_Vec(0.0, self.L_NOSE, self.T_SKAR))
+
+    def _ear_s70_template(self, cp, d, nu, Tt):
+        """S70 'VA-planer stor bockat tak' ear from the template: the front leg against the flange's outer face, the base on
+        the roof's top."""
+        self.EAR_IN, self.EAR_T = float(cp['ear_inside']), float(cp['ear_t'])
+        ear = self.tpl['ear']
         e2 = lambda p: self.Q0 + (p[0] - ear['leg_x']) * (-d) + (p[1] - ear['base_y']) * nu
         x0, x1 = self.EAR_IN / 2, self.EAR_IN / 2 + self.EAR_T
         body = prism(face(poly_segs([np.array([x0, *e2(p)]) for p in ear['outline']])), (x1 - x0, 0, 0))
@@ -255,20 +325,7 @@ class VAGeometry:
         self.ear = body
         hc = [h[0] for h in self.ear_holes]
         self.EAR_CC = float(np.linalg.norm(hc[0] - hc[1])) if len(hc) == 2 else 0.0
-        # assembly (GA frame)
-        P['01 Svep'] = self.svep
-        P['02 Tak'] = self.tak
-        P['03 Sida H'], P['03 Sida V'] = self.side, mirror_x(self.side)
-        P['06 Sidoslit H'], P['06 Sidoslit V'] = self.sidoslit, mirror_x(self.sidoslit)
-        P['07 Skär'] = self.skar
-        P['08 Öra H'], P['08 Öra V'] = self.ear, mirror_x(self.ear)
-        P['12 Sidoskär H'], P['12 Sidoskär V'] = self.sidoskar_both
-        for i, r in enumerate(self.ribs):
-            P['13 Slitlist %02d' % (i + 1)] = r
-        self.parts_ga = P
-        # final frame: origin at the cutting edge's front-bottom centre
-        self.FINAL = gp_Trsf()
-        self.FINAL.SetTranslation(gp_Vec(0.0, self.L_NOSE, self.T_SKAR))
+        self.coupler_name = 'S70'
 
     def out_pt(self, s, r=0.0):
         """Point on the svep's outer surface at developed length s (measured on the outer surface from the front edge),

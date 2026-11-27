@@ -18,7 +18,7 @@ One engine for all of Holmbergs' buckets. You type the bucket's parameters into 
 | Family | State |
 |---|---|
 | PL planer-/dikesskopor (utan rör) | **Working.** Profile from inputs: floor length and angle, svep radius, roof height and angle, side front edge, sidoslit, half-moon (Profile tab). Presets PL1600_S60 and PL1800_S70 are input sets that rebuild their archive templates within 0.5 mm. Couplers S30–S70 from the shop's ear plates (`S_GRIND`), `profile.scale` for the shop's % variants. Any width, bent/welded/plain sides, rolled (default) or section-bent svep with roll notches and a valsmall, keps with its own flat (S60/S70). Plates per class fitted to Svenska Redskapsfabriken's published weights for S30–S45 (`library/plates_by_class.json`, UTKAST; draft preset PL1200_S45) |
-| VA- och smalskopor | **Working (v1).** Preset VA900_stor (S70, bent box roof on R10/V160, cross wear ribs by the shop rule). Any width and side taper; profile fixed to the template. Side, sidoslit and ear flats match the shop files within 0.05 mm, holes included (`tools/compare_va.py`) |
+| VA- och smalskopor | **Working (v2).** Presets VA900_stor (S70, bent box roof on R10/V160, cross wear ribs by the shop rule) and VA500_S45 (UTKAST: the 2018 VA500 vinklad drawing, ~15° sides, plain S45 ears). Any width and side taper; profile, side front edge, sidoskär and sidoslit from inputs (`families/va/profile.py`; VA900 stor rebuilds within 1 mm). Side, sidoslit and ear flats match the VA900 shop files within 0.05 mm, holes included (`tools/compare_va.py`) |
 | Tandskopor | Planned. Reference: tandskopa 5tonni |
 | Sållskopor / profilskopor | Planned. Reference: sållskopa 450l s45 |
 
@@ -108,7 +108,7 @@ skill/                the Claude skill (bucket-generator) that replaces bucket-d
 ## Tests
 
 ```
-python -m pytest tests -q        # 32 tests: keps rule vs V2, keps flat and radius, registry, bends, rolls, tool ratings, short ends per die, hole centres, PL profile inputs vs templates, custom profile, S-class ears, profile scale, capacity, welds, r2/r3, VA vs the shop files, add-in
+python -m pytest tests -q        # 35 tests: keps rule vs V2, keps flat and radius, keps on plain ears, registry, bends, rolls, tool ratings, short ends per die, hole centres, PL profile inputs vs templates, custom profile, S-class ears, profile scale, capacity, welds, r2/r3, VA vs the shop files, VA profile inputs vs the stor template, VA500, add-in
 python tools/check_keps.py       # KEPS_RULE_CHECK: OK
 python tools/regression.py       # REGRESSION: OK (0 unexplained)
 ```

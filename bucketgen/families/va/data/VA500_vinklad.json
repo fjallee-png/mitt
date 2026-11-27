@@ -1,0 +1,11 @@
+{
+ "source": "HR: VA 500-vinklad-V2 2018-03-01.dxf (Filip 2026-11-27: the small VA). The 2011 MALL construction (front piece with a tube eye, flat roof); its profile is taken as inputs (presets/va/VA500_S45.yaml) and built in today's VA900 stor construction (bent box roof, sidoskär, sidoslit, wear ribs, skär), Filip round 4: the eye/tube variant is replaced by the bent box roof.",
+ "frame": "side view: Y back, Z up; origin at the side front tip on the svep inner floor",
+ "drawing": {
+  "svep": "Det 1: rolled R500 through 90 deg, floor 685.1 (544.5 behind the side tip + 140.6 ahead), back 183.4, flat 458 at the cutting edge -> 760 at the top; floor edges 1.547 deg, back straight edges 15.005 deg per side",
+  "sida": "Det 2: tip R40, 409.4 at 28.86 deg, R320, 170.3 at 94.86 deg, R100 into the R110 eye boss; top edge 26.0 deg; back straight 201.7. Its svep curve is the 2011 MALL's ellipse (ratio 0.9995 = a 1.8 deg tilt): the sheet's side was not redrawn for the 15 deg sides",
+  "tak": "Det 3: trapezoid 762 -> 918 over 565.4 (7.937 deg per side), flat",
+  "slitlist": "Det 4: Hardox t10, outer R526 (16 proud of the svep), 525 straight, front end 19.5 behind the tip, tongue at 29.0 deg, inner R459.8, end R30",
+  "front_piece": "Det 5: Hardox t20, nose 280 ahead of the tip, front 25.28 deg, R200 band concentric with the side's R320 (band 120), 140 x 26 step under the svep front, eye Ø150"
+ }
+}

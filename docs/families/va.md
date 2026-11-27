@@ -1,7 +1,8 @@
 # VA / smal family: rule book (v1, 2026-11-27)
 
-Status: **built (v1)**. Preset `VA900_stor`; any width and side taper; the profile (floor, Ri, back, roof line) and the
-outlines of the side front edge, sidoskär, sidoslit and S70 ear are fixed to the template. Below: the inventory that led
+Status: **built (v2)**. Presets `VA900_stor` and `VA500_S45` (UTKAST). Any width and side taper; the profile (floor, Ri,
+back, roof line), the side front edge, the sidoskär and the sidoslit come from inputs (Profile tab) or from a stored
+template; couplers S70 (VA bent-roof ears) or the plain S30–S70 shop ears. Below: the inventory that led
 here, the rules, the check against the shop files and the open points. Figures were measured from the DXFs with `tools/dxf_inventory.py`. "Inference" marks conclusions drawn from geometry rather than read from a drawing.
 
 ## Sources on Drive
@@ -190,9 +191,51 @@ VA900_S70 r4 (12 ribs × 80, roof on V160, pins 600.25):
 - Preheat 175 °C at the skär and rib joints (Hardox 500).
 - Clashes are contact slivers of 0.06 cm³ or less.
 
+## Profile from inputs (v2, `families/va/profile.py`)
+
+Side view, Y back, Z up, origin at the side tip on the svep's inner floor. `tools/fit_va_profile.py` fits the inputs to a
+stored template and reports the deviation: VA900 stor rebuilds within 0.2 mm (side), 0.6 (sidoslit) and 0.87 (sidoskär:
+the shop file's front arc is not a true circle, best circle 0.42 mm off). Built from the inputs, every part's volume
+matches the template build within 0.2 %.
+
+| Input | What | VA900 stor | VA500 |
+|---|---|---|---|
+| `profile.Ri`, `floor_len`, `back_len` | svep inside radius; tip to the radius; radius to the roof underside | 575.0 / 889.9 / 216.7 | 500 / 544.5 / 201.8 |
+| `profile.roof_deg` | roof underside, rising to the front | 23.73 | 25.99 |
+| `front.segs` | side front edge from the tip: straights at absolute angles, len to the next virtual corner, r a tangent fillet or `{r, c, ends}` (a drawn arc that is not tangent); the last runs to the roof | 81.1 / 18.68 / 90.31, R46 / R368 | 81.1 / 28.86 / 94.86, R40 / R320 |
+| `sidoskar` | nose (`nose_len`, `nose_h`, `nose_r`), front straights (`segs`), the face perpendicular to the roof (`face_ahead` or `face_depth`), top edge `top_above` the roof underside, rounds | nose 357, 19.68 / 103.88, face 166.5 ahead | Det 5: nose 280, 25.28 / 94.86 (R200 band), face 120 deep |
+| `sidoslit` | front end (`front_y`, `front_z`, `front_r`), tongue (`tongue_deg`), inner arc (`inner_r`, `inner_c`), end round (`end_r`, `end_deg`); outer edge = svep outside + proud (the rib t) | 182 / 18.89 / R528.9 / R35.7 | Det 4: 19.5 / 29.0 / R459.8 / R30 |
+| `roof.flat_to_bend` | empty: the flange inside `flange_behind_face` behind the sidoskär face | 770 (= rule with 34.5) | rule, 0 → 672.2 |
+
+Two tools of the round:
+- **Explicit arcs**: a shop drawing's radius that is not tangent (VA900 stor's R368 is 4.9 mm off tangent to the lower
+  straight) is given as `{r, c: [dY, dZ] from the virtual corner, ends: first/last crossing}`.
+- **Square-edged plates on leaning sides**: the outlines are side views, so the plates come out cut along X, bevelled by
+  the side tilt. When that bevel exceeds 0.5 mm over the side's t (VA500: 2.6), the side, sidoskär and sidoslit become the
+  largest square-edged plates inside their mating geometry (`geom/flats.square_edged`): no edge overlaps a neighbour,
+  the wedge gaps (VA500 up to 5.3 mm at the t20 sidoskär) are welded. VA900's 0.3 mm stays as drawn.
+
+## VA500 vinklad (HR, 2018) → preset `VA500_S45` (UTKAST)
+
+Source: `VA 500-vinklad-V2 2018-03-01.dxf` (HR, same folder as the DWG; Filip round 13).
+- **What it is:** the 2011 MALL construction (5 parts: svep, sides, flat roof, slitlist, a t20 front piece with a Ø150 tube
+  eye) on R500, floor 685.1, back 183.4, with the sides leaning out about 15°: the svep flat goes from 458 at the cutting
+  edge to 760 at the top (floor edges 1.547°, back straight 15.0° per side), the roof flat 762 → 918 (7.94° per side).
+- **The drawing's side is stale:** Det 2's svep curve is the MALL ellipse (ratio 0.9995 = 1.8° tilt), so it was not
+  redrawn for the 15° sides. Used as the side view; the engine develops the true shape.
+- **Built in today's construction** (Filip round 4: the tube eye is replaced by the bent box roof): Det 5 below the roof
+  → sidoskär (nose 280, the R200 band 120 wide), its top by the VA900 rule (face perpendicular to the roof, 120 deep,
+  top 20 above the roof underside); Det 4 → sidoslit; skär, cross ribs, bent roof; plain S45 ears (Filip round 14).
+- **Assumed** (to confirm): S45 class; ribs t15 (sidoslit proud 15; the drawing's slitlist stands 16 proud); skär t25;
+  roof flange 120 on the sidoskär face; the svep's back straight runs to the roof underside (201.8; the 2018 svep has
+  183.4).
+- **Result:** all checks OK (clash, plate fit, holes, bends, coupler, Fusion placement). 349.5 kg; ISO 7451 509 l struck,
+  610 l heaped; side tilt 14.8°; 488.9 over the sidoskär at the svep front (svep 465.6, the drawing's 458 at the cutting
+  edge 140 mm further forward); 9 ribs 15 × 80.
+
 ## Open points
 
-1. **Profile changes** (floor length, Ri, depth): need rule-derived side, sidoskär and sidoslit outlines, as for PL.
+1. VA500: confirm the class (S45), the rib thickness and the roof flange depth; the drawing's front piece eye is not built.
 
 Round 8 answered the roof tooling (R10/V160) and the pin centres (600.25).
 

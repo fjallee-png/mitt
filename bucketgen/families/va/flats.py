@@ -149,7 +149,7 @@ def planar_parts(G, tag, m):
     out.append(planar_flat(G.skar, '07', 'Skär', 1, m('07'), G.T_SKAR,
                            lab('07 Skär', G.T_SKAR, m('07'), 1, 'ovansida i liv med golvet, undersida i liv med slitlisterna'),
                            'Under sidoskärens nosar, %.0f djup' % G.L_NOSE, np.array([0.0, -G.L_NOSE / 2, 0.0]), np.array([0, 0, 1.0])))
-    out.append(planar_flat(G.ear, '08', 'S70 öra', 2, m('08'), G.EAR_T,
-                           lab('08 S70 öra', G.EAR_T, m('08'), 2, 'hål c/c %.1f, Ø%.1f' % (G.EAR_CC, G.ear_holes[0][1])),
-                           'Hål c/c %.1f (S70)' % G.EAR_CC, np.array([G.EAR_IN / 2, 0, 0]), np.array([-1.0, 0, 0])))
+    out.append(planar_flat(G.ear, '08', '%s öra' % G.coupler_name, 2, m('08'), G.EAR_T,
+                           lab('08 %s öra' % G.coupler_name, G.EAR_T, m('08'), 2, 'hål c/c %.2f, Ø%.1f' % (G.EAR_CC, G.ear_holes[0][1])),
+                           'Hål c/c %.2f (%s)' % (G.EAR_CC, G.coupler_name), np.array([G.EAR_IN / 2, 0, 0]), np.array([-1.0, 0, 0])))
     return out

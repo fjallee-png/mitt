@@ -2,13 +2,14 @@
 # key: dotted path in the resolved spec. tab: main | advanced.
 family: va
 title: VA / smal trench bucket
-groups: [Job, Width, Construction, Coupler, Plates, Bending, Rolling, Rules, Checks, Welds]
+groups: [Job, Width, Construction, Coupler, Plates, Bending, Rolling, Rules, Checks, Welds, Svep, Roof, Side front edge, Sidoskär, Sidoslit]
 params:
   - {key: tag, label: Tag (file prefix), type: str, tab: main, group: Job, help: "e.g. VA900_S70; file names start with it"}
   - {key: rev, label: Revision, type: str, tab: main, group: Job, default: r1}
   - {key: template, label: Template set, type: choice, tab: main, group: Job,
-     choices: [{value: VA900_stor, label: "VA900 stor (Part Databas 2026-11-12)"}],
-     help: "Profile, side front edge, sidoskär, sidoslit and S70 ear come from this template set; width and every rule are free"}
+     choices: [{value: VA900_stor, label: "VA900 stor (Part Databas 2026-11-12)"},
+               {value: VA500_vinklad, label: "VA500 vinklad (HR 2018 drawing; profile from inputs)"}],
+     help: "Source of the profile, side front edge, sidoskär, sidoslit (and the S70 ear). With the Profile tab filled in, those come from the inputs"}
   - {key: width_def, label: Width definition, type: choice, tab: main, group: Width,
      choices: [{value: over_sidoskar_front, label: "Over the sidoskär at the svep's front edge (Filip)"}],
      help: "Inside widths, the width at the nose tips and the svep widths are reported for every build"}
@@ -19,13 +20,19 @@ params:
   - {key: taper.roof_deg, label: "Side taper along the roof", type: float, unit: deg, min: -5, max: 10, tab: advanced, group: Rules,
      help: "Edge angle of the roof flat (VA900 stor 1.813)"}
   - {key: coupler.type, label: Coupler, type: choice, tab: main, group: Coupler,
-     choices: [{value: S70_VA_BENT_ROOF, label: "S70 ('s70 VA-planer stor bockat tak' ears, holes 70.3, c/c 600)"}]}
-  - {key: coupler.ear_inside, label: Ear inside width, type: float, unit: mm, min: 200, max: 800, tab: main, group: Coupler,
-     help: "S-standard S70: 452 +-1 (Filip)"}
-  - {key: coupler.pin_cc, label: Pin centres, type: float, unit: mm, min: 300, max: 800, tab: advanced, group: Coupler,
-     help: "Filip 2026-11-27: the Open-S nominal, S70 600.25 (+-0.25)"}
-  - {key: coupler.ear_t, label: Ear plate t, type: float, unit: mm, min: 10, max: 60, tab: main, group: Coupler,
-     help: "Filip: as every standard S70 (30)"}
+     choices: [{value: S70_VA_BENT_ROOF, label: "S70 ('s70 VA-planer stor bockat tak' ears, holes 70.3, c/c 600)"},
+               {value: S_GRIND, label: "S30-S70 shop ear plates (HR grindar), by class"}]}
+  - {key: coupler.size, label: S class, type: choice, tab: main, group: Coupler, nullable: true, when: {coupler.type: S_GRIND},
+     choices: [{value: S30, label: "S30 (/150)"}, {value: S30/180, label: S30/180}, {value: S40, label: "S40 (/200)"},
+               {value: S40/240, label: S40/240}, {value: S45, label: S45}, {value: S50, label: S50}, {value: S60, label: S60},
+               {value: S70, label: S70}],
+     help: "Pins, spacing and plate from library/couplers.json; ear plate from HR grindar (plain ears, Filip round 14)"}
+  - {key: coupler.ear_inside, label: Ear inside width, type: float, unit: mm, min: 100, max: 800, tab: main, group: Coupler,
+     nullable: true, help: "S-standard S70: 452 +-1 (Filip). Empty with S_GRIND: the class value"}
+  - {key: coupler.pin_cc, label: Pin centres, type: float, unit: mm, min: 150, max: 800, tab: advanced, group: Coupler, nullable: true,
+     help: "Filip 2026-11-27: the Open-S nominal, S70 600.25 (+-0.25). Empty with S_GRIND: the class value"}
+  - {key: coupler.ear_t, label: Ear plate t, type: float, unit: mm, min: 6, max: 60, tab: main, group: Coupler, nullable: true,
+     help: "Filip: as every standard S70 (30). Empty with S_GRIND: the class default"}
   - {key: wear_ribs.enabled, label: "13 Wear ribs under the svep", type: bool, tab: main, group: Construction}
   - {key: wear_ribs.width, label: "13 Wear rib width (empty = shop rule)", type: float, nullable: true, unit: mm, min: 10, max: 200,
      tab: main, group: Construction, when: {wear_ribs.enabled: true}, help: "Shop rule: t10/15/20 -> 80, t30 -> 100 (Filip)"}
@@ -51,8 +58,14 @@ params:
   - {key: materials.08, label: "08 Ear grade", type: grade, tab: main, group: Plates}
   - {key: materials.12, label: "12 Sidoskär grade", type: grade, tab: main, group: Plates}
   - {key: materials.13, label: "13 Wear rib grade", type: grade, tab: main, group: Plates}
-  - {key: roof.flat_to_bend, label: "Roof: back end to bend line (developed)", type: float, unit: mm, min: 200, max: 3000, tab: advanced, group: Rules}
-  - {key: roof.length, label: "Roof: developed length", type: float, unit: mm, min: 300, max: 3500, tab: advanced, group: Rules}
+  - {key: roof.flat_to_bend, label: "Roof: back end to bend line (developed)", type: float, unit: mm, min: 200, max: 3000, tab: advanced,
+     group: Rules, nullable: true, help: "Empty: the flange's inside `flange_behind_face` behind the sidoskär face (VA900 stor 770)"}
+  - {key: roof.length, label: "Roof: developed length", type: float, unit: mm, min: 300, max: 3500, tab: advanced, group: Rules,
+     nullable: true, help: "Empty: bend line + flange"}
+  - {key: roof.flange, label: "Roof flange (developed, from the bend line)", type: float, unit: mm, min: 30, max: 400, tab: profile,
+     group: Roof, nullable: true, help: "VA900 stor 140 (the S70 ear's leg); VA500 120"}
+  - {key: roof.flange_behind_face, label: "Roof flange inside behind the sidoskär face", type: float, unit: mm, min: -50, max: 100,
+     tab: advanced, group: Rules, nullable: true, help: "VA900 stor 34.5"}
   - {key: roof.notch_clear, label: "Roof notch clearance round the sidoskär", type: float, unit: mm, min: 0, max: 10, tab: advanced, group: Rules}
   - {key: roof.bend.ri, label: "Roof bend Ri", type: float, unit: mm, min: 1, max: 80, tab: advanced, group: Bending}
   - {key: roof.bend.k, label: "Roof bend K-factor", type: float, min: 0.2, max: 0.5, tab: advanced, group: Bending}
@@ -68,3 +81,25 @@ params:
      choices: [{value: guide, label: "Guideline sizes (riktvärden); welded to shop practice"},
                {value: strict, label: "Sizes to confirm before welding (e.g. mine-pit buckets)"},
                {value: none, label: "Joint list only, no sizes"}]}
+  # Profile (families/va/profile.py): side view, Y back, Z up, origin at the side tip on the svep's inner floor. The shop's
+  # templates are input sets (tools/fit_va_profile.py rebuilds VA900 stor within 1 mm).
+  - {key: profile.Ri, label: "1 Svep inside radius", type: float, unit: mm, min: 100, max: 1500, tab: profile, group: Svep, nullable: true,
+     help: "VA900 stor 575.0, VA500 500"}
+  - {key: profile.floor_len, label: "2 Floor length (side tip to the radius)", type: float, unit: mm, min: 50, max: 2500, tab: profile,
+     group: Svep, nullable: true, help: "VA900 stor 889.9, VA500 544.5"}
+  - {key: profile.back_len, label: "3 Back straight (radius to the roof underside)", type: float, unit: mm, min: 0, max: 1500,
+     tab: profile, group: Svep, nullable: true, help: "VA900 stor 216.7, VA500 201.8"}
+  - {key: profile.roof_deg, label: "4 Roof angle (rising to the front)", type: float, unit: deg, min: 0, max: 60, tab: profile,
+     group: Roof, nullable: true, help: "VA900 stor 23.73, VA500 26.0"}
+  - {key: front.segs.1.deg, label: "5 Side front edge: lower straight angle", type: float, unit: deg, min: 0, max: 80, tab: profile,
+     group: Side front edge, nullable: true, help: "From the floor. VA900 stor 18.68, VA500 28.86"}
+  - {key: front.segs.1.len, label: "5 Lower straight to the corner", type: float, unit: mm, min: 50, max: 2500, tab: profile,
+     group: Side front edge, nullable: true}
+  - {key: front.segs.2.deg, label: "5 Upper straight angle", type: float, unit: deg, min: 45, max: 135, tab: profile,
+     group: Side front edge, nullable: true, help: "Runs to the roof. VA900 stor 90.31, VA500 94.86"}
+  - {key: sidoskar.nose_len, label: "6 Sidoskär noses ahead of the side tip", type: float, unit: mm, min: 0, max: 800, tab: profile,
+     group: Sidoskär, nullable: true, help: "VA900 stor 357, VA500 280"}
+  - {key: sidoskar.face_depth, label: "6 Sidoskär face depth below the roof", type: float, unit: mm, min: 0, max: 400, tab: profile,
+     group: Sidoskär, nullable: true, help: "Carries the roof flange"}
+  - {key: sidoslit.front_y, label: "7 Sidoslit front end behind the side tip", type: float, unit: mm, min: -200, max: 1500, tab: profile,
+     group: Sidoslit, nullable: true, help: "VA900 stor 182, VA500 19.5"}

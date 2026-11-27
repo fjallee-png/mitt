@@ -31,6 +31,50 @@ def simplify(P, tol=0.05):
     return np.array([a, b_])
 
 
+def planar_face(shape, pt, nrm, tol=0.1):
+    """The largest planar face of `shape` on the plane through pt with normal +-nrm."""
+    best = None
+    ex = TopExp_Explorer(shape, TopAbs_FACE)
+    while ex.More():
+        f = TopoDS.Face(ex.Current())
+        s = BRepAdaptor_Surface(f)
+        if s.GetType() == GeomAbs_Plane:
+            pl = s.Plane()
+            dd = pl.Axis().Direction()
+            n_ = np.array([dd.X(), dd.Y(), dd.Z()])
+            o = pl.Location()
+            o = np.array([o.X(), o.Y(), o.Z()])
+            if abs(abs(n_ @ nrm) - 1) < 1e-4 and abs((o - pt) @ nrm) < tol:
+                g = GProp_GProps()
+                BRepGProp.SurfaceProperties_s(f, g)
+                if best is None or g.Mass() > best[0]:
+                    best = (g.Mass(), f)
+        ex.Next()
+    return None if best is None else best[1]
+
+
+def square_edged(shape, pt_a, pt_b, nrm, reach=2000.0):
+    """The largest square-edged plate inside a plate whose edges are bevelled (cut along another direction): the faces
+    on the planes through pt_a and pt_b (normal nrm) are swept along the normal and intersected - every edge of the
+    result is perpendicular to the plate and lies inside both faces' outlines."""
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism
+    from OCP.gp import gp_Vec, gp_Trsf
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
+    from .cad import common
+    n = np.asarray(nrm, float) / np.linalg.norm(nrm)
+    out = None
+    for pt in (pt_a, pt_b):
+        f = planar_face(shape, np.asarray(pt, float), n)
+        if f is None:
+            return shape
+        tr = gp_Trsf()
+        tr.SetTranslation(gp_Vec(*(-reach * n)))
+        f0 = BRepBuilderAPI_Transform(f, tr, True).Shape()
+        pr = BRepPrimAPI_MakePrism(f0, gp_Vec(*(2 * reach * n))).Shape()
+        out = pr if out is None else common(out, pr)
+    return common(out, shape) if out is not None else shape
+
+
 def planar_outline(shape, pt=None, nrm=None, tol=0.1):
     """Outline loops of the largest planar face (optionally the one on a given plane).
 

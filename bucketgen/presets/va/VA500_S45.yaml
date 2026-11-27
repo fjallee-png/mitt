@@ -1,0 +1,52 @@
+# VA500 "vinklad" + S45 (UTKAST, round 14): the small VA. Profile, side front edge, sidoskär (from Det 5) and sidoslit
+# (from Det 4) are inputs read off 'VA 500-vinklad-V2 2018-03-01.dxf'; built in today's VA900 stor construction (bent box
+# roof, wear ribs, skär) - Filip round 4: the old eye/tube variant is replaced by the bent box roof. Not a shop-verified model.
+family: va
+template: VA500_vinklad
+tag: VA500_S45
+rev: r1
+title: vinklad, bockat tak + S45 (utkast)
+width_def: over_sidoskar_front
+width: 488.9          # svep 465.6 wide at its front edge (the drawing's 458 at the cutting edge, 140.4 further forward)
+# the drawing's svep flat: floor edges 1.547 deg, roof flat 7.937 deg per side -> the sides lean out about 15 deg
+taper: {floor_deg: 1.546741, roof_deg: 7.937}
+thickness: {svep: 10.0, sida: 10.0, tak: 10.0, sidoslit: 10.0, sidoskar: 20.0, skar: 25.0, slitlist: 15.0}
+materials: {'01': Hardox 450, '02': S355J2+N, '03': Hardox 450, '06': Hardox 450, '07': Hardox 500, '08': S355J2+N,
+            '12': Hardox 450, '13': Hardox 500}
+# Profile (Filip: custom per order). Side view Y back, Z up, origin at the side tip on the svep inner floor.
+profile: {Ri: 500.0, floor_len: 544.508, floor_rise: 0.062, back_len: 201.774, roof_deg: 25.9883}
+front:                 # Det 2: tip R40, 409.4 at 28.86, R320 (tangent), 170.3 at 94.86 to the roof line
+  segs:
+    - {deg: 81.109, len: 19.1911, r: {r: 40.02, c: [36.5709, -25.1455], ends: lf}}
+    - {deg: 28.8625, len: 641.2844, r: 320.0}
+    - {deg: 94.8626}
+sidoskar:              # Det 5 below the roof (nose 280, front 25.28, R200 band); the top by the VA900 stor rule
+  nose_len: 280.311
+  bottom_z: 0.0
+  nose_h: 46.7548
+  nose_r: 20.0
+  segs:
+    - {deg: 25.282, len: 795.7467, r: 200.0}
+    - {deg: 94.8627, r: 30.0}
+  face_depth: 120.0    # the band meets the face 120 below the roof underside: the roof flange's depth (stor: 140, the S70 leg)
+  face_r: 20.0
+  top_above: 20.16     # 10 proud of the 10 mm roof (VA900 stor)
+  top_r: 20.0
+sidoslit:              # Det 4; proud = the wear-rib thickness (15; the drawing has 16)
+  front_y: 19.51
+  front_z: 5.6559
+  front_r: 20.0
+  tongue_deg: 29.0004
+  top_r: 20.0
+  inner_r: 459.823
+  inner_c: [5.415, 14.79]
+  end_r: 30.0
+  end_deg: -2.4402
+roof: {flat_to_bend: null, length: null, flange: 120.0, flange_behind_face: 0.0, notch_clear: 0.0,
+       bend: {ri: 16.0, k: 0.33, punch: R10, die: V160}}   # flange inside on the sidoskär face; R10/V160 as VA900
+sweep: {forming: rolled, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
+coupler: {type: S_GRIND, size: S45}    # plain S45 ears (Filip round 14: no hook legs on smaller buckets); class assumed
+wear_ribs: {enabled: true, width: null, first_gap: 100.0, gap: 60.0}
+checks: {clash_max_cm3: 0.25}
+accepted: {}
+welds: {mode: guide}

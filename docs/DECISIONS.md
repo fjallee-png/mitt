@@ -384,6 +384,16 @@
 
 **Open:** plate table for Filip to correct; keps thickness for S40 (t10 now).
 
+**Small VA (task after round 14):** VA profile from inputs, as PL (`families/va/profile.py`, `tools/fit_va_profile.py`),
+and `VA500_S45` from `VA 500-vinklad-V2 2018-03-01.dxf` (Filip round 13: the DXF is next to the DWG). Details and
+assumptions in `docs/families/va.md`:
+- The drawing is the 2011 MALL construction (tube eye, flat roof) with sides leaning about 15°; built in today's stor
+  construction (round 4: the bent box roof replaced the eye/tube), plain S45 ears (round 14).
+- Leaning sides make side-view plates bevelled; above 0.5 mm over the side t they are made square-edged inside their
+  mating geometry (wedge gaps welded). VA900 unchanged.
+- Shared module `families/s_ears.py` (plain S-class ears) now serves PL and VA.
+- To confirm: S45 class, ribs t15, roof flange 120, back straight to the roof underside.
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.

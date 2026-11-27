@@ -1,0 +1,86 @@
+"""Plain S-class ear plates on a box roof, shared by the PL and VA families (Filip rounds 11-14).
+
+Shop ear plates per S class (HR > grindar -> library/ears/<class>.json): the seat on the roof's top face, both pins level
+at the class c/c (the Open-S nominal, 10 n + 0.25), the ears' inside spacing L1 + 0.5, the front pin centred on the roof's
+front flange (round 12); a drawing with a hook leg keeps the leg against the flange, as drawn. Hook legs are not used on
+the smaller buckets (round 14).
+"""
+import json
+import os
+from types import SimpleNamespace
+
+import numpy as np
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
+from OCP.gp import gp_Ax2, gp_Pnt, gp_Dir
+from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
+
+from ..geom.cad import face, prism, cut, mirror_x, poly_segs
+from ..registry import _lib, LIB
+
+
+def _unify(s_):
+    u_ = ShapeUpgrade_UnifySameDomain(s_, True, True, False)
+    u_.Build()
+    return u_.Shape()
+
+
+def s_grind_ears(cp, P0, ub, nu, t_tak):
+    """cp: the spec's coupler dict (size, ear_t, ear_inside, pin_cc, hole_d). P0: the roof's front-top corner (Y, Z) - the
+    outer face of the front flange meets the roof's top face; ub: unit along the roof towards the back; nu: roof normal,
+    up. Returns a namespace with the ear solids (left, right), names, flat source and the class data, plus notes and
+    warnings."""
+    lib = _lib('couplers.json')
+    size = cp['size']
+    std = lib['sizes'][size]
+    cls = size.split('/')[0]
+    dflt = lib['ear_classes'][cls]
+    with open(os.path.join(LIB, 'ears', dflt['ear'] + '.json'), encoding='utf-8') as fh:
+        ear = json.load(fh)
+    R = SimpleNamespace(notes=[], warnings=[], size=size, std=std)
+    R.T_EAR = T_EAR = float(cp.get('ear_t') or dflt['t'])
+    in_cls = std['L1'] + 0.5
+    in_in = cp.get('ear_inside')
+    if in_in is not None and abs(float(in_in) - in_cls) > 2.0:          # e.g. an S60 preset's 342 on an S45
+        R.warnings.append('Ear inside %.1f does not belong to %s (%.1f): the class value is used.' % (float(in_in), size, in_cls))
+        in_in = None
+    R.EAR_IN = EAR_IN = float(in_in if in_in is not None else in_cls)
+    cc_in = cp.get('pin_cc')
+    if cc_in is not None and abs(float(cc_in) - std['L3']) > 1.0:       # e.g. carried over from an S60 preset
+        R.warnings.append('Pin centres %.2f do not belong to %s (%.2f): the class value is used.' % (float(cc_in), size, std['L3']))
+        cc_in = None
+    R.EAR_CC = float(cc_in if cc_in is not None else std['L3'])
+    R.EAR_R = float(cp.get('hole_d') or (std['M1'] + 0.5)) / 2
+    R.V_SEAT = float(ear['seat_v'])
+    if float(ear.get('hook_depth') or 0.0) > 0:
+        # a hook leg: its back face against the flange's front face, as drawn (the drawn pin is ahead of the flange)
+        R.U_FACE = float(ear['u_front'])
+        R.notes.append('%s ear with a hook leg: the leg against the flange as drawn, front pin %.1f ahead of the flange face.'
+                       % (size, R.U_FACE))
+    else:
+        R.U_FACE = -t_tak / 2                                            # round 12: front pin centred on the roof flange
+    if abs(R.EAR_CC - ear['cc_drawn']) > 1e-6 or abs(ear.get('pin_skew', 0.0)) > 1e-6:
+        R.notes.append('%s ear (%s): pins level at c/c %.2f (drawing %.2f%s); the rear hole moves, its boss stays.'
+                       % (size, ear['source'], R.EAR_CC, ear['cc_drawn'],
+                          ', rear pin %.2f off level' % ear['pin_skew'] if abs(ear.get('pin_skew', 0.0)) > 1e-6 else ''))
+    EO = np.array(ear['outline'])
+    P0, ub, nu = np.asarray(P0, float), np.asarray(ub, float), np.asarray(nu, float)
+
+    def ear_pt(u, v, x):
+        return np.array([x, *(P0 + (u - R.U_FACE) * ub + (R.V_SEAT - v) * nu)])
+    R.ear_pt = ear_pt
+
+    def ear_solid(x_in):
+        sol = prism(face(poly_segs([ear_pt(u, v, x_in) for u, v in EO])), (T_EAR, 0, 0))
+        for uc in (0.0, R.EAR_CC):
+            cc_ = ear_pt(uc, 0.0, x_in - 1)
+            sol = cut(sol, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(*cc_), gp_Dir(1, 0, 0)), R.EAR_R, T_EAR + 2).Shape())
+        return sol
+    ear_R = _unify(ear_solid(EAR_IN / 2))
+    ear_L = mirror_x(ear_R)
+    R.tag = tag = size.replace('/', '-')
+    R.ears = [ear_L, ear_R]
+    R.ear_names = {'08 %s öra H' % tag: ear_R, '08 %s öra V' % tag: ear_L}
+    R.ear_flat_src = ear_R
+    R.PIN_FRONT, R.PIN_REAR = ear_pt(0, 0, 0)[1:], ear_pt(R.EAR_CC, 0, 0)[1:]
+    R.X_EAR_MID = EAR_IN / 2 + T_EAR / 2
+    return R

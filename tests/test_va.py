@@ -76,3 +76,43 @@ def test_va900_cross_ribs_follow_filips_layout(va_build):
     assert B.spec['materials']['13'] == 'Hardox 500' and B.spec['materials']['07'] == 'Hardox 500'
     ribs = [f for f in B.flats if f.det == '13']
     assert G.rib_w == 80.0 and len(ribs) == len(G.ribs) == 12            # shop rule t20 -> 80 wide, 60 spacer
+
+
+def test_va_profile_inputs_rebuild_the_stor_template():
+    """Profile from inputs (families/va/profile.py): the fitted VA900 stor inputs rebuild the shop's side, sidoskär and
+    sidoslit within 1 mm (the sidoskär's front arc is not a true circle in the shop file: best circle 0.42 mm), and the
+    bucket built from them matches the template build part by part."""
+    import copy
+    import json
+    import fit_va_profile as F
+    from bucketgen.families.va.geometry import VAGeometry
+    from bucketgen.families.va.profile import make_template
+    from bucketgen.geom.cad import volume
+    t = json.load(open(os.path.join(ROOT, 'bucketgen', 'families', 'va', 'data', 'VA900_stor.json')))
+    inp = F.fit_stor(t)
+    res = F.compare(t, make_template(dict(inp, thickness=dict(svep=10.0, sida=10.0)), base=t))
+    assert max(v['hausdorff'] for v in res.values()) < 1.0 and res['side']['hausdorff'] < 0.25
+    fam, s = registry.resolve(preset='VA900_stor')
+    s.pop('preset')
+    s2 = copy.deepcopy(s)
+    s2.update(inp)
+    s2['roof'] = dict(s2['roof'], flat_to_bend=None, length=None, flange=140.0)   # the bend-line rule gives the shop's 770
+    G0, G1 = VAGeometry(s), VAGeometry(s2)
+    assert abs(G1.ROOF_FTB - 770.0) < 0.1 and not G1.square_edges
+    for k in G0.parts_ga:
+        assert abs(volume(G1.parts_ga[k]) / volume(G0.parts_ga[k]) - 1) < 0.002, k
+
+
+def test_va500_small_trench_bucket_from_its_drawing():
+    """VA500 vinklad (HR 2018) as profile inputs in today's construction: ~15 deg sides from the drawing's svep and roof
+    flats, svep 465.6 wide at its front edge, plain S45 ears with the front pin on the roof flange, square-edged plates."""
+    from bucketgen.families.va.geometry import VAGeometry
+    fam, s = registry.resolve(preset='VA500_S45')
+    s.pop('preset')
+    G = VAGeometry(s)
+    assert 14.5 < G.tilt_deg < 15.1 and G.square_edges
+    assert abs(G.widths()['svep_front'] - 465.6) < 0.1
+    assert abs(G.EAR_CC - 430.25) < 1e-9 and abs(G.EAR_IN - 292.0) < 1e-9
+    pin = G.ear_holes[0][0]
+    assert abs(float((pin - G.Q0) @ (-G.d)) - G.T_TAK / 2) < 1e-6          # front pin on the flange's mid-plane
+    assert G.Ri == 500.0 and abs(G.tpl['profile']['roof_front'][1] - 962.06) < 0.1
