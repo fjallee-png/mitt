@@ -1,16 +1,16 @@
-# Tandskopa 5 ton + S45 + CAT J200 teeth (UTKAST, Filip round 19). Profile, front edge, framreslit (as the sidoskär) and
+# Tandskopa 5 ton + S40 + CAT J200 teeth (UTKAST, Filip round 19). Profile, front edge, framreslit (as the sidoskär) and
 # sidoslit from HR 'tandskopa 5tonni' (tools/fit_tand5.py); the VA900 stor construction. Teeth: two-strap adapters on a
 # Hardox 500 cutter plate, outermost centred on the sidoslit, the rest evenly spaced; J200 for S40 (SRF's class table).
 # Plate thicknesses are not in the files: drafted, see docs/families/tand.md.
 family: va
 template: TAND5T
-tag: TAND5T_S45
+tag: TAND5T_S40
 rev: r1
-title: tandskopa 5 t, S45, J200 (utkast)
+title: tandskopa 5 t, S40, J200 (utkast)
 width_def: over_sidoskar_front
 width: 647.0          # the svep 626.8 wide at its front edge (the shop's svep flat)
 taper: {floor_deg: 1.547, roof_deg: 1.760}   # floor: svep flat edges; roof 1.76: the tilt the side drawing's ellipse axis gives (c 0.0155) - it reproduces the svep top 595.8 and the roof back 596; the drawn roof flat says 1.511
-thickness: {svep: 10.0, sida: 8.0, tak: 8.0, sidoslit: 10.0, sidoskar: 18.0, skar: 25.0, slitlist: 10.0}   # skär t25 for J250 (5 below the t10 ribs)
+thickness: {svep: 10.0, sida: 8.0, tak: 8.0, sidoslit: 10.0, sidoskar: 18.0, skar: 20.0, slitlist: 10.0}   # skär t20 = svep + rib: flush with both
 materials: {'01': Hardox 450, '02': S355J2+N, '03': Hardox 450, '06': Hardox 450, '07': Hardox 500, '08': S355J2+N,
             '12': Hardox 450, '13': Hardox 500, '11': Köpdel}
 profile: {Ri: 360.0, floor_len: 392.054, floor_rise: 0.04, back_len: 135.713, roof_deg: 20.4246, svep_ahead: 101.15}
@@ -43,9 +43,9 @@ sidoslit:             # proud = thickness.slitlist (cutter plate - svep): flush 
   end_deg: -2.4651
 roof: {flat_to_bend: 455.0, length: 535.0, flange: 80.0, notch_clear: 0.0, bend: {ri: 13.5, k: 0.385, punch: R10, die: V80}}   # takbockat 455 + 80; t8 with an 80 flange: V80 (V160 needs 113)
 sweep: {forming: rolled, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
-coupler: {type: S_GRIND, size: S45, leg: true, leg_short: 15.0}   # Filip round 20: S45 (S40 too small for this size)
+coupler: {type: S_GRIND, size: S40, leg: true, leg_short: 15.0}   # Filip round 23: S40 after all (S45 too big; the width suggests S40)
 wear_ribs: {enabled: true, width: null, first_gap: 100.0, gap: 60.0}   # Filip round 20: ribs, the thin t10 (-> 80 wide)
-teeth: {enabled: true, system: J250, count: null, max_spacing: null}   # Filip round 22: J250 (SRF's S45 system), on a t25 cutter plate
+teeth: {enabled: true, system: J200, count: null, max_spacing: null}   # Filip round 23: back to J200 on the t20 cutter plate (SRF's S40 system)
 checks: {clash_max_cm3: 0.25}
 accepted: {}
 welds: {mode: guide}

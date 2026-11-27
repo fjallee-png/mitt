@@ -129,7 +129,7 @@ def test_tandskopa_5t_from_the_shop_files_with_teeth():
     J200 teeth on the t20 cutter plate, the outermost centred on the sidoslit, the rest evenly spaced (Filip round 19)."""
     from bucketgen.families.va.geometry import VAGeometry
     from bucketgen.families.va import quick
-    fam, s = registry.resolve(preset='TAND5T_S45')
+    fam, s = registry.resolve(preset='TAND5T_S40')
     s.pop('preset')
     G = VAGeometry(s)
     assert abs(G.L_SW - 1200.3) < 1.0 and abs(G.Y0 + 101.15) < 1e-9
@@ -137,11 +137,12 @@ def test_tandskopa_5t_from_the_shop_files_with_teeth():
     assert abs(w['svep_front'] - 626.8) < 0.3 and abs(w['svep_top'] - 595.8) < 0.3
     assert abs(2 * G.Xout(*G.prof(G.Lf)[0]) - 600.1) < 0.3
     T = G.teeth
-    assert T['system'] == 'J250' and T['n'] == 4 and abs(T['Xc'] - G.Xout(-G.L_NOSE, -G.T_SKAR / 2, G.T_SL / 2)) < 1e-9
+    assert T['system'] == 'J200' and T['n'] == 4 and abs(T['Xc'] - G.Xout(-G.L_NOSE, -G.T_SKAR / 2, G.T_SL / 2)) < 1e-9
     assert abs(T['spacing'] - 2 * T['Xc'] / 3) < 1e-9
     assert abs((G.L_NOSE + G.Y0) - 150.71) < 0.05                   # the cutter plate: from the noses to the svep front
     q = quick(s)
-    assert 205 < q['mass_kg'] < 240 and 220 < q['capacity']['struck_l'] < 245 and len(G.ribs) == 7   # round 20: S45, t10 ribs
+    assert 180 < q['mass_kg'] < 215 and 220 < q['capacity']['struck_l'] < 245 and len(G.ribs) == 7   # round 23: S40, t10 ribs
+    assert not G.warnings and G.coupler_std['size'] == 'S40'
     # round 21: the cutter plate fills the outer adapters; round 22: one sweeping front edge (R550)
     from bucketgen.geom.cad import bbox
     assert bbox(G.skar)[1][0] >= T['Xc'] + T['adapter']['width'] / 2 - 0.5

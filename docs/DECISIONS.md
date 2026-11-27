@@ -486,6 +486,14 @@ The environment now also allows cdn.starwebserver.se (SRF's product sheets).
 - Result: all checks OK, 224.2 kg, 233 / 289 l. `docs/families/tand5_sidprofil.png` compares the old and new profiles.
 - Still open: the S45 ear overhangs the roof's back end by 63 mm (roof 455 to the bend).
 
+## Filip, 2026-11-27 (round 23, tandskopa 5 t)
+
+- The S45 coupler looked far too big for the bucket and did not fit: back to S40 (the width suggests S40), on the
+  reshaped long version. Preset `TAND5T_S40` again.
+- Teeth and cutter plate back to the S40 set: J200, cutter plate t20 = svep + rib, flush with the floor and the t10
+  ribs (the round 22 warning is gone). The S40 ear (416 long) stays 73 mm inside the roof's back end.
+- Result: all checks OK, no warnings, 202.1 kg, 233 / 289 l.
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.

@@ -92,3 +92,6 @@ The same construction as VA900 stor:
   - J250 teeth on a t25 cutter plate.
   - All checks OK, 224.2 kg, 233 / 289 l. Comparison: `tand5_sidprofil.png`.
   - Open: the S45 ear overhangs the roof's back end by 63 mm.
+- **Round 23:** back to S40 (the S45 bracket was too big and did not fit), J200 on a t20 cutter plate flush with the
+  floor and the t10 ribs, on the reshaped profile. All checks OK, no warnings, 202.1 kg, 233 / 289 l. Preset
+  `TAND5T_S40`.
