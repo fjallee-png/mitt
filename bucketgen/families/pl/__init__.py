@@ -2,7 +2,7 @@
 from ...model import Build, AsmPart
 from ...geom.cad import mirror_x, volume
 from .geometry import PLGeometry
-from .flats import flat_svep, flat_tak, flat_takf, flat_keps, BentSide, planar_flat, _fmt
+from .flats import flat_svep, flat_tak, flat_takf, flat_keps, flat_valsmall, BentSide, planar_flat, _fmt
 
 FAMILY = 'pl'
 
@@ -23,6 +23,12 @@ def build(spec):
     m = lambda det: _mat(spec, det)
     # ------------------------------------------------------------ flats
     B.flats.append(flat_svep(G, tag, m('01')))
+    sw = spec.get('sweep', {})
+    if sw.get('forming') == 'rolled' and sw.get('valsmall', True):
+        vm = flat_valsmall(G, tag)
+        B.flats.append(vm)
+        if vm.report['overlap_mm2'] > 1.0:
+            B.warnings.append('Valsmall overlaps the svep by %.0f mm2: check its floor contact length' % vm.report['overlap_mm2'])
     B.flats.append(flat_tak(G, tag, m('02')))
     B.flats.append(flat_takf(G, tag, m('05')))
     construction = spec['side']['construction']

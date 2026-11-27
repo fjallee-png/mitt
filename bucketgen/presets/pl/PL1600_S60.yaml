@@ -17,7 +17,8 @@ bend:
   roof: {ri: 16.0, k: 0.33, punch: R10, die: V160}
   halfmoon: {ri: 25.0, k: 0.45, punch: R25, die: V160}
 det5_deg: 42.0
-sweep: {n_bends: 12, forming: rolled, punch: R10, die: V160}   # Filip 2026-11-26: mostly rolled; section bends R10/V160
+sweep: {n_bends: 12, forming: rolled, punch: R10, die: V160, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
+# Filip 2026-11-26: mostly rolled; section bends R10/V160. 2026-11-27: roll notches and a valsmall on every rolled svep
 side: {construction: bent_halfmoon}
 coupler: {type: S60_V2, pin_cc: 480.0}
 keps: {enabled: true, method: rule, len_clearance: 8.0, slot_clear: 2.0, slot_min_depth: 72.4132795759,

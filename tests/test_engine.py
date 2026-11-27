@@ -156,3 +156,33 @@ def test_roll_check_flags_width_and_unknown_moment():
     b.flats[0].bend_data[0].update(length=1900, plate_width=2100)
     r = C.bends(b)
     assert r['status'] == 'FAIL' and r['bends'][0]['roll_index'] > 1.01   # plate wider than the rolls, moment beyond the known job
+
+
+def test_roll_notch_and_valsmall_rules_reproduce_the_stor_files():
+    """Notches every 5 deg at the mid radius and the arch gauge, against va 900 stor svep ny / valsmall va900 ny."""
+    from bucketgen.geom.rolling import notch_positions, valsmall
+    pos, pitch = notch_positions(884.74, 1803.85, 574.83 + 5.0)
+    ref = [2817.34, 2867.94, 2918.54, 2969.14, 3019.74, 3070.34, 3120.94, 3171.54, 3222.14, 3272.74, 3323.34, 3373.94,
+           3424.54, 3475.14, 3525.74, 3576.34, 3626.94, 3677.59, 3730.30]
+    assert len(pos) == len(ref) and abs(pitch - 50.60) < 0.01
+    assert max(abs(a + 1932.60 - r) for (a, _), r in zip(pos, ref)) < 0.2
+    _, info = valsmall((3804.30, 537.81), (1, 0), (5269.81, 1112.33), (5269.81, 1329.05), (4600, 900))
+    assert abs(info['R_outer'] - 1254.97) < 0.5 and abs(info['R_inner'] - 1085.93) < 0.5
+
+
+def test_rolled_svep_gets_notches_and_a_clear_valsmall():
+    from shapely.geometry import Polygon
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.families.pl.flats import flat_svep, flat_valsmall
+    fam, spec = registry.resolve(preset='PL1800_S70')
+    spec.pop('preset')
+    G = PLGeometry(spec)
+    f = flat_svep(G, 'T', 'Hardox 450')
+    n = f.report['roll_notches']
+    assert n >= 10 and abs(f.report['notch_pitch'] - G.Rm * math.radians(5)) < 0.006
+    spec['sweep']['roll_notches'] = False
+    plain = flat_svep(G, 'T', 'Hardox 450')
+    removed = Polygon(plain.loops[0]).area - Polygon(f.loops[0]).area
+    assert 2 * n * 4 * 6 * 0.98 < removed < 2 * n * 4 * 6 / math.cos(math.radians(40))   # 4 deep square to the edge, 6 along s
+    vm = flat_valsmall(G, 'T')
+    assert vm.report['overlap_mm2'] == 0.0 and vm.subdir == 'verktyg/' and not vm.in_stycklista

@@ -23,6 +23,12 @@ params:
      choices: [{value: section, label: "Press brake, section bends"}, {value: rolled, label: "Plate rolls"},
                {value: either, label: "Mark both (as r2)"}]}
   - {key: sweep.n_bends, label: Svep section bends, type: int, min: 4, max: 40, tab: main, group: Construction}
+  - {key: sweep.roll_notches, label: Roll notches on the svep edges, type: bool, tab: advanced, group: Rolling,
+     when: {sweep.forming: rolled}, help: "4 x 6 mm notches on both edges over the roll zone (shop pattern, VA900 stor)"}
+  - {key: sweep.notch_step_deg, label: Roll notch pitch, type: float, unit: deg, min: 1, max: 30, tab: advanced, group: Rolling,
+     when: {sweep.forming: rolled}, help: "Degrees of roll between notches at the mid-surface radius (VA900 stor: 5 deg = 50.6 mm)"}
+  - {key: sweep.valsmall, label: Valsmall (roll check gauge), type: bool, tab: advanced, group: Rolling,
+     when: {sweep.forming: rolled}, help: "Written to flats/verktyg/, not part of the bucket or its stycklista"}
   - {key: coupler.type, label: Coupler, type: choice, tab: main, group: Coupler,
      choices: [{value: S60_V2, label: "S60 (Overfill protection and Coupler V2.step)"},
                {value: S70_P1800, label: "S70 (P1800 30mm S70 Grindar ears)"}],

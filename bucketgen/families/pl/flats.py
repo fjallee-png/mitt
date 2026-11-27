@@ -17,6 +17,7 @@ from OCP.gp import gp_Pnt, gp_Trsf, gp_Vec
 from ...geom.cad import face, prism, common, fuse, transform, volume, poly_segs
 from ...geom.flats import simplify, planar_outline, loops2d, x_right, largest, clean2d
 from ...geom.bend import die_min_flange
+from ...geom.rolling import notch_positions, cut_notches, valsmall, valsmall_clear, NOTCH
 from ...model import FlatDef
 
 
@@ -58,6 +59,13 @@ def flat_svep(G, tag, mat):
         wmax = 2 * max(sweep_halfwidth(G, s_) for s_ in np.linspace(G.Lf, G.Lf + G.La, 50))
         bend_data.append(dict(part='01 Svep', angle=G.dth, length=wmax, ri=G.R_in, k=0.5, t=G.T_SWEEP, mat=mat, kind='rolled',
                               plate_width=float(2 * hw.max())))
+    notch_txt, rep = '', {}
+    if forming == 'rolled' and sw.get('roll_notches', True):
+        pos, pitch = notch_positions(G.Lf, G.Lf + G.La, G.Rm, float(sw.get('notch_step_deg', NOTCH['step_deg'])))
+        poly = cut_notches(poly, lambda s_: sweep_halfwidth(G, s_), pos)
+        notch_txt = ' Valsmarkeringar %gx%g mm i båda kanter var %s° (c/c %.1f), %d st/kant.' % (
+            NOTCH['depth'], NOTCH['length'], _fmt(float(sw.get('notch_step_deg', NOTCH['step_deg']))), pitch, len(pos))
+        rep = dict(roll_notches=len(pos), notch_pitch=round(pitch, 2))
     roll = 'Valsas Ri %.1f / %s°' % (G.R_in, _fmt(G.dth))
     sect = 'kantbockas %d x %s° (c/c %.1f)%s' % (nb, _fmt(step), cc, tool)
     if forming == 'section':
@@ -68,10 +76,39 @@ def flat_svep(G, tag, mat):
         how, row = roll + '  ELLER ' + sect, 'Valsas Ri %.1f/%s° eller %d x %s° kantbockning' % (G.R_in, _fmt(G.dth), nb, _fmt(step))
     side_txt = 'Halvmåne-/sidkant' if G.halfmoon else 'Sidkant'
     label = [f'{tag} 01 Svep  t={_fmt(G.T_SWEEP)}  {mat}  1 st', how,
-             f'Utbredning på mittytan (K 0.5). Nederkant = skärsida. {side_txt}: {G.LEDGE:.0f} mm avsats.']
+             f'Utbredning på mittytan (K 0.5). Nederkant = skärsida. {side_txt}: {G.LEDGE:.0f} mm avsats.' + notch_txt]
     return FlatDef(det='01', title='Svep', qty=1, material=mat, thickness=G.T_SWEEP, loops=[poly], bends=bends, label=label,
                    note=row, volume=volume(G.svep), bend_data=bend_data,
-                   report=dict(lip=round(2 * sweep_halfwidth(G, 0), 1), top=round(2 * sweep_halfwidth(G, G.L_SW), 1), length=round(G.L_SW, 1)))
+                   report=dict(lip=round(2 * sweep_halfwidth(G, 0), 1), top=round(2 * sweep_halfwidth(G, G.L_SW), 1), length=round(G.L_SW, 1),
+                               **rep))
+
+
+def svep_section(G, n=240):
+    """The svep's cross-section (inner surface out and outer surface back) as a 2D polygon in (Y, Z)."""
+    S = np.linspace(0, G.L_SW, n)
+    return Polygon([G.inner_prof(s_) for s_ in S] + [G.outer_prof(s_) for s_ in S[::-1]])
+
+
+def flat_valsmall(G, tag):
+    """Check gauge for the rolled svep (shop pattern 'valsmall va900 ny'): floor and back-straight contact edges, arched."""
+    sw = G.spec.get('sweep', {})
+    vm = sw.get('valsmall_plate', {}) or {}
+    t, mat = float(vm.get('t', 5.0)), vm.get('material', 'S355J2+N')
+    F0 = G.inner_prof(0.0)
+    fdir = G.inner_prof(1.0) - F0
+    fdir /= np.linalg.norm(fdir)
+    contact = min(float(vm.get('floor_contact', 280.7)), 0.8 * G.Lf)
+    B0, B1 = G.inner_prof(G.Lf + G.La), G.inner_prof(G.L_SW)
+    pts, info = valsmall(F0, fdir, B0, B1, G.ARC_C, floor_contact=contact)
+    overlap = valsmall_clear(pts, svep_section(G))
+    info['overlap_mm2'] = round(overlap, 2)
+    label = [f'{tag} Valsmall  t={_fmt(t)}  {mat}  1 st  (verktyg, ingår ej i skopan)',
+             'Läggs i den valsade svepen: raka kanter mot botten (%.0f mm från framkant) och mot bakre raka delen (%.0f mm).'
+             % (contact, info['back_contact']),
+             'Ri %.1f / %s° på svepets insida.' % (G.R_in, _fmt(G.dth))]
+    P = Polygon(pts)
+    return FlatDef(det='VM', title='Valsmall', qty=1, material=mat, thickness=t, loops=[pts], label=label,
+                   note='Kontrollmall för valsad svep', volume=P.area * t, subdir='verktyg/', in_stycklista=False, report=info)
 
 
 # ---------------------------------------------------------------------------------------------- 02 Tak

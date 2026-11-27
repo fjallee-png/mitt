@@ -83,7 +83,7 @@ def run(spec, out_dir, do_checks=True, log=print):
     mass = round(sum(e['mass_kg'] for e in pack['parts']), 1)
     flats = {}
     for f in B.flats:
-        key = f'{f.det} {f.title}' + (' (alt)' if f.subdir else '')
+        key = f'{f.det} {f.title}' + ('' if not f.subdir else ' (verktyg)' if f.subdir.startswith('verktyg') else ' (alt)')
         flats[key] = dict(file=f.file, flat=f.ext, qty=f.qty, material=f.material, t=f.thickness, **f.report)
     from .export.welds import weld_rows
     report = dict(tag=tag, rev=rev, family=B.family, model=B.model, title=B.title, mass_total=mass, welds=weld_rows(B),

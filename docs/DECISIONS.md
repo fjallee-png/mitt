@@ -50,6 +50,20 @@
 | Widest Hardox svep rolled | Hardox 450, 10 mm, 1800 mm: the roll check's known job (taken as the width under the rolls) |
 | Wide keps | Acceptable: a keps bend near the press limit (PL2000 S70: about 225 t of 242) and tapered ends shorter than V80 needs. Accepted conditions stay as notes and no longer raise a build to WARN; over 242 t still fails |
 
+## Filip's answers, 2026-11-27 (round 4, VA)
+
+| Topic | Decision |
+|---|---|
+| VA reference | VA900 "stor": the Part Databas set of 2026-11-12. The 2011 MALL is history |
+| VA joints | The sides sit on top of the svep. The roof sits "where it fits best": no fixed rule, fitted per design |
+| VA taper | Set by dimensioning. The engine takes widths at named stations; the side tilt follows from them |
+| VA width | "900" is roughly the opening at its widest |
+| VA plates | From the OmniWin nest reports in HR (MATERIAL/THICKNESS headers): svep, sidor and tak Hardox 10; sidoslit Hardox 15; sidoskär ("främre slit") Hardox 25 |
+| Rolling aids | Roll notches and a valsmall for every rolled svep, PL included |
+| 10 mm bends | "Same as always": R10 punch, V80 die (the keps pair: Ri 13.5, K 0.385, provisional for Hardox) |
+| MALL Ø144 eye | A tube-stiffener variant, replaced by the bent box roof used today |
+| Plasma holes | No oversize on the Messer plasma: holes stay true size (as the engine already writes them) |
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.

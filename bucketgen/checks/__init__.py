@@ -48,7 +48,8 @@ def plate_fit(build):
         lo, sh = max(a, b_), min(a, b_)
         ok = lo <= L and sh <= W
         bad += not ok
-        rows.append(dict(part=f'{f.det} {f.title}' + (' (alt)' if f.subdir else ''), min_rect=[round(lo, 1), round(sh, 1)], ok=ok))
+        tag_ = '' if not f.subdir else ' (verktyg)' if f.subdir.startswith('verktyg') else ' (alt)'
+        rows.append(dict(part=f'{f.det} {f.title}' + tag_, min_rect=[round(lo, 1), round(sh, 1)], ok=ok))
     return dict(status='OK' if not bad else 'FAIL', usable=[L, W], parts=rows)
 
 
