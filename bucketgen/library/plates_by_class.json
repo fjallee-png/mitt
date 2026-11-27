@@ -1,62 +1,93 @@
 {
- "_status": "UTKAST (draft, 2026-11-27): derived and extrapolated, not shop practice yet; Filip to correct.",
+ "_status": "UTKAST (draft, 2026-11-27, round 13): S30-S45 fitted to Svenska Redskapsfabriken's published bucket weights; S60/S70 are the shop's presets. Filip to correct.",
  "_basis": [
+  "Round 13 fit (tools in DECISIONS): our PL profile scaled to each SRF bucket's width and volume (taken as struck), keps off, one common factor on every plate (svep, sida, tak, takf, sidoslit, skär) solved so the mass matches SRF's; then rounded to stock thicknesses and rechecked. SRF points (width/litre/kg): S30 800/55/50, S30-180 1000/90/78, S40 1000/90/77 .. 1300/300/180, S45 1300/300/190, 1300/350/215, 1400/400/240, S60 1500/600/450 (keps), S70 2000/1300/950 (skär 30x270).",
   "HR old tube variants (S355J2G3): PL 900 / PL 1000 / PL-RT 1400 (S45) / PL1300 / PL1500 (8 t) all t10 svep, sides, half-moons and roof; sidoslit Hardox t20; PL1300/1500 skär Hardox 25 (GA BOMs).",
   "Current presets: PL1600 S60 svep 10 / sida 8 / slit 20 / tak 10 / skär 25x250; PL1800 S70 svep 10 / sida 10 / slit 20 / tak 12 / skär 30x300.",
   "SSAB: Hardox 450 replaces thicker mild steel at about 25 % less weight (t10 S355 -> about t8 Hardox 450).",
   "Published: Planeringsskopa Jordbruk (docplayer.se): bracket side plates S40 15, S45/S50 20, S60 25, S70 30; Arkmix: skär S45 20, S60 25; EMA S45 1400 mm 400 l: skär 20x150, 256 kg; Todd/Carrus S60 1600 mm 650 l 485 kg, S70 2000 mm 1150 l 860 kg.",
-  "Tooling (Filip round 8): small buckets with thin plate on V80; Hardox t<8 needs Rp/t >= 3.0 (R25), W/t >= 12 (SSAB Table 2)."
+  "Tooling (Filip round 8): small buckets with thin plate on V80; Hardox t<8 needs Rp/t >= 3.0 (R25), W/t >= 12 (SSAB Table 2).",
+  "Tooling: Hardox t4-t6 on V80 gives W/t 13-20 (SSAB >= 12); R25 punch (Rp/t >= 3 for t < 8). V10-V50 and R25 rated 100 t/m like R10/V80/V160 (Filip round 13)."
  ],
  "classes": {
   "S30": {
+   "svep": 4,
+   "sida": 4,
+   "tak": 4,
+   "takf": 4,
+   "slit": 10,
+   "skar": 10,
+   "skar_w": 150,
+   "roof_die": "V80",
+   "halfmoon_die": "V80",
+   "machine_t": "0.5-1 (SRF S30/150)",
+   "note": "SRF 800/55: ours 51.8 kg vs 50 (+4 %)"
+  },
+  "S30/180": {
+   "svep": 4,
+   "sida": 4,
+   "tak": 5,
+   "takf": 5,
+   "slit": 10,
+   "skar": 12,
+   "skar_w": 150,
+   "roof_die": "V80",
+   "halfmoon_die": "V80",
+   "machine_t": "1-2 (SRF)",
+   "note": "SRF 1000/90: ours 75.2 kg vs 78 (-4 %)"
+  },
+  "S40-light": {
+   "svep": 5,
+   "sida": 4,
+   "tak": 5,
+   "takf": 5,
+   "slit": 10,
+   "skar": 12,
+   "skar_w": 150,
+   "roof_die": "V80",
+   "halfmoon_die": "V80",
+   "machine_t": "2-3.5 (SRF)",
+   "note": "SRF 1000/90, 1100/130, 1100/175: +9 / +5 / -7 %",
+   "max_struck_l": 175
+  },
+  "S40": {
+   "svep": 6,
+   "sida": 5,
+   "tak": 6,
+   "takf": 6,
+   "slit": 12,
+   "skar": 15,
+   "skar_w": 150,
+   "roof_die": "V80",
+   "halfmoon_die": "V80",
+   "machine_t": "3.5-6 (SRF)",
+   "note": "SRF 1200/200 .. 1300/300: +8 / -4 / -7 %; use S40-light up to 175 l"
+  },
+  "S45": {
    "svep": 6,
    "sida": 6,
    "tak": 6,
    "takf": 6,
    "slit": 15,
-   "skar": 15,
-   "skar_w": 150,
-   "roof_die": "V80",
-   "halfmoon_die": "V80",
-   "machine_t": "<= 2 (S-standard)",
-   "note": "t10 S355 in the old PL 900; Hardox 450 t6 for a 2 t machine"
-  },
-  "S40": {
-   "svep": 8,
-   "sida": 6,
-   "tak": 8,
-   "takf": 8,
-   "slit": 15,
-   "skar": 20,
-   "skar_w": 150,
-   "roof_die": "V80",
-   "halfmoon_die": "V80",
-   "machine_t": "<= 6-7"
-  },
-  "S45": {
-   "svep": 8,
-   "sida": 8,
-   "tak": 8,
-   "takf": 8,
-   "slit": 20,
    "skar": 20,
    "skar_w": 200,
    "roof_die": "V80",
-   "halfmoon_die": "V160",
-   "machine_t": "<= 11",
-   "note": "old PL-RT 1400 S45: t10 S355 everywhere, slit 20"
+   "halfmoon_die": "V80",
+   "machine_t": "5.5-10 (SRF)",
+   "note": "skär 20x200 as SRF and Arkmix; SRF 1300/300, 1300/350, 1400/400: +5 / -2 / -5 %"
   },
   "S50": {
-   "svep": 8,
-   "sida": 8,
-   "tak": 8,
-   "takf": 8,
-   "slit": 20,
+   "svep": 6,
+   "sida": 6,
+   "tak": 6,
+   "takf": 6,
+   "slit": 15,
    "skar": 20,
    "skar_w": 200,
    "roof_die": "V80",
-   "halfmoon_die": "V160",
-   "machine_t": "<= 11"
+   "halfmoon_die": "V80",
+   "machine_t": "5.5-10 (SRF)",
+   "note": "as S45 (SRF S50 1400/400 with ribs 260 kg vs S45 285 kg: same plates)"
   },
   "S60": {
    "svep": 10,
@@ -69,7 +100,7 @@
    "roof_die": "V160",
    "halfmoon_die": "V160",
    "machine_t": "<= 18",
-   "note": "PL1600 preset"
+   "note": "PL1600 preset. SRF 1500/600 450 kg with keps vs ours 420 without (-7 %); 1600/750 and 1700/800 are 13 % heavier than ours (ribs/wear strips, inferred)"
   },
   "S70": {
    "svep": 10,
@@ -82,7 +113,7 @@
    "roof_die": "V160",
    "halfmoon_die": "V160",
    "machine_t": "<= 30",
-   "note": "PL1800 preset"
+   "note": "PL1800 preset (shop). SRF 2000/1300 950 kg vs ours 756 kg without keps (-20 %): SRF heavier, likely keps, ribs, thicker svep (inferred, not published)"
   }
  },
  "grades": "svep, sida, sidoslit Hardox 450; skär Hardox 500; tak, takförstärkning, ears S355J2+N (Filip rounds 5-7)",

@@ -314,7 +314,51 @@
 **Open:**
 - **Ears with a hook leg.** As drawn, the front pin is ahead of the flange's front face: PL1800 S70 0.5 mm, V2 S60 30, grindar S60 bent roof 49.9, VA S70 57.5. Centring the pin on a 10–12 mm flange would put those legs 6–53 mm into the flange.
 - **Keps with `S_GRIND`.**
-- **Plate table:** Filip to correct.
+- **Plate table:** Filip to correct. Superseded by round 13 (SRF fit).
+
+## Filip's answers, 2026-11-27 (round 13, plates from SRF)
+
+| Item | Answer | Done |
+|---|---|---|
+| Plates per class | Extrapolate from Svenska Redskapsfabriken's published data (web pages); manufacturer sites may be allowed | Environment allows redskapsfabriken.se, arkmix.se, emasweden.com, nevomaskin.com, mekosvets.se, seequipment.se, toddtimber.se, steelwrist.com. Table refitted below |
+| BOM from a recent small box-roofed bucket | None | — |
+| Small VA files | DXF in the same folder as the DWG | Next: VA parametric profile and a small VA check (task 24) |
+| V10–V50 dies, R25 punch | Rated 1000 kN/m (100 t/m), as R10, V80, V160 | `library/tooling.json` |
+| S30–S50 ears without a bent-roof variant | Use the plain ones | Already the behaviour: `library/ears/S30–S50.json` are the plain grindar plates, pin centred on the roof flange |
+
+**Plates per class from SRF** (`library/plates_by_class.json`, still UTKAST). Method:
+1. Our PL profile, scaled (`profile.scale`) to each SRF bucket's width and published volume, taken as struck. Keps off.
+2. One common factor on every plate (svep, sida, roof, Det 5, sidoslit, skär) solved so the mass equals SRF's. Varying only svep and sides could not fit: at small scale the fixed parts (sidoslit, skär, ears) dominate, giving factors from 0 to 1.75.
+3. Rounded to stock thicknesses and rebuilt at every SRF point.
+
+| Class (machine, SRF) | Svep | Sida | Roof / Det 5 | Sidoslit | Skär | Fit vs SRF mass |
+|---|---|---|---|---|---|---|
+| S30 (0.5–1 t) | 4 | 4 | 4 | 10 | 10 × 150 | +4 % |
+| S30/180 (1–2 t) | 4 | 4 | 5 | 10 | 12 × 150 | −4 % |
+| S40-light (2–3.5 t, ≤ 175 l) | 5 | 4 | 5 | 10 | 12 × 150 | +9 / +5 / −7 % |
+| S40 (3.5–6 t) | 6 | 5 | 6 | 12 | 15 × 150 | +8 / −4 / −7 % |
+| S45 / S50 (5.5–10 t) | 6 | 6 | 6 | 15 | 20 × 200 | +5 / −2 / −5 % |
+| S60 (12–18 t) | 10 | 8 | 10 | 20 | 25 × 250 | PL1600 preset; −7 % (SRF with keps) to −13 % |
+| S70 (18–30 t) | 10 | 10 | 12 | 20 | 30 × 300 | PL1800 preset; −20 % at 2000 / 1300 l |
+
+- **SRF points** (width mm / litre / kg):
+  - S30 800/55/50
+  - S30/180 1000/90/78
+  - S40 1000/90/77 … 1300/300/180
+  - S45 1300/300/190, 1300/350/215, 1400/400/240; skär 20 × 200
+  - S60 1500/600/450 with keps; skär 25 × 250
+  - S70 2000/1300/950; skär 30 × 270
+- **Confidence:**
+  - Medium-low, about ±1 mm per plate. The fit gives the mass-weighted mean thickness. How SRF splits it between svep and sides is inferred: svep ≥ sides, as in the shop's presets.
+  - The volume convention is assumed (struck); if SRF quotes heaped, our buckets come out smaller and the plates about 10 % thicker.
+- **S60 and S70 stay the shop's own designs.** SRF is 13–20 % heavier at the larger sizes. Likely causes: keps, ribs, wear strips, thicker svep (inferred, not published).
+- **Tooling:**
+  - Hardox t4–t6 on V80: W/t 13–20, so SSAB's ≥ 12 holds.
+  - Half-moon on R25 (Rp/t ≥ 3 for t < 8).
+  - `PL1200_S45` moves its half-moon from V160 to V80. Its tapered end, last 22–24 mm, is accepted short on V80, as it was on V160 (UTKAST).
+- **Draft preset `PL1200_S45`** with the S45 row: OK on every check. 185.4 kg, ISO 7451 270 / 362 l. SRF S45 1300 mm / 300 l weighs 190 kg.
+
+**Open:** plate table for Filip to correct; the hook-leg ear and keps-with-`S_GRIND` items of round 12.
 
 ## Findings during the PL port
 

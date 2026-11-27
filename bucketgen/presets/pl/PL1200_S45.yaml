@@ -10,13 +10,13 @@ width: 1200.0
 ledge: 10.0
 plan_deg: 10.5
 lean_deg: 3.0
-thickness: {svep: 8.0, sida: 8.0, slit: 20.0, tak: 8.0, takf: 8.0, skar: 20.0}
+thickness: {svep: 6.0, sida: 6.0, slit: 15.0, tak: 6.0, takf: 6.0, skar: 20.0}   # round 13: SRF-fitted S45 row
 skar_w: 200.0
 materials: {'01': Hardox 450, '02': S355J2+N, '03': Hardox 450, '05': S355J2+N, '06': Hardox 450, '07': Hardox 500,
             '08': S355J2+N, '09': S355J2+N, '10': S355J2+N}
 bend:
   roof: {ri: 13.5, k: 0.385, punch: R10, die: V80}       # small bucket, thin plate: V80 (Filip round 8)
-  halfmoon: {ri: 25.0, k: 0.45, punch: R25, die: V160}  # Hardox t8: W/t >= 14 needs V160 (SSAB Table 2)
+  halfmoon: {ri: 25.0, k: 0.45, punch: R25, die: V80}   # Hardox t6: W/t 13.3 >= 12 on V80 (SSAB Table 2), R25 for t < 8
 det5_deg: 42.0
 sweep: {n_bends: 12, forming: rolled, punch: R10, die: V160, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
 side: {construction: bent_halfmoon}
@@ -48,5 +48,5 @@ sidoslit:            # band along the front edge: width across the lower straigh
 halfmoon: {off_floor: -4.9392, off_back: 5.9719, deg: 45.3608}   # bend line offsets from the svep arc chord (+ into the plate), bend angle
 roof: {length: 577.992, front_behind_slit: 34.8843}   # outer-mould length from the svep back (stays when the floor or roof height changes, Filip round 12); front_behind_slit: the archive relation (35), used when no length
 checks: {clash_max_cm3: 0.21, contacts: {'01|06': 0.5}}
-accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne'], short_ends: {'03 Sida med bockad halvmåne': V160}}
+accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne'], short_ends: {'03 Sida med bockad halvmåne': V80}}   # round 13: the tapered half-moon end, last 22-24 mm (UTKAST, as V160 before)
 welds: {mode: guide}
