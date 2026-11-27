@@ -74,7 +74,12 @@ def run(spec, out_dir, do_checks=True, log=print):
         cs = spec.get('checks', {})
         chk['clash'] = C.clash(B, cs.get('clash_max_cm3', 0.25), cs.get('contacts'))
         chk['plate_fit'] = C.plate_fit(B)
-        chk['holes'] = C.holes(B, cs.get('hole_cc'))
+        hole_cc = dict(cs.get('hole_cc') or {})
+        cp_ = spec.get('coupler') or {}
+        if cp_.get('type') == 'S_GRIND':                    # the S class sets the ear pins, whatever the preset said
+            from .registry import _lib
+            hole_cc['08'] = float(getattr(B.geometry, 'EAR_CC', None) or _lib('couplers.json')['sizes'][cp_['size']]['L3'])
+        chk['holes'] = C.holes(B, hole_cc or None)
         chk['bends'] = C.bends(B)
         chk['coupler'] = C.coupler(B)
         chk['fusion_mock'] = C.fusion_mock(os.path.join(fz, f'{tag}_parts.json'), os.path.join(BUILDER, 'PL_bucket_builder.py'))

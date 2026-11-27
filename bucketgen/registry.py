@@ -114,7 +114,7 @@ def _coerce(pdef, v):
 
 def _active(pdef, spec):
     w = pdef.get('when')
-    return not w or all(get(spec, k) == val for k, val in w.items())
+    return not w or all((get(spec, k) in val) if isinstance(val, list) else (get(spec, k) == val) for k, val in w.items())
 
 
 def validate(family, spec):

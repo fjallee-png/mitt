@@ -172,7 +172,8 @@ class Dialog:
         for key, (inp, p) in self.inputs.items():
             w = p.get('when')
             if w:
-                inp.isVisible = all(_get(cur, k) == val for k, val in w.items())
+                inp.isVisible = all((_get(cur, k) in val) if isinstance(val, list) else (_get(cur, k) == val)
+                                    for k, val in w.items())
 
     def on_preset(self, name):
         self.preset = name

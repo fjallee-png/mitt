@@ -169,8 +169,38 @@ def roof_line_ga(F, prof, t_svep):
     return np.array([F.Yb_in, Zr]), d
 
 
+SCALED = dict(profile=('floor_len', 'radius', 'roof_h'), front=('start',), segs=('len', 'r'),
+              sidoslit=('width', 'tip_len', 'tip_r', 'top_r', 'up1_offset', 'k0_r'), upper=('len', 'below_top', 'r'),
+              halfmoon=('off_floor', 'off_back'), roof=('front_behind_slit',))
+
+
+def scaled(spec):
+    """profile.scale: the shop's '+15 %' / '-6 %' variants. Every profile length is multiplied; angles, plates, the
+    coupler, the width and the weld details (svep back gap, sidoslit top over the roof) stay."""
+    s = float((spec.get('profile') or {}).get('scale') or 1.0)
+    if abs(s - 1.0) < 1e-12:
+        return spec
+    import copy
+    sp = copy.deepcopy(spec)
+    for sec in ('profile', 'front', 'sidoslit', 'halfmoon', 'roof'):
+        for k in SCALED[sec]:
+            if sp[sec].get(k) is not None:
+                sp[sec][k] = float(sp[sec][k]) * s
+    for g in sp['front']['segs']:
+        for k in SCALED['segs']:
+            if g.get(k) is not None:
+                g[k] = float(g[k]) * s
+    for u in sp['sidoslit']['upper']:
+        for k in SCALED['upper']:
+            if u.get(k) is not None:
+                u[k] = float(u[k]) * s
+    sp['sidoslit']['back_r'] = [float(x) * s for x in sp['sidoslit']['back_r']]
+    return sp
+
+
 def make_template(spec):
     """Template structure for PLGeometry from the spec's profile sections (the style template supplies the rest)."""
+    spec = scaled(spec)
     style = load_template(spec['template'])
     tpl = {k: v for k, v in style.items() if k not in ('side_pts', 'side_front', 'sidoslit', 'facet', 'profile')}
     th = spec['thickness']

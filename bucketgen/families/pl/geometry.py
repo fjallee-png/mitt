@@ -465,10 +465,16 @@ class PLGeometry:
             self._s60_v2(K, TS)
         elif cp['type'] == 'S70_P1800':
             self._s70_p1800(K, TS)
+        elif cp['type'] == 'S_GRIND':
+            self._s_grind()
         else:
             raise ValueError('PL: coupler %r has no builder yet' % cp['type'])
         kp = self.spec['keps']
-        if kp.get('enabled', True):
+        if kp.get('enabled', True) and cp['type'] == 'S_GRIND':
+            self.warnings.append('Keps with the S-class ears is not modelled yet (Filip: an occasional customer option); '
+                                 'built without it.')
+            self.keps, self.keps_info = None, dict(method='none')
+        elif kp.get('enabled', True):
             if kp.get('method', 'rule') == 'v2_scaled':        # r2 behaviour, kept only for regression diagnostics
                 kf = self.L_KEPS / V2['length']
                 if abs(kf - 1) > 1e-4:
@@ -565,6 +571,60 @@ class PLGeometry:
         self.stag_outer_local = X_GO
         self.coupler_name = 'S70'
 
+    def _s_grind(self):
+        """Shop ear plates per S class (HR › grindar -> library/ears/<class>.json): the seat on the roof's top face, the
+        seat's front end (a hook leg's back face) at the roof's front-top corner, both pins level at the class c/c (Filip:
+        the Open-S nominal, 10 n + 0.25), the ears' inside spacing L1 + 0.5 (as his S70 452). No stag: they belong to
+        the keps option."""
+        from ...registry import _lib
+        cp = self.spec['coupler']
+        lib = _lib('couplers.json')
+        size = cp['size']
+        std = lib['sizes'][size]
+        cls = size.split('/')[0]
+        dflt = lib['ear_classes'][cls]
+        from ...registry import LIB
+        with open(os.path.join(LIB, 'ears', dflt['ear'] + '.json'), encoding='utf-8') as fh:
+            ear = json.load(fh)
+        self.T_EAR = T_EAR = float(cp.get('ear_t') or dflt['t'])
+        self.EAR_IN = EAR_IN = float(cp.get('ear_inside') or (std['L1'] + 0.5))
+        cc_in = cp.get('pin_cc')
+        if cc_in is not None and abs(float(cc_in) - std['L3']) > 1.0:   # e.g. carried over from an S60 preset
+            self.warnings.append('Pin centres %.2f do not belong to %s (%.2f): the class value is used.' % (float(cc_in), size, std['L3']))
+            cc_in = None
+        self.EAR_CC = float(cc_in if cc_in is not None else std['L3'])
+        self.EAR_R = float(cp.get('hole_d') or (std['M1'] + 0.5)) / 2
+        self.V_SEAT, self.U_FACE = float(ear['seat_v']), float(ear['u_front'])
+        if abs(self.EAR_CC - ear['cc_drawn']) > 1e-6 or abs(ear.get('pin_skew', 0.0)) > 1e-6:
+            self.notes.append('%s ear (%s): pins level at c/c %.2f (drawing %.2f%s); the rear hole moves, its boss stays.'
+                              % (size, ear['source'], self.EAR_CC, ear['cc_drawn'],
+                                 ', rear pin %.2f off level' % ear['pin_skew'] if abs(ear.get('pin_skew', 0.0)) > 1e-6 else ''))
+        EO = np.array(ear['outline'])
+        P0, ub, nu = self.P0, self.ub, self.nu
+
+        def ear_pt(u, v, x):
+            return np.array([x, *(P0 + (u - self.U_FACE) * ub + (self.V_SEAT - v) * nu)])
+        self.ear_pt = ear_pt
+
+        def ear_solid(x_in):
+            sol = prism(face(poly_segs([ear_pt(u, v, x_in) for u, v in EO])), (T_EAR, 0, 0))
+            for uc in (0.0, self.EAR_CC):
+                cc_ = ear_pt(uc, 0.0, x_in - 1)
+                sol = cut(sol, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(*cc_), gp_Dir(1, 0, 0)), self.EAR_R, T_EAR + 2).Shape())
+            return sol
+        ear_R = unify(ear_solid(EAR_IN / 2))
+        ear_L = mirror_x(ear_R)
+        tag = size.replace('/', '-')
+        self.ears = [ear_L, ear_R]
+        self.ear_names = {'08 %s öra H' % tag: ear_R, '08 %s öra V' % tag: ear_L}
+        self.ear_flat_src = ear_R
+        self.ear_t = T_EAR
+        self.PIN_FRONT, self.PIN_REAR = ear_pt(0, 0, 0)[1:], ear_pt(self.EAR_CC, 0, 0)[1:]
+        self.X_EAR_MID = EAR_IN / 2 + T_EAR / 2
+        self.gussets, self.gusset_flat_src, self.stag_outer_local = [], {}, None
+        self.coupler_name = tag
+        self.coupler_std = dict(size=size, std=std)
+
     # ------------------------------------------------------------------ final frame
     def _assemble(self):
         side_kind = self.spec['side']['construction']
@@ -624,6 +684,10 @@ class PLGeometry:
                      side_mid_x_at_gusset=self.X_SIDE_MID,
                      pin_front_above_roof=float((self.PIN_FRONT - self.P0) @ self.nu),
                      pin_front_ahead_of_face=float(-(self.PIN_FRONT - self.P0) @ self.ub))
+        if self.coupler == 'S_GRIND':
+            m.update(ear_inside=self.EAR_IN, ear_mid_x=self.X_EAR_MID, ear_cc=self.EAR_CC, ear_t=self.T_EAR,
+                     pin_front_above_roof=float((self.PIN_FRONT - self.P0) @ self.nu),
+                     pin_front_behind_roof_front=float((self.PIN_FRONT - self.P0) @ self.ub))
         for k, v in (self.keps_info or {}).items():
             if isinstance(v, (int, float)):
                 m['keps_' + k] = v

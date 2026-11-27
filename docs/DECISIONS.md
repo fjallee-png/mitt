@@ -205,6 +205,40 @@
 
 **To confirm:** with a longer floor the bucket grows backwards. The bracket stays on the roof's front flange, where it hooks, at the same place relative to the lip.
 
+## Filip's answers, 2026-11-27 (round 11, coupler classes)
+
+| Topic | Decision |
+|---|---|
+| S couplers | "Teknisk Specifikation S-fästen (S30-S90)" saved in Drive › Extra documentation |
+| Keps | An occasional customer option, design not fixed: "free to model it whichever way is easiest" |
+
+**The specification against Open-S Rev A** (both cover S45–S90; the library keeps Open-S there):
+
+| | Open-S Rev A | Specification | Used |
+|---|---|---|---|
+| Inside width | L1 +1.0/−0.5 (S60 341.5) | I ±1 (S60 342) = L1 + 0.5 on every size | the same: L1 + 0.5 (Filip's S70 452) |
+| Pin c/c | L3 ±0.25 (S60 480.25) | A ±0.2 (S60 479.8), 0.45 lower on every size, below the Open-S band | Open-S (Filip round 8: 10 n + 0.25) |
+| Pin tolerance | f8 (shaft) | "H9", a hole tolerance (up to +0.074 on Ø60) | f8 |
+| Max plate at the pins | L5 (S60 45) | G (S60 60) | L5 |
+
+- **S30 and S40** (not in Open-S): taken from the specification, with L1 = I − 0.5 and L3 by the 10 n + 0.25 rule. That gives S30 200.25 / 152, S30/180 230.25 / 182, S40 300.25 / 202 and S40/240 300.25 / 242.
+- **Ear thickness** defaults to the upper end of the specification's typical range: S30 12, S40 15, S45/S50 20. Today's S60 (20) and S70 (30) stay.
+
+**What the engine does now:**
+- **New coupler `S_GRIND`** (choose `coupler.size`): the shop's ear plates from HR › grindar, one per class. `tools/make_ear_library.py` reads them into `library/ears`.
+  - For S60 it uses the box-roof ear "s60 grind pl1600 bockat tak", which has a hook leg 150 deep. "s60 grind" is a 300 mm tall plate for other tools.
+  - The ear stands on the roof's top face. Its seat's front end (or the hook leg's back face) is at the roof's front-top corner.
+  - The pins are level at the class c/c. The rear hole moves; its boss stays. The S30 drawing's pins are 1.2 mm out of level, and that is corrected.
+  - Holes are pin + 0.5. The ears sit L1 + 0.5 apart. No stag: they belong to the keps option.
+  - Pins above the roof: S30 57.7, S40 75, S45/S50 90, S60 99.4, S70 120.
+- **`profile.scale`** reproduces the shop's "uppskalad 15 %" variants. Every profile length is scaled; angles, plates, coupler and width stay.
+- **Checks:** a pin c/c more than 1 mm off the chosen class (e.g. carried over from an S60 preset) is replaced by the class value, with a warning. An ear flat without two full pin holes now fails the holes and coupler checks; before, it passed silently.
+- **Test build PL1200 S45** (PL1600 profile × 0.8, t8 plates as placeholders, roof on R10/V80): OK on every check. 221 kg, ISO 7451 273 / 365 L.
+
+**Open:**
+- **Ear position along the roof.** On the scaled S45 and S70 test buckets, the rear boss overhangs the bucket's back by about 30–40 mm.
+- **Keps with `S_GRIND`:** not modelled yet. The build warns and leaves it out.
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.

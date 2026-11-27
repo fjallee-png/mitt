@@ -78,6 +78,8 @@ def holes(build, expected=None):
             r = np.linalg.norm(P - c, axis=1)
             if len(P) > 8 and r.std() < 0.05 * r.mean():
                 issues.append('%s %s: hole written as a polyline (r %.2f)' % (f.det, f.title, r.mean()))
+        if expected and f.det in expected and len(f.circles) < 2:
+            issues.append('%s %s: %d full hole(s) in the flat, the c/c needs 2 (a hole off the plate?)' % (f.det, f.title, len(f.circles)))
         if len(f.circles) >= 2 and expected and f.det in expected:
             cs = np.array([c[:2] for c in f.circles])
             d = max(np.linalg.norm(a - b) for a, b in itertools.combinations(cs, 2))
@@ -250,11 +252,12 @@ def coupler(build):
     """Ear spacing, pin centres, shaft holes and plate thickness against the Open-S standard (library/couplers.json)."""
     import re
     lib = _lib('couplers.json')
-    ctype = (build.spec.get('coupler') or {}).get('type', '')
+    cp_ = build.spec.get('coupler') or {}
+    ctype = cp_.get('type', '')
     m_ = re.match(r'S(\d+)', ctype)
-    if not m_ or ('S' + m_.group(1)) not in lib['sizes']:
-        return dict(status='OK', notes=['coupler %r not in the Open-S table: not checked' % ctype])
-    size = 'S' + m_.group(1)
+    size = cp_.get('size') if ctype == 'S_GRIND' else ('S' + m_.group(1) if m_ else None)
+    if not size or size not in lib['sizes']:
+        return dict(status='OK', notes=['coupler %r not in the S table: not checked' % ctype])
     std = lib['sizes'][size]
     tol = lib['tolerances']
     ears = [p for n, p in build.parts.items() if n.startswith('08')]
@@ -272,6 +275,9 @@ def coupler(build):
                 notes.append('ear inside %.2f outside L1 %.1f (%.1f..%.1f)' % (inside, std['L1'], lo, hi))
                 status = 'WARN'
     ear_flats = [f for f in build.flats if f.det == '08' and len(f.circles) >= 2]
+    if not ear_flats and any(f.det == '08' for f in build.flats):
+        notes.append('the ear flat has fewer than 2 full pin holes')
+        status = 'FAIL'
     if ear_flats:
         f = ear_flats[0]
         cs = np.array([c[:2] for c in f.circles])

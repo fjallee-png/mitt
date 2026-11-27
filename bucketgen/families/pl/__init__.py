@@ -68,13 +68,19 @@ def build(spec):
     if G.coupler == 'S60_V2':
         note, row = 'hål c/c %.1f' % G.EAR_CC, 'Hål c/c %.1f' % G.EAR_CC
         yt_row, in_row = '', ''
+    elif G.coupler == 'S_GRIND':
+        note = 'hål c/c %.2f, Ø%.1f' % (G.EAR_CC, 2 * G.EAR_R)
+        row = 'Hål c/c %.2f, Ø%.1f (HR grindar, %s); invändigt %.1f' % (G.EAR_CC, 2 * G.EAR_R, cn, G.EAR_IN)
+        yt_row = in_row = ''
     else:
         note = 'hål c/c %.1f, Ø%.1f' % (G.EAR_CC, 2 * G.EAR_R)
         row = 'Hål c/c %.1f, Ø%.1f (nest P1800 30mm S70 Grindar)' % (G.EAR_CC, 2 * G.EAR_R)
         yt_row, in_row = 'x = ±%.1f' % G.X_GUSSET_OUT, 'i öronens mittplan, x = ±%.1f' % G.X_EAR_MID
     B.flats.append(planar_flat(G.ear_flat_src, '08', f'{cn} öra', 2, m('08'), G.ear_t, lab(f'08 {cn} öra', G.ear_t, m('08'), 2, note), row))
-    for nm, src, rr in (('yttre', G.gusset_flat_src['yttre'], yt_row), ('inre', G.gusset_flat_src['inre'], in_row)):
-        B.flats.append(planar_flat(src, '10', f'{cn} stag {nm}', 2, m('10'), 10, lab(f'10 {cn} stag {nm}', 10, m('10'), 2, 'spegelvänd 1 av 2'), rr))
+    for nm, rr in (('yttre', yt_row), ('inre', in_row)):
+        src = G.gusset_flat_src.get(nm)
+        if src is not None:
+            B.flats.append(planar_flat(src, '10', f'{cn} stag {nm}', 2, m('10'), 10, lab(f'10 {cn} stag {nm}', 10, m('10'), 2, 'spegelvänd 1 av 2'), rr))
     if G.keps is not None:
         if getattr(G, 'keps_rule', None) is not None and G.keps_info.get('method') != 'v2_scaled':
             B.flats.append(flat_keps(G, tag, m('09')))
@@ -135,11 +141,14 @@ def joints(spec, G):
                type='Benet mot flänsen kant-mot-kant, andra benet mot takets undersida'),
           dict(joint='05 Takförstärkning – 03 Sida', kind='fillet', t=(tf, sd), sides=closed, type='Mellan sidornas insidor'),
           dict(joint='08 Öra – 02 Tak', kind='fillet', t=(G.ear_t, tk), sides=two,
-               type='Öronen på taket, kroken mot flänsens framsida' if G.coupler == 'S70_P1800' else 'Enligt V2'),
-          dict(joint='09 Keps – 02 Tak / 08 Öra', kind='fillet', t=(10.0, min(tk, G.ear_t)), sides=two,
-               type='Keps vid takets framhörn; urtag runt öronen'),
-          dict(joint='10 Stag – 09 Keps / 02 Tak', kind='fillet', t=(10.0, 10.0), sides=two,
-               type='Stag i öronens mittplan och mellan öra och sida')]
+               type={'S70_P1800': 'Öronen på taket, kroken mot flänsens framsida',
+                     'S_GRIND': 'Öronen står på taket, framkanten vid takets framhörn'}.get(G.coupler, 'Enligt V2'))]
+    if G.keps is not None:
+        j.append(dict(joint='09 Keps – 02 Tak / 08 Öra', kind='fillet', t=(10.0, min(tk, G.ear_t)), sides=two,
+                      type='Keps vid takets framhörn; urtag runt öronen'))
+    if G.gussets:
+        j.append(dict(joint='10 Stag – 09 Keps / 02 Tak', kind='fillet', t=(10.0, 10.0), sides=two,
+                      type='Stag i öronens mittplan och mellan öra och sida'))
     return j
 
 

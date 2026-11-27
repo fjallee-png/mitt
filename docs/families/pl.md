@@ -50,6 +50,20 @@ The regression still builds from the templates. `test_pl_profile_inputs_reproduc
 - CLI: `--set profile.floor_len=695 --set profile.roof_h=120 --set front.segs.1.deg=95` (list items by index).
 - Fusion dialog: the Profile tab.
 
+## Couplers by S class (Filip 2026-11-27)
+
+- **`coupler.type: S_GRIND`, `coupler.size`** (S30, S30/180, S40, S40/240, S45, S50, S60 or S70): the shop's own ear plates (HR › grindar, `library/ears`).
+- **Class data** (pin c/c, inside width, pin Ø, max plate) is in `library/couplers.json`: Open-S Rev A for S45–S90, and the S-specification for S30/S40. The rules are recorded in DECISIONS round 11.
+- **Placement:**
+  - The seat stands on the roof's top face.
+  - The seat's front end, or the S60 hook leg's back face, is at the roof's front-top corner.
+  - The pins are level at the class c/c.
+  - The ears sit L1 + 0.5 apart, with holes of pin + 0.5.
+  - Thickness: the class default or `coupler.ear_t`.
+- **Keps:** not with `S_GRIND` yet.
+- **Existing types:** `S60_V2` and `S70_P1800` stay for the PL1600/PL1800 presets.
+- **`profile.scale`** multiplies every profile length (the shop's "uppskalad 15 %").
+
 ## PL1600 rules (Filip, Nov 2026)
 
 **Sweep (01)**

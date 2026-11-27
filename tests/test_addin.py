@@ -35,12 +35,13 @@ def test_addin_new_check_build_edit(tmp_path):
         cmd.inputChanged.fire(addin_mock._Input('e', 'e', input=preset, inputs=ins))
         ear = ins.itemById('bg_coupler__ear_inside')
         pin = ins.itemById('bg_coupler__pin_cc')
-        assert ear.isVisible is False and pin.isVisible and pin.value == 480.25    # 'when' rule: S70 ear spacing hidden on S60
+        assert ear.isVisible is False and pin.isVisible and float(pin.value) == 480.25    # 'when' rule: S70 ear spacing hidden on S60
+        # (pin centres are optional since round 11: a text field, blank = the S class's value)
         preset.select('PL1800_S70')
         cmd.inputChanged.fire(addin_mock._Input('e', 'e', input=preset, inputs=ins))
         width = ins.itemById('bg_width')
         assert width.value == 1800.0                                     # preset value applied
-        assert ear.isVisible and pin.isVisible and pin.value == 600.25   # pin centres on both couplers (Filip, round 8)
+        assert ear.isVisible and pin.isVisible and float(pin.value) == 600.25   # pin centres on both couplers (Filip, round 8)
         width.value = 1900.0
         ins.itemById('bg_tag').value = 'PL1900_S70'
         cmd.inputChanged.fire(addin_mock._Input('e', 'e', input=width, inputs=ins))

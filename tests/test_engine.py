@@ -260,6 +260,37 @@ def test_profile_chain_and_compound_rounding():
     assert np.linalg.norm(pieces[0][2] - [464.38, 181.76]) < 0.05 and np.linalg.norm(centres[0][0] - [594.85, 412.22]) < 0.05
 
 
+@pytest.mark.parametrize('size', ['S30', 'S40/240', 'S45', 'S60', 'S70'])
+def test_s_class_ears_on_the_box_roof(size):
+    """Shop ear plates per class (HR grindar): class pin c/c (Open-S nominal, 10 n + 0.25), inside L1 + 0.5, the seat
+    on the roof top, two full pin holes in the cut flat."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.families.pl.flats import planar_flat
+    from bucketgen.registry import _lib
+    std = _lib('couplers.json')['sizes'][size]
+    fam, s = registry.resolve(preset='PL1600_S60', overrides={'coupler.type': 'S_GRIND', 'coupler.size': size, 'coupler.pin_cc': None,
+                                                              'keps.enabled': False, 'profile.scale': 0.8, 'width': 1200})
+    s.pop('preset')
+    G = PLGeometry(s)
+    assert abs(G.EAR_CC - std['L3']) < 1e-9 and abs(G.EAR_IN - (std['L1'] + 0.5)) < 1e-9
+    assert abs(float((G.PIN_FRONT - G.PIN_REAR) @ G.nu)) < 1e-6                     # pins level with the roof
+    f = planar_flat(G.ear_flat_src, '08', 'öra', 2, 'S355J2+N', G.ear_t, [''], '')
+    cs = np.array([c[:2] for c in f.circles])
+    assert len(cs) == 2 and abs(np.linalg.norm(cs[0] - cs[1]) - std['L3']) < 1e-3
+    assert all(abs(2 * c[2] - (std['M1'] + 0.5)) < 1e-6 for c in f.circles)
+
+
+def test_profile_scale_multiplies_lengths_only():
+    from bucketgen.families.pl.profile import scaled
+    fam, s = registry.resolve(preset='PL1800_S70', overrides={'profile.scale': 1.15})
+    t = scaled(s)
+    assert abs(t['profile']['floor_len'] - 1.15 * s['profile']['floor_len']) < 1e-9
+    assert abs(t['profile']['radius'] - 1.15 * s['profile']['radius']) < 1e-9
+    assert t['profile']['floor_deg'] == s['profile']['floor_deg'] and t['front']['segs'][0]['deg'] == s['front']['segs'][0]['deg']
+    assert abs(t['sidoslit']['width'] - 1.15 * s['sidoslit']['width']) < 1e-9
+    assert t['sidoslit']['top_above_roof'] == s['sidoslit']['top_above_roof'] and t['width'] == s['width']
+
+
 def test_short_flange_ends_are_accepted_per_die():
     """Filip accepted the keps' tapered ends on V80 (round 3); on V160 the short zone is ten times longer: not carried over."""
     import types
