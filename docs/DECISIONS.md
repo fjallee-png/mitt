@@ -75,7 +75,16 @@
 | Ears | S355; the spacing is the S-standard (S70 inside 452 ± 1, Filip earlier). The Open-S document could not be read from this session |
 | VA width | Over the sidoskär at the svep's front edge (905.6 on VA900 stor) |
 | Roof grade | S355, not Hardox: the roof is not a wear area and Hardox roofs crack around the coupler ears. Bent on R10/V80 (Ri 13.5, K 0.385) |
-| Not yet given | Wear ribs: number, width, grade and extent; ear thickness for VA S70 |
+| Not yet given | Wear ribs and ear thickness: answered in round 6 |
+
+## Filip's answers, 2026-11-27 (round 6)
+
+| Topic | Decision |
+|---|---|
+| Wear ribs (VA) | Cross ribs, Hardox 500: the first 100 mm behind the skär, then 60 mm between ribs, along the floor and round the svep radius until it ends ("ish"). Rib bar width not given: 40 assumed |
+| S70 ears | As every standard S70: t30, S355 |
+| Grades | Ribs and skär always Hardox 500, in every bucket. Every other Hardox part goes to Hardox 450 ("we used to work with 400 mostly but 450 is the better alternative overall"): PL Det 06 and VA sidoslit changed from 400 to 450 |
+| Roof notch (VA) | Confirmed: the roof is notched round the sidoskär tops, no clearance |
 
 ## Findings during the PL port
 

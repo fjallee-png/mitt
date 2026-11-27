@@ -30,13 +30,11 @@ def build(spec):
             B.warnings.append('Valsmall overlaps the svep by %.0f mm2' % vm.report['overlap_mm2'])
     B.flats.append(flat_tak(G, tag, m('02')))
     B.flats += planar_parts(G, tag, m)
-    rf = flat_ribs(G, tag, m('13'))
-    if rf is not None:
-        B.flats.append(rf)
+    B.flats += flat_ribs(G, tag, m('13'))
     # ------------------------------------------------------------ assembly in the final frame
     th = spec['thickness']
     thick = {'01': th['svep'], '02': th['tak'], '03': th['sida'], '06': th['sidoslit'], '07': th['skar'], '08': G.EAR_T,
-             '12': th['sidoskar'], '13': th['slitlist']}
+             '12': th['sidoskar'], '13': th['slitlist']}   # 13: cross ribs, Hardox 500
     plate_like = {'03', '06', '07', '08', '12'}
     for name, sh in G.parts_ga.items():
         det = name[:2]
@@ -49,9 +47,10 @@ def build(spec):
                    'edge, %.1f at the nose tips, %.1f at the top front; svep %.1f at the front edge.'
                    % (w['over_sidoskar_front'], w['over_sidoskar_nose'], w['inner_front'], w['inner_nose'], w['inner_top_front'],
                       w['svep_front']))
-    if spec['wear_ribs'].get('enabled', True):
-        B.warnings.append('Wear ribs: %d x %g mm at x = %s is an assumption (Filip has not given the layout yet)'
-                          % (len(G.ribs), G.rib_w, ', '.join('%.0f' % x for x in G.rib_xs)) if G.ribs else 'No wear ribs')
+    if G.ribs:
+        wr = spec['wear_ribs']
+        B.notes.append('Wear ribs: %d cross ribs %gx%g, the first %g mm behind the skär, %g mm apart, to the end of the radius.'
+                       % (len(G.ribs), G.T_RIB, G.rib_w, wr['first_gap'], wr['gap']))
     B.geometry = G
     B.joints = joints(spec, G)
     return B
@@ -77,8 +76,8 @@ def joints(spec, G):
          dict(joint='02 Tak – 12 Sidoskär', kind='fillet', t=(tk, sk), sides=two, type='Taket och flänsen mot sidoskärens överdel'),
          dict(joint='08 Öra – 02 Tak', kind='fillet', t=(G.EAR_T, tk), sides=two, type='Öronen på taket, frambenet mot flänsens framsida')]
     if G.ribs:
-        j.append(dict(joint='13 Slitlist – 01 Svep', kind='fillet', t=(rb, sv), sides=two, type='Längs svepets utsida, från skäret'))
-        j.append(dict(joint='13 Slitlist – 07 Skär', kind='butt', t=(rb, ska), sides='utifrån', type='Mot skärets bakkant, undersidor i liv'))
+        j.append(dict(joint='13 Slitlist – 01 Svep', kind='fillet', t=(rb, sv), sides=two,
+                      type='Tvärs under svepet, %d st, mellanrum %g mm' % (len(G.ribs), spec['wear_ribs']['gap'])))
     return j
 
 

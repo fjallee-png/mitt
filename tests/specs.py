@@ -1,7 +1,7 @@
 """Resolved specs equivalent to the r2/r3 builds (regression references). The presets resolve to these except that they
 roll the svep (sweep.forming = rolled); r2/r3 marked both, which the regression keeps."""
 
-MAT_PL1600 = {'01': 'Hardox 450', '02': 'S355J2+N', '03': 'Hardox 450', '05': 'S355J2+N', '06': 'Hardox 400', '07': 'Hardox 500',
+MAT_PL1600 = {'01': 'Hardox 450', '02': 'S355J2+N', '03': 'Hardox 450', '05': 'S355J2+N', '06': 'Hardox 450', '07': 'Hardox 500',
               '08': 'S355J2+N', '09': 'S355J2+N', '10': 'S355J2+N'}
 
 

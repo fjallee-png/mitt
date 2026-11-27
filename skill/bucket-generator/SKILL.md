@@ -114,6 +114,7 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
 - **Shop data:**
   - Holes are true size; no plasma oversize on the Messer.
   - Roofs are S355, not Hardox: Hardox roofs crack around the coupler ears.
+  - Grades: skär and wear ribs always Hardox 500; every other wear part Hardox 450 (400 is being phased out); ears S355J2+N.
   - Rolled svep: roll notches 4 × 6 mm every 5° and a valsmall (`flats/verktyg/`).
   - Press 242 t × 4420 mm. Punches R1/2/3/10/25; V-dies 10–160.
   - Verified pair: S355 R10/V160 → Ri 16 / K 0.33. Hardox R25: Ri = 25, K per DIN 6935 (provisional).

@@ -118,9 +118,6 @@ class VAGeometry:
         self.L_SW = self.Lf + self.La + self.Lb
         sk = np.array(self.tpl['sidoskar'])
         self.L_NOSE = -sk[:, 0].min()                                    # sidoskär noses ahead of the side tip
-        sl = np.array(self.tpl['sidoslit'])
-        top = sl[np.argmax(sl[:, 1])]
-        self.PHI_RIB_END = math.atan2(top[0] - self.Yc, self.Zc - top[1])   # wear ribs end where the sidoslit ends
 
     def _roof_Z(self, Y):
         return float(self.roof_back[1] + (Y - self.roof_back[0]) * self.d[1] / self.d[0])
@@ -204,22 +201,21 @@ class VAGeometry:
         # 07 Skär: under the sidoskär noses, top flush with the floor, flush with the sidoskär outsides
         sk_pts = [(-self.L_NOSE, 0.0), (0.0, 0.0), (0.0, -self.T_SKAR), (-self.L_NOSE, -self.T_SKAR)]
         self.skar = common(self.yz_prism(sk_pts), self.between(-self.T_SIDE + self.T_SK))
-        # 13 Slitlist: wear ribs under the svep, floor + around the curve to where the sidoslit ends
+        # 13 Slitlist: cross ribs under the svep (Filip 2026-11-27): Hardox 500, the first `first_gap` behind the skär, then
+        # `gap` between ribs, along the floor and round the radius until it ends ("until the sweep radius tangents out ish")
         wr = self.spec['wear_ribs']
-        self.ribs = []
-        if wr.get('enabled', True) and int(wr['count']) > 0:
-            n, w = int(wr['count']), float(wr['width'])
-            xs = wr.get('centres') or self.rib_centres(n, w)
-            Ro, Rr = Ri + T, Ri + T + self.T_RIB
-            ap = lambda R, ph: C + R * np.array([math.sin(ph), -math.cos(ph)])
-            pe, ph2 = self.PHI_RIB_END, self.PHI_RIB_END / 2
-            segs = [('L', np.array([0.0, -T]), ap(Ro, 0)), ('A', ap(Ro, 0), ap(Ro, ph2), ap(Ro, pe)), ('L', ap(Ro, pe), ap(Rr, pe)),
-                    ('A', ap(Rr, pe), ap(Rr, ph2), ap(Rr, 0)), ('L', ap(Rr, 0), np.array([0.0, -T - self.T_RIB])),
-                    ('L', np.array([0.0, -T - self.T_RIB]), np.array([0.0, -T]))]
-            for x in xs:
-                self.ribs.append(self.yz_prism_segs(segs, x - w / 2, x + w / 2))
-            self.rib_xs, self.rib_w = list(map(float, xs)), w
-            self.rib_len_mid = self.Yc + (Ro + self.T_RIB / 2) * self.PHI_RIB_END
+        self.ribs, self.rib_s = [], []
+        if wr.get('enabled', True):
+            w, g0, g = float(wr['width']), float(wr['first_gap']), float(wr['gap'])
+            Ro = Ri + T
+            s_end = self.Yc + Ro * math.pi / 2                         # end of the radius on the svep's outside
+            s = g0
+            while s + w <= s_end + 1e-6:
+                self.rib_s.append((s, s + w))
+                s += w + g
+            for sa, sb in self.rib_s:
+                self.ribs.append(common(self.yz_prism_segs(self._rib_segs(sa, sb)), self.between(0.0)))
+            self.rib_w = w
         # 08 Ears (S70 for the bent roof): the front leg against the flange's outer face, the base on the roof's top
         cp = self.spec['coupler']
         self.EAR_IN, self.EAR_T = float(cp['ear_inside']), float(cp['ear_t'])
@@ -246,17 +242,43 @@ class VAGeometry:
         P['08 Öra H'], P['08 Öra V'] = self.ear, mirror_x(self.ear)
         P['12 Sidoskär H'], P['12 Sidoskär V'] = self.sidoskar_both
         for i, r in enumerate(self.ribs):
-            P['13 Slitlist %d' % (i + 1)] = r
+            P['13 Slitlist %02d' % (i + 1)] = r
         self.parts_ga = P
         # final frame: origin at the cutting edge's front-bottom centre
         self.FINAL = gp_Trsf()
         self.FINAL.SetTranslation(gp_Vec(0.0, self.L_NOSE, self.T_SKAR))
 
-    def rib_centres(self, n, w):
-        """Evenly between the side plates' inner faces at the floor's front (Filip has not given the layout yet)."""
-        x_in = self.Xout(0, -self.T_SV, -self.T_SIDE)
-        span = 2 * x_in
-        return [-x_in + span * (i + 1) / (n + 1) for i in range(n)]
+    def out_pt(self, s, r=0.0):
+        """Point on the svep's outer surface at developed length s (measured on the outer surface from the front edge),
+        moved r outwards along the normal."""
+        T, Ro = self.T_SV, self.Ri + self.T_SV
+        if s <= self.Yc:
+            return np.array([s, -T - r])
+        ph = (s - self.Yc) / Ro
+        return self.C + (Ro + r) * np.array([math.sin(ph), -math.cos(ph)])
+
+    def _rib_segs(self, sa, sb):
+        """Closed section of a cross rib between sa and sb on the svep's outside, thickness T_RIB (lines on the floor,
+        arcs on the radius)."""
+        t, Yc = self.T_RIB, self.Yc
+
+        def path(r, a, b):
+            out = []
+            cuts = [a] + ([Yc] if a < Yc < b else []) + [b]
+            for u, v in zip(cuts, cuts[1:]):
+                if v <= Yc + 1e-9:
+                    out.append(('L', self.out_pt(u, r), self.out_pt(v, r)))
+                else:
+                    out.append(('A', self.out_pt(u, r), self.out_pt((u + v) / 2, r), self.out_pt(v, r)))
+            return out
+        inner = path(0.0, sa, sb)
+        outer = [(q[0],) + tuple(q[1:][::-1]) for q in path(t, sa, sb)[::-1]]
+        return inner + [('L', self.out_pt(sb, 0.0), self.out_pt(sb, t))] + outer + [('L', self.out_pt(sa, t), self.out_pt(sa, 0.0))]
+
+    def rib_length(self, s, r=0.0):
+        """Rib length across the bucket at developed length s (between the sides' outer planes, at offset r)."""
+        P = self.out_pt(s, r)
+        return 2 * self.Xout(P[0], P[1])
 
     def final(self, shape):
         return transform(shape, self.FINAL)

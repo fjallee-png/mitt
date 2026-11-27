@@ -54,3 +54,16 @@ def test_va900_svep_notches_and_skar_flush(va_build):
     assert abs(G.tpl['sidoslit_proud'] - th['slitlist']) < 0.05              # sidoslit flush with the ribs
     tilt = math.degrees(math.atan(math.hypot(G.b, G.c)))
     assert abs(tilt - 1.834) < 0.002
+
+
+def test_va900_cross_ribs_follow_filips_layout(va_build):
+    """Cross ribs, Hardox 500: the first 100 behind the skär, 60 between, to the end of the svep radius (Filip 2026-11-27)."""
+    summary, B, out = va_build
+    G, wr = B.geometry, B.spec['wear_ribs']
+    s0 = [a for a, b in G.rib_s]
+    assert s0[0] == wr['first_gap'] and all(abs(b_ - a_ - (wr['width'] + wr['gap'])) < 1e-9 for a_, b_ in zip(s0, s0[1:]))
+    s_end = G.Yc + (G.Ri + G.T_SV) * math.pi / 2
+    assert G.rib_s[-1][1] <= s_end < G.rib_s[-1][1] + wr['gap'] + wr['width']
+    assert B.spec['materials']['13'] == 'Hardox 500' and B.spec['materials']['07'] == 'Hardox 500'
+    ribs = [f for f in B.flats if f.det == '13']
+    assert len(ribs) == len(G.ribs) == 17

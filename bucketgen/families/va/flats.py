@@ -116,20 +116,20 @@ def flat_tak(G, tag, mat):
 
 
 def flat_ribs(G, tag, mat):
-    if not G.ribs:
-        return None
-    w, Ro, t = G.rib_w, G.Ri + G.T_SV, G.T_RIB
-    L = G.rib_len_mid
-    poly = np.array([(-w / 2, 0.0), (w / 2, 0.0), (w / 2, L), (-w / 2, L)])
-    bends = [((-w / 2, G.Yc), (w / 2, G.Yc), 'valsstart'), ((-w / 2, L), (w / 2, L), '')]
-    ang = math.degrees(G.PHI_RIB_END)
-    label = [f'{tag} 13 Slitlist  t={_fmt(t)}  {mat}  {len(G.ribs)} st',
-             'Valsas Ri %.1f / %.1f° från linjen till änden (svepets utsida)' % (Ro, ang),
-             'Längd på mittytan; x = %s' % ', '.join('%.1f' % x for x in G.rib_xs)]
-    bd = [dict(part='13 Slitlist', angle=ang, length=w, ri=Ro, k=0.5, t=t, mat=mat, kind='rolled', plate_width=w)]
-    return FlatDef(det='13', title='Slitlist', qty=len(G.ribs), material=mat, thickness=t, loops=[poly], bends=bends, label=label,
-                   note='Flatstål %sx%s, längd %.0f, valsad' % (_fmt(t), _fmt(w), L), volume=volume(G.ribs[0]), bend_data=bd,
-                   report=dict(length=round(L, 1), width=w, centres=[round(x, 1) for x in G.rib_xs]))
+    """One flat per cross rib: a trapezoid w along the bucket, its ends on the sides' outer planes at mid-thickness."""
+    out = []
+    w, t = G.rib_w, G.T_RIB
+    for i, ((sa, sb), sol) in enumerate(zip(G.rib_s, G.ribs)):
+        La, Lb = G.rib_length(sa, t / 2), G.rib_length(sb, t / 2)
+        poly = np.array([(-La / 2, 0.0), (La / 2, 0.0), (Lb / 2, w), (-Lb / 2, w)])
+        where = 'golvet' if sb <= G.Yc else ('radien' if sa >= G.Yc else 'golvet/radien')
+        nm = 'Slitlist %02d' % (i + 1)
+        label = [f'{tag} 13 {nm}  t={_fmt(t)}  {mat}  1 st',
+                 'Tvärs under svepet, %.0f-%.0f mm från svepets framkant (utsidan, utbredd); på %s' % (sa, sb, where)]
+        out.append(FlatDef(det='13', title=nm, qty=1, material=mat, thickness=t, loops=[poly], label=label,
+                           note='%.0f mm från framkant' % sa, volume=volume(sol),
+                           report=dict(s_from_front=round(sa, 1), length_front=round(La, 1), length_back=round(Lb, 1))))
+    return out
 
 
 def planar_parts(G, tag, m):
