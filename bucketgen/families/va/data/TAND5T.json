@@ -1,0 +1,11 @@
+{
+ "source": "HR: tandskopa 5tonni (sammanställning 2022-01-25, framreslit 2022-01-31, sidoslit 2019-09-26, svep 2019-09-25, tak/takbockat/takförstärkning). The VA900 stor construction at R360: flat sides tilted ~1.8 deg, framreslit (= sidoskär) in the side's plane, sidoslit on the side's outside, rolled svep starting 101 ahead of the side tip, cutter plate under the framreslit noses, bent roof. Profile inputs: tools/fit_tand5.py. No lip, adapters or teeth in the files (Filip round 19: two-strap, Hardox 500 cutter plate).",
+ "frame": "side view: Y back, Z up; origin at the side front tip on the svep inner floor",
+ "drawing": {
+  "svep": "626.8 wide at the cutting edge (756.8 in 'svep 750 bred'), floor 493.38 with edges at 1.547 deg per side, back 135.4, roll marks every 50",
+  "tak": "flat 596 -> 620 over 455 (1.511 deg per side); takbockat 723 -> 747, 455 + 80 flange",
+  "takforstarkning": "734 -> 747 x 251, bent 90 from the top edge (not modelled yet)",
+  "framreslit": "drawn displaced (-8.64, +7.74) in the assembly; shifted back its rear edge is the side's front edge (0.01 mm) and its nose bottom the inner floor",
+  "sidoslit": "outer R378.72 concentric with the svep (svep + proud 18.7: a 19-20 mm cutter plate flush underneath), split övre / nedre for nesting"
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "_status": "UTKAST (2026-11-27). Filip round 19: two-strap weld-on adapters on a Hardox 500 cutter plate, the outermost teeth centred on the sidoslit, the rest evenly spaced; tooth make unsure.",
+ "_sources": [
+  "Svenska Redskapsfabriken, 'Grävskopa & VA-skopa' product sheet (2021, cdn.starwebserver.se): S30/180 and S40 with CAT J200, S45 J250, S60 J300, S70 J350; their tandskopor have Hardox 450 bottom and sides, HB 500 cutting edge. SRF's tooth page: the CAT J-system is the most common on the market.",
+  "CAT parts listing via web search (parts.cat.com not reachable from this environment): J200 centre adapter 119-3205 for a 19 mm base edge (class 20) and 119-3204 for 25 mm (class 25), 22.5 deg bevel, overall length 7.114 in (180.7 mm), bottom strap 4.252 in (108.0 mm), width 1.575 in (40.0 mm).",
+  "Estimates (marked est): top strap length, strap thickness, nose height, tip size and the largest tooth spacing. Replace with the supplier's drawing."
+ ],
+ "by_class": {"S30": "J200", "S40": "J200", "S45": "J250", "S50": "J250", "S60": "J300", "S70": "J350"},
+ "systems": {
+  "J200": {
+   "adapter": {"type": "two_strap", "lip_t": [19.05, 25.0], "length": 180.7, "bottom_strap": 108.0, "top_strap": 80.0,
+               "width": 40.0, "strap_t": 12.0, "nose_h": 30.0, "part": "CAT 119-3205 (19 mm) / 119-3204 (25 mm) or equivalent 2\" two-strap",
+               "est": ["top_strap", "strap_t", "nose_h"]},
+   "tip": {"length": 90.0, "width": 51.0, "edge_t": 8.0, "part": "CAT J200 tip (syl / berg)", "est": ["length", "width", "edge_t"]},
+   "max_spacing": 220.0, "est": ["max_spacing"]
+  },
+  "J250": {
+   "adapter": {"type": "two_strap", "lip_t": [25.0, 30.0], "length": 226.0, "bottom_strap": 135.0, "top_strap": 100.0,
+               "width": 50.0, "strap_t": 15.0, "nose_h": 38.0, "part": "CAT J250 2.5\" two-strap", "est": ["all: J200 x 1.25"]},
+   "tip": {"length": 112.0, "width": 64.0, "edge_t": 10.0, "part": "CAT J250 tip", "est": ["all: J200 x 1.25"]},
+   "max_spacing": 260.0, "est": ["max_spacing"]
+  },
+  "J300": {
+   "adapter": {"type": "two_strap", "lip_t": [30.0, 40.0], "length": 271.0, "bottom_strap": 162.0, "top_strap": 120.0,
+               "width": 60.0, "strap_t": 18.0, "nose_h": 45.0, "part": "CAT J300 3\" two-strap", "est": ["all: J200 x 1.5"]},
+   "tip": {"length": 135.0, "width": 77.0, "edge_t": 12.0, "part": "CAT J300 tip", "est": ["all: J200 x 1.5"]},
+   "max_spacing": 300.0, "est": ["max_spacing"]
+  },
+  "J350": {
+   "adapter": {"type": "two_strap", "lip_t": [35.0, 45.0], "length": 316.0, "bottom_strap": 189.0, "top_strap": 140.0,
+               "width": 70.0, "strap_t": 21.0, "nose_h": 52.0, "part": "CAT J350 3.5\" two-strap", "est": ["all: J200 x 1.75"]},
+   "tip": {"length": 158.0, "width": 89.0, "edge_t": 14.0, "part": "CAT J350 tip", "est": ["all: J200 x 1.75"]},
+   "max_spacing": 350.0, "est": ["max_spacing"]
+  }
+ }
+}

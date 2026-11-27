@@ -70,6 +70,8 @@ class VAGeometry:
         if abs(tpl['sidoslit_proud'] - self.T_RIB) > 0.05:
             self.warnings.append('Sidoslit template stands %.1f mm proud of the svep, wear ribs are t%g: not flush'
                                  % (tpl['sidoslit_proud'], self.T_RIB))
+        # svep front ahead of the side tip (tandskopa 5 tonni: 101; VA: 0) - the skär/cutter plate runs from the noses to it
+        self.Y0 = -float((spec.get('profile') or {}).get('svep_ahead') or 0.0)
         self._planes()
         self._profile()
         self._parts()
@@ -97,7 +99,8 @@ class VAGeometry:
         if s['width_def'] != 'over_sidoskar_front':
             raise ValueError('VA width_def: only over_sidoskar_front so far')
         self.W = float(s['width'])
-        self.X0 = self.W / 2 - (self.T_SK - self.T_SIDE) * self.kn      # outer face half-width at Y = Z = 0
+        # outer face half-width at Y = Z = 0; the width is measured over the sidoskär at the svep's front edge (Y0, Z 0)
+        self.X0 = self.W / 2 - (self.T_SK - self.T_SIDE) * self.kn - self.b * self.Y0
 
     def Xout(self, Y, Z, off=0.0):
         """X of the +X side's outer face (off > 0 outwards, perpendicular mm) at (Y, Z)."""
@@ -123,7 +126,7 @@ class VAGeometry:
         self.Yc, self.Zc = self.C
         self.Y_back = pr['Y_back']
         self.Rm = self.Ri + self.T_SV / 2
-        self.Lf = self.Yc                                                 # floor (mid-surface) length from the front
+        self.Lf = self.Yc - self.Y0                                       # floor (mid-surface) length from the svep front
         self.La = self.Rm * math.pi / 2
         # roof underside line through roof_back with direction d; svep mid-surface top where Y = Y_back + T/2 meets it
         self.Z_top_in = self._roof_Z(self.Y_back)
@@ -140,7 +143,7 @@ class VAGeometry:
         """svep mid-surface point (Y, Z) and unit tangent at developed length s from the front edge"""
         t2 = self.T_SV / 2
         if s <= self.Lf:
-            return np.array([s, -t2]), np.array([1.0, 0.0])
+            return np.array([self.Y0 + s, -t2]), np.array([1.0, 0.0])
         if s <= self.Lf + self.La:
             ph = (s - self.Lf) / self.Rm
             return self.C + self.Rm * np.array([math.sin(ph), -math.cos(ph)]), np.array([math.cos(ph), math.sin(ph)])
@@ -193,10 +196,11 @@ class VAGeometry:
         top = self.Z_top_in + 60.0
         ap = lambda R, ph: C + R * np.array([math.sin(ph), -math.cos(ph)])
         q = math.pi / 4
-        segs = [('L', np.array([0.0, 0.0]), ap(Ri, 0)), ('A', ap(Ri, 0), ap(Ri, q), ap(Ri, 2 * q)),
+        Y0 = self.Y0
+        segs = [('L', np.array([Y0, 0.0]), ap(Ri, 0)), ('A', ap(Ri, 0), ap(Ri, q), ap(Ri, 2 * q)),
                 ('L', ap(Ri, 2 * q), np.array([self.Y_back, top])), ('L', np.array([self.Y_back, top]), np.array([self.Y_back + T, top])),
                 ('L', np.array([self.Y_back + T, top]), ap(Ri + T, 2 * q)), ('A', ap(Ri + T, 2 * q), ap(Ri + T, q), ap(Ri + T, 0)),
-                ('L', ap(Ri + T, 0), np.array([0.0, -T])), ('L', np.array([0.0, -T]), np.array([0.0, 0.0]))]
+                ('L', ap(Ri + T, 0), np.array([Y0, -T])), ('L', np.array([Y0, -T]), np.array([Y0, 0.0]))]
         sv = common(self.yz_prism_segs(segs), self.between(0.0))
         self.roof_under = halfspace(np.array([0.0, *self.roof_back]), np.array([0.0, *(-self.nu)]))
         self.svep = common(sv, self.roof_under)
@@ -246,8 +250,13 @@ class VAGeometry:
         if clear:
             self.warnings.append('Roof notch clearance %.1f mm is not applied yet: the notch is the sidoskär itself.' % clear)
         # 07 Skär: under the sidoskär noses, top flush with the floor, flush with the sidoskär outsides
-        sk_pts = [(-self.L_NOSE, 0.0), (0.0, 0.0), (0.0, -self.T_SKAR), (-self.L_NOSE, -self.T_SKAR)]
+        sk_pts = [(-self.L_NOSE, 0.0), (self.Y0, 0.0), (self.Y0, -self.T_SKAR), (-self.L_NOSE, -self.T_SKAR)]
         self.skar = common(self.yz_prism(sk_pts), self.between(-self.T_SIDE + self.T_SK))
+        # 11 Teeth on the cutter plate (tandskopa, Filip round 19)
+        self.teeth = None
+        tp = self.spec.get('teeth') or {}
+        if tp.get('enabled'):
+            self._teeth_pending = tp
         # 13 Slitlist: cross ribs under the svep (Filip 2026-11-27): Hardox 500, the first `first_gap` behind the skär, then
         # `gap` between ribs, along the floor and round the radius until it ends ("until the sweep radius tangents out ish")
         wr = self.spec['wear_ribs']
@@ -258,7 +267,7 @@ class VAGeometry:
                 w = _rib_width(self.T_RIB)
             w, g0, g = float(w), float(wr['first_gap']), float(wr['gap'])
             Ro = Ri + T
-            s_end = self.Yc + Ro * math.pi / 2                         # end of the radius on the svep's outside
+            s_end = self.Yc - self.Y0 + Ro * math.pi / 2               # end of the radius on the svep's outside
             s = g0
             while s + w <= s_end + 1e-6:
                 self.rib_s.append((s, s + w))
@@ -289,6 +298,13 @@ class VAGeometry:
             self._ear_s70_template(cp, d, nu, Tt)
         else:
             raise ValueError('VA: coupler %r has no builder' % cp['type'])
+        if getattr(self, '_teeth_pending', None):
+            from .teeth import build_teeth
+            self.teeth = build_teeth(self, self._teeth_pending)
+            self.notes += self.teeth['notes']
+            self.warnings += self.teeth['warnings']
+            self.sidoskar = cut(self.sidoskar, self.teeth['notch'])
+            self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)]
         # assembly (GA frame)
         P['01 Svep'] = self.svep
         P['02 Tak'] = self.tak
@@ -299,6 +315,10 @@ class VAGeometry:
         P['12 Sidoskär H'], P['12 Sidoskär V'] = self.sidoskar_both
         for i, r in enumerate(self.ribs):
             P['13 Slitlist %02d' % (i + 1)] = r
+        if self.teeth:
+            for i, (a_, t_) in enumerate(zip(self.teeth['adapters'], self.teeth['tips'])):
+                P['11 Tandhållare %02d' % (i + 1)] = a_
+                P['11 Tand %02d' % (i + 1)] = t_
         self.parts_ga = P
         # final frame: origin at the cutting edge's front-bottom centre
         self.FINAL = gp_Trsf()
@@ -336,15 +356,16 @@ class VAGeometry:
         """Point on the svep's outer surface at developed length s (measured on the outer surface from the front edge),
         moved r outwards along the normal."""
         T, Ro = self.T_SV, self.Ri + self.T_SV
-        if s <= self.Yc:
-            return np.array([s, -T - r])
-        ph = (s - self.Yc) / Ro
+        Lfo = self.Yc - self.Y0                                          # floor length on the outside
+        if s <= Lfo:
+            return np.array([self.Y0 + s, -T - r])
+        ph = (s - Lfo) / Ro
         return self.C + (Ro + r) * np.array([math.sin(ph), -math.cos(ph)])
 
     def _rib_segs(self, sa, sb):
         """Closed section of a cross rib between sa and sb on the svep's outside, thickness T_RIB (lines on the floor,
         arcs on the radius)."""
-        t, Yc = self.T_RIB, self.Yc
+        t, Yc = self.T_RIB, self.Yc - self.Y0                            # Yc here: the floor's developed length
 
         def path(r, a, b):
             out = []
@@ -371,9 +392,10 @@ class VAGeometry:
     def widths(self):
         x_in = lambda Y, Z: self.Xout(Y, Z, -self.T_SIDE)
         sk_out = lambda Y, Z: self.Xout(Y, Z, -self.T_SIDE + self.T_SK)
-        return dict(over_sidoskar_front=2 * sk_out(0, 0), over_sidoskar_nose=2 * sk_out(-self.L_NOSE, 0),
-                    inner_front=2 * x_in(0, 0), inner_nose=2 * x_in(-self.L_NOSE, 0),
-                    inner_top_front=2 * x_in(*self.roof_front), svep_front=2 * self.Xout(0, -self.T_SV / 2),
+        Y0 = self.Y0
+        return dict(over_sidoskar_front=2 * sk_out(Y0, 0), over_sidoskar_nose=2 * sk_out(-self.L_NOSE, 0),
+                    inner_front=2 * x_in(Y0, 0), inner_nose=2 * x_in(-self.L_NOSE, 0),
+                    inner_top_front=2 * x_in(*self.roof_front), svep_front=2 * self.Xout(Y0, -self.T_SV / 2),
                     svep_top=2 * self.Xout(self.Y_back + self.T_SV / 2, self.Z_top_mid),
                     outer_back_top=2 * self.Xout(*self.roof_back))
 

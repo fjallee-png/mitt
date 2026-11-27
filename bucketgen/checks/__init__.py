@@ -296,10 +296,10 @@ def coupler(build):
             notes.append('shaft hole %.1f smaller than the %d f8 shaft' % (hole, std['M1']))
             status = 'WARN'
         res['ear_t'] = f.thickness
-        if f.thickness > std['L5']:
+        if std.get('L5') is not None and f.thickness > std['L5']:     # S30/S40 (S-standard 2011) carry no L5
             notes.append('ear plate t%g > L5 max %d' % (f.thickness, std['L5']))
             status = 'WARN'
-    res['standard'] = dict(L1=std['L1'], L3=std['L3'], M1='%d f8' % std['M1'], L5_max=std['L5'], L8_hardened_min=std['L8'])
+    res['standard'] = dict(L1=std['L1'], L3=std['L3'], M1='%d f8' % std['M1'], L5_max=std.get('L5'), L8_hardened_min=std.get('L8'))
     return dict(status=status, notes=notes, **res)
 
 

@@ -1,6 +1,6 @@
 # Tandskopor (tooth buckets): inventory (2026-11-27)
 
-Status: **inventory, waiting on the tooth system.** Figures measured from the HR DXFs (`tools/dxf_inventory`-style
+Status: **first preset built (UTKAST): `TAND5T_S40`**, the 5-tonne set on the VA engine with CAT J200 teeth. Figures measured from the HR DXFs (`tools/dxf_inventory`-style
 dumps); "inference" marks conclusions drawn from geometry.
 
 ## Sources on Drive (HR)
@@ -46,6 +46,37 @@ The same construction as VA900 stor:
 - **Sidoslit:** in pieces ("bitar") for nesting; a "40x5 flatstål" note on the sheet.
 - **Sida2** (2026-11-05, in both folders) is this side's geometry, copied.
 
-## Open (asked 2026-11-27)
+## Filip's answers (round 19) and what was built
 
-See `docs/DECISIONS.md`, round 19.
+| Question | Answer | Built |
+|---|---|---|
+| Tooth system | Unsure | CAT J-system by class, from SRF's product sheet (S30/S40 J200, S45/S50 J250, S60 J300, S70 J350; `library/teeth.json`) |
+| Mounting | Two-strap | Weld-on adapters straddling the cutter plate's front edge |
+| Lip | Cutter plate, Hardox 500 | The VA skär (07): from the framreslit noses back to the svep front, top flush with the floor, t20 (J200 class 20) |
+| Layout | Outermost centred on the sidoslit, even spacing between | As stated; count = the fewest that keep the spacing within 220 (J200, est) |
+| Grades | S355 and Hardox 450/500 | Roof and ears S355; svep, sides, sidoslit, framreslit Hardox 450; cutter plate Hardox 500 |
+| Coupler | S40 (S45 is about 8 t) | S40 plain ears with the flange leg |
+| 90 l S30 | DWG not found | Not built |
+
+**TAND5T_S40** (`presets/va/TAND5T_S40.yaml`, inputs from `tools/fit_tand5.py`):
+- **Profile:** Ri 360, floor 392.1, back 135.7, roof 20.42°, svep starting 101.15 ahead of the side tip (new input
+  `profile.svep_ahead`; VA 0). The framreslit is the sidoskär; the sidoslit and its R21.6 end follow the shop parts.
+- **Checks against the shop's flats:**
+  - Svep developed 1200.3 (shop 1200).
+  - Svep width 626.8 / 600.0 / 595.8 at the front, the roll start and the top (shop 626.8 / 600.1 / 595.8).
+  - Roof 595.4 at its back end (shop 596).
+- **Side tilt:** 1.78°. b from the svep floor (1.547°), c 0.0155 from the side drawing's ellipse axis (−29.9°); its
+  cosine is the ellipse ratio 0.9995. The shop's roof flat is drawn at 1.511°: with it the svep top would be 12 mm
+  narrower than the shop's svep flat, so the roof flat is taken as nominal.
+- **Teeth:**
+  - 4 × J200 at ±322.4, spacing 215.
+  - Adapter (est. in part): CAT J200 two-strap, 180.7 long, bottom strap 108, top 80, strap width 40, for a 19–20 mm edge.
+  - Tip reach 163 ahead of the cutter plate. The outer adapters reach 15 past the cutter plate ends.
+  - The framreslit noses are notched 82 × 14 round the outer top straps.
+  - Detail: `tand5_teeth_detail.png`.
+- **Plates (drafted, UTKAST):** svep 10, sides 8, sidoslit 10, framreslit 18 (= side + sidoslit), cutter plate 20,
+  roof 8 S355 on R10/V80 (the 80 flange is too short for V160), no wear ribs (none in the files).
+- **Result:** all checks OK. 174.3 kg, ISO 7451 233 l struck / 289 l heaped. SRF's S40 700 mm / 240 l with J200 weighs
+  185 kg. Sheet: `tand5_sammanstallning-1.png`.
+- **Not modelled:** the takförstärkning (747 × 251, bent 90), the 757-wide variant (one width input), the split of the
+  sidoslit and framreslit into övre / nedre for nesting.

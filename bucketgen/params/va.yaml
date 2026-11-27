@@ -8,7 +8,8 @@ params:
   - {key: rev, label: Revision, type: str, tab: main, group: Job, default: r1}
   - {key: template, label: Template set, type: choice, tab: main, group: Job,
      choices: [{value: VA900_stor, label: "VA900 stor (Part Databas 2026-11-12)"},
-               {value: VA500_vinklad, label: "VA500 vinklad (HR 2018 drawing; profile from inputs)"}],
+               {value: VA500_vinklad, label: "VA500 vinklad (HR 2018 drawing; profile from inputs)"},
+               {value: TAND5T, label: "Tandskopa 5 ton (HR; profile from inputs)"}],
      help: "Source of the profile, side front edge, sidoskär, sidoslit (and the S70 ear). With the Profile tab filled in, those come from the inputs"}
   - {key: width_def, label: Width definition, type: choice, tab: main, group: Width,
      choices: [{value: over_sidoskar_front, label: "Over the sidoskär at the svep's front edge (Filip)"}],
@@ -109,3 +110,14 @@ params:
      group: Sidoskär, nullable: true, help: "Carries the roof flange"}
   - {key: sidoslit.front_y, label: "7 Sidoslit front end behind the side tip", type: float, unit: mm, min: -200, max: 1500, tab: profile,
      group: Sidoslit, nullable: true, help: "VA900 stor 182, VA500 19.5"}
+  - {key: profile.svep_ahead, label: "Svep front ahead of the side tip", type: float, unit: mm, min: 0, max: 600, tab: profile,
+     group: Svep, nullable: true, help: "The skär (cutter plate) runs from the noses back to it. VA 0, tandskopa 5 ton 101"}
+  - {key: teeth.enabled, label: "Teeth (two-strap adapters on the cutter plate)", type: bool, tab: main, group: Construction, nullable: true}
+  - {key: teeth.system, label: "Tooth system", type: choice, tab: main, group: Construction, nullable: true, when: {teeth.enabled: true},
+     choices: [{value: J200, label: "CAT J200 (2 in)"}, {value: J250, label: "CAT J250"}, {value: J300, label: "CAT J300"},
+               {value: J350, label: "CAT J350"}],
+     help: "Empty: by S class (SRF: S30/S40 J200, S45/S50 J250, S60 J300, S70 J350)"}
+  - {key: teeth.count, label: "Number of teeth", type: int, min: 2, max: 15, tab: main, group: Construction, nullable: true,
+     when: {teeth.enabled: true}, help: "Empty: the fewest that keep the spacing within the system's largest (J200 220)"}
+  - {key: teeth.max_spacing, label: "Largest tooth spacing", type: float, unit: mm, min: 80, max: 600, tab: advanced, group: Rules,
+     nullable: true, when: {teeth.enabled: true}}

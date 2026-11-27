@@ -121,3 +121,24 @@ def test_va500_small_trench_bucket_from_its_drawing():
     from OCP.BRepExtrema import BRepExtrema_DistShapeShape
     assert any('leg down the roof flange: 115.8 below the roof top, tapering from 38.0 to 15.0' in n for n in G.notes)
     assert volume(common(G.ear, G.tak)) < 1e-3 and BRepExtrema_DistShapeShape(G.ear, G.tak).Value() < 1e-6
+
+
+def test_tandskopa_5t_from_the_shop_files_with_teeth():
+    """Tandskopa 5 ton (HR) on the VA engine: the profile inputs reproduce the shop's svep flat (1200 developed, 626.8 at
+    the front, 600.1 at the roll start, 595.8 at the top) with the tilt of the side drawing's ellipse axis; two-strap
+    J200 teeth on the t20 cutter plate, the outermost centred on the sidoslit, the rest evenly spaced (Filip round 19)."""
+    from bucketgen.families.va.geometry import VAGeometry
+    from bucketgen.families.va import quick
+    fam, s = registry.resolve(preset='TAND5T_S40')
+    s.pop('preset')
+    G = VAGeometry(s)
+    assert abs(G.L_SW - 1200.3) < 1.0 and abs(G.Y0 + 101.15) < 1e-9
+    w = G.widths()
+    assert abs(w['svep_front'] - 626.8) < 0.3 and abs(w['svep_top'] - 595.8) < 0.3
+    assert abs(2 * G.Xout(*G.prof(G.Lf)[0]) - 600.1) < 0.3
+    T = G.teeth
+    assert T['system'] == 'J200' and T['n'] == 4 and abs(T['Xc'] - G.Xout(-G.L_NOSE, -G.T_SKAR / 2, G.T_SL / 2)) < 1e-9
+    assert abs(T['spacing'] - 2 * T['Xc'] / 3) < 1e-9
+    assert abs((G.L_NOSE + G.Y0) - 150.71) < 0.05                   # the cutter plate: from the noses to the svep front
+    q = quick(s)
+    assert 160 < q['mass_kg'] < 190 and 220 < q['capacity']['struck_l'] < 245

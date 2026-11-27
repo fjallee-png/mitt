@@ -20,7 +20,7 @@ def build(spec):
     B = Build(family=FAMILY, model=spec['template'], tag=tag, rev=rev, title=spec.get('title') or 'VA', spec=spec)
     B.notes += G.notes
     B.warnings += G.warnings
-    m = lambda det: _mat(spec, det)
+    m = lambda det: spec['materials'].get(det, 'Köpdel') if det == '11' else _mat(spec, det)
     # ------------------------------------------------------------ flats
     B.flats.append(flat_svep(G, tag, m('01')))
     if spec['sweep'].get('valsmall', True):
@@ -34,13 +34,20 @@ def build(spec):
     # ------------------------------------------------------------ assembly in the final frame
     th = spec['thickness']
     thick = {'01': th['svep'], '02': th['tak'], '03': th['sida'], '06': th['sidoslit'], '07': th['skar'], '08': G.EAR_T,
-             '12': th['sidoskar'], '13': th['slitlist']}   # 13: cross ribs, Hardox 500
+             '12': th['sidoskar'], '13': th['slitlist'], '11': 0}   # 13: cross ribs, Hardox 500; 11: bought teeth
     plate_like = {'03', '06', '07', '08', '12'}
     for name, sh in G.parts_ga.items():
         det = name[:2]
         B.parts[name] = AsmPart(name=name, solid=G.final(sh), material=m(det), thickness=thick[det],
                                 kind='plate' if det in plate_like else 'step')
     B.parts_ga_fab = dict(G.parts_ga)
+    if G.teeth:
+        T_ = G.teeth
+        va = volume(T_['adapters'][0])
+        vt = volume(T_['tips'][0])
+        B.extra_rows.append(['11', 'Tandhållare %s, 2-strap påsvetsad (köpdel)' % T_['system'], T_['n'], 'Köpdel', 0, None, va,
+                             '%s; för skär t%g; c/c %.1f' % (T_['adapter']['part'], G.T_SKAR, T_['spacing'])])
+        B.extra_rows.append(['11', 'Tand %s (köpdel)' % T_['system'], T_['n'], 'Köpdel', 0, None, vt, T_['tip']['part']])
     B.meta = {k: float(v) for k, v in G.meta().items()}
     w = G.widths()
     B.notes.append('Widths: over the sidoskär %.1f at the svep front edge, %.1f at the nose tips; inside %.1f at the svep front '
@@ -75,6 +82,9 @@ def joints(spec, G):
          dict(joint='02 Tak – 01 Svep', kind='fillet', t=(tk, sv), sides=two, type='Svepets överkant mot takets undersida'),
          dict(joint='02 Tak – 12 Sidoskär', kind='fillet', t=(tk, sk), sides=two, type='Taket och flänsen mot sidoskärens överdel'),
          dict(joint='08 Öra – 02 Tak', kind='fillet', t=(G.EAR_T, tk), sides=two, type='Öronen på taket, frambenet mot flänsens framsida')]
+    if G.teeth:
+        j.append(dict(joint='11 Tandhållare – 07 Skär', kind='fillet', t=(G.teeth['adapter']['strap_t'], ska), sides='runt båda banden',
+                      type='%d st %s, 2-strap: övre och undre bandet runt om mot skäret' % (G.teeth['n'], G.teeth['system'])))
     if G.ribs:
         j.append(dict(joint='13 Slitlist – 01 Svep', kind='fillet', t=(rb, sv), sides=two,
                       type='Tvärs under svepet, %d st, mellanrum %g mm' % (len(G.ribs), spec['wear_ribs']['gap'])))

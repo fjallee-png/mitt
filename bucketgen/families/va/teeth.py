@@ -1,0 +1,74 @@
+"""Teeth on the cutter plate (07 Skär) of a VA-construction tandskopa (Filip round 19).
+
+Two-strap weld-on adapters straddle the cutter plate's front edge: the top strap on its top face, the bottom strap
+under it, the nose ahead of it carrying the tooth. The outermost adapters are centred on the sidoslit's mid-plane (at
+the cutter plate's front edge), the rest evenly spaced between them; the count is given or the smallest that keeps the
+spacing within the system's largest spacing. The sidoskär noses are notched round the outer adapters' top straps.
+Adapters and tips are bought parts: shown in the assembly, listed in the stycklista, no cut data.
+"""
+import math
+import os
+import json
+
+import numpy as np
+
+from ...geom.cad import cut
+
+LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'library', 'teeth.json')
+
+
+def load_lib():
+    with open(LIB, encoding='utf-8') as fh:
+        return json.load(fh)
+
+
+def build_teeth(G, tp):
+    """G: VAGeometry after the skär and sidoskär exist. tp: spec['teeth']. Returns a dict with the solids and the data."""
+    lib = load_lib()
+    std = getattr(G, 'coupler_std', None)
+    size = std['size'].split('/')[0] if std else getattr(G, 'coupler_name', None)
+    sysname = tp.get('system') or lib['by_class'].get(size or '', 'J200')
+    S = lib['systems'][sysname]
+    A, T = S['adapter'], S['tip']
+    notes, warnings = [], []
+    t = G.T_SKAR
+    lo, hi = A['lip_t']
+    if not (lo - 1.0 <= t <= hi + 1.0):
+        warnings.append('Cutter plate t%g is outside the %s adapter range %g-%g mm.' % (t, sysname, lo, hi))
+    Yf, Zt, Zb = -G.L_NOSE, 0.0, -t                     # cutter plate front edge, top (flush with the floor), bottom
+    Zm = (Zt + Zb) / 2
+    st, Lt, Lb = A['strap_t'], A['top_strap'], A['bottom_strap']
+    Ln = A['length'] - Lb                               # nose ahead of the cutter plate's front edge
+    Hn, w = A['nose_h'], A['width']
+    ch = min(10.0, st)                                  # strap end chamfers
+    prof = [(Yf + Lt, Zt), (Yf + Lt - ch, Zt + st), (Yf, Zt + st), (Yf - Ln, Zm + Hn / 2), (Yf - Ln, Zm - Hn / 2),
+            (Yf, Zb - st), (Yf + Lb - ch, Zb - st), (Yf + Lb, Zb), (Yf, Zb), (Yf, Zt)]
+    Lp, wt, e = T['length'], T['width'], T['edge_t']
+    tip_prof = [(Yf - Ln, Zm + Hn / 2), (Yf - Ln - Lp, Zm + e / 2), (Yf - Ln - Lp, Zm - e / 2), (Yf - Ln, Zm - Hn / 2)]
+    # outermost centred on the sidoslit's mid-plane at the cutter plate's front edge
+    Xc = G.Xout(Yf, Zm, G.T_SL / 2)
+    n = tp.get('count')
+    smax = float(tp.get('max_spacing') or S['max_spacing'])
+    if not n:
+        n = max(2, int(math.ceil(2 * Xc / smax - 1e-9)) + 1)
+    n = int(n)
+    xs = np.linspace(-Xc, Xc, n)
+    spacing = float(2 * Xc / (n - 1)) if n > 1 else 0.0
+    adapters, tips = [], []
+    for x in xs:
+        adapters.append(G.yz_prism(prof, x - w / 2, x + w / 2))
+        tips.append(G.yz_prism(tip_prof, x - wt / 2, x + wt / 2))
+    # the sidoskär nose (+X side) notched round the outer adapter's top strap, 2 mm clear
+    c = 2.0
+    box = [(Yf - 1.0, Zt - 1.0), (Yf + Lt + c, Zt - 1.0), (Yf + Lt + c, Zt + st + c), (Yf - 1.0, Zt + st + c)]
+    notch = G.yz_prism(box, Xc - w / 2 - c, Xc + w / 2 + c)
+    lip_end = G.Xout(Yf, Zm, G.T_SK - G.T_SIDE)
+    over = Xc + w / 2 - lip_end
+    if over > 0.5:
+        notes.append('The outer %s adapters (centred on the sidoslit, %.1f wide) reach %.1f mm past the cutter plate ends.'
+                     % (sysname, w, over))
+    notes.append('Teeth: %d x %s, two-strap adapters on the t%g cutter plate, outermost centred on the sidoslit (x = +-%.1f), '
+                 'spacing %.1f; the sidoskär noses notched round the outer top straps (%.0f x %.0f). UTKAST: adapter and '
+                 'tip dimensions partly estimated (library/teeth.json).' % (n, sysname, t, Xc, spacing, Lt + c, st + c))
+    return dict(system=sysname, adapter=A, tip=T, n=n, xs=[float(x) for x in xs], spacing=spacing, adapters=adapters,
+                tips=tips, notch=notch, Xc=float(Xc), reach=float(Ln + Lp), notes=notes, warnings=warnings, over_end=float(over))

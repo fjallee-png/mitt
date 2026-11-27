@@ -434,6 +434,24 @@ Proposal: tandskopor are built on the VA engine (profile inputs, tilted sides, f
 sidoslit, bent box roof, plain S-class ears with the flange leg), plus a lip carrying tooth adapters. Questions to
 Filip in the session (tooth system, lip, plates, which reference).
 
+## Filip's answers, 2026-11-27 (round 19, tandskopor)
+
+| Question | Answer |
+|---|---|
+| Tooth system | Unsure. Default: CAT J-system by S class, from SRF's 'Grävskopa & VA-skopa' product sheet (S30/S40 J200, S45/S50 J250, S60 J300, S70 J350); SRF calls the J-system the most common on the market |
+| Adapters | Two-strap (weld-on, straddling the cutter plate) |
+| Lip | Cutter plate, Hardox 500 (the VA skär; t20 on the 5-tonne, J200 class 20) |
+| Layout | The outermost teeth centred on the sidoslit, even spacing between |
+| Grades | S355 and Hardox 450/500 |
+| Coupler | S40 for the 5-tonne; S45 is about 8 t |
+| 90 l S30 | DWG not found |
+
+Built: `TAND5T_S40` on the VA engine (details and the UTKAST list in `docs/families/tand.md`). Engine additions:
+`profile.svep_ahead` (the svep may start ahead of the side tip), `teeth` (adapters and tips as bought parts, det 11,
+in the assembly and the stycklista, no cut data), the sidoskär notched round the outer top straps. Fixed on the way:
+the coupler check crashed on S30/S40 (no L5/L8 in the 2011 S-standard table), and the VA rib flats with the ribs off.
+The environment now also allows cdn.starwebserver.se (SRF's product sheets).
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.

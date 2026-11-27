@@ -118,11 +118,14 @@ def flat_tak(G, tag, mat):
 def flat_ribs(G, tag, mat):
     """One flat per cross rib: a trapezoid w along the bucket, its ends on the sides' outer planes at mid-thickness."""
     out = []
+    if not G.ribs:                                            # wear ribs off (e.g. the tandskopa)
+        return out
     w, t = G.rib_w, G.T_RIB
     for i, ((sa, sb), sol) in enumerate(zip(G.rib_s, G.ribs)):
         La, Lb = G.rib_length(sa, t / 2), G.rib_length(sb, t / 2)
         poly = np.array([(-La / 2, 0.0), (La / 2, 0.0), (Lb / 2, w), (-Lb / 2, w)])
-        where = 'golvet' if sb <= G.Yc else ('radien' if sa >= G.Yc else 'golvet/radien')
+        Lfo = G.Yc - G.Y0
+        where = 'golvet' if sb <= Lfo else ('radien' if sa >= Lfo else 'golvet/radien')
         nm = 'Slitlist %02d' % (i + 1)
         label = [f'{tag} 13 {nm}  t={_fmt(t)}  {mat}  1 st',
                  'Tvärs under svepet, %.0f-%.0f mm från svepets framkant (utsidan, utbredd); på %s' % (sa, sb, where)]
@@ -148,7 +151,7 @@ def planar_parts(G, tag, m):
                            'Spegelvänt par; på sidans utsida', P_out, n_out))
     out.append(planar_flat(G.skar, '07', 'Skär', 1, m('07'), G.T_SKAR,
                            lab('07 Skär', G.T_SKAR, m('07'), 1, 'ovansida i liv med golvet, undersida i liv med slitlisterna'),
-                           'Under sidoskärens nosar, %.0f djup' % G.L_NOSE, np.array([0.0, -G.L_NOSE / 2, 0.0]), np.array([0, 0, 1.0])))
+                           'Under sidoskärens nosar, %.0f djup' % (G.L_NOSE + G.Y0), np.array([0.0, -G.L_NOSE / 2, 0.0]), np.array([0, 0, 1.0])))
     out.append(planar_flat(G.ear, '08', '%s öra' % G.coupler_name, 2, m('08'), G.EAR_T,
                            lab('08 %s öra' % G.coupler_name, G.EAR_T, m('08'), 2, 'hål c/c %.2f, Ø%.1f' % (G.EAR_CC, G.ear_holes[0][1])),
                            'Hål c/c %.2f (%s)' % (G.EAR_CC, G.coupler_name), np.array([G.EAR_IN / 2, 0, 0]), np.array([-1.0, 0, 0])))
