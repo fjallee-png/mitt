@@ -4,8 +4,10 @@
 
 Each drawing holds one plate (S30, S70) or a plate and its mirror (S40-S60). The upright plate is the one whose holes
 are nearer its top. Its outline is rotated so the pin line is level and stored in the engine's ear frame: u along the ear
-from the front pin (the drawing's left hole) towards the rear pin, v downward from the pin line. The base is the lowest
-straight edge; seat_v is its depth below the pins and u_front its front end.
+from the front pin towards the rear pin, v downward from the pin line. The base is the lowest straight edge; seat_v is
+its depth below the pins and u_front its front end. A plate without a hook leg is turned so its long slope runs down
+towards the back (Filip 2026-11-27: it spreads the load over the unsupported roof); otherwise the drawing's left hole
+is the front pin.
 """
 import json
 import math
@@ -81,11 +83,20 @@ def build(size, fn):
     u_front, u_back = float(min(a[0], b[0])), float(max(a[0], b[0]))
     hook = float(max(0.0, uv[uv[:, 0] < u_front + 1e-6][:, 1].max() - seat_v)) if (uv[:, 0] < u_front - 1).any() else 0.0
     cc = float(np.linalg.norm(r - f))
+    flipped = False
+    if hook == 0.0 and -uv[:, 0].min() > (uv[:, 0].max() - cc) + 5.0:     # the plate reaches further past its left hole
+        # Filip 2026-11-27: the long slope goes down towards the back, spreading the load over the unsupported roof; the
+        # drawing has it at its left (front) hole, so the plate turns end for end: the right hole becomes the front pin
+        uv = np.c_[cc - uv[:, 0], uv[:, 1]][::-1]
+        u_front, u_back = cc - u_back, cc - u_front
+        f, r = r, f
+        flipped = True
     out = uv[:-1]
     return dict(size=size, source='HR/grindar/' + os.path.basename(fn), outline=[[round(float(x), 4), round(float(y), 4)] for x, y in out],
                 hole_d=round(float(hs[0][2]), 3), cc_drawn=round(cc, 4), pin_skew=round(float(f[1] - r[1]), 3),
                 seat_v=round(seat_v, 4), u_front=round(u_front, 4), u_back=round(u_back, 4), hook_depth=round(hook, 3),
                 length=round(float(out[:, 0].max() - out[:, 0].min()), 3), height=round(float(out[:, 1].max() - out[:, 1].min()), 3),
+                turned_end_for_end=flipped,
                 frame='u from the front pin towards the rear pin, v downward from the pin line; seat (on the roof) at v = seat_v, '
                       'its front end at u_front; hook_depth > 0: a leg reaching below the seat in front of it')
 

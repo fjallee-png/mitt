@@ -216,5 +216,6 @@
  "hook_depth": 0.0,
  "length": 255.352,
  "height": 85.239,
+ "turned_end_for_end": false,
  "frame": "u from the front pin towards the rear pin, v downward from the pin line; seat (on the roof) at v = seat_v, its front end at u_front; hook_depth > 0: a leg reaching below the seat in front of it"
 }

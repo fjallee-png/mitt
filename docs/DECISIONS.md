@@ -369,7 +369,7 @@
 
 **Follow-up (Filip, round 14): no slots in a keps on buckets with plain (legless) ears.** Built (UTKAST):
 - **Position:** V2's section (t10, 55° bend, R15 rounds, V2 tapers) turned so leg 1 lies level, its upper face in the roof's top plane and its free edge in the roof flange's front plane.
-  - The plain ears' seats overhang the roof front (S40 38 mm, S45/S50 90 mm) and rest on leg 1. Ear/keps gap is 0 with no overlap.
+  - The plain ears' seats overhang the roof front (about 35 mm on S40, 40 mm on S45/S50; round 15 turned the ears) and rest on leg 1. Ear/keps gap is 0 with no overlap.
   - Between the leg end and the roof's outer bend radius (Ri + t) there is a 2.2 mm wedge, which serves as the weld groove.
 - **Length and tapers:**
   - Length: side outer planes − `keps.len_clearance` at leg 1's middle.
@@ -393,6 +393,18 @@ assumptions in `docs/families/va.md`:
   mating geometry (wedge gaps welded). VA900 unchanged.
 - Shared module `families/s_ears.py` (plain S-class ears) now serves PL and VA.
 - To confirm: S45 class, ribs t15, roof flange 120, back straight to the roof underside.
+
+## Filip's correction, 2026-11-27 (round 15)
+
+**The S40–S50 ears were the wrong way round.** The long slope must run down towards the back, to spread the load over the
+unsupported part of the roof. The library had taken the drawings' left hole as the front pin, which put the slope at
+the front (reaching 78–93 mm past the front pin, overhanging the roof front).
+- `tools/make_ear_library.py` now turns a plate without a hook leg end for end when it reaches further past its left
+  hole than its right: S40, S45 and S50 turned (`turned_end_for_end` in `library/ears/*.json`). S30 and S70 are
+  symmetric; the S60 hook ear stays as drawn.
+- Applies to PL and VA alike (shared `families/s_ears.py`). The front pin stays centred on the roof flange; the plates
+  now reach about 35–40 mm ahead of the roof front with their rounded end.
+- Rebuilt: VA500_S45 and PL1200_S45 (with keps), all checks OK; 35 tests pass.
 
 ## Findings during the PL port
 

@@ -508,7 +508,7 @@ class PLGeometry:
     def _keps_frame_level(self):
         """Keps on plain (legless) ears, Filip round 14: no slots. V2's section turned so leg 1 lies level, its upper face
         in the roof's top plane and its free edge against the roof flange's front face; the ears' seats, which overhang
-        the roof front (S40 38, S45/S50 90 mm), rest on it. V2's 55 deg bend, t10 and R15 rounds are kept. No stag: the
+        the roof front (about 35 and 40 mm on S40 and S45/S50), rest on it. V2's 55 deg bend, t10 and R15 rounds are kept. No stag: the
         taper's virtual corner sits midway between the ear mid-plane and the keps end."""
         from .keps import V2
         l1i, l1o = (np.array(V2[k], float) for k in ('leg1_inner', 'leg1_outer'))
