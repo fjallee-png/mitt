@@ -100,7 +100,7 @@ class Dialog:
             mn, mx = p.get('min', -1e6), p.get('max', 1e6)
             step = 1.0 if (mx - mn) > 50 else 0.1
             inp = coll.addFloatSpinnerCommandInput(iid(key), label, '', float(mn), float(mx), step, float(v if v is not None else mn))
-        elif t == 'int':
+        elif t == 'int' and not p.get('nullable'):
             inp = coll.addIntegerSpinnerCommandInput(iid(key), label, int(p.get('min', 0)), int(p.get('max', 1000)), 1, int(v or p.get('min', 0)))
         elif t == 'choice':
             inp = coll.addDropDownCommandInput(iid(key), label, adsk.core.DropDownStyles.TextListDropDownStyle)
@@ -108,7 +108,7 @@ class Dialog:
                 inp.listItems.add(c['label'], c['value'] == v, '')
         elif t == 'bool':
             inp = coll.addBoolValueInput(iid(key), label, True, '', bool(v))
-        else:                                                    # str and nullable floats
+        else:                                                    # str, nullable floats and nullable ints (blank = rule)
             inp = coll.addStringValueInput(iid(key), label, '' if v is None else str(v))
         if p.get('help'):
             try:
@@ -121,19 +121,25 @@ class Dialog:
     def apply(self, values):
         for key, (inp, p) in self.inputs.items():
             v = _get(values, key)
+            t = p['type']
             if v is None and p.get('nullable'):
-                inp.value = ''
+                if t == 'choice':                              # nothing selected = the rule's value
+                    for i in range(inp.listItems.count):
+                        inp.listItems.item(i).isSelected = False
+                elif t == 'bool':
+                    inp.value = False
+                else:
+                    inp.value = ''
                 continue
             if v is None:
                 continue
-            t = p['type']
             if t == 'choice':
                 for i in range(inp.listItems.count):
                     it = inp.listItems.item(i)
                     it.isSelected = (p['choices'][i]['value'] == v)
             elif t == 'bool':
                 inp.value = bool(v)
-            elif t == 'int':
+            elif t == 'int' and not p.get('nullable'):
                 inp.value = int(v)
             elif t == 'float' and not p.get('nullable'):
                 inp.value = float(v)
@@ -155,13 +161,19 @@ class Dialog:
                 v = p['choices'][idx]['value']
             elif t == 'bool':
                 v = bool(inp.value)
-            elif t == 'int':
+                if not v and p.get('nullable') and _get(self.base, key) is None:
+                    continue                                   # an empty optional switch stays empty (the rule's default)
+            elif t == 'int' and not p.get('nullable'):
                 v = int(inp.value)
             elif t == 'float' and not p.get('nullable'):
                 v = float(inp.value)
             elif p.get('nullable'):
                 s = str(inp.value).strip()
-                v = float(s.replace(',', '.')) if s else None
+                v = None
+                if s:
+                    v = float(s.replace(',', '.'))
+                    if t == 'int':
+                        v = int(round(v))
             else:
                 v = str(inp.value)
             _put(job, key, v)

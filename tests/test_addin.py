@@ -66,3 +66,27 @@ def test_addin_new_check_build_edit(tmp_path):
         BG.stop(None)
     finally:
         os.remove(os.path.join(ADDIN, 'settings.json'))
+
+
+def test_dialog_round_trips_every_preset():
+    """Every preset of every family opens in the dialog and reads back unchanged for each dialog key (blank optional
+    fields stay blank: e.g. the tandskopa's automatic tooth count must not become a number)."""
+    import subprocess
+    sys.path.insert(0, os.path.join(ROOT, 'bucketgen', 'testing'))
+    import addin_mock
+    addin_mock.install()
+    sys.path.insert(0, ADDIN)
+    from bgaddin import dialog as dlg
+    schema = json.loads(subprocess.run([sys.executable, '-m', 'bucketgen', 'schema'], cwd=ROOT, capture_output=True, text=True,
+                                       check=True).stdout)
+    for fam, F in schema['families'].items():
+        for pre, base in F['presets'].items():
+            d = dlg.Dialog(schema, family=fam, preset=pre)
+            d.create(addin_mock.Command())
+            job = d.read()
+            for p in F['params']:
+                a, b = dlg._get(base, p['key']), dlg._get(job, p['key'])
+                if isinstance(a, float) or isinstance(b, float):
+                    assert a is not None and b is not None and abs(float(a) - float(b)) < 1e-9, (fam, pre, p['key'], a, b)
+                else:
+                    assert a == b, (fam, pre, p['key'], a, b)

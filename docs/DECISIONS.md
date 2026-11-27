@@ -506,6 +506,12 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
      is a 12.8 mm taper against the shop's 13.2 (747 → 734 on the 757 bucket).
    - S355 t8, 9.4 kg, bent R10/V80 at 43 t.
    - TAND5T_S40: all checks OK, 211.5 kg, 225 l struck (the box closes 9 l). Section: `docs/families/tand5_takforstarkning.png`.
+2. **Fusion add-in, VA presets** (`tests/test_addin.py::test_dialog_round_trips_every_preset`): every preset of every
+   family opens in the dialog and reads back unchanged for all ~70 keys. Fixed on the way:
+   - The tandskopa's automatic tooth count (blank) came back as 2: optional whole numbers were spinners. They are now
+     text fields like optional decimals; blank = the rule.
+   - Optional switches and dropdowns with no value were set with `.value = ''`, which real Fusion may reject. An empty
+     switch is now shown unticked and stays empty unless ticked; an empty dropdown has nothing selected.
 
 ## Findings during the PL port
 
