@@ -475,6 +475,17 @@ The environment now also allows cdn.starwebserver.se (SRF's product sheets).
 - Found: the S45 ear (566 long) overhangs the original's roof back end by 63 mm (roof 455 to the bend); on the short
   variant the roof is 529 and the ear stays on it.
 
+## Filip, 2026-11-27 (round 22, tandskopa 5 t)
+
+- Keep the longer (HR) version; the short variant (`TAND5T_S45_kort`, round 21) is dropped.
+- Side profile like Filip's reference (an SE tandskopa): the side's front edge one sweeping curve, R550 at its bend (shop
+  file R230.4, which read as an elbow); the framreslit band follows at R320 (R380 folds over at the top, the band's upper
+  edge keeping the shop's 99.3 deg); the sidoslit's tongue runs into its inner arc with R120 (shop R14.4).
+- Teeth J250: 4 at 215 spacing; the J250 adapter takes 25-30, so the cutter plate is t25, 5 mm below the t10 ribs (the
+  build warns: not flush with the ribs; to confirm). Cutter plate 20 longer at each end under the outer adapters.
+- Result: all checks OK, 224.2 kg, 233 / 289 l. `docs/families/tand5_sidprofil.png` compares the old and new profiles.
+- Still open: the S45 ear overhangs the roof's back end by 63 mm (roof 455 to the bend).
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.

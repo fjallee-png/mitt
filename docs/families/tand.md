@@ -84,9 +84,11 @@ The same construction as VA900 stor:
 ## Rounds 20-21
 
 - **Round 20:** S45 coupler (preset `TAND5T_S45`), t10 wear ribs (7 × 80), four teeth and the framreslit notch confirmed.
-- **Round 21:**
-  - Outer teeth stay centred on the sidoslit; the cutter plate is 15 mm longer at each end.
-  - `TAND5T_S45_kort`: the shortened, rounder variant (svep R450, floor −150, front edge −150 with R350, roof front height
-    kept). Tooth tip to front pin 996 against 1085; the S45 ear fits on its longer roof. The original's roof is 63 mm too
-    short for the S45 ear.
-  - Comparison: `tand5_kort_jamforelse.png`.
+- **Round 21:** outer teeth stay centred on the sidoslit; the cutter plate grows at each end to fill the outer
+  adapters. A short variant was tried and dropped in round 22.
+- **Round 22:**
+  - The long (HR) version kept.
+  - Side front edge one sweeping R550 curve, framreslit band R320, sidoslit tongue R120 (after Filip's reference image).
+  - J250 teeth on a t25 cutter plate.
+  - All checks OK, 224.2 kg, 233 / 289 l. Comparison: `tand5_sidprofil.png`.
+  - Open: the S45 ear overhangs the roof's back end by 63 mm.

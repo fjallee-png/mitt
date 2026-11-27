@@ -10,14 +10,14 @@ title: tandskopa 5 t, S45, J200 (utkast)
 width_def: over_sidoskar_front
 width: 647.0          # the svep 626.8 wide at its front edge (the shop's svep flat)
 taper: {floor_deg: 1.547, roof_deg: 1.760}   # floor: svep flat edges; roof 1.76: the tilt the side drawing's ellipse axis gives (c 0.0155) - it reproduces the svep top 595.8 and the roof back 596; the drawn roof flat says 1.511
-thickness: {svep: 10.0, sida: 8.0, tak: 8.0, sidoslit: 10.0, sidoskar: 18.0, skar: 20.0, slitlist: 10.0}
+thickness: {svep: 10.0, sida: 8.0, tak: 8.0, sidoslit: 10.0, sidoskar: 18.0, skar: 25.0, slitlist: 10.0}   # skär t25 for J250 (5 below the t10 ribs)
 materials: {'01': Hardox 450, '02': S355J2+N, '03': Hardox 450, '06': Hardox 450, '07': Hardox 500, '08': S355J2+N,
             '12': Hardox 450, '13': Hardox 500, '11': Köpdel}
 profile: {Ri: 360.0, floor_len: 392.054, floor_rise: 0.04, back_len: 135.713, roof_deg: 20.4246, svep_ahead: 101.15}
 front:
   segs:
     - {deg: 81.1018, len: 14.0806, r: {r: 28.796, c: [26.294, -18.3688], ends: lf}}
-    - {deg: 28.9998, len: 442.7962, r: {r: 230.405, c: [-225.4062, 138.5397], ends: ll}}
+    - {deg: 28.9998, len: 442.7962, r: 550.0}     # round 22: one sweeping curve like Filip's reference (shop file R230.4)
     - {deg: 88.4374}
 sidoskar:             # framreslit
   nose_len: 251.86
@@ -25,7 +25,7 @@ sidoskar:             # framreslit
   nose_h: 33.88
   nose_r: 14.4
   segs:
-    - {deg: 23.0273, len: 625.8643, r: {r: 144.0, c: [-159.973, 88.331], ends: ll}}
+    - {deg: 23.0273, len: 625.8643, r: 320.0}      # round 22: the band follows the side's R550 (shop file R144; 380 folds over at the top)
     - {deg: 99.302, r: 58.5}
   face_ahead: 100.998
   face_r: 10.0
@@ -36,7 +36,7 @@ sidoslit:             # proud = thickness.slitlist (cutter plate - svep): flush 
   front_z: 4.226
   front_r: 14.4
   tongue_deg: 28.9758
-  top_r: 14.4
+  top_r: 120.0        # round 22: the tongue runs smoothly into the inner arc (shop file R14.4)
   inner_r: 331.07
   inner_c: [3.91, 10.65]
   end_r: 21.6
@@ -45,7 +45,7 @@ roof: {flat_to_bend: 455.0, length: 535.0, flange: 80.0, notch_clear: 0.0, bend:
 sweep: {forming: rolled, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
 coupler: {type: S_GRIND, size: S45, leg: true, leg_short: 15.0}   # Filip round 20: S45 (S40 too small for this size)
 wear_ribs: {enabled: true, width: null, first_gap: 100.0, gap: 60.0}   # Filip round 20: ribs, the thin t10 (-> 80 wide)
-teeth: {enabled: true, system: J200, count: null, max_spacing: null}   # J200 kept for the t20 cutter plate (SRF pairs S45 with J250)
+teeth: {enabled: true, system: J250, count: null, max_spacing: null}   # Filip round 22: J250 (SRF's S45 system), on a t25 cutter plate
 checks: {clash_max_cm3: 0.25}
 accepted: {}
 welds: {mode: guide}
