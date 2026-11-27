@@ -225,12 +225,13 @@ Source: `VA 500-vinklad-V2 2018-03-01.dxf` (HR, same folder as the DWG; Filip ro
   redrawn for the 15° sides. Used as the side view; the engine develops the true shape.
 - **Built in today's construction** (Filip round 4: the tube eye is replaced by the bent box roof): Det 5 below the roof
   → sidoskär (nose 280, the R200 band 120 wide), its top by the VA900 rule (face perpendicular to the roof, 120 deep,
-  top 20 above the roof underside); Det 4 → sidoslit; skär, cross ribs, bent roof; plain S45 ears (Filip round 14).
+  top 20 above the roof underside); Det 4 → sidoslit; skär, cross ribs, bent roof; S45 ears with a leg down the roof
+  flange, the flange minus 15 (Filip round 16).
 - **Assumed** (to confirm): S45 class; ribs t15 (sidoslit proud 15; the drawing's slitlist stands 16 proud); skär t25;
   roof flange 120 on the sidoskär face; the svep's back straight runs to the roof underside (201.8; the 2018 svep has
   183.4).
 - **Result:** all checks OK (clash, plate fit, holes, bends, coupler, Fusion placement). 349.5 kg; ISO 7451 509 l struck,
-  610 l heaped; side tilt 14.8°; 488.9 over the sidoskär at the svep front (svep 465.6, the drawing's 458 at the cutting
+  610 l heaped (350.8 kg with the ear legs); side tilt 14.8°; 488.9 over the sidoskär at the svep front (svep 465.6, the drawing's 458 at the cutting
   edge 140 mm further forward); 9 ribs 15 × 80.
 
 ## Open points

@@ -406,6 +406,16 @@ the front (reaching 78–93 mm past the front pin, overhanging the roof front).
   now reach about 35–40 mm ahead of the roof front with their rounded end.
 - Rebuilt: VA500_S45 and PL1200_S45 (with keps), all checks OK; 35 tests pass.
 
+## Filip, 2026-11-27 (round 16)
+
+**Legs on the small VA ears.** The plain S-class ears on VA buckets get a leg down the roof flange's front face; the leg
+is the flange minus 15 mm (`coupler.leg`, `coupler.leg_short`, VA default on).
+- Read as: the flange's outer face reaches Tt + Ri + L2 below the roof's top face (VA500: 10 + 16 + 104.8 = 130.8); the
+  leg ends 15 above its bottom edge (115.8), room for the weld. The leg continues the plate's front edge straight down,
+  its back face on the flange (S45: 38 wide).
+- VA500_S45 rebuilt: all checks OK, ear/roof contact without overlap, 350.8 kg. Section: `docs/families/va500_ear_leg.png`.
+- PL keeps its plain S30–S50 ears (round 14); the leg applies to VA only, as asked.
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.

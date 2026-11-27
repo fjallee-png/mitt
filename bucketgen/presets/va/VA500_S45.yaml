@@ -45,7 +45,7 @@ sidoslit:              # Det 4; proud = the wear-rib thickness (15; the drawing 
 roof: {flat_to_bend: null, length: null, flange: 120.0, flange_behind_face: 0.0, notch_clear: 0.0,
        bend: {ri: 16.0, k: 0.33, punch: R10, die: V160}}   # flange inside on the sidoskär face; R10/V160 as VA900
 sweep: {forming: rolled, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
-coupler: {type: S_GRIND, size: S45}    # plain S45 ears (Filip round 14: no hook legs on smaller buckets); class assumed
+coupler: {type: S_GRIND, size: S45, leg: true, leg_short: 15.0}   # S45 ears with a leg down the roof flange, the flange minus 15 (Filip round 16); class assumed
 wear_ribs: {enabled: true, width: null, first_gap: 100.0, gap: 60.0}
 checks: {clash_max_cm3: 0.25}
 accepted: {}

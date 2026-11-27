@@ -116,3 +116,8 @@ def test_va500_small_trench_bucket_from_its_drawing():
     pin = G.ear_holes[0][0]
     assert abs(float((pin - G.Q0) @ (-G.d)) - G.T_TAK / 2) < 1e-6          # front pin on the flange's mid-plane
     assert G.Ri == 500.0 and abs(G.tpl['profile']['roof_front'][1] - 962.06) < 0.1
+    # Filip round 16: a leg down the roof flange, the flange minus 15, touching it without overlap
+    from bucketgen.geom.cad import volume, common
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    assert any('leg down the roof flange: 115.8' in n for n in G.notes)
+    assert volume(common(G.ear, G.tak)) < 1e-3 and BRepExtrema_DistShapeShape(G.ear, G.tak).Value() < 1e-6

@@ -24,10 +24,11 @@ def _unify(s_):
     return u_.Shape()
 
 
-def s_grind_ears(cp, P0, ub, nu, t_tak):
+def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None):
     """cp: the spec's coupler dict (size, ear_t, ear_inside, pin_cc, hole_d). P0: the roof's front-top corner (Y, Z) - the
     outer face of the front flange meets the roof's top face; ub: unit along the roof towards the back; nu: roof normal,
-    up. Returns a namespace with the ear solids (left, right), names, flat source and the class data, plus notes and
+    up. leg_depth: a leg down the front face of the roof flange, this deep below the roof's top face (Filip round 16, VA:
+    the flange minus 15); it continues the plate's front edge straight down, its back face on the flange. Returns a namespace with the ear solids (left, right), names, flat source and the class data, plus notes and
     warnings."""
     lib = _lib('couplers.json')
     size = cp['size']
@@ -63,6 +64,19 @@ def s_grind_ears(cp, P0, ub, nu, t_tak):
                        % (size, ear['source'], R.EAR_CC, ear['cc_drawn'],
                           ', rear pin %.2f off level' % ear['pin_skew'] if abs(ear.get('pin_skew', 0.0)) > 1e-6 else ''))
     EO = np.array(ear['outline'])
+    R.leg_depth = None
+    if leg_depth and float(ear.get('hook_depth') or 0.0) == 0.0:
+        from shapely.geometry import Polygon, box
+        u_front = float(EO[:, 0].min())
+        if u_front < R.U_FACE - 1.0:
+            leg = box(u_front, R.V_SEAT - 1.0, R.U_FACE, R.V_SEAT + float(leg_depth))
+            P = Polygon(EO).buffer(0).union(leg)
+            EO = np.array(P.exterior.coords)[:-1]
+            R.leg_depth = float(leg_depth)
+            R.notes.append('%s ears with a leg down the roof flange: %.1f below the roof top, %.1f wide (round 16).'
+                           % (size, float(leg_depth), R.U_FACE - u_front))
+        else:
+            R.warnings.append('%s ear does not reach ahead of the roof flange: no leg.' % size)
     P0, ub, nu = np.asarray(P0, float), np.asarray(ub, float), np.asarray(nu, float)
 
     def ear_pt(u, v, x):
