@@ -572,13 +572,29 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
    - PL2000 S70's tapered ends are 62 mm short of V80's 45 mm flange at each end.
    - The keps bend needs about 225 t (S355 at 630 MPa upper bound), which gives a WARN at > 85 % of 242 t.
 
-## Open questions for Filip
+## Open questions for Filip (consolidated 2026-11-28)
 
-- **S60 stag:** the rule for the stag positions at PL widths other than 1600. They are kept at the V2 positions for now, and the build warns.
-- **Profile changes for PL:** depth and radius are fixed per template set today; width and every rule are free. Changing the profile needs rule-derived side and sidoslit outlines, which is the next PL step.
-- **VA/smal:** VA900 MALL received as DXF (2026-11-26). The inventory and its questions are in `docs/families/va.md`.
-- **Data for later phases:**
-  - Combi adapter models and STEP
-  - bolt-on edge supplier drawings
-  - coupler sources: S30/40/45 (archive), S50, S80, OQ, Lehnhoff, pin-on, tilt brackets
-  - plate rolls capacity
+**Tandskopa 5 t (TAND5T_S40 / TAND750_S40)**
+1. Roof stiffener: is 42° (PL's Det 5) the bend, and how does the shop's full-flange-width flat (747) fit between the
+   side plates (737 inside)? Notched sides, or is it set inside?
+2. Plates: svep 10, sides 8, sidoslit 10, framreslit 18, cutter plate 20, roof 8 (all drafted).
+3. Teeth: adapter make/drawing. CAT J200 two-strap is assumed; the top strap, strap thickness and tip are estimated.
+
+**Tandskopa 2000 l (TAND2000_S70, drafted overnight)**
+4. Coupler: S70 or S80 (2000 l suits an S80 machine; there is no S80 ear plate in the library)?
+5. Svep Hardox 15 is beyond the plate roll's rating plate (max 12): rolled elsewhere, or thinner? Sides, sidoslit,
+   sidoskär, roof and ribs are drafted (VA900-like).
+6. "2000 l": ours is 2509 l struck / 3180 l heaped (ISO 7451). Was 2000 a nominal figure?
+
+**PL**
+7. S60 V2 stag positions at widths other than 1600 (kept at the V2 positions; every such build warns).
+8. Widest PL1800 the rolls take is about 2050 (svep plate ≤ 2000): accept as the limit?
+
+**General**
+9. The plates-per-class table (UTKAST since round 13).
+10. S30/180 ear: the S30/150 plate stretched 30.25 between the pins until there is a drawing. OK?
+11. Keps on S40 buckets: t10 now; thinner wanted?
+12. Fusion: try the add-in dialog with the VA presets (VA500, tandskopa) on the PC.
+
+**Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (S80, OQ,
+Lehnhoff, pin-on, tilt brackets); the 90 l S30 tandskopa DWG.
