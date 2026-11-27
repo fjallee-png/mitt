@@ -215,9 +215,15 @@ def make_template(spec, base=None):
     # tongue top: line (Fk, dt), material on its right (below); inner circle, material outside it
     cen_t, Tl, Tc = _line_circle_fillet(Fk, dt, -1, Ci, Rin, rt, outside=True)
     ang = lambda P, c: math.atan2(P[1] - c[1], P[0] - c[0])
-    slit_pieces = [('L', np.array([C[0], zb]), np.array([fy, zb])),
-                   ('L', np.array([fy, zb]), T_front[0]), ('A', T_front[0], T_front[1], T_front[2], T_front[3], float(sl['front_r'])),
-                   ('L', T_front[2], Tl),
+    if T_front is None:                                               # a sharp front corner (front_r 0)
+        front_pieces = [('L', np.array([fy, zb]), Fk)]
+        after_front = Fk
+    else:
+        front_pieces = [('L', np.array([fy, zb]), T_front[0]),
+                        ('A', T_front[0], T_front[1], T_front[2], T_front[3], float(sl['front_r']))]
+        after_front = T_front[2]
+    slit_pieces = [('L', np.array([C[0], zb]), np.array([fy, zb]))] + front_pieces + [
+                   ('L', after_front, Tl),
                    ('A', Tl, _arc_mid(cen_t, rt, Tl, Tc, -1), Tc, cen_t, rt)]
     # inner arc from Tc to te_in (going down-back then up: counter-clockwise about Ci)
     a0, a1 = ang(Tc, Ci), ang(te_in, Ci)

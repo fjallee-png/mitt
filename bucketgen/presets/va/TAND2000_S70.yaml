@@ -1,0 +1,53 @@
+# Tandskopa 2000 l (UTKAST, overnight 2026-11-28): HR 'tandskopa 2000liter' (the old tube-eye construction) rebuilt in
+# today's construction like VA500: profile, front edge, sidoskär (from the front skär) and sidoslit from its drawings
+# (tools/fit_tand2000.py); bent box roof, ribs, cutter plate, plain S70 ears with the flange leg, CAT J350 teeth.
+# NOT shop-verified: coupler class (a 2000 l bucket suits S80 machines; no S80 ear plate in the library), side, sidoslit,
+# sidoskär and roof thicknesses (VA900 stor's), tooth system by SRF's class table.
+family: va
+template: TAND2000
+tag: TAND2000_S70
+rev: r1
+title: tandskopa 2000 l, S70, J350 (utkast)
+width_def: over_sidoskar_front
+width: 1613.85        # the svep 1584 wide at its front edge (the shop's svep flat)
+taper: {floor_deg: 0.944, roof_deg: 0.611}   # floor: the svep flat's 0.944 deg edges; roof 0.611: the svep top 1512 as on the shop flat
+thickness: {svep: 15.0, sida: 10.0, tak: 12.0, sidoslit: 15.0, sidoskar: 25.0, skar: 35.0, slitlist: 20.0}
+materials: {'01': Hardox 450, '02': S355J2+N, '03': Hardox 450, '05': S355J2+N, '06': Hardox 450, '07': Hardox 500, '08': S355J2+N,
+            '12': Hardox 450, '13': Hardox 500, '11': Köpdel}
+profile: {Ri: 792.0, floor_len: 700.54, floor_rise: 0.0, back_len: 243.538, roof_deg: 24.3762, svep_ahead: 20.8}   # svep floor 721.34 on the shop flat - side floor 700.54
+front:                # the tip is sharp: segment 0 has no length (segs.1 = the lower straight, segs.2 = the upper, as on VA900)
+  segs:
+    - {deg: 33.4536, len: 0.0, r: 0.0}
+    - {deg: 33.4536, len: 883.1205, r: 887.81}
+    - {deg: 87.3919}
+sidoskar:
+  nose_len: 422.11
+  bottom_z: 0.0
+  nose_h: 169.503
+  nose_r: 50.0
+  segs:
+    - {deg: 17.7007, len: 1036.2737, r: 600.0}
+    - {deg: 90.4537, r: 30.0}
+  face_depth: 140.0
+  face_r: 20.0
+  top_above: 20.16
+  top_r: 20.0
+sidoslit:
+  front_y: 99.69
+  front_z: 56.72
+  front_r: 0.0
+  tongue_deg: 33.4527
+  top_r: 34.56
+  inner_r: 545.95       # the drawing's R512.83 + (R_out 827 - 794.88): the 115 band kept round the larger outer radius
+  inner_c: [156.18, -116.39]
+  end_r: 57.6
+  end_deg: -0.4919
+roof: {flat_to_bend: null, length: null, flange: 140.0, flange_behind_face: 34.5, notch_clear: 0.0,
+       bend: {ri: 16.0, k: 0.33, punch: R10, die: V160}}
+sweep: {forming: rolled, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
+coupler: {type: S_GRIND, size: S70, leg: true, leg_short: 15.0}
+wear_ribs: {enabled: true, width: null, first_gap: 100.0, gap: 60.0}
+teeth: {enabled: true, system: J350, count: null, max_spacing: null}
+checks: {clash_max_cm3: 0.25}
+accepted: {}
+welds: {mode: guide}

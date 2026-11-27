@@ -1,0 +1,11 @@
+{
+ "source": "HR: tandskopa 2000liter (tand 2000 sida 2021-03-23, främre skär 2021-03-31, sidoslit 2022-05-03, svep 2018-08-10, tak 20mm 2021-04-01). The old tube-eye construction (front skär with a Ø180 eye, flat t20 roof, sides inside a Hardox 15 svep); its profile taken as inputs (tools/fit_tand2000.py) and built in today's construction like VA500 (Filip round 4: the box roof replaces the eye/tube).",
+ "frame": "side view: Y back, Z up; origin at the side front tip on the svep inner floor",
+ "drawing": {
+  "sida": "floor 700.54, svep R792 through 84.31 deg (meets the vertical back 323.86 with a 5.7 deg kink; built as 90 deg), roof line 705.6 at 24.38 deg, front edge 442.11 at 33.45 deg + tangent R887.81 sweep, then arcs into the eye boss (dropped: the upper straight runs to the roof)",
+  "framre_skar": "nose 422 ahead of the tip, 130 step at the floor (the svep front), front 571 at 17.70 deg, R300 + R688.3 (a 200 band round the side's R888; built as one tangent R600), upper straight 90.45 deg to a Ø180 eye",
+  "sidoslit": "band 115.2 (outer R794.88 concentric with the svep: on the side, 2.9 outside the svep inner radius), front end 99.7 behind the tip, tongue at 33.45 deg, inner arc R512.83, end cap R57.6",
+  "svep": "Hardox 15, R792, flat 1584 at the cutting edge -> 1512 at the top over 2184.8 (0.944 deg per side)",
+  "tak": "flat t20, 1512 -> 1517 x 800"
+ }
+}

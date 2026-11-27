@@ -1,0 +1,8 @@
+# Tandskopa 5 ton, the 750-wide variant (HR 'tandskopa 5 tonni svep 750 bred'): TAND5T_S40 at the width that makes the
+# svep 756.8 wide at its front edge. Checked overnight 2026-11-28 against the shop flats: svep 756.8 / 730.2 / 725.9
+# (shop 756.8 / 730.1 / 725.8); roof 725.6 / 752.8 (takbockat 723 / 747, drawn at the nominal 1.511 deg); roof stiffener
+# 737 -> 724 between the sides' inner faces (shop flat 747 -> 734: the flange width).
+base: TAND5T_S40
+tag: TAND750_S40
+title: tandskopa 5 t 750, S40, J200 (utkast)
+width: 776.96

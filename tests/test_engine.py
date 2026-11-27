@@ -318,6 +318,24 @@ def test_keps_on_plain_ears_is_level_and_unslotted():
     assert G.keps is None and any('below S40' in w for w in G.warnings)
 
 
+def test_small_classes_build_clean_after_the_sweep():
+    """Sweep 2026-11-28: at profile.scale 0.5 the PL template's full-size Det 5 reached into the svep (11.8 cm3) - the
+    roof flange and Det 5's legs now scale with the profile; S30/180 (c/c 230.25) had only the S30/150 plate (c/c 200),
+    its rear hole off the plate - the plate is stretched between the pins."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.families.pl.flats import planar_flat
+    from bucketgen.geom.cad import volume, common
+    G_ = {'coupler.type': 'S_GRIND', 'coupler.pin_cc': None, 'coupler.ear_inside': None, 'keps.enabled': False}
+    for size, sc, w in (('S30', 0.5, 800), ('S30/180', 0.55, 1000)):
+        fam, s = registry.resolve(preset='PL1200_S45', overrides=dict(G_, **{'coupler.size': size, 'profile.scale': sc, 'width': w}))
+        s.pop('preset')
+        G = PLGeometry(s)
+        assert volume(common(G.svep, G.takf)) < 1.0
+        f = planar_flat(G.ear_flat_src, '08', 'öra', 2, 'S355J2+N', G.ear_t, [''], '')
+        cs = np.array([c[:2] for c in f.circles])
+        assert len(cs) == 2 and abs(np.linalg.norm(cs[0] - cs[1]) - G.EAR_CC) < 1e-3
+
+
 def test_s60_bracket_342_inside():
     """Filip round 12: the V2 S60 bracket moved to 342 inside (the S-standard's I); its gussets and keps slots follow."""
     from bucketgen.families.pl.geometry import PLGeometry

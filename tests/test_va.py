@@ -153,3 +153,31 @@ def test_tandskopa_5t_from_the_shop_files_with_teeth():
     f5 = flat_takf(G, 'T', 'S355J2+N')
     assert f5.report['legs'] == [90.0, 161.0] and volume(common(G.takf, G.tak)) < 1e-3
     assert 10 < f5.report['edge_at_flange'] - f5.report['edge_at_roof'] < 16          # tapers like the shop's 747 -> 734
+
+
+def test_tandskopa_2000l_draft_from_the_tube_eye_drawings():
+    """Overnight draft: HR 'tandskopa 2000liter' (old tube-eye construction) in today's construction. The svep matches the
+    shop flat's widths (1584 front, 1512 top); the R888 sweep is tangent; J350 teeth by SRF's S70 class table."""
+    from bucketgen.families.va.geometry import VAGeometry
+    fam, s = registry.resolve(preset='TAND2000_S70')
+    s.pop('preset')
+    G = VAGeometry(s)
+    w = G.widths()
+    assert abs(w['svep_front'] - 1584.0) < 0.3 and abs(w['svep_top'] - 1512.0) < 0.3 and not G.warnings
+    assert G.teeth['system'] == 'J350' and G.teeth['n'] == 6 and abs((G.L_NOSE + G.Y0) - 401.31) < 0.05
+    assert G.T_SKAR == G.T_SV + G.T_RIB                               # the cutter plate flush with the floor and the ribs
+
+
+def test_preset_base_inheritance_and_the_750_tandskopa():
+    """`base:` presets deep-merge onto their base (overnight 2026-11-28). TAND750_S40 = TAND5T_S40 at the width of the
+    shop's 'svep 750 bred': its svep reproduces that flat (756.8 front, 730.1 roll start, 725.8 top)."""
+    from bucketgen.families.va.geometry import VAGeometry
+    a = registry.presets('va')['TAND750_S40']
+    b = registry.presets('va')['TAND5T_S40']
+    assert 'base' not in a and a['roof'] == b['roof'] and a['width'] == 776.96 and a['tag'] == 'TAND750_S40'
+    fam, s = registry.resolve(preset='TAND750_S40')
+    s.pop('preset')
+    G = VAGeometry(s)
+    w = G.widths()
+    assert abs(w['svep_front'] - 756.8) < 0.3 and abs(w['svep_top'] - 725.8) < 0.3
+    assert abs(2 * G.Xout(*G.prof(G.Lf)[0]) - 730.1) < 0.3 and G.teeth['n'] == 5

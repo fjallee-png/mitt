@@ -96,3 +96,28 @@ The same construction as VA900 stor:
   `TAND5T_S40`.
 - **Overnight 1:** roof stiffener (05) by the PL Det 5 rule: legs 90 / 161, 42° (UTKAST), a box under the roof front,
   between the sides' inner faces (607 → 594). `tand5_takforstarkning.png`. 211.5 kg, 225 l struck.
+
+## Tandskopa 2000 l in today's construction (overnight, UTKAST): `TAND2000_S70`
+
+From the 2018–2022 tube-eye drawings (`tools/fit_tand2000.py`), built like VA500:
+- **Profile:**
+  - Ri 792, floor 700.5, svep starting 20.8 ahead of the tip (the shop svep's floor is 721.3).
+  - Roof line 24.38°.
+  - Front edge: 442 at 33.45° plus a tangent R888 sweep. The upper edge (87.4°) runs to the roof line; the eye boss is dropped.
+- **Sidoskär (from the front skär):**
+  - Nose 422 ahead, 169.5 high, front at 17.70°, the 200 band corner as one tangent R600 (the drawing has R300 + R688).
+  - Top by the VA900 rule: face 140 deep for the S70 leg, top 20 above the roof underside.
+- **Sidoslit:** the drawing's 115 band, tongue at 33.45°, R57.6 end. It now stands proud of the svep's outside by the rib
+  thickness (the old one sat on the side above the svep).
+- **Width and tilt:** svep 1584 at its front edge and 1512 at its top, as on the shop flat (floor 0.944°, roof 0.611°).
+  Developed 2217 against the shop's 2185: our arc is 90°, the drawing's 84.3° with a kinked back.
+- **Assumed (not in the files):**
+  - Coupler: S70 plain ears with the flange leg. A 2000 l bucket suits an S80 machine; the library has no S80 ear plate.
+  - Plates: sides 10, sidoslit 15, sidoskär 25 (VA900 stor's); roof t12 S355 bent R10/V160 with a 140 flange; ribs
+    t20 × 80; cutter plate t35 (svep 15 + rib 20), 401 deep.
+  - Teeth: 6 × J350 at 322.5.
+- **Result:**
+  - All checks OK except bends, which warns: the Hardox 15 svep is outside the plate roll's rating plate (max 12 mm), at
+    1.95 × the largest known roll job.
+  - 1499.7 kg. ISO 7451 2509 l struck / 3180 l heaped: more than the name, either a nominal 2000 or the old construction
+    held less.

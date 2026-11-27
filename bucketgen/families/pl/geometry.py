@@ -269,8 +269,12 @@ class PLGeometry:
         self.RI, self.KF = bend['ri'], bend['k']
         rf = self.tpl['roof']
         self.T_TPL = rf['t_template']
+        # profile.scale (the shop's % variants) also scales the roof flange and Det 5's legs (sweep 2026-11-28: on an
+        # S30-size bucket at scale 0.5 the template's full-size Det 5 reached into the svep)
+        self.PSCALE = float((self.spec.get('profile') or {}).get('scale') or 1.0)
         self.L_MAIN = rf['main'] + self.bd(90, self.T_TPL) / 2       # template lengths kept as outer-mould-line lengths
-        self.L_FL = rf['flange'] + self.bd(90, self.T_TPL) / 2
+        fl_scale = 1.0 if (self.spec.get('roof') or {}).get('flange') is not None else self.PSCALE   # a given flange is absolute
+        self.L_FL = rf['flange'] * fl_scale + self.bd(90, self.T_TPL) / 2
         self.P0 = self.RB_top + d * self.L_MAIN
         self.below_Dline = halfspace(yz(*self.RB_bot), np.array([0, -nu[0], -nu[1]]))
         uf = self.uf
@@ -415,11 +419,11 @@ class PLGeometry:
         self.tak = cut(cut(tak, self.sidoslit), mirror_x(self.sidoslit))
         d5 = self.tpl['det5']
         self.DET5_DEG = DEG = self.spec['det5_deg']
-        self.det5_legs = (d5['leg_hi'], d5['leg_lo'])
+        self.det5_legs = (d5['leg_hi'] * self.PSCALE, d5['leg_lo'] * self.PSCALE)
 
         def leg_mid(flat):                       # template flat leg (to the bend line, drawn for t_template) -> mid-line leg
             return flat + self.bd(DEG, d5['t_template']) / 2 - (T_TAKF / 2) * math.tan(math.radians(DEG / 2))
-        self.L1, self.L2 = L1, L2 = leg_mid(d5['leg_hi']), leg_mid(d5['leg_lo'])
+        self.L1, self.L2 = L1, L2 = leg_mid(self.det5_legs[0]), leg_mid(self.det5_legs[1])
         self.Q1 = Q1 = P0 - self.L_FL * nu + (T_TAK / 2) * ub
 
         def det5_end(th1):

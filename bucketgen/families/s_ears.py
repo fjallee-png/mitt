@@ -65,6 +65,14 @@ def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0)
                        % (size, ear['source'], R.EAR_CC, ear['cc_drawn'],
                           ', rear pin %.2f off level' % ear['pin_skew'] if abs(ear.get('pin_skew', 0.0)) > 1e-6 else ''))
     EO = np.array(ear['outline'])
+    stretch = R.EAR_CC - float(ear['cc_drawn'])
+    if stretch > 1.0:
+        # a class longer than its drawn plate (S30/180 uses the S30/150 plate: c/c 230.25 against 200): the plate is
+        # stretched between the pins, both bosses kept (sweep 2026-11-28; UTKAST until a drawing exists)
+        EO = EO.copy()
+        EO[EO[:, 0] > float(ear['cc_drawn']) / 2, 0] += stretch
+        R.notes.append('%s ear: no drawing of its own; the %s plate stretched %.2f between the pins (UTKAST).'
+                       % (size, dflt['ear'], stretch))
     R.leg_depth = None
     if leg_depth and float(ear.get('hook_depth') or 0.0) == 0.0:
         from shapely.geometry import Polygon

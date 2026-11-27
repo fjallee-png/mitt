@@ -34,12 +34,34 @@ def params(family):
         return yaml.safe_load(fh)
 
 
+def _deep_merge(base, child):
+    out = copy.deepcopy(base)
+    for k, v in child.items():
+        out[k] = _deep_merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else copy.deepcopy(v)
+    return out
+
+
 def presets(family=None):
+    """Presets by name. A preset with `base: OTHER` is OTHER deep-merged with its own keys (dicts merge, lists and
+    values replace), so a variant states only what differs."""
     out = {}
     for fam in ([family] if family else families()):
+        raw = {}
         for f in sorted(glob.glob(os.path.join(PRESETS, fam, '*.yaml'))):
             with open(f, encoding='utf-8') as fh:
-                out[os.path.splitext(os.path.basename(f))[0]] = yaml.safe_load(fh)
+                raw[os.path.splitext(os.path.basename(f))[0]] = yaml.safe_load(fh)
+
+        def full(name, seen=()):
+            p = raw[name]
+            b = p.get('base')
+            if not b:
+                return p
+            if b not in raw or b in seen:
+                raise SpecError(f'preset {name!r}: base {b!r} is unknown or circular')
+            merged = _deep_merge(full(b, seen + (name,)), {k: v for k, v in p.items() if k != 'base'})
+            return merged
+        for name in raw:
+            out[name] = full(name)
     return out
 
 

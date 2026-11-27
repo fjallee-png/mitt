@@ -512,6 +512,33 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
      text fields like optional decimals; blank = the rule.
    - Optional switches and dropdowns with no value were set with `.value = ''`, which real Fusion may reject. An empty
      switch is now shown unticked and stays empty unless ticked; an empty dropdown has nothing selected.
+3. **Size sweep** (`tools/sweep.py`, report `docs/sweep_report.md`): 45 cases with every check, covering PL presets and
+   widths, side and svep variants, S30–S70 on scaled profiles, keps on and off, VA900 / VA500 widths and classes, and the
+   tandskopa's widths, tooth counts, J250, S30/S45, no teeth, no stiffener, no ribs. None crashed. Found:
+   - **Fixed:** at `profile.scale` 0.5 (S30 size) PL's Det 5 (takförstärkning) and roof flange stayed at template size,
+     and Det 5 reached 12–19 cm³ into the svep. Both now scale with the profile; a roof flange given in the spec stays
+     absolute. PL1600/1800 are unchanged; PL1200_S45 (scale 0.8) gets a 96.5 flange and 0.8 × legs.
+   - **Fixed:** S30/180 (pin c/c 230.25) had only the S30/150 ear plate (c/c 200), with its rear hole 2.75 mm off the
+     plate. A plate shorter than its class c/c is now stretched between the pins, both bosses kept (UTKAST until there
+     is a drawing).
+   - **Fixed earlier tonight:** the coupler check on S30/S40, and the VA rib flats with the ribs off.
+   - **Real limits, not bugs:**
+     - PL1800 at 2200 wide: the svep plate is 2147, over the 2000 mm rolls. About 2050 is the widest PL1800 the rolls take.
+     - PL1600 with a section-bent svep: Hardox t10 on R10 gives Rp/t 1.0 against SSAB's 3.5, and 112 t/m against the
+       100 t/m punch. Section bending needs a larger punch; rolling (the default) is fine.
+   - **Open (old):** the S60 V2 stag positions are kept from the 1600 build at other widths (warning on every non-1600 PL1600).
+4. **750-wide tandskopa** (`TAND750_S40`; presets can now say `base: OTHER` and list only what differs):
+   - TAND5T_S40 at width 777.0 reproduces the shop's "svep 750 bred" flat: 756.8 / 730.2 / 725.9 against 756.8 / 730.1 / 725.8.
+   - Roof 725.6 / 752.8 against takbockat 723 / 747; the shop roof flat is drawn at the nominal 1.511°.
+   - Stiffener 737 → 724 between the side plates' inner faces, against the shop's 747 → 734. The shop flat is the
+     flange's full width, which would overlap each side by about 5 mm.
+   - Teeth: 5 × J200 at 194.
+5. **Tandskopa 2000 l drafted in today's construction** (`TAND2000_S70`, UTKAST; details in `docs/families/tand.md`):
+   - The profile, front edge (tangent R888 sweep), front skär band and sidoslit come from the 2018–2022 drawings; the svep
+     is 1584 / 1512 wide as on the shop flat.
+   - S70 plain ears with leg, J350 × 6, Hardox 15 svep, the rest VA900-like.
+   - All checks OK except a bends warning: Hardox 15 is outside the rolls' rating plate.
+   - 1500 kg, 2509 / 3180 l.
 
 ## Findings during the PL port
 

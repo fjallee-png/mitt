@@ -9,7 +9,8 @@ params:
   - {key: template, label: Template set, type: choice, tab: main, group: Job,
      choices: [{value: VA900_stor, label: "VA900 stor (Part Databas 2026-11-12)"},
                {value: VA500_vinklad, label: "VA500 vinklad (HR 2018 drawing; profile from inputs)"},
-               {value: TAND5T, label: "Tandskopa 5 ton (HR; profile from inputs)"}],
+               {value: TAND5T, label: "Tandskopa 5 ton (HR; profile from inputs)"},
+               {value: TAND2000, label: "Tandskopa 2000 l (HR tube-eye drawings; profile from inputs)"}],
      help: "Source of the profile, side front edge, sidoskär, sidoslit (and the S70 ear). With the Profile tab filled in, those come from the inputs"}
   - {key: width_def, label: Width definition, type: choice, tab: main, group: Width,
      choices: [{value: over_sidoskar_front, label: "Over the sidoskär at the svep's front edge (Filip)"}],
