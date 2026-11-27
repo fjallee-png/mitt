@@ -367,7 +367,22 @@
 | Hook-leg ears | Not used on smaller buckets: use the plain standard ears | S30–S50 keep the plain grindar plates with the front pin centred on the roof flange (already the behaviour). Hook ears stay on S60/S70 as drawn, leg face at the flange front (assumption: the round 12 centring rule applies to legless ears only) |
 | Keps | An added feature some customers want, mostly on bigger machines to protect quick-coupler (Oilquick) parts. Not needed below S40 | Keps is offered from S40 up and stays optional (default off on S_GRIND presets). S30 / S30-180: no keps option. S40–S50 keps for `S_GRIND`: to be built (free design, round 10) |
 
-**Open:** S40–S50 keps for `S_GRIND`; plate table for Filip to correct.
+**Follow-up (Filip, round 14): no slots in a keps on buckets with plain (legless) ears.** Built (UTKAST):
+- **Position:** V2's section (t10, 55° bend, R15 rounds, V2 tapers) turned so leg 1 lies level, its upper face in the roof's top plane and its free edge in the roof flange's front plane.
+  - The plain ears' seats overhang the roof front (S40 38 mm, S45/S50 90 mm) and rest on leg 1. Ear/keps gap is 0 with no overlap.
+  - Between the leg end and the roof's outer bend radius (Ri + t) there is a 2.2 mm wedge, which serves as the weld groove.
+- **Length and tapers:**
+  - Length: side outer planes − `keps.len_clearance` at leg 1's middle.
+  - No stag. The taper's virtual corner sits midway between the ear mid-plane and the keps end (S45 at 1200 wide: ±361).
+- **Not offered below S40:** S30 and S30/180 warn and build without it.
+- **Bending:**
+  - t10 on V80 is 121 t/m, over the 100 t/m rating. `PL1200_S45` therefore bends its keps on the verified R10/V160 pair (Ri 16, K 0.33), about 57 t.
+  - The tapered ends are short on V160 for the last 50 mm, accepted as on PL1600/PL1800.
+- **Mass:** about 25 kg at S45 / 1200 mm, 23 kg at S40 / 1100 mm. A thinner keps for S40 would need V2's section generalised in t; not done.
+- **Section:** `docs/families/pl_keps_plain_ears.png`.
+- **Unchanged:** S60 and S70 (slotted V2 keps with stag).
+
+**Open:** plate table for Filip to correct; keps thickness for S40 (t10 now).
 
 ## Findings during the PL port
 

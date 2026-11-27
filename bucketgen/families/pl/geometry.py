@@ -73,6 +73,9 @@ def xshift(s, dx):
     return transform(s, t_)
 
 
+KEPS_NOT_OFFERED = ('S30',)          # Filip round 14: keps is not needed below S40
+
+
 class PLGeometry:
     """Builds every PL part from a resolved spec. Attributes mirror r2's module globals so the flat routines port 1:1."""
 
@@ -470,11 +473,15 @@ class PLGeometry:
         else:
             raise ValueError('PL: coupler %r has no builder yet' % cp['type'])
         kp = self.spec['keps']
-        if kp.get('enabled', True) and cp['type'] == 'S_GRIND':
-            self.warnings.append('Keps with the S-class ears is not modelled yet (Filip: an occasional customer option); '
-                                 'built without it.')
-            self.keps, self.keps_info = None, dict(method='none')
-        elif kp.get('enabled', True):
+        self.TS_KEPS, self.keps_taper = TS, self.stag_outer_local
+        on = kp.get('enabled', True)
+        if on and cp['type'] == 'S_GRIND':
+            if self.coupler_std['size'].split('/')[0] in KEPS_NOT_OFFERED:
+                self.warnings.append('Keps is not offered below S40 (Filip round 14): built without it.')
+                on = False
+            else:
+                self._keps_frame_level()
+        if on:
             if kp.get('method', 'rule') == 'v2_scaled':        # r2 behaviour, kept only for regression diagnostics
                 kf = self.L_KEPS / V2['length']
                 if abs(kf - 1) > 1e-4:
@@ -497,6 +504,38 @@ class PLGeometry:
             self.keps = cut(cut(keps, self.sidoslit), mirror_x(self.sidoslit))
         else:
             self.keps, self.keps_info = None, dict(method='none')
+
+    def _keps_frame_level(self):
+        """Keps on plain (legless) ears, Filip round 14: no slots. V2's section turned so leg 1 lies level, its upper face
+        in the roof's top plane and its free edge against the roof flange's front face; the ears' seats, which overhang
+        the roof front (S40 38, S45/S50 90 mm), rest on it. V2's 55 deg bend, t10 and R15 rounds are kept. No stag: the
+        taper's virtual corner sits midway between the ear mid-plane and the keps end."""
+        from .keps import V2
+        l1i, l1o = (np.array(V2[k], float) for k in ('leg1_inner', 'leg1_outer'))
+        d1 = (l1i[1] - l1i[0]) / np.linalg.norm(l1i[1] - l1i[0])         # along leg 1 towards its free edge
+        b = np.array([-d1[1], d1[0]])
+        if b @ (l1o[0] - l1i[0]) > 0:                                     # b: from the outer to the inner (upper) face
+            b = -b
+        ub3, nu3 = np.array([0, *self.ub]), np.array([0, *self.nu])
+        ex_img = d1[0] * ub3 + b[0] * nu3                                  # local x, y in the (d1, b) basis -> (ub, nu)
+        ey_img = d1[1] * ub3 + b[1] * nu3
+        ez_img = np.array([1.0, 0, 0])
+        if np.linalg.det(np.c_[ex_img, ey_img, ez_img]) < 0:                # keep the transform proper (the keps is symmetric)
+            ez_img = -ez_img
+        F1 = np.array([l1i[1][0], l1i[1][1], V2['z_mid']])
+        Rm = np.c_[ex_img, ey_img, ez_img]
+        o_ = yz(*self.P0) - Rm @ F1
+        TS = gp_Trsf()
+        TS.SetValues(ex_img[0], ey_img[0], ez_img[0], o_[0], ex_img[1], ey_img[1], ez_img[1], o_[1],
+                     ex_img[2], ey_img[2], ez_img[2], o_[2])
+        self.TS_KEPS = TS
+        mid = self.P0 - 60.0 * self.ub - 5.0 * self.nu                     # leg 1's middle, mid-thickness
+        self.L_KEPS = 2 * self.Xface(self.p, mid[0], mid[1]) - self.spec['keps']['len_clearance']
+        self.keps_taper = (self.X_EAR_MID + self.L_KEPS / 2) / 2
+        self.keps_level = True
+        self.notes.append('Keps on the plain %s ears (Filip round 14): no slots, leg 1 level with the roof top against the '
+                          'flange front, the ears seated on it; taper corner x = +-%.1f (midway ear mid-plane to keps end), '
+                          'no stag. UTKAST.' % (self.coupler_std['size'], self.keps_taper))
 
     def _s60_v2(self, K, TS):
         """S60 from Filip's 'Overfill protection and Coupler V2.step'; pin centres corrected 480.53 -> 480.00."""

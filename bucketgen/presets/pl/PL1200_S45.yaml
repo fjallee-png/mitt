@@ -22,7 +22,7 @@ sweep: {n_bends: 12, forming: rolled, punch: R10, die: V160, roll_notches: true,
 side: {construction: bent_halfmoon}
 coupler: {type: S_GRIND, size: S45}
 keps: {enabled: false, method: rule, len_clearance: 8.0, slot_clear: 2.0, slot_min_depth: 72.4132795759,
-       bend: {ri: 13.5, k: 0.385, punch: R10, die: V80}}
+       bend: {ri: 16.0, k: 0.33, punch: R10, die: V160}}   # t10 keps: 121 t/m on V80 > the 100 t/m rating; the verified R10/V160 pair (as PL1600)
 # Profile (Filip 2026-11-27: custom instructions per order). GA: back vertical, floor rises floor_deg towards the
 # back, roof rises roof_deg towards the front; radius = svep inside radius; roof_h = roof underside above the arc's
 # back tangent. front / sidoslit: the side plate's true shape (u forward along the floor, v up), angles from the floor.
@@ -48,5 +48,5 @@ sidoslit:            # band along the front edge: width across the lower straigh
 halfmoon: {off_floor: -4.9392, off_back: 5.9719, deg: 45.3608}   # bend line offsets from the svep arc chord (+ into the plate), bend angle
 roof: {length: 577.992, front_behind_slit: 34.8843}   # outer-mould length from the svep back (stays when the floor or roof height changes, Filip round 12); front_behind_slit: the archive relation (35), used when no length
 checks: {clash_max_cm3: 0.21, contacts: {'01|06': 0.5}}
-accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne'], short_ends: {'03 Sida med bockad halvmåne': V80}}   # round 13: the tapered half-moon end, last 22-24 mm (UTKAST, as V160 before)
+accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne'], short_ends: {'03 Sida med bockad halvmåne': V80, '09 Keps': V160}}   # keps ends on V160 as PL1600/1800 (Filip round 12); round 13: the tapered half-moon end, last 22-24 mm (UTKAST, as V160 before)
 welds: {mode: guide}

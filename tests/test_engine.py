@@ -294,6 +294,30 @@ def test_s_class_ears_on_the_box_roof(size):
     assert all(abs(2 * c[2] - (std['M1'] + 0.5)) < 1e-6 for c in f.circles)
 
 
+def test_keps_on_plain_ears_is_level_and_unslotted():
+    """Filip round 14: a keps on plain (legless) ears has no slots; leg 1 lies level with the roof top against the
+    flange front and the ears' overhanging seats rest on it. Not offered below S40."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.families.pl.flats import flat_keps
+    from bucketgen.geom.cad import volume, common
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    fam, s = registry.resolve(preset='PL1200_S45', overrides={'keps.enabled': True})
+    s.pop('preset')
+    G = PLGeometry(s)
+    assert G.keps is not None and G.keps_slots == [] and G.stag_outer_local is None
+    for e in G.ears:
+        assert BRepExtrema_DistShapeShape(e, G.keps).Value() < 1e-6 and volume(common(e, G.keps)) < 1e-3
+    assert abs(G.keps_taper - (G.X_EAR_MID + G.L_KEPS / 2) / 2) < 1e-9
+    f = flat_keps(G, 'T', 'S355J2+N')
+    assert f.bend_data[0]['die'] == 'V160' and abs(f.bend_data[0]['angle'] - 55.0) < 0.01
+    assert 'Inga urtag' in f.label[2]
+    fam, s = registry.resolve(preset='PL1200_S45', overrides={'keps.enabled': True, 'coupler.size': 'S30/180', 'profile.scale': 0.55,
+                                                              'width': 1000})
+    s.pop('preset')
+    G = PLGeometry(s)
+    assert G.keps is None and any('below S40' in w for w in G.warnings)
+
+
 def test_s60_bracket_342_inside():
     """Filip round 12: the V2 S60 bracket moved to 342 inside (the S-standard's I); its gussets and keps slots follow."""
     from bucketgen.families.pl.geometry import PLGeometry

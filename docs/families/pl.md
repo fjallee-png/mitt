@@ -62,7 +62,7 @@ The regression still builds from the templates. `test_pl_profile_inputs_reproduc
   - The pins are level at the class c/c.
   - The ears sit L1 + 0.5 apart, with holes of pin + 0.5.
   - Thickness: the class default or `coupler.ear_t`.
-- **Keps:** not with `S_GRIND` yet.
+- **Keps (Filip round 14):** offered from S40 up, optional. On plain ears it has no slots: V2's section turned so leg 1 lies level in the roof's top plane against the flange front, and the ears' overhanging seats rest on it. No stag; the taper corner sits midway between the ear mid-plane and the keps end. t10 on R10/V160. Not built below S40 (warning). Section: `pl_keps_plain_ears.png`.
 - **Existing types:** `S60_V2` and `S70_P1800` stay for the PL1600/PL1800 presets.
 - **`profile.scale`** multiplies every profile length (the shop's "uppskalad 15 %").
 

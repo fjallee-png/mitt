@@ -328,17 +328,18 @@ def bbox_z(shape):
 def build_keps(G, K):
     """Keps for a PL geometry G (families.pl.geometry.PLGeometry), placed with G.TS like the V2 STEP."""
     kp = G.spec['keps']
-    inv = G.TS.Inverted()
+    TS = getattr(G, 'TS_KEPS', G.TS)
+    inv = TS.Inverted()
     slots = []
-    for ear in G.ears:
+    for ear in ([] if getattr(G, 'keps_level', False) else G.ears):     # plain ears sit on a level keps: no slots
         el = transform(ear, inv)
         lo, hi = bbox_z(el)
         dp = max(ear_depth_into_leg1(el) + kp['slot_clear'], kp['slot_min_depth'])
         slots.append((lo - kp['slot_clear'], hi + kp['slot_clear'], dp))
     slots.sort()
     ri = kp.get('bend', {}).get('ri', V2['ri'])
-    body, info = keps_local(G.L_KEPS, G.stag_outer_local, slots, ri=ri)
+    body, info = keps_local(G.L_KEPS, getattr(G, 'keps_taper', G.stag_outer_local), slots, ri=ri)
     G.keps_slots = slots                                    # exact (local z0, z1, depth) for the flat
     info['slot_cc'] = (slots[1][0] + slots[1][1]) / 2 - (slots[0][0] + slots[0][1]) / 2 if len(slots) == 2 else None
     info['slot_depth'] = max(s[2] for s in slots) if slots else None
-    return transform(body, G.TS), info
+    return transform(body, TS), info

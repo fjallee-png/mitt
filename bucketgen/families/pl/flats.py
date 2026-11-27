@@ -383,12 +383,13 @@ def flat_keps(G, tag, mat):
     kb = G.spec['keps'].get('bend', {})
     ri, kf = kb.get('ri', V2['ri']), kb.get('k', 0.385)
     punch, die = kb.get('punch', 'R10'), kb.get('die', 'V80')
-    inv = G.TS.Inverted()
+    inv = getattr(G, 'TS_KEPS', G.TS).Inverted()
     removed = transform(cut(G.keps_rule, G.keps), inv)            # sidoslit notches (+ anything else cut after the rule)
     hulls, other = notch_hulls(removed, ri)
     if other:
         G.warnings.append('Keps: %d cut piece(s) off leg 1 (%s mm3) are not in the flat.' % (len(other), other))
-    F = keps_flat(G.L_KEPS, G.stag_outer_local, G.keps_slots, ri, kf, hulls)
+    xt = getattr(G, 'keps_taper', G.stag_outer_local)
+    F = keps_flat(G.L_KEPS, xt, G.keps_slots, ri, kf, hulls)
     poly = F['poly']
     P = np.array(poly.exterior.coords)
     v = float(str(die).lstrip('Vv'))
@@ -405,12 +406,14 @@ def flat_keps(G, tag, mat):
     dx = (xs[-1] - xs[0]) / (len(xs) - 1)
     short_ends = [round(run_from(short) * dx, 1), round(run_from(short[::-1]) * dx, 1)]
     leg1_min = float(f1.min())
-    slot_depth = max(s[2] for s in G.keps_slots)
+    slot_depth = max((s[2] for s in G.keps_slots), default=0.0)
+    where = 'vid yttre stag' if G.stag_outer_local is not None else 'från'
+    slot_txt = ('Urtag för öronen %.1f djup från kanten, ' % slot_depth) if G.keps_slots else 'Inga urtag (öronen vilar på kepsen), '
     label = [f'{tag} 09 Keps  t={_fmt(V2["t"])}  {mat}  1 st',
              'Bock %.0f° med %s-stans, %s (Ri %s / K %s). Bocklinje mitt i bockzonen.'
              % (F['angle'], punch, die, _fmt(ri, 1), _fmt(kf, 3)),
-             'Urtag för öronen %.1f djup från kanten, fas %.0f/%.0f vid yttre stag (x = ±%.1f), R15. Hak runt sidoslitarnas toppar.'
-             % (slot_depth, V2['taper_drop'], V2['taper_run'], G.stag_outer_local)]
+             slot_txt + 'fas %.0f/%.0f %s x = ±%.1f, R15. Hak runt sidoslitarnas toppar.'
+             % (V2['taper_drop'], V2['taper_run'], where, xt)]
     if max(short_ends) > 0:
         ok_die = ((G.spec.get('accepted') or {}).get('short_ends') or {}).get('09 Keps')
         verdict = 'lämna som de är' if ok_die and str(ok_die).upper() == str(die).upper() else 'ej bekräftat för %s' % die
@@ -422,7 +425,8 @@ def flat_keps(G, tag, mat):
                flange=float(min(f1.max(), f2.max())), short_ends=short_ends if max(short_ends) > 0 else None)]
     return FlatDef(det='09', title='Keps', qty=1, material=mat, thickness=V2['t'], loops=[P], bends=[(*F['bend'], '%.0f° (Ri %s, K %s)'
                    % (F['angle'], _fmt(ri, 1), _fmt(kf, 3)))], label=label,
-                   note='Bock %.0f° (%s/%s); urtag vid öronen; fas vid yttre stag (x = ±%.1f)' % (F['angle'], punch, die, G.stag_outer_local),
+                   note='Bock %.0f° (%s/%s); %s; fas %s x = ±%.1f' % (F['angle'], punch, die, 'urtag vid öronen' if G.keps_slots else 'inga urtag',
+                                                                       where, xt),
                    volume=volume(G.keps), bend_data=bd,
                    report=dict(width=round(F['width'], 1), BA=round(F['BA'], 2), bend_deg=round(F['angle'], 2), die_min_flange=round(need, 1),
                                leg1_min_flange=round(leg1_min, 1), short_ends=short_ends, notches=len(hulls)))
