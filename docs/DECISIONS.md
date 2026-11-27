@@ -138,7 +138,7 @@
    - Over the last 92 / 108 mm, leg 2's edge is inside the 80 mm half-opening, with no shoulder under it at all.
    - On V80 the short zone was 3 / 12 mm.
 2. **PL1800 half-moon.** Hardox 450 t10 on R25/V160 is 112 t/m at Rm 1400 against the 100 t/m marking. Unchanged since r2, and V160 is the widest die in the shop.
-3. **S60 bracket.** Pull the ears in to 342 (the middle of L1's band), with the keps slots following, or keep V2's 345?
+3. **S60 bracket.** Pull the ears in to 342.0 (nominal 341.5 + 0.5, the same margin as S70's 452 against 451.5), with the keps slots following, or keep V2's 345?
 
 ## Findings during the PL port
 
