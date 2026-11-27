@@ -2,7 +2,7 @@
 family: va
 template: VA900_stor
 tag: VA900_S70
-rev: r3
+rev: r4
 title: stor, bockat tak + S70
 width_def: over_sidoskar_front
 width: 905.6
@@ -11,11 +11,11 @@ thickness: {svep: 10.0, sida: 10.0, tak: 10.0, sidoslit: 15.0, sidoskar: 25.0, s
 # Filip 2026-11-27: ribs and skär always Hardox 500, every other wear part Hardox 450; roof and ears S355.
 materials: {'01': Hardox 450, '02': S355J2+N, '03': Hardox 450, '06': Hardox 450, '07': Hardox 500, '08': S355J2+N,
             '12': Hardox 450, '13': Hardox 500}
-roof: {flat_to_bend: 770.0, length: 910.0, notch_clear: 0.0, bend: {ri: 13.5, k: 0.385, punch: R10, die: V80}}
+roof: {flat_to_bend: 770.0, length: 910.0, notch_clear: 0.0, bend: {ri: 16.0, k: 0.33, punch: R10, die: V160}}   # Filip 2026-11-27: V160, one setup
 sweep: {forming: rolled, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
-coupler: {type: S70_VA_BENT_ROOF, ear_inside: 452.0, ear_t: 30.0}     # Filip: as every standard S70 (t30)
+coupler: {type: S70_VA_BENT_ROOF, ear_inside: 452.0, ear_t: 30.0, pin_cc: 600.25}     # Filip: as every standard S70 (t30)
 wear_ribs: {enabled: true, width: null, first_gap: 100.0, gap: 60.0}  # Filip 2026-11-27: cross ribs, Hardox 500, 100 behind the
                      # skär, 60 spacer jig between, to the end of the radius; width by the shop rule (t20 -> 80)
-checks: {clash_max_cm3: 0.25, hole_cc: {'08': 600.0}}
+checks: {clash_max_cm3: 0.25, hole_cc: {'08': 600.25}}
 accepted: {}
 welds: {mode: guide}

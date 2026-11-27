@@ -376,7 +376,8 @@ class BentSide:
 
 # ---------------------------------------------------------------------------------------------- 09 Keps
 def flat_keps(G, tag, mat):
-    """Cut-ready keps flat (Filip 2026-11-26): R10 + V80, Ri 13 (V2's radius), K per the spec (DIN 6935 0.35, provisional)."""
+    """Cut-ready keps flat. Tooling, Ri and K from spec keps.bend (Filip 2026-11-27: R10/V160, Ri 16, K 0.33, the whole
+    bucket on one die setup). The tapered ends' short flange is reported per die; accepted conditions in spec accepted."""
     from .keps import keps_flat, notch_hulls, flange_profile, V2
     from ...geom.cad import cut
     kb = G.spec['keps'].get('bend', {})
@@ -411,8 +412,10 @@ def flat_keps(G, tag, mat):
              'Urtag för öronen %.1f djup från kanten, fas %.0f/%.0f vid yttre stag (x = ±%.1f), R15. Hak runt sidoslitarnas toppar.'
              % (slot_depth, V2['taper_drop'], V2['taper_run'], G.stag_outer_local)]
     if max(short_ends) > 0:
-        label.append('Avfasade ändar smalare än %s kräver (%.0f mm från bocklinjen) på %.0f / %.0f mm: lämna som de är.'
-                     % (die, need, *short_ends))
+        ok_die = ((G.spec.get('accepted') or {}).get('short_ends') or {}).get('09 Keps')
+        verdict = 'lämna som de är' if ok_die and str(ok_die).upper() == str(die).upper() else 'ej bekräftat för %s' % die
+        label.append('Avfasade ändar smalare än %s kräver (%.0f mm från bocklinjen) på %.0f / %.0f mm: %s.'
+                     % (die, need, *short_ends, verdict))
     if leg1_min < need:
         G.warnings.append('Keps: leg 1 only %.1f mm from the bend line at the slots; %s needs %.1f.' % (leg1_min, die, need))
     bd = [dict(part='09 Keps', angle=F['angle'], length=G.L_KEPS, ri=ri, k=kf, t=V2['t'], mat=mat, punch=punch, die=die,

@@ -89,13 +89,26 @@ def planar_outline(shape, pt=None, nrm=None, tol=0.1):
     return o, exv, eyv, n_, loops
 
 
+def circle_centre(pts):
+    """Centre of points on a circle: least-squares (Kasa) fit, exact for points on the circle however they are spaced.
+    (The mean of the sample points is not: a closed sampling repeats its seam point and pulls the mean r/(N+1) towards
+    it, 0.29 mm on a 3-degree sampled S70 pin hole; r2 and BucketGen before 2026-11-27 wrote holes that way.)"""
+    P = np.asarray(pts, float)
+    if len(P) > 1 and np.linalg.norm(P[0] - P[-1]) < 1e-6:
+        P = P[:-1]
+    m = P.mean(0)
+    Q = P - m
+    sol, *_ = np.linalg.lstsq(np.c_[2 * Q, np.ones(len(Q))], (Q ** 2).sum(1), rcond=None)
+    return m + sol[:2]
+
+
 def loops2d(o, ex, ey, loops):
     """3D loops on a plane -> 2D polygons (largest first) and full circles (cx, cy, r)."""
     polys, circles = [], []
     for segs in loops:
         if len(segs) == 1 and segs[0][0] and np.linalg.norm(segs[0][1][0] - segs[0][1][-1]) < 1e-6:
             pts = np.array([[(q - o) @ ex, (q - o) @ ey] for q in segs[0][1]])
-            c_ = pts.mean(0)
+            c_ = circle_centre(pts)
             circles.append((c_[0], c_[1], segs[0][2]))
             continue
         pts = []

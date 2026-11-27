@@ -25,15 +25,17 @@ def test_va900_builds_with_all_checks_ok(va_build):
     summary, B, out = va_build
     for k in ('clash', 'plate_fit', 'holes', 'coupler', 'fusion_mock'):
         assert summary['checks'][k] == 'OK', k
-    # the only open condition: the roof bend on R10/V80 is at the tools' 100 t/m rating (99 t/m at typical S355, 121 at max)
+    # Filip 2026-11-27 (round 8): the roof on R10/V160 (one die setup), 50 t/m against the 100 t/m marking; pins 600.25
     rep = json.load(open(os.path.join(out, '%s_%s_report.json' % (B.tag, B.rev))))
-    flagged = [b for b in rep['checks']['bends']['bends'] if b['notes']]
-    assert [b['part'] for b in flagged] == ['02 Tak'] and 'tool rating 100 t/m' in flagged[0]['notes'][0]
-    assert rep['checks']['coupler']['L1_inside'] == 452.0 and abs(rep['checks']['coupler']['L3_pin_cc'] - 600.0) < 1e-3
+    assert summary['status'] == 'OK' and summary['checks']['bends'] == 'OK'
+    assert not [b for b in rep['checks']['bends']['bends'] if b['notes']]
+    tak = next(b for b in rep['checks']['bends']['bends'] if b['part'] == '02 Tak')
+    assert tak['t_per_m'] <= tak['tool_rating_t_per_m'] and tak['flange'] >= tak['min_flange']
+    assert rep['checks']['coupler']['L1_inside'] == 452.0 and abs(rep['checks']['coupler']['L3_pin_cc'] - 600.25) < 1e-3
     m = B.meta
     assert abs(m['over_sidoskar_front'] - 905.6) < 1e-6                     # Filip's width definition
     assert abs(m['svep_front'] - 875.6) < 0.3                                # shop svep flat 875.60 at the front edge
-    assert abs(m['Ri'] - 575.0) < 0.1 and abs(m['ear_cc'] - 600.0) < 1e-6
+    assert abs(m['Ri'] - 575.0) < 0.1 and abs(m['ear_cc'] - 600.25) < 1e-6         # Open-S nominal (Filip, round 8)
 
 
 def test_va900_flats_match_the_shop_files(va_build):
@@ -45,6 +47,8 @@ def test_va900_flats_match_the_shop_files(va_build):
     assert h['03_Sida'] < 0.05          # tilted side develops back to the shop's true shape
     assert h['06_Sidoslit'] < 0.1
     assert h['08_S70_ora'] < 0.01
+    ear = next(r for r in rows if r['part'] == '08_S70_ora')['holes']
+    assert ear['n_build'] == ear['n_ref'] == 2 and abs(ear['centre_mm'] - 0.25) < 0.002   # only the rear hole: c/c 600.25
     assert h['VM_Valsmall'] < 0.5
     assert h['12_Sidoskar'] < 5.0 and h['01_Svep'] < 6.0 and h['02_Tak'] < 10.0     # explained differences (compare_va.EXPLAINED)
 

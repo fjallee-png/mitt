@@ -18,9 +18,11 @@ One engine for all of Holmbergs' buckets. You type the bucket's parameters into 
 | Family | State |
 |---|---|
 | PL planer-/dikesskopor (utan rör) | **Working.** Presets PL1600_S60 and PL1800_S70. Any width, all rule parameters, bent/welded/plain sides, rolled (default) or section-bent svep with roll notches and a valsmall, keps with its own flat |
-| VA- och smalskopor | **Working (v1).** Preset VA900_stor (S70, bent box roof). Any width and side taper; profile fixed to the template. Side, sidoslit and ear flats match the shop files within 0.05 mm (`tools/compare_va.py`). Wear-rib layout and VA ear thickness are assumptions until Filip gives them |
+| VA- och smalskopor | **Working (v1).** Preset VA900_stor (S70, bent box roof on R10/V160, cross wear ribs by the shop rule). Any width and side taper; profile fixed to the template. Side, sidoslit and ear flats match the shop files within 0.05 mm, holes included (`tools/compare_va.py`) |
 | Tandskopor | Planned. Reference: tandskopa 5tonni |
 | Sållskopor / profilskopor | Planned. Reference: sållskopa 450l s45 |
+
+**Hole positions (fixed 2026-11-27):** DXF and Fusion-sketch hole centres used to be the mean of the hole's sample points, which counts the closing point twice. Each hole sat r/121 off its true centre: 0.25 mm on Ø60.5, 0.29 mm on Ø70.3. r2/r3 have the same offset. Pin c/c and the STEP were not affected. Re-export any flat with holes from an earlier build.
 
 Regression against Filip's toolkit r2/r3 (`python tools/regression.py`) passes with **0 unexplained differences**:
 
@@ -106,7 +108,7 @@ skill/                the Claude skill (bucket-generator) that replaces bucket-d
 ## Tests
 
 ```
-python -m pytest tests -q        # 13 tests: keps rule vs V2, keps flat and radius, registry, bends, rolls, holes, capacity, welds, r2/r3, add-in
+python -m pytest tests -q        # 22 tests: keps rule vs V2, keps flat and radius, registry, bends, rolls, tool ratings, short ends per die, hole centres, capacity, welds, r2/r3, VA vs the shop files, add-in
 python tools/check_keps.py       # KEPS_RULE_CHECK: OK
 python tools/regression.py       # REGRESSION: OK (0 unexplained)
 ```

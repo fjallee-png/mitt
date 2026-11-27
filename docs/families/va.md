@@ -165,8 +165,9 @@ here, the rules, the check against the shop files and the open points. Figures w
 - **Wear ribs (13 Slitlist).** Cross ribs, Hardox 500, t20 × 80. The width follows the shop rule: t10/15/20 → 80, t30 → 100. The sidoslit and the skär's underside are flush with them.
   - The first is 100 mm behind the skär, then a 60 mm gap (spacer jig), measured on the svep's outside and developed, until the radius ends: 12 ribs on VA900 stor.
   - Each rib's ends sit on the sides' outer planes, so every rib has its own length and flat.
-- **Roof (02 Tak).** S355 t10 on the sides' top edges, flush outside. Bent 90° down on R10/V80 (Ri 13.5, K 0.385): 770 developed from the back end to the bend line, 910 in all. Notched round the sidoskär tops.
-- **Ears (08).** S70 "VA-planer stor bockat tak": holes Ø70.3 at c/c 600, front leg against the roof flange, inside 452 (S-standard ± 1), t30 S355 (every standard S70).
+- **Roof (02 Tak).** S355 t10 on the sides' top edges, flush outside. Bent 90° down on R10/V160, the verified pair Ri 16, K 0.33 (Filip round 8: one die setup): 770 developed from the back end to the bend line, 910 in all. Notched round the sidoskär tops.
+- **Ears (08).** S70 "VA-planer stor bockat tak": holes Ø70.3, front leg against the roof flange, inside 452 (S-standard ± 1), t30 S355 (every standard S70).
+  - Pin centres 600.25, the Open-S nominal (Filip round 8). The shop file has 600.00: the rear hole moves 0.25 mm along the ear, the outline stays.
 - **Grades.** Ribs and skär Hardox 500; every other wear part Hardox 450; roof and ears S355.
 
 ## Check against the shop files (`tools/compare_va.py`)
@@ -175,24 +176,24 @@ here, the rules, the check against the shop files and the open points. Figures w
 |---|---|---|---|
 | 03 Sida | 0.015 mm | 0.000 % | identical |
 | 06 Sidoslit | 0.053 mm | +0.006 % | identical |
-| 08 S70 öra | 0.000 mm | 0.000 % | identical |
+| 08 S70 öra | 0.000 mm | 0.000 % | outline identical; holes: front 0.000, rear 0.250 mm (c/c 600.25 against 600.00) |
 | VM Valsmall | 0.43 mm | −0.05 % | rule reproduces the shop's arcs |
 | 12 Sidoskär | 4.0 mm | −0.60 % | the side's own edge curve in the corner (the shop file overlaps the side up to 5 mm) |
 | 01 Svep | 5.5 mm | −0.09 % | exact development. The shop flat has a parallel back straight (820.75; the planes give 823.4) and a two-arc roll zone, and its notches start 5.5 mm before the tangent |
 | 02 Tak | 8.9 mm | −0.20 % | flush with the side planes and notched round the sidoskär; the shop flat has its own taper and kink |
 
-VA900_S70 r3 (12 ribs × 80):
-- Mass 686.1 kg.
-- ISO 7451: 971 L struck, 1186 L heaped (the heap equals the 1:1 formula).
-- Checks: all OK except `bends` WARN: the roof's R10/V80 bend is 99 t/m at typical S355 (121 at max) against the tools' 100 t/m.
-- Coupler (Open-S S70): 452 inside, pins 600.0 at the lower limit of 600.25 ± 0.25.
+VA900_S70 r4 (12 ribs × 80, roof on V160, pins 600.25):
+- Mass 686.2 kg.
+- ISO 7451: 972 L struck, 1186 L heaped (the heap equals the 1:1 formula).
+- Checks: all OK. Roof bend 42.8 t, 50 t/m against the 100 t/m marking; flange 140 against the 113 V160 needs.
+- Coupler (Open-S S70): 452 inside, pins 600.25 (L3 nominal).
 - Preheat 175 °C at the skär and rib joints (Hardox 500).
 - Clashes are contact slivers of 0.06 cm³ or less.
 
 ## Open points
 
-1. **Roof bend:** stay on R10/V80 (at the 100 t/m tool rating) or move to R10/V160 (verified pair, 50 t/m)?
-2. **Pin centres:** draw 600.25 (Open-S nominal) instead of 600.0?
-3. **Profile changes** (floor length, Ri, depth): need rule-derived side, sidoskär and sidoslit outlines, as for PL.
+1. **Profile changes** (floor length, Ri, depth): need rule-derived side, sidoskär and sidoslit outlines, as for PL.
+
+Round 8 answered the roof tooling (R10/V160) and the pin centres (600.25).
 
 Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.

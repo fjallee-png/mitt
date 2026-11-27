@@ -521,7 +521,10 @@ class PLGeometry:
         self.EAR_IN = EAR_IN = cp['ear_inside']
         self.T_EAR = T_EAR = cp.get('ear_t', tpl['t'])
         EO = np.array(tpl['outline'])
-        self.EAR_CC, self.EAR_R, self.V_SEAT = tpl['cc'], tpl['hole_r'], tpl['seat_v']
+        self.EAR_CC, self.EAR_R, self.V_SEAT = float(cp.get('pin_cc') or tpl['cc']), tpl['hole_r'], tpl['seat_v']
+        if abs(self.EAR_CC - tpl['cc']) > 1e-9:
+            self.notes.append('S70 pin centres %.2f (template %.2f): the rear hole moves along the ear, its boss stays.'
+                              % (self.EAR_CC, tpl['cc']))
         _face = EO[(EO[:, 1] > self.V_SEAT + 10) & (np.abs(EO[:, 0]) < 3)]
         self.U_FACE = float(np.median(_face[:, 0])) if len(_face) else 0.0
         P0, ub, nu = self.P0, self.ub, self.nu

@@ -36,7 +36,7 @@ params:
   - {key: coupler.ear_inside, label: Ear inside width, type: float, unit: mm, min: 200, max: 800, tab: main, group: Coupler,
      when: {coupler.type: S70_P1800}, help: "Filip: S70 452 +-1"}
   - {key: coupler.pin_cc, label: Pin centres, type: float, unit: mm, min: 300, max: 800, tab: advanced, group: Coupler,
-     when: {coupler.type: S60_V2}, help: "V2 STEP corrected 480.53 -> 480.00"}
+     help: "Filip 2026-11-27: the Open-S nominal, S60 480.25, S70 600.25 (+-0.25)"}
   - {key: keps.enabled, label: Keps (overfill guard), type: bool, tab: main, group: Coupler}
   - {key: thickness.svep, label: "01 Svep t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
   - {key: thickness.sida, label: "03 Sida t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}

@@ -33,10 +33,10 @@ All three are linear in the wall position, so any one sets the build and all are
 - The flange stands on the sweep curve with the same 10 mm ledge.
 - Tooling: R25 punch in V160, Ri 25 (Hardox follows the punch), K 0.45 (PL1600) or K per DIN 6935 = 0.325 + 0.25·lg(Ri/t). Provisional, not shop-verified.
 - The flange edge is cut on its outer-face contact line (the acute side). The outside groove is 34–53°; the inside gets a 5–7 mm bevel gap.
-- The last 54 / 61 mm of the flange tips miss the V160 shoulders. Leave them as they are.
+- The last 54 / 61 mm of the flange tips miss the V160 shoulders. Leave them as they are (accepted on V160: `accepted.short_ends`).
 
 **Sidoslit (06)**
-- Hardox 400, t 20.
+- Hardox 450, t 20 (was 400; Filip round 6: every wear part except skär and ribs is Hardox 450).
 - In the side plane: inner face flush with the side, 12 mm proud outside, standing on the cutter.
 - Butt-welded to the side's front edge from the inside.
 
@@ -55,7 +55,8 @@ All three are linear in the wall position, so any one sets the build and all are
 - Butt-welded to the sweep lip, top flush with the floor's inner surface, 250 mm forward.
 
 **S60 and keps (08–10)**
-- From V2. Pin centres corrected 480.53 → 480.00. No keps end plates. Keps length = side outer planes − 8.
+- From V2. Pin centres: V2's 480.53, corrected to 480.00 in r2, now 480.25, the Open-S nominal (Filip, round 8). No keps end plates. Keps length = side outer planes − 8.
+- The bracket is 345 inside against Open-S L1 341.5 (+1.0/−0.5): the coupler check flags it (Filip: yes, since it is wider than the standard).
 - **Ears S355J2+N** (Filip, 2026-11-26).
 - **Open:** the stag positions at widths other than 1600.
 
@@ -63,7 +64,7 @@ All three are linear in the wall position, so any one sets the build and all are
 
 **Plates**
 - Sweep and sides: Hardox 450 t10.
-- Sidoslit: Hardox 400 t20, one piece.
+- Sidoslit: Hardox 450 t20, one piece (round 6; was 400).
 - Roof and Det. 5: S355 t12.
 - Cutter: Hardox 500, 30 × 300. The sidoslit tip lands 30.8 mm behind the cutter's front edge.
 - Ears: S355J2+N t30.
@@ -78,6 +79,7 @@ All three are linear in the wall position, so any one sets the build and all are
 
 **S70**
 - Ears 452 inside (±241 mid-planes, c/c 482). Seat on the roof top, hook against the flange face, front pin 120 above the roof.
+- Pin centres 600.25, the Open-S nominal (Filip, round 8; the template has 600.00). The rear hole moves along the ear; its boss stays.
 - Inner stag in the ear mid-planes; outer stag midway between the ear and side mid-planes (±543.5 at 1800 clear).
 
 **Sidoslit**
@@ -93,9 +95,11 @@ All three are linear in the wall position, so any one sets the build and all are
   - R15 mouth rounds.
 - **Notch (BucketGen):** the keps is notched around the sidoslit tops (r3 PL1800 behaviour, now applied to all models).
 - **Check:** `tools/check_keps.py` must print `KEPS_RULE_CHECK: OK`. It rebuilds V2 to 0.0000 mm³.
-- **Flat (Filip 2026-11-26):** S355J2+N t10, bent 55° with R10 + V80, Ri 13.5, K 0.385 (Filip: 0.36–0.41). V2's outer dimensions are kept: the bend centre moves along the bisector.
+- **Flat:** S355J2+N t10, bent 55° on R10/V160 with the verified pair Ri 16, K 0.33 (Filip round 8: one die setup for the whole bucket). V2's outer dimensions are kept: the bend centre moves along the bisector.
+  - Before round 8: R10/V80, Ri 13.5, K 0.385 (Filip: 0.36–0.41). That pair stays in the library for small buckets with thinner plate.
   - Developed from the same rule regions as the solid. Sidoslit notches are projected over both faces.
-  - The tapered ends shorter than V80 needs (3 / 12 mm) are left as they are.
+  - Force 75 t (PL1600) and 84 t (PL1800): 50 t/m against the 100 t/m marking. On V80 it was 160–200 t, at 99–121 t/m.
+  - **Open:** the tapered ends are shorter than V160 needs (90 mm at 55°) over the last 120 mm (PL1600) or 136 mm (PL1800) of each end. At the tips leg 2 is 40 / 34 mm from the bend line, inside the 80 mm half-opening over the last 92 / 108 mm. Filip accepted 3 / 12 mm on V80 (round 3), so the build warns until he accepts V160.
 
 ## Weld sizes
 
@@ -115,8 +119,8 @@ All three are linear in the wall position, so any one sets the build and all are
 |---|---|
 | Clash | Contact slivers only. PL1600 ≤ 0.21 cm³ (svep/sidoslit tip, side/sidoslit arc chords). PL1800 ≤ 0.10 cm³ (side/sidoslit arc chords) |
 | Fusion mock | 0 parts off; then Filip's placement-check line from the real run |
-| Bends | SSAB R/t for Hardox (155 en v4 2024: Hardox 450 8–15 mm ≥ 3.5 across, 4.5 along, 90° basis); die flange ≈ (V/2)/cos(α/2); force ≤ 242 t; length ≤ 4420 |
-| Holes | Each hole a single CIRCLE at the right centre distance (S60 480.0, S70 600.0) |
+| Bends | SSAB Rp/t and W/t for Hardox (Table 2); die flange ≈ (V/2)/cos(α/2), short ends accepted per part and die; force ≤ 242 t and ≤ the tools' 100 t/m; length ≤ 4420 |
+| Holes | Each hole a single CIRCLE at the right centre distance (S60 480.25, S70 600.25); centres from a circle fit (exact) |
 | Plate fit | Every flat inside 1980 × 3980 |
 | Flats vs templates | Deviation report wherever a template exists |
 

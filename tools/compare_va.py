@@ -3,8 +3,9 @@
     python tools/compare_va.py [OUT_DIR]          # OUT_DIR of a VA900_stor build; builds one in out/compare_va if missing
 
 Each flat is aligned on the shop outline (centroids, then the best rotation and mirror) and the largest deviation
-(Hausdorff distance between the outlines) and the area difference are reported. Known, intended differences are listed
-in EXPLAINED; anything else above TOL fails.
+(Hausdorff distance between the outlines) and the area difference are reported. Holes (CIRCLE) are carried through the
+same alignment and matched to the shop file's holes: centre offset and diameter. Known, intended differences are listed
+in EXPLAINED / EXPLAINED_HOLES; anything else above TOL_MM / TOL_HOLE_MM fails.
 """
 import glob
 import math
@@ -22,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 GOLD = os.path.join(ROOT, 'tests', 'goldens', 'va900_stor')
 TOL_MM = 1.0
+TOL_HOLE_MM = 0.05
 
 REF = {'03_Sida': 'va900_stor_sida.dxf', '12_Sidoskar': 'va900_sidoskar.dxf', '06_Sidoslit': 'va900_sidoslit.dxf',
        '01_Svep': 'va900_stor_svep_ny.dxf', '02_Tak': 'va900_tak_bockat.dxf', '08_S70_ora': 's70_VA-planer_stor_bockat_tak.dxf',
@@ -34,6 +36,10 @@ EXPLAINED = {
                'roof underside (PL rule)',
     '02_Tak': 'flush with the sides\' outer planes and notched round the sidoskär (Filip: probably notched); the shop flat '
               'has its own taper and kink',
+}
+EXPLAINED_HOLES = {
+    '08_S70_ora': 'rear pin hole 0.25 mm further back along the ear: pin centres 600.25, the Open-S nominal (Filip round 8); '
+                  'the shop file has 600.00',
 }
 
 
@@ -57,6 +63,38 @@ def outline_dxf(fn, layers=None, tol=0.05):
         u = unary_union([snap(l, u, 0.05) for l in ls])
         ps = list(polygonize(u))
     return max(ps, key=lambda p: p.area)
+
+
+def circles_dxf(fn, layers=None):
+    msp = ezdxf.readfile(fn).modelspace()
+    return [(e.dxf.center.x, e.dxf.center.y, 2 * e.dxf.radius) for e in msp
+            if e.dxftype() == 'CIRCLE' and (not layers or e.dxf.layer in layers)]
+
+
+def _fit_affine(A, Ar):
+    """The rigid motion (with any mirror) that took polygon A to Ar: least squares over their corresponding vertices."""
+    P, Q = np.array(A.exterior.coords), np.array(Ar.exterior.coords)
+    X = np.hstack([P, np.ones((len(P), 1))])
+    M, *_ = np.linalg.lstsq(X, Q, rcond=None)
+    return lambda pts: np.hstack([np.asarray(pts, float).reshape(-1, 2), np.ones((len(pts), 1))]) @ M
+
+
+def compare_holes(fn_build, fn_ref, A, Ar):
+    """Shop holes vs build holes after the outline alignment: (max centre offset, max diameter difference, note)."""
+    hb, hr = circles_dxf(fn_build, layers={'CUT'}), circles_dxf(fn_ref)
+    if not hb and not hr:
+        return None
+    if len(hb) != len(hr):
+        return dict(n_build=len(hb), n_ref=len(hr), centre_mm=float('inf'), dia_mm=float('inf'))
+    T = _fit_affine(A, Ar)
+    cb = T([h[:2] for h in hb])
+    used, d_c, d_d = set(), 0.0, 0.0
+    for x, y, d in hr:
+        j = min((k for k in range(len(cb)) if k not in used), key=lambda k: math.hypot(*(cb[k] - (x, y))))
+        used.add(j)
+        d_c = max(d_c, math.hypot(*(cb[j] - (x, y))))
+        d_d = max(d_d, abs(hb[j][2] - d))
+    return dict(n_build=len(hb), n_ref=len(hr), centre_mm=round(d_c, 3), dia_mm=round(d_d, 3))
 
 
 def _best_fit(A, B):
@@ -106,9 +144,14 @@ def compare(out_dir):
         Ar, h = _best_fit(A, B)
         da = (A.area - B.area) / B.area * 100
         ok = h <= TOL_MM
-        rows.append(dict(part=key, hausdorff_mm=round(h, 3), area_pct=round(da, 3), ok=ok, explained=EXPLAINED.get(key, '')))
+        holes = compare_holes(fn[0], os.path.join(GOLD, ref), A, Ar)
+        hole_ok = holes is None or (holes['centre_mm'] <= TOL_HOLE_MM and holes['dia_mm'] <= TOL_HOLE_MM)
+        rows.append(dict(part=key, hausdorff_mm=round(h, 3), area_pct=round(da, 3), ok=ok, explained=EXPLAINED.get(key, ''),
+                         holes=holes, holes_ok=hole_ok, holes_explained=EXPLAINED_HOLES.get(key, '')))
         if not ok and key not in EXPLAINED:
             fails.append(f'{key}: {h:.2f} mm off the shop file')
+        if not hole_ok and key not in EXPLAINED_HOLES:
+            fails.append(f'{key}: holes off the shop file ({holes})')
     return rows, fails
 
 
@@ -122,6 +165,11 @@ def main():
     for r in rows:
         print('  %-12s %8.3f mm  area %+7.3f %%  %s' % (r['part'], r['hausdorff_mm'], r['area_pct'],
                                                      'OK' if r['ok'] else ('EXPLAINED  ' + r['explained'] if r['explained'] else 'FAIL')))
+        hl = r['holes']
+        if hl:
+            print('  %-12s holes %d/%d  centre %.3f mm  dia %.3f mm  %s'
+                  % ('', hl['n_build'], hl['n_ref'], hl['centre_mm'], hl['dia_mm'],
+                     'OK' if r['holes_ok'] else ('EXPLAINED  ' + r['holes_explained'] if r['holes_explained'] else 'FAIL')))
     print('VA COMPARISON: %s' % ('OK (0 unexplained)' if not fails else 'FAIL ' + '; '.join(fails)))
     return 0 if not fails else 1
 

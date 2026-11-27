@@ -22,6 +22,8 @@ params:
      choices: [{value: S70_VA_BENT_ROOF, label: "S70 ('s70 VA-planer stor bockat tak' ears, holes 70.3, c/c 600)"}]}
   - {key: coupler.ear_inside, label: Ear inside width, type: float, unit: mm, min: 200, max: 800, tab: main, group: Coupler,
      help: "S-standard S70: 452 +-1 (Filip)"}
+  - {key: coupler.pin_cc, label: Pin centres, type: float, unit: mm, min: 300, max: 800, tab: advanced, group: Coupler,
+     help: "Filip 2026-11-27: the Open-S nominal, S70 600.25 (+-0.25)"}
   - {key: coupler.ear_t, label: Ear plate t, type: float, unit: mm, min: 10, max: 60, tab: main, group: Coupler,
      help: "Filip: as every standard S70 (30)"}
   - {key: wear_ribs.enabled, label: "13 Wear ribs under the svep", type: bool, tab: main, group: Construction}

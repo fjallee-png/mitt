@@ -24,7 +24,7 @@ Never hand-model a bucket outside the engine.
    - ezdxf 1.4
    - matplotlib
    - PyYAML
-3. **Sanity:** `python -m pytest tests -q` should pass all 20 tests in about 3 minutes. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
+3. **Sanity:** `python -m pytest tests -q` should pass all 22 tests in about 3 minutes. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
 
 ## Build or resize
 
@@ -62,7 +62,7 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
 
 - **PL (working):** `docs/families/pl.md` is the rule book. Read it before changing PL.
 - **VA/smal (working, v1):** preset `VA900_stor`. Rule book and open points: `docs/families/va.md`.
-  - After a change, run `python tools/compare_va.py`. It must end with `VA COMPARISON: OK (0 unexplained)`.
+  - After a change, run `python tools/compare_va.py`. It must end with `VA COMPARISON: OK (0 unexplained)`. It compares outlines and holes.
   - Template: `python -I tools/make_va_templates.py` rebuilds `families/va/data/VA900_stor.json` from `tests/goldens/va900_stor`.
 - **Next, in order:**
   1. tandskopor (tandskopa 5tonni)
@@ -118,13 +118,14 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
   - Rolled svep: roll notches 4 × 6 mm every 5° and a valsmall (`flats/verktyg/`).
   - Press: Amada Promecam, 242 t × 4420 mm. Punches R1/2/3/10/25; V-dies 10–160. The R10 punch and the V80 and V160 dies are marked 100 t/m: the bend check compares force per metre with that rating. The air-bending chart is in `library/tooling.json`.
   - Plate rolls: T28, E.T.-Maskiner. Rating plate in the library: D ≥ 400–1000 by thickness, 2 m wide, ≤ 12 mm for stainless. The practical limit is the Hardox 450 t10 × 1800 job.
-  - Couplers: Open-S Rev A table in `library/couplers.json`; the `coupler` check compares ear spacing, pin c/c and holes with it.
+  - Couplers: Open-S Rev A table in `library/couplers.json`; the `coupler` check compares ear spacing, pin c/c and holes with it. Pins are drawn at the Open-S nominal: S60 480.25, S70 600.25. The PL1600 S60 bracket (345 inside against 341.5) is flagged on purpose.
   - Preheat: SSAB Welding of Hardox Table 4a in `library/materials.json`. The weld list prints it per joint.
   - Wear ribs: 80 wide for t10–20, 100 for t30, with a 60 mm gap (spacer jig).
   - Verified pair: S355 R10/V160 → Ri 16 / K 0.33. Hardox R25: Ri = 25, K per DIN 6935 (provisional).
-  - Keps: R10/V80, Ri 13.5, K 0.385 (Filip: 0.36–0.41).
+  - Die setups: large buckets (PL, VA) load V160 once and keep it for the whole bucket: roof, Det. 5, half-moon, keps, svep sections. Small buckets with thinner plate use R10/V80 (Ri 13.5, K 0.385).
+  - Accepted bend conditions are per part and die (`accepted.short_ends: {part: die}`): an acceptance on V80 does not carry over to V160.
   - Svep: usually rolled; section bends on R10/V160.
-  - Plate rolls: 16 mm 1.4404 over 2 m; top roll about Ø300. Roll check: plate width ≤ 2000, Ri ≥ about 180, moment within the known job (Hardox 450 t10 over 1800 mm).
+  - Roll check: plate width ≤ 2000, Ri ≥ about 180, moment within the known job (Hardox 450 t10 over 1800 mm).
   - Keps and stag S355J2+N.
 - **Weld sizes:** not mission critical; buckets are welded to shop practice.
   - The weld sheet prints guideline sizes ("riktvärde", rule in `export/welds.py`).

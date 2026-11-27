@@ -238,7 +238,16 @@ class VAGeometry:
         x0, x1 = self.EAR_IN / 2, self.EAR_IN / 2 + self.EAR_T
         body = prism(face(poly_segs([np.array([x0, *e2(p)]) for p in ear['outline']])), (x1 - x0, 0, 0))
         self.ear_holes = []
-        for hx, hy, hd in ear['holes']:
+        holes = sorted(ear['holes'], key=lambda h: h[0])                  # front hole first (DXF x runs backwards)
+        cc_want = cp.get('pin_cc')
+        if cc_want and len(holes) == 2:
+            f_, r_ = np.array(holes[0][:2]), np.array(holes[1][:2])
+            r_new = f_ + unit(r_ - f_) * float(cc_want)
+            if np.linalg.norm(r_new - r_) > 1e-9:
+                self.notes.append('S70 pin centres %.2f (template %.2f): the rear hole moves along the ear, its boss stays.'
+                                  % (float(cc_want), float(np.linalg.norm(r_ - f_))))
+            holes = [holes[0], [r_new[0], r_new[1], holes[1][2]]]
+        for hx, hy, hd in holes:
             c = e2((hx, hy))
             cyl = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(x0 - 5, float(c[0]), float(c[1])), gp_Dir(1, 0, 0)), hd / 2, self.EAR_T + 10).Shape()
             body = cut(body, cyl)

@@ -189,8 +189,14 @@ def bends(build):
                         row['notes'].append('flange %.1f < %.1f needed on %s' % (b['flange'], need, die))
                         worse('WARN')
                 if b.get('short_ends'):
-                    row['notes'].append('flange tips shorter than the die needs: %s mm at the ends (r2: leave as they are)'
-                                        % b['short_ends'])
+                    se = [float(x) for x in b['short_ends']]
+                    msg = 'flange shorter than %s needs over the last %.0f / %.0f mm of the bend' % (die, se[0], se[1])
+                    ok_die = (acc.get('short_ends') or {}).get(b['part'])        # accepted per part AND die (Filip)
+                    if ok_die and str(ok_die).upper() == str(die).upper():
+                        row['notes'].append(msg + ' (accepted by Filip on %s)' % die)
+                    else:
+                        row['notes'].append(msg + ((' (accepted on %s only)' % ok_die) if ok_die else ''))
+                        worse('WARN')
             if b['length'] > press_l:
                 row['notes'].append('bend %.0f mm longer than the press (%d mm)' % (b['length'], press_l))
                 worse('FAIL')

@@ -41,6 +41,16 @@ def test_registry_presets_resolve_and_validate():
         s.pop('preset')
         assert s['sweep']['forming'] == 'rolled'               # Filip: mostly rolled; the regression keeps r2's 'either'
         s['sweep']['forming'] = ref['sweep']['forming']
+        # Filip 2026-11-27 (round 8): keps on R10/V160 with the rest of the bucket, pins at the Open-S nominal +0.25.
+        # The regression specs keep r2/r3's keps tooling and pin centres, which the goldens were made with.
+        assert s['keps']['bend'] == dict(ri=16.0, k=0.33, punch='R10', die='V160')
+        cc = s['coupler']['pin_cc']
+        assert cc == {'PL1600_S60': 480.25, 'PL1800_S70': 600.25}[pre] and s['checks']['hole_cc'] == {'08': cc}
+        s['keps']['bend'], s['checks']['hole_cc'] = ref['keps']['bend'], ref['checks']['hole_cc']
+        if 'pin_cc' in ref['coupler']:
+            s['coupler']['pin_cc'] = ref['coupler']['pin_cc']
+        else:
+            s['coupler'].pop('pin_cc')
         assert fam == 'pl' and s == ref
     with pytest.raises(registry.SpecError):
         registry.resolve(preset='PL1800_S70', overrides={'width': 9000})
@@ -186,6 +196,32 @@ def test_rolled_svep_gets_notches_and_a_clear_valsmall():
     assert 2 * n * 4 * 6 * 0.98 < removed < 2 * n * 4 * 6 / math.cos(math.radians(40))   # 4 deep square to the edge, 6 along s
     vm = flat_valsmall(G, 'T')
     assert vm.report['overlap_mm2'] == 0.0 and vm.subdir == 'verktyg/' and not vm.in_stycklista
+
+
+def test_short_flange_ends_are_accepted_per_die():
+    """Filip accepted the keps' tapered ends on V80 (round 3); on V160 the short zone is ten times longer: not carried over."""
+    import types
+    from bucketgen import checks as C
+    bd = dict(part='09 Keps', angle=55, length=1670, ri=16, k=0.33, t=10, mat='S355J2+N', punch='R10', die='V160',
+              flange=146.8, short_ends=[136.2, 136.2])
+    for acc, status in (({}, 'WARN'), ({'09 Keps': 'V80'}, 'WARN'), ({'09 Keps': 'V160'}, 'OK')):
+        b = types.SimpleNamespace(spec={'accepted': {'short_ends': acc}},
+                                  flats=[types.SimpleNamespace(subdir='', bend_data=[dict(bd)])])
+        r = C.bends(b)
+        assert r['status'] == status, (acc, r)
+        assert 'over the last 136 / 136 mm' in r['bends'][0]['notes'][-1]
+
+
+def test_hole_centres_are_exact_for_a_closed_sampling():
+    """A closed 3-degree sampling repeats its seam point: its mean sits r/121 off the centre (0.29 mm on Ø70.3)."""
+    import numpy as np
+    from bucketgen.geom.flats import circle_centre
+    r, c = 35.15, np.array([1388.86, 2506.147])
+    a = np.radians(np.arange(0, 360.001, 3.0)) + 0.7
+    P = c + r * np.c_[np.cos(a), np.sin(a)]
+    assert abs(np.linalg.norm(P.mean(0) - c) - r / 121) < 1e-6
+    assert np.linalg.norm(circle_centre(P) - c) < 1e-9
+    assert np.linalg.norm(circle_centre(P[::7][:-1] if len(P[::7]) > 3 else P) - c) < 1e-9     # uneven spacing too
 
 
 def test_tool_rating_and_preheat_rules():

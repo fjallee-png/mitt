@@ -114,6 +114,32 @@
 4. **Plate rolls:** the rating plate stops at 12 mm (1.5 m) for stainless. Filip's earlier "16 mm 1.4404 over 2 m" is not on it, so it was dropped as a reference. The known Hardox 450 t10 × 1800 job stays the practical limit.
 5. **Two SSAB force formulas:** the 2024 formula b·t²·Rm/((W − Rd − Rp)·9800) gives about 20 % less than c = 1 + 4t/W. The engine keeps the latter because it matches the press maker's chart.
 
+## Filip's answers, 2026-11-27 (round 8)
+
+| Topic | Decision |
+|---|---|
+| VA roof | R10/V160, the verified S355 pair (Ri 16, K 0.33): "the less die setups needed the better". 50 t/m against the 100 t/m marking; the 140 mm flange clears the 113 mm V160 needs at 90° |
+| One die setup | Large buckets: V160 goes in once and stays for the whole bucket: svep section bends, roof, Det. 5, half-moon, keps, VA roof. "Smaller buckets have thinner plating so V80 is widely used there": the R10/V80 pair (Ri 13.5, K 0.385) stays in the library for them |
+| Keps (PL1600, PL1800) | R10/V160, Ri 16, K 0.33. 50 t/m (was 99–121 on V80); force 75 t (PL1600) and 84 t (PL1800), was 160–200 t. The 3D keps keeps V2's outer mould line; only the inside radius follows the tooling |
+| Pin centres | The Open-S nominal: S60 480.25, S70 600.25 (L3 ± 0.25). The rear hole moves along the ear; the front hole, the outline and the boss stay |
+| S60 bracket | 345 inside against Open-S L1 341.5 (+1.0/−0.5): the coupler check keeps flagging it. Filip: "Since it's wider than the standard yes of course. It might not be the best way of going about it though." |
+
+**Engine changes:**
+- **Short flange ends** are accepted per part *and* die (`accepted.short_ends`): the half-moon on V160 (r2: "leave as they are") and the keps on V80 (round 3). The keps on V160 is not covered, so it warns.
+- **DXF hole centres** were off; fixed. Each centre was the mean of the hole's 3° sample points, and a closed sampling counts its seam point twice. So every hole sat r/121 towards its seam: 0.25 mm on Ø60.5 and 0.29 mm on Ø70.3. A least-squares circle fit now gives the exact centre.
+  - The r2 toolkit has the same code, so the r2/r3 DXFs and Fusion sketches carry the same offset.
+  - Pin c/c was not affected, because both holes of an ear are offset the same way.
+  - The STEP holes were always right.
+- **`tools/compare_va.py`** matches holes as well as outlines. The S70 ear's rear hole is the one explained difference: 600.25 against the shop file's 600.00.
+
+**Findings to decide:**
+1. **Keps on V160.** Leg 2 tapers to 40 mm (PL1600) or 34 mm (PL1800) from the bend line at the tips; V160 needs 90 mm at 55°.
+   - The last 120 / 136 mm of each end are short of that.
+   - Over the last 92 / 108 mm, leg 2's edge is inside the 80 mm half-opening, with no shoulder under it at all.
+   - On V80 the short zone was 3 / 12 mm.
+2. **PL1800 half-moon.** Hardox 450 t10 on R25/V160 is 112 t/m at Rm 1400 against the 100 t/m marking. Unchanged since r2, and V160 is the widest die in the shop.
+3. **S60 bracket.** Pull the ears in to 342 (the middle of L1's band), with the keps slots following, or keep V2's 345?
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.
