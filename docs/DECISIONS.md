@@ -446,11 +446,22 @@ Filip in the session (tooth system, lip, plates, which reference).
 | Coupler | S40 for the 5-tonne; S45 is about 8 t |
 | 90 l S30 | DWG not found |
 
-Built: `TAND5T_S40` on the VA engine (details and the UTKAST list in `docs/families/tand.md`). Engine additions:
+Built: `TAND5T_S45` on the VA engine (details and the UTKAST list in `docs/families/tand.md`). Engine additions:
 `profile.svep_ahead` (the svep may start ahead of the side tip), `teeth` (adapters and tips as bought parts, det 11,
 in the assembly and the stycklista, no cut data), the sidoskär notched round the outer top straps. Fixed on the way:
 the coupler check crashed on S30/S40 (no L5/L8 in the 2011 S-standard table), and the VA rib flats with the ribs off.
 The environment now also allows cdn.starwebserver.se (SRF's product sheets).
+
+## Filip, 2026-11-27 (round 20, tandskopa 5 t)
+
+- Coupler S45, not S40 (S40 too small for this size): preset renamed `TAND5T_S45`. Teeth kept at J200 for the t20 cutter
+  plate (SRF pairs S45 with J250; to confirm).
+- Wear ribs: yes, the thin ones, t10 (80 wide by the shop rule): 7 ribs. The sidoslit stands 10 proud and the cutter
+  plate is svep + rib = 20, as before.
+- Four teeth: confirmed. The framreslit notch round the outer top strap: confirmed.
+- Open: the outer adapters overhanging the cutter plate ends (explained again); the profile. Filip: tandskopor are
+  usually shorter from the teeth to the coupler (SRF's 125 l S40 photo); this HR profile suits heavier machines.
+  Now 210.2 kg, 233 / 289 l, tooth tip to front pin 780 back, 754 up (1085).
 
 ## Findings during the PL port
 

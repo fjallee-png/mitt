@@ -129,7 +129,7 @@ def test_tandskopa_5t_from_the_shop_files_with_teeth():
     J200 teeth on the t20 cutter plate, the outermost centred on the sidoslit, the rest evenly spaced (Filip round 19)."""
     from bucketgen.families.va.geometry import VAGeometry
     from bucketgen.families.va import quick
-    fam, s = registry.resolve(preset='TAND5T_S40')
+    fam, s = registry.resolve(preset='TAND5T_S45')
     s.pop('preset')
     G = VAGeometry(s)
     assert abs(G.L_SW - 1200.3) < 1.0 and abs(G.Y0 + 101.15) < 1e-9
@@ -141,4 +141,4 @@ def test_tandskopa_5t_from_the_shop_files_with_teeth():
     assert abs(T['spacing'] - 2 * T['Xc'] / 3) < 1e-9
     assert abs((G.L_NOSE + G.Y0) - 150.71) < 0.05                   # the cutter plate: from the noses to the svep front
     q = quick(s)
-    assert 160 < q['mass_kg'] < 190 and 220 < q['capacity']['struck_l'] < 245
+    assert 195 < q['mass_kg'] < 225 and 220 < q['capacity']['struck_l'] < 245 and len(G.ribs) == 7   # round 20: S45, t10 ribs

@@ -1,6 +1,6 @@
 # Tandskopor (tooth buckets): inventory (2026-11-27)
 
-Status: **first preset built (UTKAST): `TAND5T_S40`**, the 5-tonne set on the VA engine with CAT J200 teeth. Figures measured from the HR DXFs (`tools/dxf_inventory`-style
+Status: **first preset built (UTKAST): `TAND5T_S45`**, the 5-tonne set on the VA engine with CAT J200 teeth. Figures measured from the HR DXFs (`tools/dxf_inventory`-style
 dumps); "inference" marks conclusions drawn from geometry.
 
 ## Sources on Drive (HR)
@@ -58,7 +58,7 @@ The same construction as VA900 stor:
 | Coupler | S40 (S45 is about 8 t) | S40 plain ears with the flange leg |
 | 90 l S30 | DWG not found | Not built |
 
-**TAND5T_S40** (`presets/va/TAND5T_S40.yaml`, inputs from `tools/fit_tand5.py`):
+**TAND5T_S45** (`presets/va/TAND5T_S45.yaml`, inputs from `tools/fit_tand5.py`):
 - **Profile:** Ri 360, floor 392.1, back 135.7, roof 20.42°, svep starting 101.15 ahead of the side tip (new input
   `profile.svep_ahead`; VA 0). The framreslit is the sidoskär; the sidoslit and its R21.6 end follow the shop parts.
 - **Checks against the shop's flats:**
