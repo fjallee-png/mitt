@@ -424,6 +424,16 @@ is the flange minus 15 mm (`coupler.leg`, `coupler.leg_short`, VA default on).
 15 proud, skär t25); roof flange 120 on the sidoskär face; the svep's back straight running to the roof underside
 (201.8, not the 2018 svep's 183.4).
 
+## Tandskopor: inventory and questions (round 19, asked 2026-11-27)
+
+HR holds `tandskopa 5tonni` (today's construction, the VA900 stor layout at R360 / 627 wide) and `tandskopa
+2000liter` (the old tube-eye construction, R792 / 1584 wide, Hardox 15 svep). The `tand 90liter s30` folder shows no
+files. Neither set has a lip, tooth adapters or teeth. Details: `docs/families/tand.md`.
+
+Proposal: tandskopor are built on the VA engine (profile inputs, tilted sides, front wear plate as the sidoskär, split
+sidoslit, bent box roof, plain S-class ears with the flange leg), plus a lip carrying tooth adapters. Questions to
+Filip in the session (tooth system, lip, plates, which reference).
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.
