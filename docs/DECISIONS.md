@@ -358,7 +358,16 @@
   - `PL1200_S45` moves its half-moon from V160 to V80. Its tapered end, last 22–24 mm, is accepted short on V80, as it was on V160 (UTKAST).
 - **Draft preset `PL1200_S45`** with the S45 row: OK on every check. 185.4 kg, ISO 7451 270 / 362 l. SRF S45 1300 mm / 300 l weighs 190 kg.
 
-**Open:** plate table for Filip to correct; the hook-leg ear and keps-with-`S_GRIND` items of round 12.
+**Open:** plate table for Filip to correct. (Hook-leg ears and keps with `S_GRIND`: answered in round 14.)
+
+## Filip's answers, 2026-11-27 (round 14)
+
+| Item | Answer | Consequence |
+|---|---|---|
+| Hook-leg ears | Not used on smaller buckets: use the plain standard ears | S30–S50 keep the plain grindar plates with the front pin centred on the roof flange (already the behaviour). Hook ears stay on S60/S70 as drawn, leg face at the flange front (assumption: the round 12 centring rule applies to legless ears only) |
+| Keps | An added feature some customers want, mostly on bigger machines to protect quick-coupler (Oilquick) parts. Not needed below S40 | Keps is offered from S40 up and stays optional (default off on S_GRIND presets). S30 / S30-180: no keps option. S40–S50 keps for `S_GRIND`: to be built (free design, round 10) |
+
+**Open:** S40–S50 keps for `S_GRIND`; plate table for Filip to correct.
 
 ## Findings during the PL port
 
