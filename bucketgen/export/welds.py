@@ -59,17 +59,52 @@ def mode(build):
     return (build.spec.get('welds') or {}).get('mode', 'guide')
 
 
+def _grade_preheat(grade, t):
+    """Minimum preheat/interpass (deg C) for one plate, SSAB 'Welding of Hardox' Table 4a (library/materials.json);
+    None = room temperature. Grades without bands (S355) need none at bucket thicknesses (not covered here)."""
+    with open(os.path.join(LIB, 'materials.json'), encoding='utf-8') as fh:
+        g = json.load(fh)['grades'].get(grade, {})
+    for band in g.get('preheat', []):
+        if t <= band['t_max'] + 1e-9:
+            return band['c']
+    return g['preheat'][-1]['c'] if g.get('preheat') else None
+
+
+def preheat(build, j):
+    """Joint preheat: the most demanding plate decides (SSAB). Plates are the two Det numbers in the joint name, with
+    the joint's thicknesses in the same order."""
+    import re
+    dets = re.findall(r'\b(\d\d) ', j['joint'] + ' ')
+    mats = build.spec.get('materials', {})
+    temps = []
+    for det, t in zip(dets, j.get('t', ())):
+        m = mats.get(det)
+        if m:
+            c = _grade_preheat(m, float(t))
+            if c:
+                temps.append(c)
+    return max(temps) if temps else None
+
+
 def weld_rows(build):
     conf = confirmed(build.family)
     md = mode(build)
     rows = []
     for j in getattr(build, 'joints', []):
         c = conf.get(j['joint'])
+        ph = preheat(build, j)
+        ph_txt = '%d °C' % ph if ph else '—'
         if c:
             rows.append(dict(joint=j['joint'], type=j['type'], size=c.get('size', '—'), sides=c.get('sides', j.get('sides', '—')),
-                             run=c.get('run', 'kontinuerlig'), status='bekräftad', plates=list(j.get('t', ()))))
+                             run=c.get('run', 'kontinuerlig'), status='bekräftad', plates=list(j.get('t', ())), preheat=ph_txt))
         else:
             size = '—' if md == 'none' else (draft(j) if 't' in j else '—')
             rows.append(dict(joint=j['joint'], type=j['type'], size=size, sides=j.get('sides', '—'),
-                             run='' if md == 'none' else 'kontinuerlig', status=STATUS.get(md, ''), plates=list(j.get('t', ()))))
+                             run='' if md == 'none' else 'kontinuerlig', status=STATUS.get(md, ''), plates=list(j.get('t', ())),
+                             preheat=ph_txt))
     return rows
+
+
+PREHEAT_NOTE = ('Förvärmning/mellansträngstemperatur min. enligt SSAB Welding of Hardox (103-EN-V5-2024, tabell 4a): tjockaste '
+                'plåten och det krävande stålet avgör; under +5 °C omgivning +25 °C; max mellansträng 225 °C (Hardox 450/500). '
+                '"—" = rumstemperatur.')

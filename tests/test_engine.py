@@ -186,3 +186,16 @@ def test_rolled_svep_gets_notches_and_a_clear_valsmall():
     assert 2 * n * 4 * 6 * 0.98 < removed < 2 * n * 4 * 6 / math.cos(math.radians(40))   # 4 deep square to the edge, 6 along s
     vm = flat_valsmall(G, 'T')
     assert vm.report['overlap_mm2'] == 0.0 and vm.subdir == 'verktyg/' and not vm.in_stycklista
+
+
+def test_tool_rating_and_preheat_rules():
+    """Per-metre tool load (Amada markings 100 t/m) and SSAB preheat bands."""
+    import types
+    from bucketgen import checks as C
+    from bucketgen.export.welds import _grade_preheat
+    b = types.SimpleNamespace(spec={}, flats=[types.SimpleNamespace(subdir='', bend_data=[
+        dict(part='09 Keps', angle=55, length=1670, ri=13.5, k=0.385, t=10, mat='S355J2+N', punch='R10', die='V80', flange=None)])])
+    r = C.bends(b)['bends'][0]
+    assert abs(r['t_per_m'] - 120.5) < 0.2 and r['tool_rating_t_per_m'] == 100 and 'tool rating' in r['notes'][0]
+    assert _grade_preheat('Hardox 450', 25) is None and _grade_preheat('Hardox 450', 25.1) == 125
+    assert _grade_preheat('Hardox 500', 20) == 175 and _grade_preheat('Hardox 500', 30) == 175 and _grade_preheat('Hardox 500', 12) is None

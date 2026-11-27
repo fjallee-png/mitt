@@ -1,42 +1,190 @@
 {
-  "_source": "Rm: SSAB data sheets, typical tensile strength (inference-grade figures for the press-force estimate; verify against the current sheet before relying on a near-limit result). Min R/t: SSAB Hardox guarantees 155 en v4 2024 as recorded in the bucket skill (only Hardox 450, 8-15 mm is recorded). Rp: yield for the roll check - S355 EN 10025-2 minimum (t <= 16); Hardox SSAB typical values (inference-grade).",
+  "_source": "Rm: SSAB 'Bending of Hardox wear plate' 105-En-V3-2024 Table 1 (typical tensile strength for the bend-force estimate); S355 EN 10025-2. Min Rp/t and W/t: same brochure Table 2 (punch radius, one-step 90 deg, dies with rolls). Preheat: SSAB 'Welding of Hardox' 103-EN-V5-2024 Table 4a (single plate thickness, min preheat/interpass). Rp for the roll check: S355 EN 10025-2 minimum (t <= 16); Hardox SSAB typical (inference-grade).",
   "density_kg_mm3": 7.85e-06,
   "grades": {
     "S355J2+N": {
       "rm_mpa": 630,
       "rm_note": "EN 10025-2 upper bound 630 MPa (conservative for force)",
-      "rp_mpa": 355
+      "rp_mpa": 355,
+      "rm_typ_mpa": 520,
+      "rm_typ_note": "typical mill value, inference (EN 10025-2 range 470-630)"
     },
     "Hardox 400": {
       "rm_mpa": 1250,
-      "rm_note": "SSAB typical",
-      "rp_mpa": 1000
-    },
-    "Hardox 450": {
-      "rm_mpa": 1400,
-      "rm_note": "SSAB typical",
+      "rm_note": "SSAB typical (Table 1)",
+      "rp_mpa": 1000,
       "min_r_t_90": [
         {
           "t_range": [
+            0,
+            7.999
+          ],
+          "across": 2.5,
+          "along": 3.0,
+          "w_t_min": 12,
+          "source": "SSAB 105-En-V3-2024 Table 2"
+        },
+        {
+          "t_range": [
             8,
-            15
+            19.999
+          ],
+          "across": 3.0,
+          "along": 4.0,
+          "w_t_min": 14,
+          "source": "SSAB 105-En-V3-2024 Table 2"
+        },
+        {
+          "t_range": [
+            20,
+            50
+          ],
+          "across": 4.0,
+          "along": 5.0,
+          "w_t_min": 16,
+          "source": "SSAB 105-En-V3-2024 Table 2"
+        }
+      ],
+      "preheat": [
+        {
+          "t_max": 20,
+          "c": null
+        },
+        {
+          "t_max": 40,
+          "c": 75
+        },
+        {
+          "t_max": 50,
+          "c": 100
+        },
+        {
+          "t_max": 80,
+          "c": 175
+        },
+        {
+          "t_max": 130,
+          "c": 200
+        }
+      ]
+    },
+    "Hardox 450": {
+      "rm_mpa": 1400,
+      "rm_note": "SSAB typical (Table 1)",
+      "min_r_t_90": [
+        {
+          "t_range": [
+            0,
+            7.999
+          ],
+          "across": 3.0,
+          "along": 3.5,
+          "w_t_min": 12,
+          "source": "SSAB 105-En-V3-2024 Table 2"
+        },
+        {
+          "t_range": [
+            8,
+            19.999
           ],
           "across": 3.5,
           "along": 4.5,
-          "source": "SSAB 155 en v4 2024 (skill)"
+          "w_t_min": 14,
+          "source": "SSAB 105-En-V3-2024 Table 2"
+        },
+        {
+          "t_range": [
+            20,
+            160
+          ],
+          "across": 4.5,
+          "along": 5.0,
+          "w_t_min": 16,
+          "source": "SSAB 105-En-V3-2024 Table 2"
         }
       ],
-      "rp_mpa": 1250
+      "rp_mpa": 1250,
+      "preheat": [
+        {
+          "t_max": 25,
+          "c": null
+        },
+        {
+          "t_max": 40,
+          "c": 125
+        },
+        {
+          "t_max": 160,
+          "c": 150
+        }
+      ]
     },
     "Hardox 500": {
-      "rm_mpa": 1550,
-      "rm_note": "SSAB typical",
-      "rp_mpa": 1400
+      "rm_mpa": 1650,
+      "rm_note": "SSAB typical (Table 1; was 1550)",
+      "rp_mpa": 1400,
+      "min_r_t_90": [
+        {
+          "t_range": [
+            0,
+            7.999
+          ],
+          "across": 3.5,
+          "along": 4.5,
+          "w_t_min": 12,
+          "source": "SSAB 105-En-V3-2024 Table 2"
+        },
+        {
+          "t_range": [
+            8,
+            14.999
+          ],
+          "across": 4.0,
+          "along": 4.5,
+          "w_t_min": 14,
+          "source": "SSAB 105-En-V3-2024 Table 2"
+        },
+        {
+          "t_range": [
+            15,
+            19.999
+          ],
+          "across": 4.5,
+          "along": 5.0,
+          "w_t_min": 14,
+          "source": "SSAB 105-En-V3-2024 Table 2"
+        },
+        {
+          "t_range": [
+            20,
+            103
+          ],
+          "across": 5.5,
+          "along": 6.0,
+          "w_t_min": 16,
+          "source": "SSAB 105-En-V3-2024 Table 2"
+        }
+      ],
+      "preheat": [
+        {
+          "t_max": 12,
+          "c": null
+        },
+        {
+          "t_max": 30,
+          "c": 175
+        },
+        {
+          "t_max": 103,
+          "c": 200
+        }
+      ]
     },
     "enl. STEP": {
       "rm_mpa": 630,
       "rm_note": "assumed S355 for force estimates",
       "rp_mpa": 355
     }
-  }
+  },
+  "preheat_rules": "SSAB 103-EN-V5-2024: each band starts 0.1 mm above the thickness shown; the thickest plate of a joint decides, and the most demanding steel of a mixed joint decides; below +5 deg C ambient add 25 deg C; max interpass Hardox 450/500: 225 deg C. None = room temperature (about 20 deg C)."
 }

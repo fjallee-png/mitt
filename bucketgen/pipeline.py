@@ -76,6 +76,7 @@ def run(spec, out_dir, do_checks=True, log=print):
         chk['plate_fit'] = C.plate_fit(B)
         chk['holes'] = C.holes(B, cs.get('hole_cc'))
         chk['bends'] = C.bends(B)
+        chk['coupler'] = C.coupler(B)
         chk['fusion_mock'] = C.fusion_mock(os.path.join(fz, f'{tag}_parts.json'), os.path.join(BUILDER, 'PL_bucket_builder.py'))
         log('  checks %.1f s' % (time.time() - t1))
     _zipdir(flats_dir, os.path.join(out_dir, f'{tag}_{rev}_flats.zip'))

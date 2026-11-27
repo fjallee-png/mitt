@@ -1,9 +1,10 @@
 {
-  "_source": "Filip 2026-11-26 (press brake and tooling list); verified Ri/K pairs from the bucket skill (Nov 2026)",
+  "_source": "Filip 2026-11-26 (press brake and tooling list); verified Ri/K pairs from the bucket skill; 2026-11-27: photos of the tool markings, the Amada Promecam air-bending chart and the plate-roll rating plate",
   "press": {
     "name": "Press brake",
     "tonnage_t": 242,
-    "length_mm": 4420
+    "length_mm": 4420,
+    "make": "Amada Promecam (air-bending chart on the machine)"
   },
   "punches": {
     "R1": {
@@ -16,7 +17,10 @@
       "r": 3
     },
     "R10": {
-      "r": 10
+      "r": 10,
+      "allow_t_per_m": 100,
+      "allow_kn_per_m": 1000,
+      "marking": "Amada 017010 R10 (.394), 835 mm, MAX 1000 kN/m (100 ton/m), 30 ton/foot"
     },
     "R25": {
       "r": 25
@@ -42,27 +46,23 @@
       "v": 50
     },
     "V80": {
-      "v": 80
+      "v": 80,
+      "angle_deg": 85,
+      "allow_t_per_m": 100,
+      "allow_kn_per_m": 1000,
+      "marking": "Amada 013560 85° V80 (3.150), 415 mm, 16.5 kg, MAX 1000 kN/m (100 ton/m)"
     },
     "V160": {
-      "v": 160
+      "v": 160,
+      "angle_deg": 80,
+      "allow_t_per_m": 100,
+      "allow_kn_per_m": 1000,
+      "marking": "Amada 014011 80° V160 (6.299), 415 mm, 46 kg, MAX 1000 kN/m (100 ton/m)"
     }
   },
   "rolls": {
     "max_width_mm": 2000,
-    "top_roll_d_mm": 300,
-    "top_roll_note": "Filip's estimate: at least 300 mm",
-    "min_ri_factor": 1.2,
-    "min_ri_note": "inference: tightest inside radius about 1.2 x the top-roll radius on a three-roll bender",
     "references": [
-      {
-        "what": "rating",
-        "material": "1.4404",
-        "rp_mpa": 280,
-        "t_mm": 16,
-        "width_mm": 2000,
-        "source": "Filip 2026-11-26: '16 mm 1.4404 full width, about 2 m'. Rp0.2 typical 280 MPa (EN 10088-2 minimum 220) - inference"
-      },
       {
         "what": "shop practice",
         "material": "Hardox 450",
@@ -70,10 +70,83 @@
         "t_mm": 10,
         "width_mm": 1800,
         "source": "Filip 2026-11-26: widest Hardox svep rolled: Hardox 450, 10 mm, 1800 mm (taken as the width under the rolls). Hardox 450 typical yield 1250 MPa (SSAB)."
+      },
+      {
+        "what": "plate",
+        "material": "SS 2333",
+        "rp_mpa": 230,
+        "t_mm": 10,
+        "width_mm": 2000,
+        "source": "Rating plate: 10 mm, D >= 1000, 2 m (SS 2333/43/53). Rp0.2 about 230 MPa (EN 10088-2 1.4301 min 210) - inference"
       }
     ],
-    "rule": "whole plate width <= max_width (it passes the rolls); rolled-zone bending-moment index Rp t^2 w against the larger reference: above 1 (+1 %) = beyond what is known to roll (WARN)",
-    "source": "Filip 2026-11-26"
+    "rule": "whole plate width <= 2000 (plate); inside radius >= D_min/2 for the thickness (plate; t > 12 outside the plate: WARN); rolled-zone bending-moment index Rp t^2 w against the known Hardox job: above 1 (+1 %) = beyond what is known to roll (WARN)",
+    "source": "Filip 2026-11-26",
+    "machine": "E.T.-Maskiner (E.T. Karlsson & Co AB, Stockholm), shop no. T28 Plåtvals; no spec plate found (Filip 2026-11-27)",
+    "rating_plate": {
+      "title": "Användningsområde för valsen",
+      "basis": "SS 2333, 2343, 2353 (austenitic stainless)",
+      "rows": [
+        {
+          "t": [
+            1,
+            3
+          ],
+          "d_min": 400,
+          "b_max": 2000
+        },
+        {
+          "t": [
+            4,
+            6
+          ],
+          "d_min": 400,
+          "b_max": 2000
+        },
+        {
+          "t": [
+            8,
+            8
+          ],
+          "d_min": 500,
+          "b_max": 2000
+        },
+        {
+          "t": [
+            10,
+            10
+          ],
+          "d_min": 500,
+          "b_max": 1500
+        },
+        {
+          "t": [
+            10,
+            10
+          ],
+          "d_min": 1000,
+          "b_max": 2000
+        },
+        {
+          "t": [
+            12,
+            12
+          ],
+          "d_min": 500,
+          "b_max": 1000
+        },
+        {
+          "t": [
+            12,
+            12
+          ],
+          "d_min": 1000,
+          "b_max": 1500
+        }
+      ],
+      "note": "D read as the inside diameter (conservative). Plate thicker than 12 mm is outside the plate."
+    },
+    "superseded": "Filip 2026-11-26 recalled '16 mm 1.4404 full width, about 2 m'; the rating plate (2026-11-27) tops out at 12 mm and 1.5 m (D >= 1000) for stainless, so that reference was dropped"
   },
   "verified_pairs": [
     {
@@ -127,5 +200,214 @@
     },
     "usual": "rolled",
     "source": "Filip 2026-11-26: 'R10 V160 but mostly we roll the sweep'"
+  },
+  "holders": {
+    "H104": {
+      "marking": "Amada 016000 H104 (4.094), 830 mm",
+      "allow_t_per_m": null
+    }
+  },
+  "tool_rating_rule": "Bend force per metre of bend length must not exceed the lowest rating of the punch and die in use (markings: R10, V80, V160 = 100 t/m). Unrated tools are not checked.",
+  "air_bending_chart": {
+    "source": "Amada Promecam air-bending chart on the press (photo, Filip 2026-11-27). Values kN/m x 10.",
+    "basis": "mild steel; the SSAB c = 1 + 4t/W formula matches it within 1 % at Rm 450 MPa (e.g. t10 V80: 850 kN/m vs 86.1 t/m)",
+    "V": [
+      6,
+      8,
+      10,
+      12,
+      16,
+      20,
+      25,
+      32,
+      40,
+      50,
+      63,
+      80,
+      100,
+      125,
+      160,
+      200,
+      250,
+      320,
+      400,
+      500
+    ],
+    "b_min_flange": [
+      4,
+      5.5,
+      7,
+      8.5,
+      11,
+      14,
+      17.5,
+      22,
+      28,
+      35,
+      45,
+      55,
+      71,
+      89,
+      113,
+      140,
+      175,
+      226,
+      280,
+      350
+    ],
+    "r_inside": [
+      1,
+      1.3,
+      1.6,
+      2,
+      2.6,
+      3.3,
+      4,
+      5,
+      6.5,
+      8,
+      10,
+      13,
+      16,
+      20,
+      26,
+      33,
+      41,
+      53,
+      65,
+      83
+    ],
+    "force_kn_per_m_x10": {
+      "0.6": {
+        "6": 4,
+        "8": 4
+      },
+      "0.8": {
+        "6": 7,
+        "8": 5,
+        "10": 4
+      },
+      "1": {
+        "6": 11,
+        "8": 8,
+        "10": 7,
+        "12": 6
+      },
+      "1.2": {
+        "6": 16,
+        "8": 12,
+        "10": 10,
+        "12": 8,
+        "16": 6
+      },
+      "1.5": {
+        "8": 17,
+        "10": 15,
+        "12": 13,
+        "16": 9,
+        "20": 8
+      },
+      "2": {
+        "10": 27,
+        "12": 22,
+        "16": 17,
+        "20": 13,
+        "25": 11
+      },
+      "2.5": {
+        "12": 35,
+        "16": 26,
+        "20": 21,
+        "25": 17,
+        "32": 13
+      },
+      "3": {
+        "16": 38,
+        "20": 30,
+        "25": 24,
+        "32": 19,
+        "40": 15
+      },
+      "4": {
+        "20": 54,
+        "25": 42,
+        "32": 34,
+        "40": 27,
+        "50": 21
+      },
+      "5": {
+        "25": 67,
+        "32": 52,
+        "40": 42,
+        "50": 33,
+        "63": 26
+      },
+      "6": {
+        "32": 75,
+        "40": 60,
+        "50": 48,
+        "63": 38,
+        "80": 30
+      },
+      "8": {
+        "40": 107,
+        "50": 85,
+        "63": 68,
+        "80": 53,
+        "100": 43
+      },
+      "10": {
+        "50": 134,
+        "63": 105,
+        "80": 85,
+        "100": 67,
+        "125": 53
+      },
+      "12": {
+        "80": 120,
+        "100": 96,
+        "125": 78,
+        "160": 60
+      },
+      "15": {
+        "100": 150,
+        "125": 120,
+        "160": 95,
+        "200": 75
+      },
+      "20": {
+        "125": 215,
+        "160": 170,
+        "200": 135,
+        "250": 108,
+        "320": 85
+      },
+      "25": {
+        "160": 265,
+        "200": 210,
+        "250": 170,
+        "320": 130,
+        "400": 105
+      },
+      "30": {
+        "200": 300,
+        "250": 240,
+        "320": 190,
+        "400": 150,
+        "500": 120
+      },
+      "40": {
+        "250": 430,
+        "320": 340,
+        "400": 270,
+        "500": 215
+      },
+      "50": {
+        "320": 525,
+        "400": 420,
+        "500": 340
+      }
+    },
+    "recommended_V_note": "highlighted cells: V about 8 x t"
   }
 }

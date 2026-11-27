@@ -86,6 +86,34 @@
 | Grades | Ribs and skär always Hardox 500, in every bucket. Every other Hardox part goes to Hardox 450 ("we used to work with 400 mostly but 450 is the better alternative overall"): PL Det 06 and VA sidoslit changed from 400 to 450 |
 | Roof notch (VA) | Confirmed: the roof is notched round the sidoskär tops, no clearance |
 
+## Filip's answers and shop data, 2026-11-27 (round 7)
+
+| Topic | Decision / data |
+|---|---|
+| Wear ribs | Width by thickness: t10, t15, t20 → 80 mm; t30 → 100 mm (`library/wear_parts.json`). The 60 mm is the gap: tack-welded with a 60 mm spacer jig. VA900 stor: 12 ribs, 80 × 20 |
+| Documents | Saved in Drive Skopor: Open-S "Dimensions and data for mechanical work tool manufacturers" Rev A 2021-05-17; SSAB "Bending of Hardox wear plate" 105-En-V3-2024; SSAB "Welding of Hardox" 103-EN-V5-2024 |
+| Press brake | Amada Promecam. Air-bending chart (V 6–500, min flange b, natural inside radius r, kN/m per t and V for mild steel) in `library/tooling.json` |
+| Tool ratings | Markings: R10 punch 017010, V80 die 013560 (85°), V160 die 014011 (80°): each MAX 1000 kN/m (100 t/m). Segments 415 (dies), 835 (R10) mm |
+| Plate rolls | T28 Plåtvals, E.T.-Maskiner (E.T. Karlsson & Co AB, Stockholm); no spec plate. Rating plate for SS 2333/43/53: t1–6 D ≥ 400 × 2 m; t8 D ≥ 500 × 2 m; t10 D ≥ 500 × 1.5 m or D ≥ 1000 × 2 m; t12 D ≥ 500 × 1.0 m or D ≥ 1000 × 1.5 m |
+
+**What the data changed** (engine):
+- **Bend checks** now compare force per metre with the lowest tool rating, and SSAB's punch radius Rp/t and die opening W/t (Table 2).
+- **Roll check:** the smallest diameter comes from the rating plate.
+- **New `coupler` check** against Open-S.
+- **Weld list** prints preheat from SSAB Table 4a.
+- **Hardox 500 Rm** is now 1650, from the SSAB 2024 table.
+
+**Findings to decide:**
+1. **Tool ratings exceeded on paper.** The force formula matches the Amada chart within 1 % at Rm 450.
+   - Keps (S355 t10, R10/V80): 99 t/m at typical Rm 520, 121 t/m at Rm 630.
+   - VA roof, same tooling: the same figures.
+   - PL1800 half-moon (Hardox 450 t10, R25/V160): 112 t/m.
+   - All three are over the 100 t/m marking. The VA roof could go to R10/V160 (the verified pair, Ri 16 / K 0.33): 50 t/m, and its 140 flange clears V160's 113.
+2. **Open-S, S70:** ears 452 inside are within 451.5 +1/−0.5, but pins at c/c 600.0 sit on the lower limit of 600.25 ± 0.25. Drawing 600.25 would centre the band.
+3. **Open-S, S60:** the PL1600 bracket from the V2 STEP is 345 inside against 341.5 +1/−0.5, and its c/c 480.0 is on the lower limit of 480.25 ± 0.25.
+4. **Plate rolls:** the rating plate stops at 12 mm (1.5 m) for stainless. Filip's earlier "16 mm 1.4404 over 2 m" is not on it, so it was dropped as a reference. The known Hardox 450 t10 × 1800 job stays the practical limit.
+5. **Two SSAB force formulas:** the 2024 formula b·t²·Rm/((W − Rd − Rp)·9800) gives about 20 % less than c = 1 + 4t/W. The engine keeps the latter because it matches the press maker's chart.
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.

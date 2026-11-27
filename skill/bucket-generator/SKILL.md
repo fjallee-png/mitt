@@ -24,7 +24,7 @@ Never hand-model a bucket outside the engine.
    - ezdxf 1.4
    - matplotlib
    - PyYAML
-3. **Sanity:** `python -m pytest tests -q` should pass all 18 tests in about 3 minutes. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
+3. **Sanity:** `python -m pytest tests -q` should pass all 20 tests in about 3 minutes. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
 
 ## Build or resize
 
@@ -116,7 +116,11 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
   - Roofs are S355, not Hardox: Hardox roofs crack around the coupler ears.
   - Grades: skär and wear ribs always Hardox 500; every other wear part Hardox 450 (400 is being phased out); ears S355J2+N.
   - Rolled svep: roll notches 4 × 6 mm every 5° and a valsmall (`flats/verktyg/`).
-  - Press 242 t × 4420 mm. Punches R1/2/3/10/25; V-dies 10–160.
+  - Press: Amada Promecam, 242 t × 4420 mm. Punches R1/2/3/10/25; V-dies 10–160. The R10 punch and the V80 and V160 dies are marked 100 t/m: the bend check compares force per metre with that rating. The air-bending chart is in `library/tooling.json`.
+  - Plate rolls: T28, E.T.-Maskiner. Rating plate in the library: D ≥ 400–1000 by thickness, 2 m wide, ≤ 12 mm for stainless. The practical limit is the Hardox 450 t10 × 1800 job.
+  - Couplers: Open-S Rev A table in `library/couplers.json`; the `coupler` check compares ear spacing, pin c/c and holes with it.
+  - Preheat: SSAB Welding of Hardox Table 4a in `library/materials.json`. The weld list prints it per joint.
+  - Wear ribs: 80 wide for t10–20, 100 for t30, with a 60 mm gap (spacer jig).
   - Verified pair: S355 R10/V160 → Ri 16 / K 0.33. Hardox R25: Ri = 25, K per DIN 6935 (provisional).
   - Keps: R10/V80, Ri 13.5, K 0.385 (Filip: 0.36–0.41).
   - Svep: usually rolled; section bends on R10/V160.

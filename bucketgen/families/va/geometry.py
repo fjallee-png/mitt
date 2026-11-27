@@ -34,6 +34,16 @@ def load_template(name):
         return json.load(fh)
 
 
+def _rib_width(t):
+    """Shop rule (Filip 2026-11-27): ribs t10, t15 and t20 are 80 wide, t30 is 100 (library/wear_parts.json)."""
+    lib = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'library', 'wear_parts.json')
+    with open(lib, encoding='utf-8') as fh:
+        table = {float(k): v for k, v in json.load(fh)['rib_width_by_t'].items()}
+    if t in table:
+        return table[t]
+    raise ValueError('no shop rib width for t%g (known: %s): give wear_ribs.width' % (t, ', '.join('%g' % k for k in sorted(table))))
+
+
 def unit(v):
     v = np.asarray(v, float)
     return v / np.linalg.norm(v)
@@ -206,7 +216,10 @@ class VAGeometry:
         wr = self.spec['wear_ribs']
         self.ribs, self.rib_s = [], []
         if wr.get('enabled', True):
-            w, g0, g = float(wr['width']), float(wr['first_gap']), float(wr['gap'])
+            w = wr.get('width')
+            if w in (None, 0):
+                w = _rib_width(self.T_RIB)
+            w, g0, g = float(w), float(wr['first_gap']), float(wr['gap'])
             Ro = Ri + T
             s_end = self.Yc + Ro * math.pi / 2                         # end of the radius on the svep's outside
             s = g0

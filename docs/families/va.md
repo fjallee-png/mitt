@@ -162,7 +162,9 @@ here, the rules, the check against the shop files and the open points. Figures w
 - **Sidoskär.** In the side's plane, flush inside, with the side's own front-edge curve. Its noses reach 357 mm ahead of the side tip.
 - **Sidoslit.** On the side's outside, proud of the svep by the wear-rib thickness (template 20.0).
 - **Skär.** Hardox 500, t = svep + wear rib (30). Under the sidoskär noses, top flush with the floor, flush with the sidoskär outsides, 357 deep.
-- **Wear ribs (13 Slitlist).** Cross ribs, Hardox 500, t20 (the sidoslit and the skär's underside are flush with them). The first is 100 mm behind the skär, then 60 mm between ribs, measured on the svep's outside and developed. They run round the radius until it ends: 17 ribs on VA900 stor, bar width 40 assumed. Each rib's ends sit on the sides' outer planes, so every rib has its own length (869.5 → 809.3 mm) and its own flat.
+- **Wear ribs (13 Slitlist).** Cross ribs, Hardox 500, t20 × 80. The width follows the shop rule: t10/15/20 → 80, t30 → 100. The sidoslit and the skär's underside are flush with them.
+  - The first is 100 mm behind the skär, then a 60 mm gap (spacer jig), measured on the svep's outside and developed, until the radius ends: 12 ribs on VA900 stor.
+  - Each rib's ends sit on the sides' outer planes, so every rib has its own length and flat.
 - **Roof (02 Tak).** S355 t10 on the sides' top edges, flush outside. Bent 90° down on R10/V80 (Ri 13.5, K 0.385): 770 developed from the back end to the bend line, 910 in all. Notched round the sidoskär tops.
 - **Ears (08).** S70 "VA-planer stor bockat tak": holes Ø70.3 at c/c 600, front leg against the roof flange, inside 452 (S-standard ± 1), t30 S355 (every standard S70).
 - **Grades.** Ribs and skär Hardox 500; every other wear part Hardox 450; roof and ears S355.
@@ -179,15 +181,18 @@ here, the rules, the check against the shop files and the open points. Figures w
 | 01 Svep | 5.5 mm | −0.09 % | exact development. The shop flat has a parallel back straight (820.75; the planes give 823.4) and a two-arc roll zone, and its notches start 5.5 mm before the tangent |
 | 02 Tak | 8.9 mm | −0.20 % | flush with the side planes and notched round the sidoskär; the shop flat has its own taper and kink |
 
-VA900_S70 r2 (cross ribs):
-- Mass 649.6 kg.
+VA900_S70 r3 (12 ribs × 80):
+- Mass 686.1 kg.
 - ISO 7451: 971 L struck, 1186 L heaped (the heap equals the 1:1 formula).
-- Checks: all OK. Clashes are contact slivers of 0.06 cm³ or less.
+- Checks: all OK except `bends` WARN: the roof's R10/V80 bend is 99 t/m at typical S355 (121 at max) against the tools' 100 t/m.
+- Coupler (Open-S S70): 452 inside, pins 600.0 at the lower limit of 600.25 ± 0.25.
+- Preheat 175 °C at the skär and rib joints (Hardox 500).
+- Clashes are contact slivers of 0.06 cm³ or less.
 
 ## Open points
 
-1. **Rib bar width:** 40 is assumed. Also: is "60 between" the gap (as built) or the pitch?
-2. **S-standard tolerances:** the Open-S document (Steelwrist) is to be saved in HR by Filip. Inside 452 ± 1 is his figure.
+1. **Roof bend:** stay on R10/V80 (at the 100 t/m tool rating) or move to R10/V160 (verified pair, 50 t/m)?
+2. **Pin centres:** draw 600.25 (Open-S nominal) instead of 600.0?
 3. **Profile changes** (floor length, Ri, depth): need rule-derived side, sidoskär and sidoslit outlines, as for PL.
 
 Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.

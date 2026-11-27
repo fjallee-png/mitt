@@ -287,13 +287,19 @@ def assembly_drawing(build, fn):
                 tx.text(0, y, line, fontsize=9, color='#c0392b' if md == 'strict' else '0.25')
                 y -= 0.022
             y -= 0.012
-        cols = [0, 0.03, 0.19, 0.60, 0.74, 0.84, 0.93]
-        for x, h in zip(cols, ['Nr', 'Fog', 'Typ / förberedelse (regel)', 'Mått', 'Sidor', 'Utförande', 'Status']):
+        from .welds import PREHEAT_NOTE
+        if any(r.get('preheat', '—') != '—' for r in rows):
+            for line in _wrap(PREHEAT_NOTE, 150):
+                tx.text(0, y, line, fontsize=9, color='0.25')
+                y -= 0.022
+            y -= 0.012
+        cols = [0, 0.03, 0.19, 0.55, 0.68, 0.77, 0.85, 0.94]
+        for x, h in zip(cols, ['Nr', 'Fog', 'Typ / förberedelse (regel)', 'Mått', 'Sidor', 'Utförande', 'Förvärmning', 'Status']):
             tx.text(x, y, h, fontsize=9, weight='bold')
         y -= 0.028
         for k, r in enumerate(rows, 1):
-            lines = _wrap(r['type'], 80)
-            vals = [str(k), r['joint'], lines[0], r['size'], r['sides'], r['run'], r['status']]
+            lines = _wrap(r['type'], 70)
+            vals = [str(k), r['joint'], lines[0], r['size'], r['sides'], r['run'], r.get('preheat', '—'), r['status']]
             for x, v in zip(cols, vals):
                 tx.text(x, y, str(v), fontsize=8.3, color='#c0392b' if (v == 'UTKAST') else 'k')
             for extra in lines[1:]:

@@ -73,11 +73,27 @@ def holes(build, expected=None):
     return dict(status='OK' if not issues else 'FAIL', issues=issues, centre_distances=rows)
 
 
+def _roll_d_min(rolls, t):
+    """Smallest diameter on the roll's rating plate for thickness t (the next thicker row if t is between rows)."""
+    rows = (rolls.get('rating_plate') or {}).get('rows', [])
+    cands = [r for r in rows if r['t'][0] <= t <= r['t'][1]] or [r for r in rows if r['t'][0] >= t]
+    if not cands:
+        return None
+    t0 = min(r['t'][0] for r in cands)
+    return min(r['d_min'] for r in cands if r['t'][0] == t0)
+
+
 def bends(build):
-    """SSAB R/t (Hardox), die flange, press tonnage and length for every bend the flats declare.
+    """For every bend the flats declare:
+    - SSAB minimum punch radius Rp/t and die opening W/t (Hardox, Bending of Hardox 105-En-V3-2024 Table 2)
+    - press force (SSAB c = 1 + 4t/W formula; matches the Amada chart within 1 % at Rm 450) against the press, and the
+      force per metre against the lowest tool rating of the punch and die (Amada markings: R10, V80, V160 100 t/m)
+    - die flange and press length
+    - rolled parts: the T28 rating plate (width, smallest diameter for the thickness) and the known Hardox job.
     Conditions Filip has accepted (spec 'accepted') stay as notes and do not raise the status."""
     tool, mats = _lib('tooling.json'), _lib('materials.json')['grades']
     press_t, press_l = tool['press']['tonnage_t'], tool['press']['length_mm']
+    acc = build.spec.get('accepted', {}) or {}
     rows, status = [], 'OK'
 
     def worse(s):
@@ -107,11 +123,15 @@ def bends(build):
                 if pw > rolls['max_width_mm']:
                     row['notes'].append('plate %.0f mm wide > rolls %d mm' % (pw, rolls['max_width_mm']))
                     worse('FAIL')
-                rmin = rolls['top_roll_d_mm'] / 2 * rolls.get('min_ri_factor', 1.2)
-                row['ri_min_estimate'] = round(rmin, 1)
-                if ri < rmin:
-                    row['notes'].append('Ri %.0f below the estimated tightest radius %.0f (top roll about Ø%d)' % (ri, rmin, rolls['top_roll_d_mm']))
+                dmin = _roll_d_min(rolls, t)
+                if dmin is None:
+                    row['notes'].append('t%g is outside the roll\'s rating plate (max 12 mm): check before rolling' % t)
                     worse('WARN')
+                else:
+                    row['ri_min_plate'] = dmin / 2
+                    if ri < dmin / 2:
+                        row['notes'].append('Ri %.0f below the rating plate\'s smallest D %d for t%g' % (ri, dmin, t))
+                        worse('WARN')
                 rp = g.get('rp_mpa')
                 if rp:
                     ref = max(rolls['references'], key=lambda r: r['rp_mpa'] * r['t_mm'] ** 2 * r['width_mm'])
@@ -127,6 +147,9 @@ def bends(build):
             if b.get('kind') == 'section' and not die:
                 die = build.spec.get('sweep', {}).get('die', 'V160')
                 row['notes'].append('svep section-bend tooling assumed %s' % die)
+            punch = b.get('punch')
+            p_tool = (tool['punches'].get(punch) or {}) if punch else {}
+            d_tool = (tool['dies'].get(die) or {}) if die else {}
             if die:
                 v = float(str(die).lstrip('Vv'))
                 rm = g.get('rm_mpa')
@@ -137,11 +160,27 @@ def bends(build):
                         row['notes'].append('force %.0f t > press %d t' % (P, press_t))
                         worse('FAIL')
                     elif P > 0.85 * press_t:
-                        if b['part'] in build.spec.get('accepted', {}).get('near_press_limit', []):
+                        if b['part'] in acc.get('near_press_limit', []):
                             row['notes'].append('force %.0f t within 15 %% of the press limit (estimate; accepted by Filip)' % P)
                         else:
                             row['notes'].append('force %.0f t within 15 %% of the press limit (estimate)' % P)
                             worse('WARN')
+                    ratings = [x for x in (p_tool.get('allow_t_per_m'), d_tool.get('allow_t_per_m')) if x]
+                    if ratings and b['length'] > 0:
+                        tpm = P / (b['length'] / 1000.0)
+                        lim = min(ratings)
+                        row['t_per_m'] = round(tpm, 1)
+                        row['tool_rating_t_per_m'] = lim
+                        if tpm > lim:
+                            typ = g.get('rm_typ_mpa')
+                            extra = (' (%.0f t/m at Rm %d typical)' % (tpm * typ / rm, typ)) if typ else ''
+                            msg = ('%.0f t/m at Rm %d > tool rating %d t/m (%s/%s marking)%s'
+                                   % (tpm, rm, lim, punch or '-', die, extra))
+                            if b['part'] in acc.get('over_tool_rating', []):
+                                row['notes'].append(msg + '; accepted by Filip')
+                            else:
+                                row['notes'].append(msg)
+                                worse('WARN')
                 if b.get('flange') is not None and b.get('kind') != 'section':
                     need = die_min_flange(v, b['angle'])
                     row['min_flange'] = round(need, 1)
@@ -155,25 +194,86 @@ def bends(build):
             if b['length'] > press_l:
                 row['notes'].append('bend %.0f mm longer than the press (%d mm)' % (b['length'], press_l))
                 worse('FAIL')
-            if 'Hardox' in mat and b.get('ri'):
+            if 'Hardox' in mat:
+                rp_ = p_tool.get('r') or b.get('ri')
                 lims = [x for x in g.get('min_r_t_90', []) if x['t_range'][0] <= t <= x['t_range'][1]]
-                rt = b['ri'] / t
-                row['r_t'] = round(rt, 2)
-                if lims:
-                    row['r_t_min_across'] = lims[0]['across']
-                    if rt < lims[0]['across']:
-                        accepted = build.spec.get('accepted', {}).get('r_t_below_ssab', [])
-                        if b['part'] in accepted:
-                            row['notes'].append('Ri/t %.2f < SSAB %.1f (accepted by Filip; bend across the rolling direction)'
-                                                % (rt, lims[0]['across']))
+                if rp_ and lims:
+                    lim_ = lims[0]
+                    rt = rp_ / t
+                    row['rp_t'] = round(rt, 2)
+                    row['rp_t_min_across'] = lim_['across']
+                    if rt < lim_['across']:
+                        if b['part'] in acc.get('r_t_below_ssab', []):
+                            row['notes'].append('Rp/t %.2f < SSAB %.1f (accepted by Filip; bend across the rolling direction)'
+                                                % (rt, lim_['across']))
                         else:
-                            row['notes'].append('Ri/t %.2f < SSAB %.1f' % (rt, lims[0]['across']))
+                            row['notes'].append('Rp/t %.2f < SSAB %.1f' % (rt, lim_['across']))
                             worse('FAIL')
-                else:
+                    if die and lim_.get('w_t_min'):
+                        wt = float(str(die).lstrip('Vv')) / t
+                        row['w_t'] = round(wt, 1)
+                        if wt < lim_['w_t_min']:
+                            if b['part'] in acc.get('r_t_below_ssab', []):
+                                row['notes'].append('W/t %.1f < SSAB %d (accepted with the radius)' % (wt, lim_['w_t_min']))
+                            else:
+                                row['notes'].append('W/t %.1f < SSAB %d' % (wt, lim_['w_t_min']))
+                                worse('WARN')
+                elif not lims:
                     row['notes'].append('no SSAB R/t figure in the library for %s t%g' % (mat, t))
                     worse('WARN')
             rows.append(row)
     return dict(status=status, press=dict(tonnage_t=press_t, length_mm=press_l), bends=rows)
+
+
+def coupler(build):
+    """Ear spacing, pin centres, shaft holes and plate thickness against the Open-S standard (library/couplers.json)."""
+    import re
+    lib = _lib('couplers.json')
+    ctype = (build.spec.get('coupler') or {}).get('type', '')
+    m_ = re.match(r'S(\d+)', ctype)
+    if not m_ or ('S' + m_.group(1)) not in lib['sizes']:
+        return dict(status='OK', notes=['coupler %r not in the Open-S table: not checked' % ctype])
+    size = 'S' + m_.group(1)
+    std = lib['sizes'][size]
+    tol = lib['tolerances']
+    ears = [p for n, p in build.parts.items() if n.startswith('08')]
+    notes, status = [], 'OK'
+    res = dict(size=size)
+    if len(ears) >= 2:
+        bbs = [bbox(e.solid) for e in ears]
+        right = min((bb for bb in bbs if bb[0][0] > 0), key=lambda bb: bb[0][0], default=None)
+        left = max((bb for bb in bbs if bb[1][0] < 0), key=lambda bb: bb[1][0], default=None)
+        if right is not None and left is not None:
+            inside = float(right[0][0] - left[1][0])
+            res['L1_inside'] = round(inside, 2)
+            lo, hi = std['L1'] + tol['L1'][0], std['L1'] + tol['L1'][1]
+            if not lo - 1e-3 <= inside <= hi + 1e-3:
+                notes.append('ear inside %.2f outside L1 %.1f (%.1f..%.1f)' % (inside, std['L1'], lo, hi))
+                status = 'WARN'
+    ear_flats = [f for f in build.flats if f.det == '08' and len(f.circles) >= 2]
+    if ear_flats:
+        f = ear_flats[0]
+        cs = np.array([c[:2] for c in f.circles])
+        cc = float(max(np.linalg.norm(a - b) for a, b in itertools.combinations(cs, 2)))
+        res['L3_pin_cc'] = round(cc, 3)
+        lo, hi = std['L3'] + tol['L3'][0], std['L3'] + tol['L3'][1]
+        if not lo - 1e-3 <= cc <= hi + 1e-3:
+            notes.append('pin c/c %.3f outside L3 %.2f +-0.25' % (cc, std['L3']))
+            status = 'WARN'
+        elif min(cc - lo, hi - cc) < 0.05:
+            notes.append('pin c/c %.2f is at the edge of L3 %.2f +-0.25 (nominal %.2f): no margin for weld shrinkage'
+                         % (cc, std['L3'], std['L3']))
+        hole = 2 * max(c[2] for c in f.circles)
+        res['hole_d'] = round(hole, 2)
+        if hole < std['M1']:
+            notes.append('shaft hole %.1f smaller than the %d f8 shaft' % (hole, std['M1']))
+            status = 'WARN'
+        res['ear_t'] = f.thickness
+        if f.thickness > std['L5']:
+            notes.append('ear plate t%g > L5 max %d' % (f.thickness, std['L5']))
+            status = 'WARN'
+    res['standard'] = dict(L1=std['L1'], L3=std['L3'], M1='%d f8' % std['M1'], L5_max=std['L5'], L8_hardened_min=std['L8'])
+    return dict(status=status, notes=notes, **res)
 
 
 def fusion_mock(package_json, builder_py):

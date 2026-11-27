@@ -1,0 +1,13 @@
+{
+  "_source": "Filip 2026-11-27",
+  "rib_width_by_t": {
+    "10": 80,
+    "15": 80,
+    "20": 80,
+    "30": 100
+  },
+  "rib_gap": 60,
+  "rib_gap_note": "tack-welded with a 60 mm spacer jig between the ribs",
+  "va_first_gap": 100,
+  "grades": "ribs and skär Hardox 500 in every bucket; other wear parts Hardox 450"
+}

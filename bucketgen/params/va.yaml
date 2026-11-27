@@ -25,12 +25,12 @@ params:
   - {key: coupler.ear_t, label: Ear plate t, type: float, unit: mm, min: 10, max: 60, tab: main, group: Coupler,
      help: "Filip: as every standard S70 (30)"}
   - {key: wear_ribs.enabled, label: "13 Wear ribs under the svep", type: bool, tab: main, group: Construction}
-  - {key: wear_ribs.width, label: "13 Wear rib width (along the bucket)", type: float, unit: mm, min: 10, max: 200, tab: main,
-     group: Construction, when: {wear_ribs.enabled: true}, help: "Bar width; not given yet (40 assumed)"}
+  - {key: wear_ribs.width, label: "13 Wear rib width (empty = shop rule)", type: float, nullable: true, unit: mm, min: 10, max: 200,
+     tab: main, group: Construction, when: {wear_ribs.enabled: true}, help: "Shop rule: t10/15/20 -> 80, t30 -> 100 (Filip)"}
   - {key: wear_ribs.first_gap, label: "13 First rib behind the skär", type: float, unit: mm, min: 0, max: 500, tab: main,
      group: Construction, when: {wear_ribs.enabled: true}, help: "Filip: 100"}
   - {key: wear_ribs.gap, label: "13 Gap between ribs", type: float, unit: mm, min: 10, max: 500, tab: main, group: Construction,
-     when: {wear_ribs.enabled: true}, help: "Filip: 60, ribs to the end of the svep radius"}
+     when: {wear_ribs.enabled: true}, help: "Filip: 60 (spacer jig), ribs to the end of the svep radius"}
   - {key: thickness.svep, label: "01 Svep t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
   - {key: thickness.sida, label: "03 Sida t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
   - {key: thickness.tak, label: "02 Tak t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
