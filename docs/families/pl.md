@@ -46,6 +46,8 @@ Customers ask for their own geometry ("very long sweep with a low roof", "custom
 
 The regression still builds from the templates. `test_pl_profile_inputs_reproduce_the_templates` ties the two together, with every part within 0.2 %.
 
+**Floor length (Filip round 12):** a longer floor moves the cutter forward; the sides, sidoslit and svep stretch; the svep back, the roof (`roof.length` from the back) and the coupler stay. The front edge is drawn for `front.floor_ref`; a different floor re-aims its first straight to its upper corner.
+
 **Overrides:**
 - CLI: `--set profile.floor_len=695 --set profile.roof_h=120 --set front.segs.1.deg=95` (list items by index).
 - Fusion dialog: the Profile tab.
@@ -56,7 +58,7 @@ The regression still builds from the templates. `test_pl_profile_inputs_reproduc
 - **Class data** (pin c/c, inside width, pin Ø, max plate) is in `library/couplers.json`: Open-S Rev A for S45–S90, and the S-specification for S30/S40. The rules are recorded in DECISIONS round 11.
 - **Placement:**
   - The seat stands on the roof's top face.
-  - The seat's front end, or the S60 hook leg's back face, is at the roof's front-top corner.
+  - The front pin is centred on the roof flange (Filip round 12). The S60 hook ear keeps its leg against the flange as drawn, pending Filip's word.
   - The pins are level at the class c/c.
   - The ears sit L1 + 0.5 apart, with holes of pin + 0.5.
   - Thickness: the class default or `coupler.ear_t`.

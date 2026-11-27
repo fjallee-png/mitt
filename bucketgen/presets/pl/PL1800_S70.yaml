@@ -29,6 +29,7 @@ keps: {enabled: true, method: rule, len_clearance: 8.0, slot_clear: 2.0, slot_mi
 # Fitted from the archive template by tools/fit_pl_profile.py (rebuilds it within 0.1-0.5 mm).
 profile: {floor_len: 584.587, floor_deg: 12.0, radius: 472.225, roof_h: 238.6629, roof_deg: 0.0087, back_rule: roof_underside}
 front:
+  floor_ref: 584.587        # floor length the edge was drawn for: a longer floor re-aims the first straight (Filip round 12)
   start: 20.1527          # first corner of the side front edge, from the svep inner lip (+ forward)
   segs:              # straights at absolute angles; len to the next virtual corner, r = fillet there; the last runs to the roof
     - {deg: 150.923, len: 600.7173, r: 203.1355}
@@ -49,8 +50,9 @@ sidoslit:            # band along the front edge: width across the lower straigh
   up1_offset: 58.9839     # r3 outline: first upper straight 1.05 mm off the band's arc
   k0_r: 62.7027
 halfmoon: {off_floor: 56.4843, off_back: 64.0499, deg: 46.8437}   # bend line offsets from the svep arc chord (+ into the plate), bend angle
-roof: {front_behind_slit: 34.7878}   # roof front-top corner behind the sidoslit's top front (side plane)
+roof: {length: 660.842, front_behind_slit: 34.7878}   # outer-mould length from the svep back (stays when the floor or roof height changes, Filip round 12); front_behind_slit: the archive relation (35), used when no length
 checks: {clash_max_cm3: 0.10, hole_cc: {'08': 600.25}, contacts: {'01|06': 0.5}}   # 01|06: sidoslit tip on the svep lip
 accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne'], near_press_limit: ['09 Keps'],   # Filip 2026-11-26
-           short_ends: {'03 Sida med bockad halvmåne': V160, '09 Keps': V80}}   # r2 'leave as they are'; round 3 on V80 only
+           over_tool_rating: ['03 Sida med bockad halvmåne'],   # 112 t/m on R25/V160 (Filip round 12: accept)
+           short_ends: {'03 Sida med bockad halvmåne': V160, '09 Keps': V160}}   # r2 'leave as they are'; keps on V160: Filip round 12
 welds: {mode: guide}   # Filip 2026-11-26: guideline sizes; 'strict' for e.g. mine-pit buckets

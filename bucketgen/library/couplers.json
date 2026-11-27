@@ -26,45 +26,41 @@
    "L1": 151.5,
    "L3": 200.25,
    "M1": 30,
-   "L5": 30,
-   "typical_t": [
-    8,
-    12
-   ],
-   "source": "Teknisk Specifikation S-fästen (S30-S90), see _source_s30_s40"
+   "F_min": 45,
+   "K_max": 260,
+   "G_max": 30,
+   "machine_t_max": 2,
+   "source": "S-standard 2011 (Maskinleverantörerna), see _source_s30_s40"
   },
   "S30/180": {
    "L1": 181.5,
    "L3": 230.25,
    "M1": 30,
-   "L5": 30,
-   "typical_t": [
-    8,
-    12
-   ],
-   "source": "Teknisk Specifikation S-fästen (S30-S90), see _source_s30_s40"
+   "F_min": 50,
+   "K_max": 290,
+   "G_max": 30,
+   "machine_t_max": 2,
+   "source": "S-standard 2011 (Maskinleverantörerna), see _source_s30_s40"
   },
   "S40": {
    "L1": 201.5,
    "L3": 300.25,
    "M1": 40,
-   "L5": 40,
-   "typical_t": [
-    12,
-    15
-   ],
-   "source": "Teknisk Specifikation S-fästen (S30-S90), see _source_s30_s40"
+   "F_min": 55,
+   "K_max": 380,
+   "G_max": 40,
+   "machine_t_max": 6,
+   "source": "S-standard 2011 (Maskinleverantörerna), see _source_s30_s40"
   },
   "S40/240": {
    "L1": 241.5,
    "L3": 300.25,
    "M1": 40,
-   "L5": 40,
-   "typical_t": [
-    12,
-    15
-   ],
-   "source": "Teknisk Specifikation S-fästen (S30-S90), see _source_s30_s40"
+   "F_min": 55,
+   "K_max": 380,
+   "G_max": 40,
+   "machine_t_max": 7,
+   "source": "S-standard 2011 (Maskinleverantörerna), see _source_s30_s40"
   },
   "S45": {
    "L1": 291.5,
@@ -85,7 +81,11 @@
    "N4": 8,
    "N5": 140,
    "N6": 8,
-   "N7": 15
+   "N7": 15,
+   "F_min": 70,
+   "K_max": 520,
+   "G_max": 45,
+   "machine_t_max": 11
   },
   "S50": {
    "L1": 271.5,
@@ -106,7 +106,11 @@
    "N4": 8,
    "N5": 140,
    "N6": 8,
-   "N7": 15
+   "N7": 15,
+   "F_min": 70,
+   "K_max": 520,
+   "G_max": 45,
+   "machine_t_max": 11
   },
   "S60": {
    "L1": 341.5,
@@ -127,7 +131,11 @@
    "N4": 6,
    "N5": 160,
    "N6": 10,
-   "N7": 20
+   "N7": 20,
+   "F_min": 85,
+   "K_max": 600,
+   "G_max": 60,
+   "machine_t_max": 18
   },
   "S65": {
    "L1": 441.5,
@@ -169,7 +177,11 @@
    "N4": 7,
    "N5": 225,
    "N6": 12,
-   "N7": 30
+   "N7": 30,
+   "F_min": 115,
+   "K_max": 740,
+   "G_max": 75,
+   "machine_t_max": 30
   },
   "S70/55": {
    "L1": 551.5,
@@ -211,7 +223,11 @@
    "N4": 8,
    "N5": 310,
    "N6": 15,
-   "N7": 30
+   "N7": 30,
+   "F_min": 135,
+   "K_max": 830,
+   "G_max": 90,
+   "machine_t_max": 40
   },
   "S90": {
    "L1": 751.5,
@@ -232,7 +248,11 @@
    "N4": 2,
    "N5": 400,
    "N6": 15,
-   "N7": 30
+   "N7": 30,
+   "F_min": 155,
+   "K_max": 1000,
+   "G_max": 110,
+   "machine_t_max": 70
   }
  },
  "tolerances": {
@@ -249,9 +269,8 @@
    2
   ]
  },
- "_source_s30_s40": "S30 and S40 (not in Open-S Rev A): \"Teknisk Specifikation S-fästen (S30-S90)\" (Drive, Extra documentation, Filip 2026-11-27). Its inside widths I are Open-S L1 + 0.5 on every size both cover, so L1 = I - 0.5 here; its pin c/c A is 0.45 below Open-S L3 on every size both cover (S60 479.8 against 480.25 +-0.25), so L3 here follows Filip's Open-S nominal rule (10 n + 0.25). Its pin tolerance \"H9\" is a hole tolerance; Open-S gives the shaft as f8.",
  "ear_classes": {
-  "_note": "Engine defaults per class for coupler type S_GRIND (shop ear plates, library/ears/<class>.json from HR › grindar). Thickness: the specification's typical range (S355), upper end, except S60 20 (V2) and S70 30 (Filip). Holes: pin + 0.5 (V2 60.5, S70 standardert 70.5); Filip: holes cut true size on the Messer.",
+  "_note": "Engine defaults per class for coupler type S_GRIND (shop ear plates, library/ears/<class>.json from HR › grindar). Thickness (Filip 2026-11-27): S30 12, S40 15, S45/S50 20, S60 25, S70 30. Holes: pin + 0.5 (V2 60.5, S70 standardert 70.5); Filip: holes cut true size on the Messer.",
   "S30": {
    "ear": "S30",
    "t": 12.0
@@ -270,11 +289,255 @@
   },
   "S60": {
    "ear": "S60",
-   "t": 20.0
+   "t": 25.0
   },
   "S70": {
    "ear": "S70",
    "t": 30.0
   }
- }
+ },
+ "s_standard": {
+  "_source": "\"Symmetriska snabbfästen för grävmaskiner (S-standard)\", Maskinleverantörerna, reviderad 2011-06-13 (Drive, Extra documentation, Filip 2026-11-27). Section 7 table and figure; section 8 load table (max recommended machine, t).",
+  "columns": {
+   "A": "coupler: jaw centre distance +-0.2 (the coupler sits between the pins and presses outwards)",
+   "B": "coupler: jaw seat diameter H9",
+   "C": "coupler: max",
+   "D": "coupler: outside width +-1",
+   "E": "bracket: pin centre distance +-0.5",
+   "F": "bracket: pin centre line above the plate base, min",
+   "G": "bracket: radius round the pins, max",
+   "H": "bracket: max (figure: from the front pin along the top edge)",
+   "I": "bracket: inside width between the plates +-1",
+   "J": "bracket: pin diameter f8",
+   "K": "bracket: plate length, max",
+   "L": "bracket: max (figure: pin line down to the middle of the base)",
+   "M": "bracket: plate width at the pin ends, max",
+   "N": "bracket: plate depth at the pin ends, max (side plate max width = M + N, rev. 2011-06-13)",
+   "machine_t_max": "max recommended machine weight, t (load table)"
+  },
+  "sizes": {
+   "S30/150": {
+    "A": 199.8,
+    "B": 30,
+    "C": 40,
+    "D": 148,
+    "E": 200.5,
+    "F": 45,
+    "G": 30,
+    "H": 85,
+    "I": 152,
+    "J": 30,
+    "K": 260,
+    "L": 45,
+    "M": 62,
+    "N": 25,
+    "machine_t_max": 2
+   },
+   "S30/180": {
+    "A": 229.8,
+    "B": 30,
+    "C": 45,
+    "D": 178,
+    "E": 230.5,
+    "F": 50,
+    "G": 30,
+    "H": 85,
+    "I": 182,
+    "J": 30,
+    "K": 290,
+    "L": 50,
+    "M": 62,
+    "N": 25,
+    "machine_t_max": 2
+   },
+   "S40": {
+    "A": 299.8,
+    "B": 40,
+    "C": 50,
+    "D": 198,
+    "E": 300.5,
+    "F": 55,
+    "G": 40,
+    "H": 100,
+    "I": 202,
+    "J": 40,
+    "K": 380,
+    "L": 55,
+    "M": 72,
+    "N": 28,
+    "machine_t_max": 6
+   },
+   "S40/240": {
+    "A": 299.8,
+    "B": 40,
+    "C": 50,
+    "D": 238,
+    "E": 300.5,
+    "F": 55,
+    "G": 40,
+    "H": 100,
+    "I": 242,
+    "J": 40,
+    "K": 380,
+    "L": 55,
+    "M": 72,
+    "N": 28,
+    "machine_t_max": 7
+   },
+   "S45": {
+    "A": 429.8,
+    "B": 45,
+    "C": 65,
+    "D": 288,
+    "E": 430.5,
+    "F": 70,
+    "G": 45,
+    "H": 125,
+    "I": 292,
+    "J": 45,
+    "K": 520,
+    "L": 70,
+    "M": 77,
+    "N": 30,
+    "machine_t_max": 11
+   },
+   "S50": {
+    "A": 429.8,
+    "B": 50,
+    "C": 65,
+    "D": 268,
+    "E": 430.5,
+    "F": 70,
+    "G": 45,
+    "H": 125,
+    "I": 272,
+    "J": 50,
+    "K": 520,
+    "L": 70,
+    "M": 77,
+    "N": 30,
+    "machine_t_max": 11
+   },
+   "S60": {
+    "A": 479.8,
+    "B": 60,
+    "C": 80,
+    "D": 338,
+    "E": 480.5,
+    "F": 85,
+    "G": 60,
+    "H": 150,
+    "I": 342,
+    "J": 60,
+    "K": 600,
+    "L": 85,
+    "M": 92,
+    "N": 35,
+    "machine_t_max": 18
+   },
+   "S70": {
+    "A": 599.8,
+    "B": 70,
+    "C": 100,
+    "D": 448,
+    "E": 600.5,
+    "F": 115,
+    "G": 75,
+    "H": 250,
+    "I": 452,
+    "J": 70,
+    "K": 740,
+    "L": 115,
+    "M": 102,
+    "N": 40,
+    "machine_t_max": 30
+   },
+   "S80": {
+    "A": 669.8,
+    "B": 80,
+    "C": 115,
+    "D": 588,
+    "E": 670.5,
+    "F": 135,
+    "G": 90,
+    "H": 250,
+    "I": 592,
+    "J": 80,
+    "K": 830,
+    "L": 135,
+    "M": 122,
+    "N": 55,
+    "machine_t_max": 40
+   },
+   "S90/620": {
+    "A": 749.8,
+    "B": 90,
+    "C": 125,
+    "D": 618,
+    "E": 750.5,
+    "F": 155,
+    "G": 110,
+    "H": 250,
+    "I": 622,
+    "J": 90,
+    "K": 1000,
+    "L": 200,
+    "M": 132,
+    "N": 70,
+    "machine_t_max": 70
+   },
+   "S90/750": {
+    "A": 749.8,
+    "B": 90,
+    "C": 125,
+    "D": 748,
+    "E": 750.5,
+    "F": 155,
+    "G": 110,
+    "H": 250,
+    "I": 752,
+    "J": 90,
+    "K": 1000,
+    "L": 200,
+    "M": 132,
+    "N": 70,
+    "machine_t_max": 70
+   },
+   "S100": {
+    "A": 899.8,
+    "B": 100,
+    "C": 150,
+    "D": 748,
+    "E": 900.5,
+    "F": 175,
+    "G": 125,
+    "H": 250,
+    "I": 752,
+    "J": 100,
+    "K": 1150,
+    "L": 250,
+    "M": 142,
+    "N": 75,
+    "machine_t_max": 85
+   },
+   "S120": {
+    "A": 924.8,
+    "B": 120,
+    "C": 200,
+    "D": 868,
+    "E": 925.5,
+    "F": 240,
+    "G": 145,
+    "H": 250,
+    "I": 872,
+    "J": 120,
+    "K": 1250,
+    "L": 300,
+    "M": 162,
+    "N": 80,
+    "machine_t_max": 100
+   }
+  }
+ },
+ "_source_s30_s40": "S30 and S40 are not in Open-S Rev A: from the S-standard 2011 (s_standard). L1 = I - 0.5 so the engine's L1 + 0.5 gives I; L3 by Filip's rule 10 n + 0.25, inside the S-standard's E +-0.5 (nominal 10 n + 0.5); pin J f8. On S45-S90 the Open-S Rev A bands lie inside the S-standard's (S60 c/c 480.0-480.5 in 480.0-481.0; inside 341.0-342.5 in 341-343)."
 }

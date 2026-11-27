@@ -48,11 +48,19 @@ def test_registry_presets_resolve_and_validate():
         cc = s['coupler']['pin_cc']
         assert cc == {'PL1600_S60': 480.25, 'PL1800_S70': 600.25}[pre] and s['checks']['hole_cc'] == {'08': cc}
         s['keps']['bend'], s['checks']['hole_cc'] = ref['keps']['bend'], ref['checks']['hole_cc']
+        # Filip round 12: S60 bracket 342 inside (V2 STEP 345), keps short ends and the PL1800 half-moon accepted on V160
+        s['coupler'].pop('ear_inside') if pre == 'PL1600_S60' else None
+        assert s['accepted']['short_ends']['09 Keps'] == 'V160'
+        s['accepted']['short_ends'] = ref['accepted']['short_ends']
+        if pre == 'PL1800_S70':
+            assert s['accepted'].pop('over_tool_rating') == ['03 Sida med bockad halvmåne']
         # Filip 2026-11-27 (round 10): the presets carry their profile as inputs (the regression specs build from the
         # archive template; test_pl_profile_inputs_reproduce_the_templates ties the two together)
         for k in ('profile', 'front', 'sidoslit', 'halfmoon', 'roof'):
             assert k in s
             s.pop(k)
+        if pre == 'PL1600_S60':
+            ref = dict(ref, coupler={k: v for k, v in ref['coupler'].items()})
         assert s['checks'].pop('contacts') == {'01|06': 0.5}
         if 'pin_cc' in ref['coupler']:
             s['coupler']['pin_cc'] = ref['coupler']['pin_cc']
@@ -211,7 +219,7 @@ def test_pl_profile_inputs_reproduce_the_templates():
     import copy
     from fit_pl_profile import fit, compare
     from bucketgen.families.pl.geometry import PLGeometry
-    from bucketgen.geom.cad import volume, cut
+    from bucketgen.geom.cad import volume, centroid, bbox
     for pre, lim in (('PL1600_S60', dict(front=0.15, slit=0.6)), ('PL1800_S70', dict(front=0.35, slit=0.4))):
         spec, G_old, params, ref = fit(pre)
         rep, _ = compare(spec, G_old, params, ref)
@@ -220,15 +228,17 @@ def test_pl_profile_inputs_reproduce_the_templates():
         fam, s_new = registry.resolve(preset=pre)
         s_new.pop('preset')
         G_new = PLGeometry(s_new)                                    # the preset's own (rounded) inputs
+        # (no boolean difference here: OCC's cut of near-coincident solids is unreliable; volume, centre of mass, extents)
         for nm in ('svep', 'sidab', 'sidoslit', 'tak', 'takf', 'skar', 'keps'):
             a, b = getattr(G_new, nm), getattr(G_old, nm)
-            sd = volume(cut(a, b)) + volume(cut(b, a))
-            assert sd <= 0.002 * volume(b), (pre, nm, sd)
+            assert abs(volume(a) - volume(b)) <= 0.002 * volume(b), (pre, nm, volume(a), volume(b))
+            assert np.linalg.norm(centroid(a) - centroid(b)) < 0.5, (pre, nm)
+            assert np.abs(np.array(bbox(a)) - np.array(bbox(b))).max() < 0.6, (pre, nm)
 
 
 def test_pl_custom_profile_long_sweep_low_roof():
-    """A customer's 'long sweep, low roof': the svep back follows the roof, the roof lengthens, the bracket stays on the
-    roof's front flange."""
+    """A customer's 'long sweep, low roof' (Filip round 12): the cutter moves forward, the sides, sidoslit and svep
+    stretch; the svep back, the arc, the roof's front and the coupler stay; the svep back follows the lower roof."""
     from bucketgen.families.pl.geometry import PLGeometry
     from bucketgen.geom.cad import volume, common
     fam, base = registry.resolve(preset='PL1600_S60')
@@ -238,10 +248,12 @@ def test_pl_custom_profile_long_sweep_low_roof():
         x.pop('preset')
     G0, G = PLGeometry(base), PLGeometry(s)
     assert volume(common(G.svep, G.tak)) < 1.0                       # back ends 0.66 below the roof underside
-    assert abs((G.ARC_C[0] - G0.ARC_C[0]) - 300.0 * math.cos(math.radians(12))) < 1e-6
+    assert np.linalg.norm(G.ARC_C - G0.ARC_C) < 1e-9                 # the arc and the svep back stay
+    lip_move = G0.lip_in - G.lip_in
+    assert abs(np.linalg.norm(lip_move) - 300.0) < 1e-6 and lip_move[0] > 0   # the cutter moves 300 forward along the floor
     assert abs((G0.Z_TOP - G0.ARC_C[1]) - (G.Z_TOP - G.ARC_C[1]) - 73.2579) < 1e-3
-    assert G.L_MAIN > G0.L_MAIN + 280                                # the roof reaches back to the longer svep
-    assert np.linalg.norm(G.P0 - G0.P0) < 80                          # roof front (bracket) stays at the front
+    assert abs(G.P0[0] - G0.P0[0]) < 2.0                             # the roof front (and the bracket) stay; the roof is lower
+    assert abs((G.P0[1] - G0.P0[1]) + 73.2579) < 1.5
 
 
 def test_profile_chain_and_compound_rounding():
@@ -274,10 +286,25 @@ def test_s_class_ears_on_the_box_roof(size):
     G = PLGeometry(s)
     assert abs(G.EAR_CC - std['L3']) < 1e-9 and abs(G.EAR_IN - (std['L1'] + 0.5)) < 1e-9
     assert abs(float((G.PIN_FRONT - G.PIN_REAR) @ G.nu)) < 1e-6                     # pins level with the roof
+    if size != 'S60':                                     # Filip round 12: the front pin centred on the roof flange
+        assert abs(float((G.PIN_FRONT - G.P0) @ G.ub) - G.T_TAK / 2) < 1e-6
     f = planar_flat(G.ear_flat_src, '08', 'öra', 2, 'S355J2+N', G.ear_t, [''], '')
     cs = np.array([c[:2] for c in f.circles])
     assert len(cs) == 2 and abs(np.linalg.norm(cs[0] - cs[1]) - std['L3']) < 1e-3
     assert all(abs(2 * c[2] - (std['M1'] + 0.5)) < 1e-6 for c in f.circles)
+
+
+def test_s60_bracket_342_inside():
+    """Filip round 12: the V2 S60 bracket moved to 342 inside (the S-standard's I); its gussets and keps slots follow."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.geom.cad import bbox
+    fam, s = registry.resolve(preset='PL1600_S60')
+    s.pop('preset')
+    G = PLGeometry(s)
+    (l0, l1), (r0, r1) = bbox(G.ears[0]), bbox(G.ears[1])
+    assert abs((r0[0] - l1[0]) - 342.0) < 1e-6
+    z = sorted((a + b) / 2 for a, b, _ in G.keps_slots)
+    assert abs((z[1] - z[0]) - 362.0) < 1e-6                       # slot centres on the ear mid-planes (342 + 20)
 
 
 def test_profile_scale_multiplies_lengths_only():

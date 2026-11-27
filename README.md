@@ -108,7 +108,7 @@ skill/                the Claude skill (bucket-generator) that replaces bucket-d
 ## Tests
 
 ```
-python -m pytest tests -q        # 31 tests: keps rule vs V2, keps flat and radius, registry, bends, rolls, tool ratings, short ends per die, hole centres, PL profile inputs vs templates, custom profile, S-class ears, profile scale, capacity, welds, r2/r3, VA vs the shop files, add-in
+python -m pytest tests -q        # 32 tests: keps rule vs V2, keps flat and radius, registry, bends, rolls, tool ratings, short ends per die, hole centres, PL profile inputs vs templates, custom profile, S-class ears, profile scale, capacity, welds, r2/r3, VA vs the shop files, add-in
 python tools/check_keps.py       # KEPS_RULE_CHECK: OK
 python tools/regression.py       # REGRESSION: OK (0 unexplained)
 ```

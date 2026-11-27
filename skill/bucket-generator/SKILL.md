@@ -24,7 +24,7 @@ Never hand-model a bucket outside the engine.
    - ezdxf 1.4
    - matplotlib
    - PyYAML
-3. **Sanity:** `python -m pytest tests -q` should pass all 31 tests in about 4 minutes. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
+3. **Sanity:** `python -m pytest tests -q` should pass all 32 tests in about 4 minutes. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
 
 ## Build or resize
 
@@ -120,7 +120,7 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
   - Rolled svep: roll notches 4 × 6 mm every 5° and a valsmall (`flats/verktyg/`).
   - Press: Amada Promecam, 242 t × 4420 mm. Punches R1/2/3/10/25; V-dies 10–160. The R10 punch and the V80 and V160 dies are marked 100 t/m: the bend check compares force per metre with that rating. The air-bending chart is in `library/tooling.json`.
   - Plate rolls: T28, E.T.-Maskiner. Rating plate in the library: D ≥ 400–1000 by thickness, 2 m wide, ≤ 12 mm for stainless. The practical limit is the Hardox 450 t10 × 1800 job.
-  - Couplers: `library/couplers.json` holds Open-S Rev A for S45–S90 and the S-specification for S30/S40 (Drive › Extra documentation); the `coupler` check compares ear spacing, pin c/c and holes with it. Any class S30–S70 builds with `coupler.type=S_GRIND`, `coupler.size=S45` etc.: the shop's ear plates from HR › grindar (`library/ears`, rebuilt by `tools/make_ear_library.py`). Pins are drawn at the Open-S nominal: S60 480.25, S70 600.25. The PL1600 S60 bracket (345 inside against 341.5) is flagged on purpose.
+  - Couplers: `library/couplers.json` holds Open-S Rev A for S45–S90 and the S-standard 2011 (Maskinleverantörerna, Drive › Extra documentation) for every class, S30/S40 from it; the `coupler` check compares ear spacing, pin c/c and holes with it. Any class S30–S70 builds with `coupler.type=S_GRIND`, `coupler.size=S45` etc.: the shop's ear plates from HR › grindar (`library/ears`, rebuilt by `tools/make_ear_library.py`). Pins are drawn at the Open-S nominal: S60 480.25, S70 600.25. The PL1600 S60 bracket (345 inside against 341.5) is flagged on purpose.
   - Preheat: SSAB Welding of Hardox Table 4a in `library/materials.json`. The weld list prints it per joint.
   - Wear ribs: 80 wide for t10–20, 100 for t30, with a 60 mm gap (spacer jig).
   - Verified pair: S355 R10/V160 → Ri 16 / K 0.33. Hardox R25: Ri = 25, K per DIN 6935 (provisional).

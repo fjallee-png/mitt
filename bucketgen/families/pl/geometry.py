@@ -509,15 +509,21 @@ class PLGeometry:
             newc = np.array([-96.058, 52.988]) + cc * np.array([-0.049, 480.535]) / np.linalg.norm([-0.049, 480.535])
             return unify(cut(ear, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(newc[0], newc[1], z0 - 1), gp_Dir(0, 0, 1)), 30.25, z1 - z0 + 2).Shape()))
         self.ear_local = fix_holes(K[7])
-        ears = [transform(fix_holes(K[i]), TS) for i in (6, 7)]
+        # Filip 2026-11-27 (round 12): 342 inside, the S-standard's I (the V2 STEP has 345): each ear 1.5 mm inwards
+        ear_in = float(self.spec['coupler'].get('ear_inside') or 345.0)
+        dlt = (345.0 - ear_in) / 2
+        self.EAR_IN = ear_in
+        ears = [xshift(transform(fix_holes(K[6]), TS), dlt), xshift(transform(fix_holes(K[7]), TS), -dlt)]
+        if abs(dlt) > 1e-9:
+            self.notes.append('S60 bracket %.1f inside (V2 STEP 345): ears and their gussets %.2f mm inwards each.' % (ear_in, dlt))
         self.ears = ears
         self.ear_names = {'08 S60 öra H': ears[1], '08 S60 öra V': ears[0]}
         self.ear_flat_src = self.ear_local
         self.ear_t = 20.0
         self.EAR_CC = cc
-        self.ear_planes_local = [(0.0, 20.0), (365.0, 385.0)]           # V2 local z of the two ears (keps slots)
-        self.gussets = [transform(K[i], TS) for i in (0, 1, 2, 3)]
-        self.gusset_flat_src = {'yttre': K[3], 'inre': K[1]}
+        self.ear_planes_local = [(dlt, 20.0 + dlt), (365.0 - dlt, 385.0 - dlt)]   # V2 local z of the two ears (keps slots)
+        self.gussets = [transform(K[0], TS), xshift(transform(K[1], TS), dlt), xshift(transform(K[2], TS), -dlt), transform(K[3], TS)]
+        self.gusset_flat_src = {'yttre': K[3], 'inre': K[1]}         # flats: shapes unchanged by the shift
         self.stag_outer_local = 467.5                                      # V2: outer stag mid-plane +-467.5 from the keps centre
         self.coupler_name = 'S60'
         if abs(self.W_CUT - 1600.0) > 0.5:
@@ -587,14 +593,27 @@ class PLGeometry:
         with open(os.path.join(LIB, 'ears', dflt['ear'] + '.json'), encoding='utf-8') as fh:
             ear = json.load(fh)
         self.T_EAR = T_EAR = float(cp.get('ear_t') or dflt['t'])
-        self.EAR_IN = EAR_IN = float(cp.get('ear_inside') or (std['L1'] + 0.5))
+        in_cls = std['L1'] + 0.5
+        in_in = cp.get('ear_inside')
+        if in_in is not None and abs(float(in_in) - in_cls) > 2.0:      # e.g. an S60 preset's 342 on an S45
+            self.warnings.append('Ear inside %.1f does not belong to %s (%.1f): the class value is used.' % (float(in_in), size, in_cls))
+            in_in = None
+        self.EAR_IN = EAR_IN = float(in_in if in_in is not None else in_cls)
         cc_in = cp.get('pin_cc')
         if cc_in is not None and abs(float(cc_in) - std['L3']) > 1.0:   # e.g. carried over from an S60 preset
             self.warnings.append('Pin centres %.2f do not belong to %s (%.2f): the class value is used.' % (float(cc_in), size, std['L3']))
             cc_in = None
         self.EAR_CC = float(cc_in if cc_in is not None else std['L3'])
         self.EAR_R = float(cp.get('hole_d') or (std['M1'] + 0.5)) / 2
-        self.V_SEAT, self.U_FACE = float(ear['seat_v']), float(ear['u_front'])
+        self.V_SEAT = float(ear['seat_v'])
+        if float(ear.get('hook_depth') or 0.0) > 0:
+            # a hook leg: its back face against the flange's front face, as drawn (the drawn pin is ahead of the flange)
+            self.U_FACE = float(ear['u_front'])
+            self.notes.append('%s ear with a hook leg: the leg against the flange as drawn, front pin %.1f ahead of the flange '
+                              'face (Filip round 12: pin centred on the flange; asked how for leg ears).' % (size, self.U_FACE))
+        else:
+            # Filip 2026-11-27 (round 12): the front pin centred on the roof flange (its mid-plane), every class
+            self.U_FACE = -self.T_TAK / 2
         if abs(self.EAR_CC - ear['cc_drawn']) > 1e-6 or abs(ear.get('pin_skew', 0.0)) > 1e-6:
             self.notes.append('%s ear (%s): pins level at c/c %.2f (drawing %.2f%s); the rear hole moves, its boss stays.'
                               % (size, ear['source'], self.EAR_CC, ear['cc_drawn'],
@@ -687,7 +706,8 @@ class PLGeometry:
         if self.coupler == 'S_GRIND':
             m.update(ear_inside=self.EAR_IN, ear_mid_x=self.X_EAR_MID, ear_cc=self.EAR_CC, ear_t=self.T_EAR,
                      pin_front_above_roof=float((self.PIN_FRONT - self.P0) @ self.nu),
-                     pin_front_behind_roof_front=float((self.PIN_FRONT - self.P0) @ self.ub))
+                     pin_front_behind_roof_front=float((self.PIN_FRONT - self.P0) @ self.ub),
+                     pin_front_off_flange_mid=float((self.PIN_FRONT - self.P0) @ self.ub - self.T_TAK / 2))
         for k, v in (self.keps_info or {}).items():
             if isinstance(v, (int, float)):
                 m['keps_' + k] = v
