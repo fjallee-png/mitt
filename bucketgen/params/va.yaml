@@ -121,3 +121,14 @@ params:
      when: {teeth.enabled: true}, help: "Empty: the fewest that keep the spacing within the system's largest (J200 220)"}
   - {key: teeth.max_spacing, label: "Largest tooth spacing", type: float, unit: mm, min: 80, max: 600, tab: advanced, group: Rules,
      nullable: true, when: {teeth.enabled: true}}
+  - {key: roof.stiffener.enabled, label: "05 Roof stiffener (takförstärkning)", type: bool, tab: main, group: Construction, nullable: true,
+     help: "A bent plate under the roof front: the short leg edge to edge with the flange's lower edge, the long leg up to the roof underside (PL Det 5 rule)"}
+  - {key: roof.stiffener.leg_flange, label: "05 Short leg (to the bend line)", type: float, unit: mm, min: 20, max: 400, tab: advanced, group: Rules,
+     nullable: true, when: {roof.stiffener.enabled: true}, help: "Tandskopa 5 ton 90"}
+  - {key: roof.stiffener.leg_roof, label: "05 Long leg (to the bend line)", type: float, unit: mm, min: 40, max: 800, tab: advanced, group: Rules,
+     nullable: true, when: {roof.stiffener.enabled: true}, help: "Tandskopa 5 ton 161"}
+  - {key: roof.stiffener.deg, label: "05 Bend angle", type: float, unit: deg, min: 10, max: 90, tab: advanced, group: Rules, nullable: true,
+     when: {roof.stiffener.enabled: true}, help: "PL Det 5: 42"}
+  - {key: roof.stiffener.t, label: "05 Roof stiffener t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates, nullable: true,
+     when: {roof.stiffener.enabled: true}}
+  - {key: materials.05, label: "05 Roof stiffener grade", type: grade, tab: main, group: Plates, nullable: true}

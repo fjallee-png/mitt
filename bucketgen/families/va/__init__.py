@@ -4,7 +4,7 @@ import numpy as np
 from ...geom.cad import common, cut, halfspace, volume, prism, face, poly_segs
 from ...geom.occ_util import solids
 from ...model import AsmPart, Build, DENSITY
-from .flats import flat_svep, flat_tak, flat_ribs, flat_valsmall, planar_parts
+from .flats import flat_svep, flat_tak, flat_ribs, flat_valsmall, planar_parts, flat_takf
 from .geometry import VAGeometry
 
 FAMILY = 'va'
@@ -29,12 +29,15 @@ def build(spec):
         if vm.report['overlap_mm2'] > 1.0:
             B.warnings.append('Valsmall overlaps the svep by %.0f mm2' % vm.report['overlap_mm2'])
     B.flats.append(flat_tak(G, tag, m('02')))
+    if G.takf is not None:
+        B.flats.append(flat_takf(G, tag, m('05')))
     B.flats += planar_parts(G, tag, m)
     B.flats += flat_ribs(G, tag, m('13'))
     # ------------------------------------------------------------ assembly in the final frame
     th = spec['thickness']
     thick = {'01': th['svep'], '02': th['tak'], '03': th['sida'], '06': th['sidoslit'], '07': th['skar'], '08': G.EAR_T,
-             '12': th['sidoskar'], '13': th['slitlist'], '11': 0}   # 13: cross ribs, Hardox 500; 11: bought teeth
+             '12': th['sidoskar'], '13': th['slitlist'], '11': 0,   # 13: cross ribs, Hardox 500; 11: bought teeth
+             '05': G.TAKF['t'] if G.takf is not None else th['tak']}
     plate_like = {'03', '06', '07', '08', '12'}
     for name, sh in G.parts_ga.items():
         det = name[:2]
@@ -82,6 +85,10 @@ def joints(spec, G):
          dict(joint='02 Tak – 01 Svep', kind='fillet', t=(tk, sv), sides=two, type='Svepets överkant mot takets undersida'),
          dict(joint='02 Tak – 12 Sidoskär', kind='fillet', t=(tk, sk), sides=two, type='Taket och flänsen mot sidoskärens överdel'),
          dict(joint='08 Öra – 02 Tak', kind='fillet', t=(G.EAR_T, tk), sides=two, type='Öronen på taket, frambenet mot flänsens framsida')]
+    if G.takf is not None:
+        tf = G.TAKF['t']
+        j.append(dict(joint='05 Takförstärkning – 02 Tak', kind='fillet', t=(tf, tk), sides='utvändigt',
+                      type='Kortbenet kant mot kant mot flänsens underkant, långbenet mot takets undersida: sluten låda'))
     if G.teeth:
         j.append(dict(joint='11 Tandhållare – 07 Skär', kind='fillet', t=(G.teeth['adapter']['strap_t'], ska), sides='runt båda banden',
                       type='%d st %s, 2-strap: övre och undre bandet runt om mot skäret' % (G.teeth['n'], G.teeth['system'])))

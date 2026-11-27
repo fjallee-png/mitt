@@ -78,8 +78,7 @@ The same construction as VA900 stor:
   roof 8 S355 on R10/V80 (the 80 flange is too short for V160), no wear ribs (none in the files).
 - **Result:** all checks OK. 174.3 kg, ISO 7451 233 l struck / 289 l heaped. SRF's S40 700 mm / 240 l with J200 weighs
   185 kg. Sheet: `tand5_sammanstallning-1.png`.
-- **Not modelled:** the takförstärkning (747 × 251, bent 90), the 757-wide variant (one width input), the split of the
-  sidoslit and framreslit into övre / nedre for nesting.
+- **Not modelled:** the 757-wide variant (one width input). The övre / nedre split is not wanted (Filip round 24).
 
 ## Rounds 20-21
 
@@ -95,3 +94,5 @@ The same construction as VA900 stor:
 - **Round 23:** back to S40 (the S45 bracket was too big and did not fit), J200 on a t20 cutter plate flush with the
   floor and the t10 ribs, on the reshaped profile. All checks OK, no warnings, 202.1 kg, 233 / 289 l. Preset
   `TAND5T_S40`.
+- **Overnight 1:** roof stiffener (05) by the PL Det 5 rule: legs 90 / 161, 42° (UTKAST), a box under the roof front,
+  between the sides' inner faces (607 → 594). `tand5_takforstarkning.png`. 211.5 kg, 225 l struck.

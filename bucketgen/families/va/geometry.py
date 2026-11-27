@@ -249,6 +249,12 @@ class VAGeometry:
         self.tak = tak
         if clear:
             self.warnings.append('Roof notch clearance %.1f mm is not applied yet: the notch is the sidoskär itself.' % clear)
+        # 05 Takförstärkning (tandskopa, the PL Det 5 rule): a bent plate whose short leg meets the roof flange's lower edge
+        # edge to edge and whose long leg runs up to the roof's underside - a closed box under the roof front
+        self.takf = None
+        stf = rf.get('stiffener') or {}
+        if stf.get('enabled'):
+            self._roof_stiffener(stf)
         # 07 Skär: under the sidoskär noses, top flush with the floor, flush with the sidoskär outsides
         sk_pts = [(-self.L_NOSE, 0.0), (self.Y0, 0.0), (self.Y0, -self.T_SKAR), (-self.L_NOSE, -self.T_SKAR)]
         self.skar = common(self.yz_prism(sk_pts), self.between(-self.T_SIDE + self.T_SK))
@@ -316,6 +322,8 @@ class VAGeometry:
         # assembly (GA frame)
         P['01 Svep'] = self.svep
         P['02 Tak'] = self.tak
+        if self.takf is not None:
+            P['05 Takförstärkning'] = self.takf
         P['03 Sida H'], P['03 Sida V'] = self.side, mirror_x(self.side)
         P['06 Sidoslit H'], P['06 Sidoslit V'] = self.sidoslit, mirror_x(self.sidoslit)
         P['07 Skär'] = self.skar
@@ -331,6 +339,49 @@ class VAGeometry:
         # final frame: origin at the cutting edge's front-bottom centre
         self.FINAL = gp_Trsf()
         self.FINAL.SetTranslation(gp_Vec(0.0, self.L_NOSE, self.T_SKAR))
+
+    def _roof_stiffener(self, stf):
+        """05 Takförstärkning. Legs as on the shop's flat (to the bend line), bend `deg` (PL Det 5: 42; the tandskopa file
+        gives no angle), the first leg's direction solved so the second ends on the roof's underside. Full width between
+        the side planes, then cut by the roof, the sides and the sidoskär: its outline is what fits."""
+        from scipy.optimize import brentq
+        from ...geom.bend import bent_strip
+        d, nu, Tt = self.d, self.nu, self.T_TAK
+        T5 = float(stf.get('t') or Tt)
+        DEG = float(stf.get('deg', 42.0))
+        bd = stf.get('bend') or self.spec['roof']['bend']
+        ri, kf = float(bd['ri']), float(bd['k'])
+        th = math.radians(DEG)
+        BA = th * (ri + kf * T5)
+        leg_mid = lambda flat: float(flat) - BA / 2 + (ri + T5 / 2) * math.tan(th / 2)
+        L1, L2 = leg_mid(stf['leg_flange']), leg_mid(stf['leg_roof'])
+        ub = -d
+        Q1 = self.P3 + (Tt / 2) * d                                   # mid-thickness of the flange's lower end
+
+        def ends(th1):
+            s1 = math.cos(th1) * ub + math.sin(th1) * nu
+            s2 = math.cos(th1 + th) * ub + math.sin(th1 + th) * nu
+            Q2 = Q1 + L1 * s1
+            return s1, Q2, s2, Q2 + L2 * s2
+        f = lambda th1: float(nu @ (ends(th1)[3] - self.roof_back))     # the mid-line's end on the underside line
+        lo, hi = math.radians(-85.0), math.radians(40.0)
+        if f(lo) * f(hi) > 0:
+            self.warnings.append('Roof stiffener: legs %g / %g at %g deg cannot reach the roof underside: not built.'
+                                 % (stf['leg_flange'], stf['leg_roof'], DEG))
+            return
+        th1 = brentq(f, lo, hi)
+        s1, Q2, s2, Q3 = ends(th1)
+        segs, C5 = bent_strip(Q1, s1, L1, Q3, s2, T5, ri)
+        takf = common(self.yz_prism_segs(segs), self.between(0.0))
+        takf = common(takf, self.roof_under)
+        for sh in [self.tak, self.side, mirror_x(self.side), self.sidoskar, mirror_x(self.sidoskar)]:
+            takf = cut(takf, sh)
+        self.takf = takf
+        self.TAKF = dict(t=T5, deg=DEG, ri=ri, k=kf, L1=L1, L2=L2, th1=math.degrees(th1), Q1=Q1, Q2=Q2, Q3=Q3, s1=s1, s2=s2,
+                         C5=C5, BA=BA, legs=(float(stf['leg_flange']), float(stf['leg_roof'])), bend=bd)
+        self.notes.append('Roof stiffener (05): legs %g / %g, bend %g deg, first leg %.1f deg from the roof line; between the '
+                          'side planes, cut round the sides and the sidoskär. UTKAST: the bend angle is the PL Det 5 one.'
+                          % (stf['leg_flange'], stf['leg_roof'], DEG, math.degrees(th1)))
 
     def _ear_s70_template(self, cp, d, nu, Tt):
         """S70 'VA-planer stor bockat tak' ear from the template: the front leg against the flange's outer face, the base on

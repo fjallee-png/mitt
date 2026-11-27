@@ -147,3 +147,9 @@ def test_tandskopa_5t_from_the_shop_files_with_teeth():
     from bucketgen.geom.cad import bbox
     assert bbox(G.skar)[1][0] >= T['Xc'] + T['adapter']['width'] / 2 - 0.5
     assert s['front']['segs'][1]['r'] == 550.0
+    # overnight 1: the roof stiffener (PL Det 5 rule): its flat has the shop's legs 90 / 161, a box under the roof front
+    from bucketgen.families.va.flats import flat_takf
+    from bucketgen.geom.cad import volume, common
+    f5 = flat_takf(G, 'T', 'S355J2+N')
+    assert f5.report['legs'] == [90.0, 161.0] and volume(common(G.takf, G.tak)) < 1e-3
+    assert 10 < f5.report['edge_at_flange'] - f5.report['edge_at_roof'] < 16          # tapers like the shop's 747 -> 734

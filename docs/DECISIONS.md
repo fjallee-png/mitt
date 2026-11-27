@@ -494,6 +494,19 @@ The environment now also allows cdn.starwebserver.se (SRF's product sheets).
   ribs (the round 22 warning is gone). The S40 ear (416 long) stays 73 mm inside the roof's back end.
 - Result: all checks OK, no warnings, 202.1 kg, 233 / 289 l.
 
+## Overnight 2026-11-27/28 (Filip asleep; no decisions taken for him)
+
+Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/nedre split).
+
+1. **Roof stiffener (05 Takförstärkning) on the tandskopa**, by the PL Det 5 rule (the shop's own takförstärkning):
+   - Its short leg meets the roof flange's lower edge edge to edge and its long leg runs up to the roof's underside,
+     making a closed box under the roof front.
+   - Legs 90 / 161 to the bend line, as on the shop's flat. The bend is 42° as on PL (the tandskopa file has no angle: UTKAST).
+   - Full width between the side planes, then cut round the sides and the framreslit: 607 → 594 on the 627 bucket. That
+     is a 12.8 mm taper against the shop's 13.2 (747 → 734 on the 757 bucket).
+   - S355 t8, 9.4 kg, bent R10/V80 at 43 t.
+   - TAND5T_S40: all checks OK, 211.5 kg, 225 l struck (the box closes 9 l). Section: `docs/families/tand5_takforstarkning.png`.
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.

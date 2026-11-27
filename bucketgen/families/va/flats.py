@@ -156,3 +156,57 @@ def planar_parts(G, tag, m):
                            lab('08 %s öra' % G.coupler_name, G.EAR_T, m('08'), 2, 'hål c/c %.2f, Ø%.1f' % (G.EAR_CC, G.ear_holes[0][1])),
                            'Hål c/c %.2f (%s)' % (G.EAR_CC, G.coupler_name), np.array([G.EAR_IN / 2, 0, 0]), np.array([-1.0, 0, 0])))
     return out
+
+
+# ---------------------------------------------------------------------------------------------- 05 Takförstärkning
+def flat_takf(G, tag, mat):
+    """The roof stiffener's flat, sampled on the modelled solid along its mid-line (legs) and on the neutral fibre of the
+    bend (Ri/K of its tooling), as PL's Det 5."""
+    from ...geom.flats import x_right
+    from ...geom.bend import die_min_flange
+    from ...geom.cad import volume
+    D = G.TAKF
+    RI, KF, T, DEG = D['ri'], D['k'], D['t'], D['deg']
+    s1, s2, L1, Q1, Q2, C5 = D['s1'], D['s2'], D['L1'], D['Q1'], D['Q2'], D['C5']
+    t_end = float(G.nu @ (G.roof_back - Q2) / (G.nu @ s2))
+    SB = (RI + T / 2) * math.tan(math.radians(DEG / 2))
+    BA = D['BA']
+    hi = G.W / 2 + 300.0
+    pts = []
+    for t in np.linspace(0, L1 - SB, 90):
+        xr = x_right(G.takf, *(Q1 + t * s1), hi=hi)
+        if xr is not None:
+            pts.append((xr, t))
+    sg5 = 1.0 if s1[0] * s2[1] - s1[1] * s2[0] > 0 else -1.0
+    a0 = -sg5 * np.array([-s1[1], s1[0]])
+    rn = RI + KF * T
+    for k_ in range(1, 15):
+        ph = sg5 * math.radians(DEG * k_ / 15)
+        rd = np.array([math.cos(ph) * a0[0] - math.sin(ph) * a0[1], math.sin(ph) * a0[0] + math.cos(ph) * a0[1]])
+        xr = x_right(G.takf, *(C5 + rn * rd), hi=hi)
+        if xr is not None:
+            pts.append((xr, (L1 - SB) + BA * k_ / 15))
+    for t in np.linspace(SB, t_end, 160):
+        xr = x_right(G.takf, *(Q2 + t * s2), hi=hi)
+        if xr is not None:
+            pts.append((xr, (L1 - SB) + BA + (t - SB)))
+    R_ = simplify(np.array(pts), 0.1)
+    y0_ = R_[0, 1]
+    R_[:, 1] -= y0_
+    poly = np.vstack([R_, (R_ * [-1, 1])[::-1]])
+    yb = (L1 - SB) + BA / 2 - y0_
+    hwb = float(np.interp(yb, R_[:, 1], R_[:, 0]))
+    lf, lr = D['legs']
+    tool = D['bend']
+    pd = '%s-stans, %s' % (tool.get('punch', 'R10'), tool.get('die', 'V80'))
+    legs = [round(yb, 1), round(R_[-1, 1] - yb, 1)]
+    label = [f'{tag} 05 Takförstärkning  t={_fmt(T)}  {mat}  1 st',
+             '%.0f-benet kant-mot-kant mot takflänsens underkant, %.0f-benet upp mot takets undersida.' % (lf, lr),
+             f'Bock {DEG:.0f}° med {pd} (Ri {_fmt(RI, 1)} / K {_fmt(KF, 3)}).']
+    bd = [dict(part='05 Takförstärkning', angle=DEG, length=2 * hwb, ri=RI, k=KF, t=T, mat=mat, punch=tool.get('punch'),
+               die=tool.get('die'), flange=min(legs), other=max(legs))]
+    return FlatDef(det='05', title='Takförstärkning', qty=1, material=mat, thickness=T, loops=[poly],
+                   bends=[((-hwb, yb), (hwb, yb), f'{DEG:.0f}° ({180 - DEG:.0f}° inv.)')], label=label,
+                   note=f'Bock {DEG:.0f}°, {lf:.0f}-benet mot flänsen', volume=volume(G.takf), bend_data=bd,
+                   report=dict(edge_at_flange=round(2 * R_[0, 0], 1), bend=round(2 * hwb, 1), edge_at_roof=round(2 * R_[-1, 0], 1),
+                               legs=legs))
