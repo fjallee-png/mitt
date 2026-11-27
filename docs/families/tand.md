@@ -80,3 +80,13 @@ The same construction as VA900 stor:
   185 kg. Sheet: `tand5_sammanstallning-1.png`.
 - **Not modelled:** the takförstärkning (747 × 251, bent 90), the 757-wide variant (one width input), the split of the
   sidoslit and framreslit into övre / nedre for nesting.
+
+## Rounds 20-21
+
+- **Round 20:** S45 coupler (preset `TAND5T_S45`), t10 wear ribs (7 × 80), four teeth and the framreslit notch confirmed.
+- **Round 21:**
+  - Outer teeth stay centred on the sidoslit; the cutter plate is 15 mm longer at each end.
+  - `TAND5T_S45_kort`: the shortened, rounder variant (svep R450, floor −150, front edge −150 with R350, roof front height
+    kept). Tooth tip to front pin 996 against 1085; the S45 ear fits on its longer roof. The original's roof is 63 mm too
+    short for the S45 ear.
+  - Comparison: `tand5_kort_jamforelse.png`.

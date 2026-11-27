@@ -142,3 +142,26 @@ def test_tandskopa_5t_from_the_shop_files_with_teeth():
     assert abs((G.L_NOSE + G.Y0) - 150.71) < 0.05                   # the cutter plate: from the noses to the svep front
     q = quick(s)
     assert 195 < q['mass_kg'] < 225 and 220 < q['capacity']['struck_l'] < 245 and len(G.ribs) == 7   # round 20: S45, t10 ribs
+
+
+def test_tandskopa_5t_short_variant():
+    """Filip round 21: the shortened, rounder variant (tools/tand5_kort.py): R450 svep, floor 150 shorter, front edge 150
+    shorter with R350, roof front at the original's height; teeth to the front pin about 90 shorter; the S45 ear no
+    longer overhangs the roof's back end; the cutter plate fills the outer adapters."""
+    import numpy as np
+    from bucketgen.families.va.geometry import VAGeometry
+    from bucketgen.geom.cad import bbox
+    tp = {}
+    for pre in ('TAND5T_S45', 'TAND5T_S45_kort'):
+        fam, s = registry.resolve(preset=pre)
+        s.pop('preset')
+        G = VAGeometry(s)
+        tip = np.array([-G.L_NOSE - G.teeth['reach'], -G.T_SKAR / 2])
+        tp[pre] = (G, float(np.linalg.norm(np.array(G.ear_holes[0][0]) - tip)))
+    G0, d0 = tp['TAND5T_S45']
+    G1, d1 = tp['TAND5T_S45_kort']
+    assert G1.Ri == 450.0 and abs(G1.tpl['profile']['roof_front'][1] - G0.tpl['profile']['roof_front'][1]) < 0.1
+    assert 80 < d0 - d1 < 100 and abs(G1.widths()['svep_front'] - 626.8) < 0.3
+    assert bbox(G1.ear)[1][1] <= G1.Y_back + G1.T_SV + 0.5                 # the ear inside the roof's length
+    Xc, w = G1.teeth['Xc'], G1.teeth['adapter']['width']
+    assert bbox(G1.skar)[1][0] >= Xc + w / 2 - 0.5                           # the cutter plate fills the outer adapter

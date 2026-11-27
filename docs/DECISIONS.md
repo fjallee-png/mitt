@@ -463,6 +463,18 @@ The environment now also allows cdn.starwebserver.se (SRF's product sheets).
   usually shorter from the teeth to the coupler (SRF's 125 l S40 photo); this HR profile suits heavier machines.
   Now 210.2 kg, 233 / 289 l, tooth tip to front pin 780 back, 754 up (1085).
 
+## Filip, 2026-11-27 (round 21, tandskopa 5 t)
+
+- Outer teeth: kept centred on the sidoslit; the cutter plate grows 15 mm at each end so it fills the outer adapters
+  (`teeth.extend_lip`, default on).
+- Profile: a shortened variant to compare, with "the sides (and sidoslit) following a larger radius curve, it seems very
+  elbow-like": `TAND5T_S45_kort` (`tools/tand5_kort.py`): svep R450 (from R360; the sides' lower edge and the sidoslit
+  follow it), floor 150 shorter, side front edge 150 shorter with R350 at its bend (from R230), the framreslit band
+  following, the roof line lowered so the roof front keeps its height. Tooth tip to front pin 996 (from 1085), 223 / 272 l
+  (from 233 / 289), 205.9 kg. Both variants: all checks OK. Comparison: `docs/families/tand5_kort_jamforelse.png`.
+- Found: the S45 ear (566 long) overhangs the original's roof back end by 63 mm (roof 455 to the bend); on the short
+  variant the roof is 529 and the ear stays on it.
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.

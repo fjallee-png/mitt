@@ -305,6 +305,14 @@ class VAGeometry:
             self.warnings += self.teeth['warnings']
             self.sidoskar = cut(self.sidoskar, self.teeth['notch'])
             self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)]
+            over = self.teeth['over_end']
+            if over > 0.5 and self._teeth_pending.get('extend_lip', True):
+                # Filip round 21: the outer teeth stay centred on the sidoslit; the cutter plate grows at each end so it
+                # fills the outer adapters (its ends stay parallel to the sides)
+                off = (self.T_SK - self.T_SIDE) + over / self.kn
+                sk_pts = [(-self.L_NOSE, 0.0), (self.Y0, 0.0), (self.Y0, -self.T_SKAR), (-self.L_NOSE, -self.T_SKAR)]
+                self.skar = common(self.yz_prism(sk_pts), self.between(-self.T_SIDE + off))
+                self.notes.append('Cutter plate %.1f longer at each end: it fills the outer adapters (round 21).' % over)
         # assembly (GA frame)
         P['01 Svep'] = self.svep
         P['02 Tak'] = self.tak

@@ -65,8 +65,8 @@ def build_teeth(G, tp):
     lip_end = G.Xout(Yf, Zm, G.T_SK - G.T_SIDE)
     over = Xc + w / 2 - lip_end
     if over > 0.5:
-        notes.append('The outer %s adapters (centred on the sidoslit, %.1f wide) reach %.1f mm past the cutter plate ends.'
-                     % (sysname, w, over))
+        notes.append('The outer %s adapters (centred on the sidoslit, %.1f wide) reach %.1f mm past the sidoskär / '
+                     'sidoslit outside.' % (sysname, w, over))
     notes.append('Teeth: %d x %s, two-strap adapters on the t%g cutter plate, outermost centred on the sidoslit (x = +-%.1f), '
                  'spacing %.1f; the sidoskär noses notched round the outer top straps (%.0f x %.0f). UTKAST: adapter and '
                  'tip dimensions partly estimated (library/teeth.json).' % (n, sysname, t, Xc, spacing, Lt + c, st + c))
