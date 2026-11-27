@@ -1,0 +1,280 @@
+"""VA (smal-) bucket geometry, rule based on the VA900 stor shop files (template data/VA900_stor.json).
+
+GA frame: X width, Y back, Z up; origin at the side plates' front tip on the svep's inner floor. The final frame (exports)
+moves the origin to the cutting edge's front-bottom centre.
+
+Rules (Filip 2026-11-27, docs/families/va.md):
+  * side plates are flat and tilted: outer face X = X0 + b*Y + c*Z. b from the floor taper, c from the roof taper along
+    the roof line (both measured on the shop's svep and roof flats: "the taper is set by dimensioning")
+  * the sides sit on the svep, flush outside; the svep's top is trimmed to the roof underside
+  * sidoskär in the side's plane, flush inside, the side's own front edge; sidoslit on the side's outside, proud of the svep
+    by the wear-rib thickness; wear ribs under the svep; skär (Hardox 500) t = svep + rib, flush with the floor on top and
+    the ribs underneath, under the sidoskär noses, flush with their outsides
+  * roof (S355) on the sides' top edges, flush outside, bent 90 deg down; notched around the sidoskär tops
+  * S70 ears (S355) on the roof, the front leg against the roof flange
+  * width = over the sidoskär at the svep's front edge
+"""
+import json
+import math
+import os
+
+import numpy as np
+
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
+from OCP.gp import gp_Ax2, gp_Pnt, gp_Dir, gp_Trsf, gp_Vec
+
+from ...geom.cad import face, prism, common, cut, halfspace, mirror_x, poly_segs, transform
+
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
+_A = lambda p: np.asarray(p, float)
+
+
+def load_template(name):
+    with open(os.path.join(DATA, f'{name}.json'), encoding='utf-8') as fh:
+        return json.load(fh)
+
+
+def unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
+
+
+class VAGeometry:
+    def __init__(self, spec):
+        self.spec = spec
+        self.tpl = tpl = load_template(spec['template'])
+        self.notes, self.warnings = [], []
+        th = spec['thickness']
+        self.T_SV, self.T_SIDE, self.T_TAK = th['svep'], th['sida'], th['tak']
+        self.T_SL, self.T_SK, self.T_SKAR, self.T_RIB = th['sidoslit'], th['sidoskar'], th['skar'], th['slitlist']
+        if abs(self.T_SKAR - (self.T_SV + self.T_RIB)) > 1e-6:
+            self.warnings.append('Skär t%g is not svep t%g + wear rib t%g: it is not flush with both the floor and the ribs'
+                                 % (self.T_SKAR, self.T_SV, self.T_RIB))
+        if abs(self.T_SK - (self.T_SIDE + self.T_SL)) > 1e-6:
+            self.notes.append('Sidoskär t%g is not sida + sidoslit (%g): their outsides are not flush.'
+                              % (self.T_SK, self.T_SIDE + self.T_SL))
+        if abs(tpl['sidoslit_proud'] - self.T_RIB) > 0.05:
+            self.warnings.append('Sidoslit template stands %.1f mm proud of the svep, wear ribs are t%g: not flush'
+                                 % (tpl['sidoslit_proud'], self.T_RIB))
+        self._planes()
+        self._profile()
+        self._parts()
+
+    # ------------------------------------------------------------------ side planes
+    def _planes(self):
+        s, tpl = self.spec, self.tpl
+        pr = tpl['profile']
+        self.roof_back, self.roof_front = _A(pr['roof_back']), _A(pr['roof_front'])
+        self.d = unit(self.roof_front - self.roof_back)                 # roof line, forward-up (Y, Z)
+        self.nu = np.array([self.d[1], -self.d[0]])                     # roof normal, up
+        if self.nu[1] < 0:
+            self.nu = -self.nu
+        tp = s['taper']
+        self.b = -math.tan(math.radians(tp['floor_deg']))
+        roof_t = math.tan(math.radians(tp['roof_deg']))
+        self.c = (roof_t - self.b * self.d[0]) / self.d[1]
+        self.kn = math.sqrt(1 + self.b ** 2 + self.c ** 2)
+        self.n_out = np.array([1.0, -self.b, -self.c]) / self.kn         # outward normal of the +X side
+        self.tilt_deg = math.degrees(math.atan(math.hypot(self.b, self.c)))
+        t0 = tpl['tilt']
+        if abs(self.b - t0['b']) > 1e-6 or abs(self.c - t0['c']) > 1e-6:
+            self.notes.append('Side tilt %.3f deg (b %.5f, c %.5f) differs from the template fit (b %.5f, c %.5f): side outlines '
+                              'are kept in the side view, so their true shapes change slightly.' % (self.tilt_deg, self.b, self.c, t0['b'], t0['c']))
+        if s['width_def'] != 'over_sidoskar_front':
+            raise ValueError('VA width_def: only over_sidoskar_front so far')
+        self.W = float(s['width'])
+        self.X0 = self.W / 2 - (self.T_SK - self.T_SIDE) * self.kn      # outer face half-width at Y = Z = 0
+
+    def Xout(self, Y, Z, off=0.0):
+        """X of the +X side's outer face (off > 0 outwards, perpendicular mm) at (Y, Z)."""
+        return self.X0 + self.b * Y + self.c * Z + off * self.kn
+
+    def slab(self, off0, off1):
+        """Region between the planes parallel to the +X side's outer face at perpendicular offsets off0 < off1."""
+        p0 = np.array([self.Xout(0, 0, off0), 0, 0])
+        p1 = np.array([self.Xout(0, 0, off1), 0, 0])
+        return common(halfspace(p0, self.n_out), halfspace(p1, -self.n_out))
+
+    def between(self, off):
+        """Region between the two side planes at offset off (both sides), i.e. |X| inside."""
+        p = np.array([self.Xout(0, 0, off), 0, 0])
+        r = halfspace(p, -self.n_out)
+        return common(r, mirror_x(r))
+
+    # ------------------------------------------------------------------ profile: svep, roof line
+    def _profile(self):
+        pr = self.tpl['profile']
+        self.Ri = pr['Ri']
+        self.C = _A(pr['C'])
+        self.Yc, self.Zc = self.C
+        self.Y_back = pr['Y_back']
+        self.Rm = self.Ri + self.T_SV / 2
+        self.Lf = self.Yc                                                 # floor (mid-surface) length from the front
+        self.La = self.Rm * math.pi / 2
+        # roof underside line through roof_back with direction d; svep mid-surface top where Y = Y_back + T/2 meets it
+        self.Z_top_in = self._roof_Z(self.Y_back)
+        self.Z_top_mid = self._roof_Z(self.Y_back + self.T_SV / 2)
+        self.Lb = self.Z_top_mid - self.Zc
+        self.L_SW = self.Lf + self.La + self.Lb
+        sk = np.array(self.tpl['sidoskar'])
+        self.L_NOSE = -sk[:, 0].min()                                    # sidoskär noses ahead of the side tip
+        sl = np.array(self.tpl['sidoslit'])
+        top = sl[np.argmax(sl[:, 1])]
+        self.PHI_RIB_END = math.atan2(top[0] - self.Yc, self.Zc - top[1])   # wear ribs end where the sidoslit ends
+
+    def _roof_Z(self, Y):
+        return float(self.roof_back[1] + (Y - self.roof_back[0]) * self.d[1] / self.d[0])
+
+    def prof(self, s):
+        """svep mid-surface point (Y, Z) and unit tangent at developed length s from the front edge"""
+        t2 = self.T_SV / 2
+        if s <= self.Lf:
+            return np.array([s, -t2]), np.array([1.0, 0.0])
+        if s <= self.Lf + self.La:
+            ph = (s - self.Lf) / self.Rm
+            return self.C + self.Rm * np.array([math.sin(ph), -math.cos(ph)]), np.array([math.cos(ph), math.sin(ph)])
+        return np.array([self.Y_back + t2, self.Zc + (s - self.Lf - self.La)]), np.array([0.0, 1.0])
+
+    def inner_prof(self, s):
+        P, t = self.prof(s)
+        return P + np.array([-t[1], t[0]]) * self.T_SV / 2
+
+    def outer_prof(self, s):
+        P, t = self.prof(s)
+        return P - np.array([-t[1], t[0]]) * self.T_SV / 2
+
+    # ------------------------------------------------------------------ solids
+    def yz_prism(self, pts2d, x0=-1600.0, x1=1600.0):
+        return prism(face(poly_segs([np.array([x0, p[0], p[1]]) for p in pts2d])), (x1 - x0, 0, 0))
+
+    def yz_prism_segs(self, segs2d, x0=-1600.0, x1=1600.0):
+        yz = lambda p: np.array([x0, p[0], p[1]])
+        segs = [(s[0],) + tuple(yz(q) for q in s[1:]) for s in segs2d]
+        return prism(face(segs), (x1 - x0, 0, 0))
+
+    def _arc_pts(self, R, ph0, ph1, n=60):
+        return [self.C + R * np.array([math.sin(p), -math.cos(p)]) for p in np.linspace(ph0, ph1, n)]
+
+    def _parts(self):
+        T, Ri, C = self.T_SV, self.Ri, self.C
+        tpl = self.tpl
+        P = {}
+        # 03 Sida, 12 Sidoskär, 06 Sidoslit (+X side; mirrored at the end)
+        self.side = common(self.yz_prism(tpl['side'], 0.0, 1600.0), self.slab(-self.T_SIDE, 0.0))
+        self.sidoskar = common(self.yz_prism(tpl['sidoskar'], 0.0, 1600.0), self.slab(-self.T_SIDE, -self.T_SIDE + self.T_SK))
+        self.sidoslit = common(self.yz_prism(tpl['sidoslit'], 0.0, 1600.0), self.slab(0.0, self.T_SL))
+        # 01 Svep: floor, arc, back straight up past the roof; sides flush outside; top to the roof underside
+        top = self.Z_top_in + 60.0
+        ap = lambda R, ph: C + R * np.array([math.sin(ph), -math.cos(ph)])
+        q = math.pi / 4
+        segs = [('L', np.array([0.0, 0.0]), ap(Ri, 0)), ('A', ap(Ri, 0), ap(Ri, q), ap(Ri, 2 * q)),
+                ('L', ap(Ri, 2 * q), np.array([self.Y_back, top])), ('L', np.array([self.Y_back, top]), np.array([self.Y_back + T, top])),
+                ('L', np.array([self.Y_back + T, top]), ap(Ri + T, 2 * q)), ('A', ap(Ri + T, 2 * q), ap(Ri + T, q), ap(Ri + T, 0)),
+                ('L', ap(Ri + T, 0), np.array([0.0, -T])), ('L', np.array([0.0, -T]), np.array([0.0, 0.0]))]
+        sv = common(self.yz_prism_segs(segs), self.between(0.0))
+        self.roof_under = halfspace(np.array([0.0, *self.roof_back]), np.array([0.0, *(-self.nu)]))
+        self.svep = common(sv, self.roof_under)
+        # 02 Tak: bent plate on the roof line from the svep's outside, flat / 90 deg bend / flange (developed lengths)
+        rf = self.spec['roof']
+        bd = rf['bend']
+        self.RI, self.KF = bd['ri'], bd['k']
+        self.BA = math.pi / 2 * (self.RI + self.KF * self.T_TAK)
+        self.L1 = rf['flat_to_bend'] - self.BA / 2                     # straight part, inner face
+        self.L2 = rf['length'] - rf['flat_to_bend'] - self.BA / 2      # flange straight
+        d, nu, Tt, RI = self.d, self.nu, self.T_TAK, self.RI
+        s0 = (self.Y_back + T - self.roof_back[0]) / d[0]
+        self.P_back = self.roof_back + s0 * d
+        P1 = self.P_back + self.L1 * d
+        self.Cb = Cb = P1 - RI * nu
+        P2 = Cb + RI * d
+        P3 = P2 - self.L2 * nu
+        mid_dir = unit(nu + d)
+        self.P1, self.P2, self.P3 = P1, P2, P3
+        segs = [('L', self.P_back, P1), ('A', P1, Cb + RI * mid_dir, P2), ('L', P2, P3), ('L', P3, P3 + Tt * d),
+                ('L', P3 + Tt * d, P2 + Tt * d), ('A', P2 + Tt * d, Cb + (RI + Tt) * mid_dir, P1 + Tt * nu),
+                ('L', P1 + Tt * nu, self.P_back + Tt * nu), ('L', self.P_back + Tt * nu, self.P_back)]
+        tak = common(self.yz_prism_segs(segs), self.between(0.0))
+        clear = float(rf.get('notch_clear', 0.0))
+        self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)]
+        for sk in self.sidoskar_both:
+            tak = cut(tak, sk)
+        self.tak = tak
+        if clear:
+            self.warnings.append('Roof notch clearance %.1f mm is not applied yet: the notch is the sidoskär itself.' % clear)
+        # 07 Skär: under the sidoskär noses, top flush with the floor, flush with the sidoskär outsides
+        sk_pts = [(-self.L_NOSE, 0.0), (0.0, 0.0), (0.0, -self.T_SKAR), (-self.L_NOSE, -self.T_SKAR)]
+        self.skar = common(self.yz_prism(sk_pts), self.between(-self.T_SIDE + self.T_SK))
+        # 13 Slitlist: wear ribs under the svep, floor + around the curve to where the sidoslit ends
+        wr = self.spec['wear_ribs']
+        self.ribs = []
+        if wr.get('enabled', True) and int(wr['count']) > 0:
+            n, w = int(wr['count']), float(wr['width'])
+            xs = wr.get('centres') or self.rib_centres(n, w)
+            Ro, Rr = Ri + T, Ri + T + self.T_RIB
+            ap = lambda R, ph: C + R * np.array([math.sin(ph), -math.cos(ph)])
+            pe, ph2 = self.PHI_RIB_END, self.PHI_RIB_END / 2
+            segs = [('L', np.array([0.0, -T]), ap(Ro, 0)), ('A', ap(Ro, 0), ap(Ro, ph2), ap(Ro, pe)), ('L', ap(Ro, pe), ap(Rr, pe)),
+                    ('A', ap(Rr, pe), ap(Rr, ph2), ap(Rr, 0)), ('L', ap(Rr, 0), np.array([0.0, -T - self.T_RIB])),
+                    ('L', np.array([0.0, -T - self.T_RIB]), np.array([0.0, -T]))]
+            for x in xs:
+                self.ribs.append(self.yz_prism_segs(segs, x - w / 2, x + w / 2))
+            self.rib_xs, self.rib_w = list(map(float, xs)), w
+            self.rib_len_mid = self.Yc + (Ro + self.T_RIB / 2) * self.PHI_RIB_END
+        # 08 Ears (S70 for the bent roof): the front leg against the flange's outer face, the base on the roof's top
+        cp = self.spec['coupler']
+        self.EAR_IN, self.EAR_T = float(cp['ear_inside']), float(cp['ear_t'])
+        ear = tpl['ear']
+        self.Q0 = self.P_back + Tt * nu + (self.L1 + RI + Tt) * d     # roof top face line meets the flange outer face
+        e2 = lambda p: self.Q0 + (p[0] - ear['leg_x']) * (-d) + (p[1] - ear['base_y']) * nu
+        x0, x1 = self.EAR_IN / 2, self.EAR_IN / 2 + self.EAR_T
+        body = prism(face(poly_segs([np.array([x0, *e2(p)]) for p in ear['outline']])), (x1 - x0, 0, 0))
+        self.ear_holes = []
+        for hx, hy, hd in ear['holes']:
+            c = e2((hx, hy))
+            cyl = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(x0 - 5, float(c[0]), float(c[1])), gp_Dir(1, 0, 0)), hd / 2, self.EAR_T + 10).Shape()
+            body = cut(body, cyl)
+            self.ear_holes.append((c, hd))
+        self.ear = body
+        hc = [h[0] for h in self.ear_holes]
+        self.EAR_CC = float(np.linalg.norm(hc[0] - hc[1])) if len(hc) == 2 else 0.0
+        # assembly (GA frame)
+        P['01 Svep'] = self.svep
+        P['02 Tak'] = self.tak
+        P['03 Sida H'], P['03 Sida V'] = self.side, mirror_x(self.side)
+        P['06 Sidoslit H'], P['06 Sidoslit V'] = self.sidoslit, mirror_x(self.sidoslit)
+        P['07 Skär'] = self.skar
+        P['08 Öra H'], P['08 Öra V'] = self.ear, mirror_x(self.ear)
+        P['12 Sidoskär H'], P['12 Sidoskär V'] = self.sidoskar_both
+        for i, r in enumerate(self.ribs):
+            P['13 Slitlist %d' % (i + 1)] = r
+        self.parts_ga = P
+        # final frame: origin at the cutting edge's front-bottom centre
+        self.FINAL = gp_Trsf()
+        self.FINAL.SetTranslation(gp_Vec(0.0, self.L_NOSE, self.T_SKAR))
+
+    def rib_centres(self, n, w):
+        """Evenly between the side plates' inner faces at the floor's front (Filip has not given the layout yet)."""
+        x_in = self.Xout(0, -self.T_SV, -self.T_SIDE)
+        span = 2 * x_in
+        return [-x_in + span * (i + 1) / (n + 1) for i in range(n)]
+
+    def final(self, shape):
+        return transform(shape, self.FINAL)
+
+    # ------------------------------------------------------------------ report
+    def widths(self):
+        x_in = lambda Y, Z: self.Xout(Y, Z, -self.T_SIDE)
+        sk_out = lambda Y, Z: self.Xout(Y, Z, -self.T_SIDE + self.T_SK)
+        return dict(over_sidoskar_front=2 * sk_out(0, 0), over_sidoskar_nose=2 * sk_out(-self.L_NOSE, 0),
+                    inner_front=2 * x_in(0, 0), inner_nose=2 * x_in(-self.L_NOSE, 0),
+                    inner_top_front=2 * x_in(*self.roof_front), svep_front=2 * self.Xout(0, -self.T_SV / 2),
+                    svep_top=2 * self.Xout(self.Y_back + self.T_SV / 2, self.Z_top_mid),
+                    outer_back_top=2 * self.Xout(*self.roof_back))
+
+    def meta(self):
+        w = self.widths()
+        m = dict(width=self.W, X0=self.X0, tilt_deg=self.tilt_deg, b=self.b, c=self.c, Ri=self.Ri, L_svep=self.L_SW,
+                 roll_deg=90.0, L_nose=self.L_NOSE, roof_L1=self.L1, roof_L2=self.L2, roof_BA=self.BA,
+                 ear_inside=self.EAR_IN, ear_cc=self.EAR_CC)
+        m.update(w)
+        return m

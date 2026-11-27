@@ -24,7 +24,7 @@ Never hand-model a bucket outside the engine.
    - ezdxf 1.4
    - matplotlib
    - PyYAML
-3. **Sanity:** `python -m pytest tests -q` should pass all 13 tests in about 90 s. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
+3. **Sanity:** `python -m pytest tests -q` should pass all 18 tests in about 3 minutes. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
 
 ## Build or resize
 
@@ -61,10 +61,12 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
 ## Families
 
 - **PL (working):** `docs/families/pl.md` is the rule book. Read it before changing PL.
+- **VA/smal (working, v1):** preset `VA900_stor`. Rule book and open points: `docs/families/va.md`.
+  - After a change, run `python tools/compare_va.py`. It must end with `VA COMPARISON: OK (0 unexplained)`.
+  - Template: `python -I tools/make_va_templates.py` rebuilds `families/va/data/VA900_stor.json` from `tests/goldens/va900_stor`.
 - **Next, in order:**
-  1. VA/smal (VA900): inventory in `docs/families/va.md`; waiting on Filip's answers
-  2. tandskopor (tandskopa 5tonni)
-  3. såll/profil (sållskopa 450l s45)
+  1. tandskopor (tandskopa 5tonni)
+  2. såll/profil (sållskopa 450l s45)
 
   Reference files are in Drive › Arbete/Skopor/HR and HR delar.
 
@@ -110,6 +112,9 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
 - **STEP:** AP214 with names and colours. Frame: X width, Y back, Z up; origin at the cutter's front-bottom centre.
 - **Fusion:** plates as sketch + extrude + Move feature; bent parts as STEP bodies; placement check at the end. Never place parts by moving occurrences.
 - **Shop data:**
+  - Holes are true size; no plasma oversize on the Messer.
+  - Roofs are S355, not Hardox: Hardox roofs crack around the coupler ears.
+  - Rolled svep: roll notches 4 × 6 mm every 5° and a valsmall (`flats/verktyg/`).
   - Press 242 t × 4420 mm. Punches R1/2/3/10/25; V-dies 10–160.
   - Verified pair: S355 R10/V160 → Ri 16 / K 0.33. Hardox R25: Ri = 25, K per DIN 6935 (provisional).
   - Keps: R10/V80, Ri 13.5, K 0.385 (Filip: 0.36–0.41).

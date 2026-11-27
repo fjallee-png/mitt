@@ -13,12 +13,12 @@ One engine for all of Holmbergs' buckets. You type the bucket's parameters into 
 | Fusion package | Plates as editable flat sketches + extrude + Move feature, bent parts as STEP bodies, placement check |
 | Report and summary JSON | Mass, CoG, capacity, every check |
 
-## Status (2026-11-26)
+## Status (2026-11-27)
 
 | Family | State |
 |---|---|
-| PL planer-/dikesskopor (utan rör) | **Working.** Presets PL1600_S60 and PL1800_S70. Any width, all rule parameters, bent/welded/plain sides, rolled (default) or section-bent svep, keps with its own flat |
-| VA- och smalskopor | Next. Reference: VA900 MALL 2011-12-08 (DWG, needs a DXF export) and the VA 800 bockat tak set |
+| PL planer-/dikesskopor (utan rör) | **Working.** Presets PL1600_S60 and PL1800_S70. Any width, all rule parameters, bent/welded/plain sides, rolled (default) or section-bent svep with roll notches and a valsmall, keps with its own flat |
+| VA- och smalskopor | **Working (v1).** Preset VA900_stor (S70, bent box roof). Any width and side taper; profile fixed to the template. Side, sidoslit and ear flats match the shop files within 0.05 mm (`tools/compare_va.py`). Wear-rib layout and VA ear thickness are assumptions until Filip gives them |
 | Tandskopor | Planned. Reference: tandskopa 5tonni |
 | Sållskopor / profilskopor | Planned. Reference: sållskopa 450l s45 |
 

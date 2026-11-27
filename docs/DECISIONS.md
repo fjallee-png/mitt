@@ -64,6 +64,19 @@
 | MALL Ø144 eye | A tube-stiffener variant, replaced by the bent box roof used today |
 | Plasma holes | No oversize on the Messer plasma: holes stay true size (as the engine already writes them) |
 
+## Filip's answers, 2026-11-27 (round 5, VA900 stor assembly)
+
+| Topic | Decision |
+|---|---|
+| Sidoskär | In the side's plane, flush inside (15 mm proud outside); the engine gives it the side's own front-edge curve |
+| Sidoslit | Proud of the svep's outside by the wear-rib thickness, flush with the 20 mm wear ribs under the svep |
+| Roof at the sidoskär | "Unsure, probably notched": the roof is notched around the sidoskär tops |
+| Skär | Hardox 500; thickness = wear rib + svep, so it is flush with the floor on top and with the ribs underneath |
+| Ears | S355; the spacing is the S-standard (S70 inside 452 ± 1, Filip earlier). The Open-S document could not be read from this session |
+| VA width | Over the sidoskär at the svep's front edge (905.6 on VA900 stor) |
+| Roof grade | S355, not Hardox: the roof is not a wear area and Hardox roofs crack around the coupler ears. Bent on R10/V80 (Ri 13.5, K 0.385) |
+| Not yet given | Wear ribs: number, width, grade and extent; ear thickness for VA S70 |
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.

@@ -1,6 +1,8 @@
-# VA / smal family: inventory and assembly (draft, 2026-11-27)
+# VA / smal family: rule book (v1, 2026-11-27)
 
-Status: reference chosen (VA900 stor) and a 3D mock-up made from its part files. The family builder starts once Filip has answered the round-5 questions at the end. Figures were measured from the DXFs with `tools/dxf_inventory.py`. "Inference" marks conclusions drawn from geometry rather than read from a drawing.
+Status: **built (v1)**. Preset `VA900_stor`; any width and side taper; the profile (floor, Ri, back, roof line) and the
+outlines of the side front edge, sidoskär, sidoslit and S70 ear are fixed to the template. Below: the inventory that led
+here, the rules, the check against the shop files and the open points. Figures were measured from the DXFs with `tools/dxf_inventory.py`. "Inference" marks conclusions drawn from geometry rather than read from a drawing.
 
 ## Sources on Drive
 
@@ -148,17 +150,45 @@ Status: reference chosen (VA900 stor) and a 3D mock-up made from its part files.
 
 - **Mass without a skär:** 485.5 kg. Assumed: 2 × S70 ears, t30, 452 inside.
 
-## Open questions for Filip (round 5)
+## Rules (v1, `bucketgen/families/va/`)
 
-1. **Sidoskär:** in the side's plane, flush inside, 15 mm proud outside, with the side's own front-edge curve?
-2. **Sidoslit:** on the side's outside, 20 mm under the svep all along?
-3. **Roof over the sidoskär top:** notched there, or narrowed to fit between the sidoskärs?
-4. **Skär:** is there a cutting-edge plate in front of the svep or under the sidoskär noses (357 mm)? Size and grade?
-5. **S70 ears:** thickness, grade (S355J2+N?) and inside spacing (452 as on PL1800?).
-6. **VA width definition:** over the sidoskär at the svep front edge (905.6 on stor ≈ "900")?
-7. **Roof bend:** Hardox 10 on R10/V80 gives Ri ≈ 13.5.
-   - That is R/t 1.35 against SSAB's 3.5 for Hardox 450 t10.
-   - Force is about 230 t at Rm 1400 over 860 mm, 95 % of 242 t. At Rm 1600 it is about 263 t, over the press.
-   - Which Hardox is it, and is the bend accepted like the PL half-moon?
+- **Frame.** GA: X width, Y back, Z up, origin at the side plates' front tip on the svep's inner floor. Exports: origin at the cutting edge's front-bottom centre.
+- **Sides.** Flat plates; outer face X = X0 + bY + cZ.
+  - b = −tan(floor taper), c from the roof taper along the roof line. VA900 stor: 1.5467° / 1.8126° → tilt 1.834°.
+  - Width = over the sidoskär at the svep's front edge (Filip): X0 = W/2 − (t_sidoskär − t_sida)·√(1+b²+c²).
+  - Template outlines are stored projected onto the side view. Projecting the shop's true-shape side by this tilt makes its svep curve a circle (R 575.018, residual 0.002 mm against 0.016 mm unprojected), which confirms the model.
+- **Svep.** Rolled Ri 575.02 through 90°. The sides sit on it, flush outside; its top is trimmed to the roof underside.
+  - Flat developed on the mid-surface (K 0.5), with roll notches every 5° (19 × 50.6 mm, as the shop's) and a valsmall.
+- **Sidoskär.** In the side's plane, flush inside, with the side's own front-edge curve. Its noses reach 357 mm ahead of the side tip.
+- **Sidoslit.** On the side's outside, proud of the svep by the wear-rib thickness (template 20.0).
+- **Skär.** Hardox 500, t = svep + wear rib (30). Under the sidoskär noses, top flush with the floor, flush with the sidoskär outsides, 357 deep.
+- **Wear ribs (13 Slitlist).** t20 under the svep from the skär to where the sidoslit ends (87.5° round the curve). Layout assumed: 2 × 80 evenly between the sides.
+- **Roof (02 Tak).** S355 t10 on the sides' top edges, flush outside. Bent 90° down on R10/V80 (Ri 13.5, K 0.385): 770 developed from the back end to the bend line, 910 in all. Notched round the sidoskär tops.
+- **Ears (08).** S70 "VA-planer stor bockat tak": holes Ø70.3 at c/c 600, front leg against the roof flange, inside 452 (S-standard ± 1), t30 (assumed).
+
+## Check against the shop files (`tools/compare_va.py`)
+
+| Flat | Largest deviation | Area | |
+|---|---|---|---|
+| 03 Sida | 0.015 mm | 0.000 % | identical |
+| 06 Sidoslit | 0.053 mm | +0.006 % | identical |
+| 08 S70 öra | 0.000 mm | 0.000 % | identical |
+| VM Valsmall | 0.43 mm | −0.05 % | rule reproduces the shop's arcs |
+| 12 Sidoskär | 4.0 mm | −0.60 % | the side's own edge curve in the corner (the shop file overlaps the side up to 5 mm) |
+| 01 Svep | 5.5 mm | −0.09 % | exact development. The shop flat has a parallel back straight (820.75; the planes give 823.4) and a two-arc roll zone, and its notches start 5.5 mm before the tangent |
+| 02 Tak | 8.9 mm | −0.20 % | flush with the side planes and notched round the sidoskär; the shop flat has its own taper and kink |
+
+VA900_S70 r1:
+- Mass 605.9 kg.
+- ISO 7451: 971 L struck, 1186 L heaped (the heap equals the 1:1 formula).
+- Checks: all OK. Clashes are contact slivers of 0.06 cm³ or less.
+
+## Open points
+
+1. **Wear ribs:** number, width, grade and extent (2 × 80 Hardox 500 assumed).
+2. **VA S70 ears:** thickness (t30 assumed).
+3. **S-standard tolerances:** the Open-S document (Steelwrist) could not be read from the cloud session. Inside 452 ± 1 is Filip's figure.
+4. **Roof notch:** "probably notched". The notch is exactly the sidoskär (no clearance yet).
+5. **Profile changes** (floor length, Ri, depth): need rule-derived side, sidoskär and sidoslit outlines, as for PL.
 
 Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.

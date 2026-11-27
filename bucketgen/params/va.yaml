@@ -1,0 +1,66 @@
+# VA / smal trench buckets (rule based on the VA900 stor shop files, Filip 2026-11-27). Drives validation AND the Fusion dialog.
+# key: dotted path in the resolved spec. tab: main | advanced.
+family: va
+title: VA / smal trench bucket
+groups: [Job, Width, Construction, Coupler, Plates, Bending, Rolling, Rules, Checks, Welds]
+params:
+  - {key: tag, label: Tag (file prefix), type: str, tab: main, group: Job, help: "e.g. VA900_S70; file names start with it"}
+  - {key: rev, label: Revision, type: str, tab: main, group: Job, default: r1}
+  - {key: template, label: Template set, type: choice, tab: main, group: Job,
+     choices: [{value: VA900_stor, label: "VA900 stor (Part Databas 2026-11-12)"}],
+     help: "Profile, side front edge, sidoskär, sidoslit and S70 ear come from this template set; width and every rule are free"}
+  - {key: width_def, label: Width definition, type: choice, tab: main, group: Width,
+     choices: [{value: over_sidoskar_front, label: "Over the sidoskär at the svep's front edge (Filip)"}],
+     help: "Inside widths, the width at the nose tips and the svep widths are reported for every build"}
+  - {key: width, label: Width, type: float, unit: mm, min: 300, max: 2000, tab: main, group: Width,
+     help: "VA900 stor: 905.6 over the sidoskär at the svep front edge (the shop's 'roughly 900')"}
+  - {key: taper.floor_deg, label: "Side taper on the svep floor", type: float, unit: deg, min: 0, max: 10, tab: advanced, group: Rules,
+     help: "Edge angle of the svep flat's floor part (VA900 stor 1.547). With the roof taper it sets the side tilt"}
+  - {key: taper.roof_deg, label: "Side taper along the roof", type: float, unit: deg, min: -5, max: 10, tab: advanced, group: Rules,
+     help: "Edge angle of the roof flat (VA900 stor 1.813)"}
+  - {key: coupler.type, label: Coupler, type: choice, tab: main, group: Coupler,
+     choices: [{value: S70_VA_BENT_ROOF, label: "S70 ('s70 VA-planer stor bockat tak' ears, holes 70.3, c/c 600)"}]}
+  - {key: coupler.ear_inside, label: Ear inside width, type: float, unit: mm, min: 200, max: 800, tab: main, group: Coupler,
+     help: "S-standard S70: 452 +-1 (Filip)"}
+  - {key: coupler.ear_t, label: Ear plate t, type: float, unit: mm, min: 10, max: 60, tab: main, group: Coupler,
+     help: "Not given for VA yet; PL1800 S70 ears are 30"}
+  - {key: wear_ribs.enabled, label: "13 Wear ribs under the svep", type: bool, tab: main, group: Construction}
+  - {key: wear_ribs.count, label: "13 Wear rib count", type: int, min: 0, max: 8, tab: main, group: Construction,
+     when: {wear_ribs.enabled: true}, help: "Layout not given yet (assumed 2)"}
+  - {key: wear_ribs.width, label: "13 Wear rib width", type: float, unit: mm, min: 20, max: 300, tab: main, group: Construction,
+     when: {wear_ribs.enabled: true}, help: "Not given yet (assumed 80)"}
+  - {key: thickness.svep, label: "01 Svep t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
+  - {key: thickness.sida, label: "03 Sida t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
+  - {key: thickness.tak, label: "02 Tak t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
+  - {key: thickness.sidoslit, label: "06 Sidoslit t", type: float, unit: mm, min: 5, max: 40, tab: main, group: Plates}
+  - {key: thickness.sidoskar, label: "12 Sidoskär t", type: float, unit: mm, min: 10, max: 60, tab: main, group: Plates,
+     help: "Flush outside with the sidoslit when sida + sidoslit"}
+  - {key: thickness.skar, label: "07 Skär t", type: float, unit: mm, min: 10, max: 80, tab: main, group: Plates,
+     help: "Filip: svep + wear rib, flush with the floor on top and the ribs underneath"}
+  - {key: thickness.slitlist, label: "13 Wear rib t", type: float, unit: mm, min: 5, max: 50, tab: main, group: Plates,
+     help: "The sidoslit stands proud of the svep by this much"}
+  - {key: materials.01, label: "01 Svep grade", type: grade, tab: main, group: Plates}
+  - {key: materials.02, label: "02 Tak grade", type: grade, tab: main, group: Plates, help: "Filip: S355, roofs are not wear areas"}
+  - {key: materials.03, label: "03 Sida grade", type: grade, tab: main, group: Plates}
+  - {key: materials.06, label: "06 Sidoslit grade", type: grade, tab: main, group: Plates}
+  - {key: materials.07, label: "07 Skär grade", type: grade, tab: main, group: Plates}
+  - {key: materials.08, label: "08 Ear grade", type: grade, tab: main, group: Plates}
+  - {key: materials.12, label: "12 Sidoskär grade", type: grade, tab: main, group: Plates}
+  - {key: materials.13, label: "13 Wear rib grade", type: grade, tab: main, group: Plates}
+  - {key: roof.flat_to_bend, label: "Roof: back end to bend line (developed)", type: float, unit: mm, min: 200, max: 3000, tab: advanced, group: Rules}
+  - {key: roof.length, label: "Roof: developed length", type: float, unit: mm, min: 300, max: 3500, tab: advanced, group: Rules}
+  - {key: roof.notch_clear, label: "Roof notch clearance round the sidoskär", type: float, unit: mm, min: 0, max: 10, tab: advanced, group: Rules}
+  - {key: roof.bend.ri, label: "Roof bend Ri", type: float, unit: mm, min: 1, max: 80, tab: advanced, group: Bending}
+  - {key: roof.bend.k, label: "Roof bend K-factor", type: float, min: 0.2, max: 0.5, tab: advanced, group: Bending}
+  - {key: roof.bend.punch, label: "Roof bend punch", type: punch, tab: advanced, group: Bending}
+  - {key: roof.bend.die, label: "Roof bend die", type: die, tab: advanced, group: Bending}
+  - {key: sweep.forming, label: Svep forming, type: choice, tab: main, group: Construction,
+     choices: [{value: rolled, label: "Plate rolls"}]}
+  - {key: sweep.roll_notches, label: Roll notches on the svep edges, type: bool, tab: advanced, group: Rolling}
+  - {key: sweep.notch_step_deg, label: Roll notch pitch, type: float, unit: deg, min: 1, max: 30, tab: advanced, group: Rolling}
+  - {key: sweep.valsmall, label: Valsmall (roll check gauge), type: bool, tab: advanced, group: Rolling}
+  - {key: checks.clash_max_cm3, label: Accepted contact sliver, type: float, unit: cm3, min: 0, max: 2, tab: advanced, group: Checks}
+  - {key: welds.mode, label: Weld sizes on the drawing, type: choice, tab: advanced, group: Welds,
+     choices: [{value: guide, label: "Guideline sizes (riktvärden); welded to shop practice"},
+               {value: strict, label: "Sizes to confirm before welding (e.g. mine-pit buckets)"},
+               {value: none, label: "Joint list only, no sizes"}]}

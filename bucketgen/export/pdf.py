@@ -234,9 +234,16 @@ def assembly_drawing(build, fn):
             ax.set_xlim(mn[0] - pad, mx[0] + pad)
             ax.set_ylim(mn[1] - pad, mx[1] + pad)
         m = build.meta
-        dims = ['Skärbredd (skärets längd) %.1f mm' % m.get('W_cut', 0), 'Fritt mellan sidoslitarnas spetsar %.1f mm' % m.get('clear_tips', 0),
-                'Fritt mellan sidorna vid läppen %.1f mm' % m.get('clear_lip', 0),
-                'Största mått B x D x H %.0f x %.0f x %.0f mm' % (size[0], size[1], size[2])]
+        if build.family == 'va':
+            dims = ['Bredd över sidoskären vid svepets framkant %.1f mm' % m.get('over_sidoskar_front', 0),
+                    'Över sidoskärens nosar %.1f mm' % m.get('over_sidoskar_nose', 0),
+                    'Invändigt vid svepets framkant %.1f mm, uppe fram %.1f mm' % (m.get('inner_front', 0), m.get('inner_top_front', 0)),
+                    'Sidornas lutning %.2f° (golv %.3f°, tak %.3f°)' % (m.get('tilt_deg', 0), build.spec['taper']['floor_deg'],
+                                                                     build.spec['taper']['roof_deg'])]
+        else:
+            dims = ['Skärbredd (skärets längd) %.1f mm' % m.get('W_cut', 0), 'Fritt mellan sidoslitarnas spetsar %.1f mm' % m.get('clear_tips', 0),
+                    'Fritt mellan sidorna vid läppen %.1f mm' % m.get('clear_lip', 0)]
+        dims.append('Största mått B x D x H %.0f x %.0f x %.0f mm' % (size[0], size[1], size[2]))
         cap = getattr(build, 'report', {}).get('capacity') if hasattr(build, 'report') else None
         tx = fig.add_axes([0.72, 0.10, 0.27, 0.84])
         tx.axis('off')
