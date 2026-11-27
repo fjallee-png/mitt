@@ -158,12 +158,52 @@
 
   | Model | Floor | Radius | Arc | Back |
   |---|---|---|---|---|
-  | PL 900 (GA) | | R299 | 102° | |
-  | PL-RT 1400 (GA) | 460 | R400 | 102° | 92 |
+  | PL 900 (GA) | | R299 | 78° | |
+  | PL-RT 1400 (GA) | 460 | R400 | 78° | 92 |
   | PL1600 (engine, mid-surface) | 395 | Ri 482.5 | 78° | 193 |
   | PL1800 (engine, mid-surface) | 585 | Ri 472 | 78° | 239 |
 
+- The GA drawings' "102°" is the angle between the floor and back lines, so their arc is 78°, as on PL1600/1800 (corrected on the same day).
 - **The small PLs in HR are the older construction:** an eye on the sidoslit for a tube (Ø118 on PL-RT 1400, Ø71 on PL 900), an S355 svep, t10 plate throughout, and a Hardox t20 sidoslit.
+
+## Filip's answers, 2026-11-27 (round 10, profile inputs)
+
+| Topic | Decision |
+|---|---|
+| Construction | All buckets are box roofed, small ones too |
+| References | The drawings are in HR under smalskopa, tandskopa or plXXXX. Online images may serve as rough references |
+| Ears | HR › grindar |
+
+**What the engine does now (PL):**
+- **Profile from inputs.** The spec's `profile`, `front`, `sidoslit`, `halfmoon` and `roof` sections build the svep, the side plate's front edge, the sidoslit, the half-moon plane and the roof length (`families/pl/profile.py`). The rest of the PL construction is unchanged. The registry declares the main inputs, which appear on the dialog's new Profile tab.
+- **Presets are input sets.** `tools/fit_pl_profile.py` derived PL1600_S60 and PL1800_S70 from their archive templates and rebuilds them:
+
+  | Feature | PL1600 | PL1800 |
+  |---|---|---|
+  | Front edge | 0.1 mm | 0.3 mm (the as-drawn arc is not quite tangent) |
+  | Sidoslit | 0.5 mm | 0.3 mm |
+  | Half-moon plane, roof line, roof length | exact | exact |
+  | Every part (symmetric difference) | within 0.17 % | within 0.17 % |
+
+  Mass, capacity, clash pairs and checks are unchanged. The regression still builds from the templates.
+- **Rules found in both models:**
+  - Sidoslit band 145.2 mm across the lower front straight and its fillet.
+  - Sidoslit radii: tip R19.3, top R24.1, back compound R36.2/R90.2.
+  - Sidoslit top 7 mm above the roof's top surface.
+  - Roof front-top corner 35 mm behind the sidoslit's top front.
+  - The half-moon bend line differs: PL1600 on the svep arc's chord, PL1800 about 60 mm above it. It is a preset value.
+- **Rules made to follow a custom profile:**
+  - The svep back stays 0.66 mm under the roof underside on PL1600 (r2), so a lower roof takes the back down with it.
+  - The sidoslit nose's corner is placed below the top edge, so the nose follows the roof height.
+- **Clash check:** an overlap now counts as a contact sliver when its mean thickness (2V/A) is under 0.3 mm. The sidoslit tip on the svep lip (r2: 0.21 cm³, a 0.8 mm wedge) has its own allowance per Det pair (`checks.contacts: {'01|06': 0.5}`).
+- **Test builds:**
+
+  | Build | Inputs | Mass | ISO 7451 struck / heaped | Status |
+  |---|---|---|---|---|
+  | "Long sweep, low roof" | PL1600 S60, floor +300, roof −73 | 528 kg | 796 / 1004 L | WARN (only the known keps and S60 bracket notes) |
+  | "Custom angles" | floor 16°, R420, front 145°/95° | 445 kg | 511 / 702 L | WARN (only the known keps and S60 bracket notes) |
+
+**To confirm:** with a longer floor the bucket grows backwards. The bracket stays on the roof's front flange, where it hooks, at the same place relative to the lip.
 
 ## Findings during the PL port
 

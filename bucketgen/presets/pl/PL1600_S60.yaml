@@ -23,7 +23,30 @@ side: {construction: bent_halfmoon}
 coupler: {type: S60_V2, pin_cc: 480.25}   # Filip 2026-11-27: Open-S nominal (was 480.0)
 keps: {enabled: true, method: rule, len_clearance: 8.0, slot_clear: 2.0, slot_min_depth: 72.4132795759,
        bend: {ri: 16.0, k: 0.33, punch: R10, die: V160}}   # Filip 2026-11-27: one die setup (V160) for the whole bucket; verified R10/V160 pair
-checks: {clash_max_cm3: 0.21, hole_cc: {'08': 480.25}}
+# Profile (Filip 2026-11-27: custom instructions per order). GA: back vertical, floor rises floor_deg towards the
+# back, roof rises roof_deg towards the front; radius = svep inside radius; roof_h = roof underside above the arc's
+# back tangent. front / sidoslit: the side plate's true shape (u forward along the floor, v up), angles from the floor.
+# Fitted from the archive template by tools/fit_pl_profile.py (rebuilds it within 0.1-0.5 mm).
+profile: {floor_len: 395.09, floor_deg: 12.0, radius: 482.505, roof_h: 193.2579, roof_deg: 1.4039, back_rule: template, back_gap: 0.6579}   # r2: svep back 0.66 below the roof underside
+front:
+  start: -11.6982          # first corner of the side front edge, from the svep inner lip (+ forward)
+  segs:              # straights at absolute angles; len to the next virtual corner, r = fillet there; the last runs to the roof
+    - {deg: 150.4848, len: 525.0569, r: 264.8137}
+    - {deg: 89.446}
+sidoslit:            # band along the front edge: width across the lower straight and its fillet
+  width: 145.2091
+  tip_len: 200.858
+  tip_r: 19.31
+  low_deg: 149.9921
+  upper:             # straights above the band; below_top places a corner under the top edge; the last runs to it
+    - {deg: 77.7377, below_top: 152.3406, r: 36.2}
+    - {deg: 102.8811}
+  top_r: 24.13
+  top_above_roof: 7.0772          # top edge above the roof's top surface, parallel to the roof
+  back_r: [36.1996, 90.2984, 52.328]   # compound rounding onto the front edge: r at the top, r at the edge, tangent point past the corner
+halfmoon: {off_floor: -4.9392, off_back: 5.9719, deg: 45.3608}   # bend line offsets from the svep arc chord (+ into the plate), bend angle
+roof: {front_behind_slit: 34.8843}   # roof front-top corner behind the sidoslit's top front (side plane)
+checks: {clash_max_cm3: 0.21, hole_cc: {'08': 480.25}, contacts: {'01|06': 0.5}}   # 01|06: sidoslit tip on the svep lip (r2 0.21 cm3; grows with a custom profile)
 accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne'], near_press_limit: ['09 Keps'],   # Filip 2026-11-26
            short_ends: {'03 Sida med bockad halvmåne': V160, '09 Keps': V80}}   # r2 'leave as they are'; round 3 on V80 only
 welds: {mode: guide}   # Filip 2026-11-26: guideline sizes; 'strict' for e.g. mine-pit buckets

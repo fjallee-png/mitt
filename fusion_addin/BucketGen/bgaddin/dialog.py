@@ -14,6 +14,11 @@ PFX = 'bg_'
 def _get(d, key):
     cur = d
     for k in key.split('.'):
+        if isinstance(cur, list) and k.isdigit():          # list items: 'front.segs.0.deg'
+            if int(k) >= len(cur):
+                return None
+            cur = cur[int(k)]
+            continue
         if not isinstance(cur, dict) or k not in cur:
             return None
         cur = cur[k]
@@ -24,7 +29,16 @@ def _put(d, key, value):
     cur = d
     ks = key.split('.')
     for k in ks[:-1]:
+        if isinstance(cur, list) and k.isdigit():
+            if int(k) >= len(cur):
+                return                                      # no such list item in this preset: nothing to set
+            cur = cur[int(k)]
+            continue
         cur = cur.setdefault(k, {})
+    if isinstance(cur, list) and ks[-1].isdigit():
+        if int(ks[-1]) < len(cur):
+            cur[int(ks[-1])] = value
+        return
     cur[ks[-1]] = value
 
 
@@ -58,8 +72,10 @@ class Dialog:
         dp = top.addDropDownCommandInput(PFX + 'preset', 'Preset', adsk.core.DropDownStyles.TextListDropDownStyle)
         for p in self.fam['presets']:
             dp.listItems.add(p, p == self.preset, '')
-        tabs = {'main': top.addTabCommandInput(PFX + 'tab_main', 'Main'),
-                'advanced': top.addTabCommandInput(PFX + 'tab_adv', 'Advanced')}
+        tabs = {'main': top.addTabCommandInput(PFX + 'tab_main', 'Main')}
+        if any(p.get('tab') == 'profile' for p in self.fam['params']):
+            tabs['profile'] = top.addTabCommandInput(PFX + 'tab_prof', 'Profile')
+        tabs['advanced'] = top.addTabCommandInput(PFX + 'tab_adv', 'Advanced')
         groups = {}
         for p in self.fam['params']:
             tab = tabs.get(p.get('tab', 'main'), tabs['main'])

@@ -1,0 +1,332 @@
+"""PL profile from parameters (Filip 2026-11-27: "the scaling and stretching is often custom instructions from the customer").
+
+The svep, the side plate's front edge, the roof line, the sidoslit and the half-moon plane are built from the spec's
+`profile`, `front`, `sidoslit`, `halfmoon` and `roof` sections. make_template(spec) returns the template structure that
+PLGeometry reads, so the construction code is unchanged and a preset's numbers reproduce its archive template.
+
+Frames
+  GA (side view): Y towards the back, Z up; the svep back is vertical, the floor rises `floor_deg` towards the back and
+  the roof rises `roof_deg` towards the front. The arc angle follows: 90 - floor_deg.
+  Side plane (the template's Det 3 frame): the side plate's inner face in true shape; u along the floor towards the lip,
+  v up; origin at the virtual floor/back corner on the svep's inner surfaces. Front edge and sidoslit are drawn here,
+  so their angles and radii are what the cut side plate shows.
+"""
+import math
+
+import numpy as np
+
+from .geometry import load_template
+
+TOL = 1e-9
+
+
+def _dir(deg):
+    a = math.radians(deg)
+    return np.array([math.cos(a), math.sin(a)])
+
+
+def _cross(a, b):
+    return float(a[0] * b[1] - a[1] * b[0])
+
+
+def _hit(P, d, Q, e):
+    """Intersection of the lines P + s d and Q + t e."""
+    M = np.array([[d[0], -e[0]], [d[1], -e[1]]], float)
+    s, _ = np.linalg.solve(M, np.asarray(Q, float) - np.asarray(P, float))
+    return np.asarray(P, float) + s * np.asarray(d, float)
+
+
+def _left(d):
+    return np.array([-d[1], d[0]])
+
+
+def _arc_mid(cen, r, p, q, turn):
+    """Mid point of the arc from p to q around cen, turning left (turn > 0) or right."""
+    a0 = math.atan2(p[1] - cen[1], p[0] - cen[0])
+    a1 = math.atan2(q[1] - cen[1], q[0] - cen[0])
+    da = a1 - a0
+    if turn > 0:
+        while da <= 0:
+            da += 2 * math.pi
+    else:
+        while da >= 0:
+            da -= 2 * math.pi
+    am = a0 + da / 2
+    return cen + r * np.array([math.cos(am), math.sin(am)])
+
+
+def fillet_corner(K, d0, d1, r):
+    """Fillet of radius r at the corner K between the incoming direction d0 and the outgoing d1.
+    Returns (T1, mid, T2, centre, turn) or None for a sharp corner."""
+    turn = math.atan2(_cross(d0, d1), float(d0 @ d1))
+    if r <= 0 or abs(turn) < 1e-9:
+        return None
+    tl = r * math.tan(abs(turn) / 2)
+    T1, T2 = K - d0 * tl, K + d1 * tl
+    cen = T1 + _left(d0) * (r if turn > 0 else -r)
+    return T1, _arc_mid(cen, r, T1, T2, turn), T2, cen, turn
+
+
+def compound_corner(K, d0, d1, ra, rb, sb):
+    """Two tangent arcs at the corner K: ra leaves the incoming line, rb lands on the outgoing line at distance sb past K.
+    Returns [(T1, mid, J), (J, mid, T2)] and the centres."""
+    turn = math.atan2(_cross(d0, d1), float(d0 @ d1))
+    sg = 1.0 if turn > 0 else -1.0
+    T2 = K + d1 * sb
+    Cb = T2 + _left(d1) * sg * rb
+    # Ca: at distance ra from the incoming line (same side as the turn), |Ca - Cb| = rb - ra
+    Q = K + _left(d0) * sg * ra
+    w = Q - Cb
+    bq = 2 * float(w @ d0)
+    cq = float(w @ w) - (rb - ra) ** 2
+    disc = bq * bq - 4 * cq
+    if disc < 0:
+        raise ValueError('compound rounding %.1f/%.1f does not fit at this corner' % (ra, rb))
+    lams = [(-bq - math.sqrt(disc)) / 2, (-bq + math.sqrt(disc)) / 2]
+    lam = min(lams, key=lambda l_: abs(l_))
+    Ca = Q + lam * d0
+    T1 = K + lam * d0                                  # foot of Ca on the incoming line
+    J = Cb + rb * (Ca - Cb) / np.linalg.norm(Ca - Cb)
+    return [(T1, _arc_mid(Ca, ra, T1, J, turn), J), (J, _arc_mid(Cb, rb, J, T2, turn), T2)], (Ca, Cb)
+
+
+def chain(start, segs, end_line):
+    """Straights from `start` at absolute angles; segs = [{deg, len, r}], len to the next virtual corner, r the fillet
+    there; the last straight runs to end_line = (point, direction). Returns pieces, corners, fillet centres."""
+    dirs = [_dir(s['deg']) for s in segs]
+    corners = [np.asarray(start, float)]
+    for i, s in enumerate(segs):
+        if i == len(segs) - 1:
+            corners.append(_hit(corners[-1], dirs[i], *end_line))
+        else:
+            corners.append(corners[-1] + dirs[i] * float(s['len']))
+    pieces, cur, centres = [], corners[0], []
+    for i in range(1, len(corners) - 1):
+        f = fillet_corner(corners[i], dirs[i - 1], dirs[i], float(segs[i - 1].get('r') or 0.0))
+        if f is None:
+            pieces.append(('L', cur, corners[i]))
+            cur = corners[i]
+            centres.append(None)
+            continue
+        T1, mid, T2, cen, _ = f
+        pieces += [('L', cur, T1), ('A', T1, mid, T2)]
+        cur = T2
+        centres.append((cen, float(segs[i - 1]['r'])))
+    pieces.append(('L', cur, corners[-1]))
+    pieces = [p for p in pieces if p[0] == 'A' or np.linalg.norm(p[2] - p[1]) > 1e-7]
+    return pieces, corners, centres
+
+
+class SideFrame:
+    """The side plate's inner face as a 2D frame (same formulas as PLGeometry.side_frame)."""
+
+    def __init__(self, lip_mid, a_deg, Lf, Rm, t_svep, t_side, plan_deg, lean_deg, X0):
+        a = math.radians(a_deg)
+        self.a = a
+        self.uf = np.array([math.cos(a), math.sin(a)])
+        self.nf = np.array([-math.sin(a), math.cos(a)])
+        self.lip_mid = np.asarray(lip_mid, float)
+        self.C = self.lip_mid + self.uf * Lf + self.nf * Rm
+        self.lip_in = self.lip_mid + self.nf * t_svep / 2
+        self.R_in = Rm - t_svep / 2
+        self.Yb_in = self.C[0] + self.R_in
+        self.V_in = np.array([self.Yb_in, self.lip_in[1] + (self.Yb_in - self.lip_in[0]) * math.tan(a)])
+        self.b, self.c, self.X0, self.t_side = -math.tan(math.radians(plan_deg)), math.tan(math.radians(lean_deg)), X0, t_side
+        n = np.array([1.0, -self.b, -self.c])
+        self.n = n / np.linalg.norm(n)
+        self.V = np.array([self.xface(*self.V_in), *self.V_in])
+        dY, dZ = -math.cos(a), -math.sin(a)
+        f = np.array([self.b * dY + self.c * dZ, dY, dZ])
+        self.f = f / np.linalg.norm(f)
+        k = np.array([self.c, 0, 1.0])
+        g = np.cross(self.n, self.f)
+        g /= np.linalg.norm(g)
+        self.g = -g if g @ k < 0 else g
+
+    def xface(self, Y, Z, off=None):
+        off = self.t_side if off is None else off
+        return self.X0 + self.b * (Y - self.V_in[0]) + self.c * (Z - self.V_in[1]) - off / self.n[0]
+
+    def p3(self, Y, Z):
+        return np.array([self.xface(Y, Z), Y, Z])
+
+    def uv(self, Y, Z):
+        q = self.p3(Y, Z) - self.V
+        return np.array([q @ self.f, q @ self.g])
+
+    def to3(self, uv):
+        return self.V + uv[0] * self.f + uv[1] * self.g
+
+    def arcpt(self, deg):
+        return self.C + self.R_in * np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg))])
+
+
+def roof_line_ga(F, prof, t_svep):
+    """Roof underside in GA: through the back inner face at roof_h above the arc's back tangent, rising roof_deg forward."""
+    Zr = F.C[1] + float(prof['roof_h'])
+    r = math.radians(float(prof.get('roof_deg', 0.0)))
+    d = np.array([-math.cos(r), math.sin(r)])            # towards the front
+    return np.array([F.Yb_in, Zr]), d
+
+
+def make_template(spec):
+    """Template structure for PLGeometry from the spec's profile sections (the style template supplies the rest)."""
+    style = load_template(spec['template'])
+    tpl = {k: v for k, v in style.items() if k not in ('side_pts', 'side_front', 'sidoslit', 'facet', 'profile')}
+    th = spec['thickness']
+    t_sv, t_si, t_tak = th['svep'], th['sida'], th['tak']
+    prof, fr, ss, hm, rf = spec['profile'], spec['front'], spec['sidoslit'], spec['halfmoon'], spec['roof']
+    a_deg = float(prof['floor_deg'])
+    Rm = float(prof['radius']) + t_sv / 2
+    Lf = float(prof['floor_len'])
+    lip_mid = style['profile']['lip_mid']
+    X0 = float(style['wall']['X0'])
+    F = SideFrame(lip_mid, a_deg, Lf, Rm, t_sv, t_si, spec['plan_deg'], spec['lean_deg'], X0)
+    back_rule = prof.get('back_rule', 'roof_underside')
+    tpl['profile'] = dict(lip_mid=list(map(float, lip_mid)), a_floor_deg=a_deg, Lf=Lf, C=F.C.tolist(), Rm=Rm,
+                          th0_deg=270.0 + a_deg, dth_deg=90.0 - a_deg,
+                          Lb=(float(prof['roof_h']) - float(prof['back_gap']) if prof.get('back_gap') is not None
+                              else float(prof.get('back_len', prof['roof_h']))) if back_rule == 'template' else float(prof['roof_h']),
+                          back_rule=back_rule)
+    tpl['wall'] = dict(style['wall'], plan_deg=spec['plan_deg'], lean_deg=spec['lean_deg'])
+    # --- side plane: floor line v = 0, back line through the origin, roof line
+    lip_uv = F.uv(*F.lip_in)
+    Bk_uv = F.uv(F.Yb_in, F.C[1])
+    R0, rd = roof_line_ga(F, prof, t_sv)
+    D_uv, E_uv = F.uv(*R0), F.uv(*(R0 + 500.0 * rd))
+    roof_dir = (E_uv - D_uv) / np.linalg.norm(E_uv - D_uv)
+    roof_line = (D_uv, roof_dir)
+    # --- front edge
+    A = np.array([lip_uv[0] + float(fr['start']), 0.0])
+    fpieces, fcorners, fcentres = chain(A, fr['segs'], roof_line)
+    tpl['side_front'] = dict(segs=[_seg_out(p) for p in fpieces], ext_start=float(fr.get('ext_start', 150.0)),
+                             ext_end=float(fr.get('ext_end', 260.0)), note='rule: Filip profile (front chain)')
+    tpl['side_pts'] = dict(A=_det3(A), B=_det3(A - [100.0, 0.0]), Cc=_det3(Bk_uv), D=_det3(D_uv), Ept=_det3(E_uv))
+    # --- sidoslit
+    top_off = t_tak + float(ss['top_above_roof'])
+    top_pt = D_uv + _left(roof_dir) * top_off * (1 if _left(roof_dir)[1] > 0 else -1)
+    slit_pieces, tipB, top_front_u = sidoslit_outline(A, ss, fpieces, fcentres, fr['segs'], (top_pt, -roof_dir))
+    tpl['sidoslit'] = dict(kind='segs', segs=[_seg_out(p) for p in slit_pieces], tipB=_det3(tipB),
+                           note='rule: band along the front edge (Filip profile)')
+    # --- half-moon plane (facet)
+    T_uv = F.uv(*F.arcpt(270.0 + a_deg))
+    ch = Bk_uv - T_uv
+    m = _left(ch / np.linalg.norm(ch))
+    if m @ (np.array([0.0, 0.0]) - T_uv) > 0:          # normal towards the plate (away from the virtual corner)
+        m = -m
+    P1, P2 = T_uv + m * float(hm['off_floor']), T_uv + ch + m * float(hm['off_back'])
+    L0, L1 = F.to3(P1), F.to3(P2)
+    ld = (L1 - L0) / np.linalg.norm(L1 - L0)
+    w = np.cross(ld, F.n)
+    w /= np.linalg.norm(w)
+    if w @ (F.V - L0) > 0:                             # w points away from the svep side (the virtual corner V)
+        w = -w
+    th = math.radians(float(hm['deg']))
+    FN = -math.cos(th) * F.n + math.sin(th) * w
+    FN /= np.linalg.norm(FN)
+    tpl['facet'] = dict(FC=L0.tolist(), FN=FN.tolist(), note='rule: bend line from the svep arc chord + angle')
+    # --- roof length: front-top corner behind the sidoslit's top front
+    tpl['roof'] = dict(style['roof'])
+    tpl['roof']['main'] = _roof_main(spec, F, R0, rd, t_tak, top_front_u - float(rf['front_behind_slit']))
+    if rf.get('flange') is not None:
+        tpl['roof']['flange'] = float(rf['flange'])
+    tpl['profile_rule'] = dict(roof_dir_uv=roof_dir.tolist(), top_front_u=float(top_front_u))
+    return tpl
+
+
+def _det3(q):
+    """Side-plane (u forward, v up) -> the template's Det 3 drawing convention (x towards the back, y up), which
+    PLGeometry's side cut relies on (it extends the front edge with +x to mean 'behind the edge')."""
+    return [-float(q[0]), float(q[1])]
+
+
+def _seg_out(p):
+    return [p[0]] + [_det3(q) for q in p[1:]]
+
+
+def sidoslit_outline(A, ss, fpieces, fcentres, fsegs, top_line):
+    """Sidoslit in the side plane: bottom on the floor line, tip, band along the front edge's first straight and fillet,
+    upper straights, top edge parallel to the roof, compound rounding onto the front edge's last straight, and back
+    down along the front edge to A."""
+    w = float(ss['width'])
+    if not fcentres or fcentres[0] is None:
+        raise ValueError('sidoslit: the front edge needs a fillet after its first straight')
+    Cf, Rf = fcentres[0]
+    rho = Rf - w
+    d_low = _dir(float(ss['low_deg']))
+    P_low = Cf + _left(d_low) * rho
+    ups = ss['upper']
+    d_up = [_dir(float(u['deg'])) for u in ups]
+    P_up1 = Cf + _left(d_up[0]) * float(ss.get('up1_offset', rho))      # default: tangent to the band's arc
+    tip = np.array([A[0] + float(ss['tip_len']), 0.0])
+    K_tip = _hit(tip, np.array([0.0, 1.0]), P_low, d_low)
+    K0 = _hit(P_low, d_low, P_up1, d_up[0])
+    Ks = [K0]
+    n_top = _left(top_line[1])
+    if n_top[1] < 0:
+        n_top = -n_top                                   # up, away from the roof
+    for i in range(len(ups) - 1):
+        if ups[i].get('below_top') is not None:          # corner placed below the top edge: the nose follows the roof
+            h = float((top_line[0] - Ks[-1]) @ n_top) - float(ups[i]['below_top'])
+            Ks.append(Ks[-1] + d_up[i] * h / float(d_up[i] @ n_top))
+        else:
+            Ks.append(Ks[-1] + d_up[i] * float(ups[i]['len']))
+    K_top = _hit(Ks[-1], d_up[-1], *top_line)
+    d_top = top_line[1]
+    last = fsegs[-1]
+    d_fe = _dir(float(last['deg']))
+    Lp = [p for p in fpieces if p[0] == 'L'][-1]
+    K_back = _hit(top_line[0], d_top, Lp[1], d_fe)
+    # corners in order with their incoming / outgoing directions and roundings
+    corners = [(K_tip, np.array([0.0, 1.0]), d_low, float(ss['tip_r'])), (K0, d_low, d_up[0], float(ss.get('k0_r', rho)))]
+    for i in range(1, len(ups)):
+        corners.append((Ks[i], d_up[i - 1], d_up[i], float(ups[i - 1].get('r') or 0.0)))
+    corners.append((K_top, d_up[-1], d_top, float(ss['top_r'])))
+    pieces, cur = [('L', A, tip)], tip
+    top_front_u = None
+    for K, d0, d1, r in corners:
+        f = fillet_corner(K, d0, d1, r)
+        if f is None:
+            pieces.append(('L', cur, K))
+            cur = K
+        else:
+            T1, mid, T2, _, _ = f
+            pieces += [('L', cur, T1), ('A', T1, mid, T2)]
+            cur = T2
+        if K is K_top:
+            top_front_u = (f[0] if f is not None else K)[0]
+    ra, rb, sb = (float(x) for x in ss['back_r'])
+    arcs, _ = compound_corner(K_back, d_top, -d_fe, ra, rb, sb)
+    pieces.append(('L', cur, arcs[0][0]))
+    pieces += [('A', *arcs[0]), ('A', *arcs[1])]
+    Tb = arcs[1][2]
+    # back along the front edge (reversed) from Tb down to A
+    rev = []
+    for p in reversed(fpieces):
+        if p[0] == 'L':
+            rev.append(('L', p[2], p[1]))
+        else:
+            rev.append(('A', p[3], p[2], p[1]))
+    rev[0] = ('L', Tb, rev[0][2])
+    pieces += rev
+    pieces = [p for p in pieces if p[0] == 'A' or np.linalg.norm(np.asarray(p[2]) - np.asarray(p[1])) > 1e-7]
+    return pieces, tip, top_front_u
+
+
+def _roof_main(spec, F, R0, rd, t_tak, u_target):
+    """Template 'main' length (flat, at the style's t_template) that puts the roof's front-top corner at u_target."""
+    style = load_template(spec['template'])
+    bend = spec['bend']['roof']
+    ri, k, t_tpl = bend['ri'], bend['k'], style['roof']['t_template']
+    a_ = math.radians(90.0)
+    bd = 2 * (ri + t_tpl) * math.tan(a_ / 2) - a_ * (ri + k * t_tpl)
+    nu = np.array([rd[1], -rd[0]])
+    if nu[1] < 0:
+        nu = -nu
+    Yb_out = F.Yb_in + spec['thickness']['svep']
+    RB_bot = R0 + rd * ((Yb_out - R0[0]) / rd[0])
+    RB_top = RB_bot + t_tak * nu
+    u = lambda L: F.uv(*(RB_top + rd * L))[0]
+    u0, u1 = u(0.0), u(1000.0)
+    L_main = (u_target - u0) / (u1 - u0) * 1000.0
+    return float(L_main - bd / 2)

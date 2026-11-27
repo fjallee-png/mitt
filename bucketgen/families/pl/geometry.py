@@ -78,7 +78,11 @@ class PLGeometry:
 
     def __init__(self, spec):
         self.spec = spec
-        self.tpl = tpl = load_template(spec['template'])
+        if spec.get('profile'):                       # Filip 2026-11-27: profile from parameters (presets = input sets)
+            from .profile import make_template
+            self.tpl = tpl = make_template(spec)
+        else:
+            self.tpl = tpl = load_template(spec['template'])
         th = spec['thickness']
         self.T_SWEEP, self.T_SIDE, self.T_SLIT = th['svep'], th['sida'], th['slit']
         self.T_TAK, self.T_TAKF, self.T_SKAR = th['tak'], th['takf'], th['skar']

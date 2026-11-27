@@ -20,21 +20,36 @@ def _lib(name):
         return json.load(fh)
 
 
-def clash(build, limit_cm3):
-    """All part pairs: bbox prefilter, then the common volume. Contact slivers up to limit_cm3 are accepted."""
+SLIVER_T_MM = 0.3          # mean thickness (2 V / A) under which an overlap is a contact sliver, whatever its volume
+
+
+def clash(build, limit_cm3, contacts=None):
+    """All part pairs: bbox prefilter, then the common volume. An overlap is accepted as a contact sliver when its
+    volume is within limit_cm3 or its mean thickness 2V/A is under SLIVER_T_MM (the arc-chord and tip slivers of the
+    as-fabricated polygon flats grow with a custom profile; a real overlap is as thick as the plates)."""
+    from ..geom.cad import area
     names = list(build.parts)
     bb = {k: bbox(v.solid) for k, v in build.parts.items()}
-    out = []
+    out, thick, bad = [], [], []
     for a, b_ in itertools.combinations(names, 2):
         (a0, a1), (b0, b1) = bb[a], bb[b_]
         if (a1 < b0 - 1).any() or (b1 < a0 - 1).any():
             continue
-        v = volume(common(build.parts[a].solid, build.parts[b_].solid))
+        com = common(build.parts[a].solid, build.parts[b_].solid)
+        v = volume(com)
         if v > _lib('limits.json')['clash_report_min_mm3']:
+            ar = area(com)
+            t_mean = 2 * v / ar if ar > 0 else 0.0
             out.append((a, b_, round(v / 1000, 2)))
+            thick.append(dict(pair=[a, b_], cm3=round(v / 1000, 3), mean_t_mm=round(t_mean, 3)))
+            key = '|'.join(sorted((a[:2], b_[:2])))
+            lim_pair = max(limit_cm3, float((contacts or {}).get(key, 0.0)))     # known contacts by Det pair, e.g. '01|06'
+            thick[-1]['limit_cm3'] = lim_pair
+            if round(v / 1000, 2) > lim_pair and t_mean > SLIVER_T_MM:     # reported (rounded) value, as before
+                bad.append(thick[-1])
     out.sort(key=lambda r: -r[2])
-    worst = out[0][2] if out else 0.0
-    return dict(status='OK' if worst <= limit_cm3 else 'FAIL', limit_cm3=limit_cm3, pairs=out)
+    return dict(status='OK' if not bad else 'FAIL', limit_cm3=limit_cm3, sliver_t_mm=SLIVER_T_MM, pairs=out,
+                overlaps=bad, detail=sorted(thick, key=lambda r: -r['cm3']))
 
 
 def plate_fit(build):

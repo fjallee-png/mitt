@@ -54,6 +54,11 @@ def find_preset(name):
 def get(d, key, default=None):
     cur = d
     for k in key.split('.'):
+        if isinstance(cur, list) and k.isdigit():          # list items: 'front.segs.0.deg'
+            if int(k) >= len(cur):
+                return default
+            cur = cur[int(k)]
+            continue
         if not isinstance(cur, dict) or k not in cur:
             return default
         cur = cur[k]
@@ -64,7 +69,16 @@ def put(d, key, value):
     cur = d
     ks = key.split('.')
     for k in ks[:-1]:
+        if isinstance(cur, list) and k.isdigit():
+            if int(k) >= len(cur):
+                return                                      # no such list item: nothing to set
+            cur = cur[int(k)]
+            continue
         cur = cur.setdefault(k, {})
+    if isinstance(cur, list) and ks[-1].isdigit():
+        if int(ks[-1]) < len(cur):
+            cur[int(ks[-1])] = value
+        return
     cur[ks[-1]] = value
 
 
@@ -111,8 +125,11 @@ def validate(family, spec):
         if not _active(p, spec):
             continue
         v = get(spec, p['key'])
+        absent = v is None
         if v is None and 'default' in p:
             v = p['default']
+        if absent and v is None and p.get('nullable'):
+            continue                                        # optional and not given: leave the spec as it is
         try:
             v = _coerce(p, v)
         except (SpecError, ValueError, TypeError) as e:

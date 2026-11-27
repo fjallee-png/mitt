@@ -24,7 +24,7 @@ Never hand-model a bucket outside the engine.
    - ezdxf 1.4
    - matplotlib
    - PyYAML
-3. **Sanity:** `python -m pytest tests -q` should pass all 22 tests in about 3 minutes. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
+3. **Sanity:** `python -m pytest tests -q` should pass all 25 tests in about 4 minutes. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
 
 ## Build or resize
 
@@ -41,6 +41,7 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
      - `clear_tips`: between the sidoslit inner faces at their bottom tips
      - `clear_lip`: between the side plates' inner faces at the lip
    - Anything else as `--set key=value`, using the keys in `bucketgen/params/<family>.yaml`.
+   - **PL profile** (customer geometry): `profile.floor_len`, `profile.floor_deg`, `profile.radius`, `profile.roof_h`, `profile.roof_deg`, `front.segs.<i>.deg|len|r`, `sidoslit.*`, `halfmoon.*`, `roof.front_behind_slit`. Rules and meaning: `docs/families/pl.md` › Profile from inputs; the sketch is `docs/families/pl_profile_parameters.png`.
 
    If Filip gives another width notion, convert it and state the conversion.
 2. **Read `<TAG>_<rev>_summary.json`:**
@@ -61,6 +62,7 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
 ## Families
 
 - **PL (working):** `docs/families/pl.md` is the rule book. Read it before changing PL.
+  - The profile is built from inputs (`families/pl/profile.py`). A preset made from an archive template gets its inputs from `python tools/fit_pl_profile.py <PRESET>`, which also reports how closely they rebuild it.
 - **VA/smal (working, v1):** preset `VA900_stor`. Rule book and open points: `docs/families/va.md`.
   - After a change, run `python tools/compare_va.py`. It must end with `VA COMPARISON: OK (0 unexplained)`. It compares outlines and holes.
   - Template: `python -I tools/make_va_templates.py` rebuilds `families/va/data/VA900_stor.json` from `tests/goldens/va900_stor`.

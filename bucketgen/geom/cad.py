@@ -54,6 +54,10 @@ def slab(pt, n, t0, t1, S=6000.0):
     return common(halfspace(pt+t0*n,n,S),halfspace(pt+t1*n,-n,S))
 def volume(s):
     g=GProp_GProps(); BRepGProp.VolumeProperties_s(s,g); return g.Mass()
+
+
+def area(s):
+    g=GProp_GProps(); BRepGProp.SurfaceProperties_s(s,g); return g.Mass()
 def centroid(s):
     g=GProp_GProps(); BRepGProp.VolumeProperties_s(s,g); c=g.CentreOfMass(); return np.array([c.X(),c.Y(),c.Z()])
 def bbox(s):

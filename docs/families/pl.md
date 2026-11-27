@@ -15,6 +15,41 @@ These rules are Filip's, from the bucket skill (Nov 2026). They're migrated here
 
 All three are linear in the wall position, so any one sets the build and all are reported.
 
+## Profile from inputs (Filip 2026-11-27)
+
+Customers ask for their own geometry ("very long sweep with a low roof", "custom angles everywhere"), so the profile is typed in, not taken from a template. Code: `families/pl/profile.py`. The numbers in the list are those on the sketch `pl_profile_parameters.png` (this folder).
+
+**GA side view.** The svep back is vertical. The floor rises towards the back and the roof rises towards the front.
+- **Svep (`profile`):**
+  - `floor_len` (1): floor straight from the lip to the radius.
+  - `floor_deg` (2): the arc is 90 − this, so 78° in every archive model.
+  - `radius` (3): inside radius.
+  - `roof_h` (4): roof underside above the back end of the radius.
+  - `roof_deg` (5).
+  - `back_rule`: the svep back ends at the roof underside, or `back_gap` below it (PL1600 r2: 0.66).
+
+**Side plate's true shape.** u runs along the floor towards the lip, v up, angles from the floor.
+- **Front edge (`front`, 8):** first corner `start` from the svep's inner lip, then straights at absolute angles. Each `len` runs to the next virtual corner, with fillet `r` there. The last straight runs to the roof.
+- **Sidoslit (`sidoslit`, 9):**
+  - a band `width` across the front edge's first straight and its fillet (145.2 in both models)
+  - the bottom on the floor line to the tip (`tip_len`, R`tip_r`)
+  - upper straights: a corner `below_top` the top edge, so the nose follows the roof
+  - a top edge parallel to the roof, `top_above_roof` (7) over the roof's top surface
+  - a compound rounding `back_r` onto the front edge
+- **Half-moon (`halfmoon`):** the bend line through offsets from the svep arc's chord at the floor and back ends, and the bend angle.
+- **Roof (`roof`, 6):** the front-top corner `front_behind_slit` (35) behind the sidoslit's top front. The bracket and keps hang on that corner.
+
+**Presets are input sets.** `python tools/fit_pl_profile.py` derives a preset's inputs from its archive template and reports the rebuild:
+- front edge: 0.1 mm (PL1600), 0.3 mm (PL1800)
+- sidoslit: 0.5 / 0.3 mm
+- half-moon plane and roof: exact
+
+The regression still builds from the templates. `test_pl_profile_inputs_reproduce_the_templates` ties the two together, with every part within 0.2 %.
+
+**Overrides:**
+- CLI: `--set profile.floor_len=695 --set profile.roof_h=120 --set front.segs.1.deg=95` (list items by index).
+- Fusion dialog: the Profile tab.
+
 ## PL1600 rules (Filip, Nov 2026)
 
 **Sweep (01)**

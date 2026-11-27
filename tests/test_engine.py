@@ -3,6 +3,7 @@ import math
 import os
 import sys
 
+import numpy as np
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -47,6 +48,12 @@ def test_registry_presets_resolve_and_validate():
         cc = s['coupler']['pin_cc']
         assert cc == {'PL1600_S60': 480.25, 'PL1800_S70': 600.25}[pre] and s['checks']['hole_cc'] == {'08': cc}
         s['keps']['bend'], s['checks']['hole_cc'] = ref['keps']['bend'], ref['checks']['hole_cc']
+        # Filip 2026-11-27 (round 10): the presets carry their profile as inputs (the regression specs build from the
+        # archive template; test_pl_profile_inputs_reproduce_the_templates ties the two together)
+        for k in ('profile', 'front', 'sidoslit', 'halfmoon', 'roof'):
+            assert k in s
+            s.pop(k)
+        assert s['checks'].pop('contacts') == {'01|06': 0.5}
         if 'pin_cc' in ref['coupler']:
             s['coupler']['pin_cc'] = ref['coupler']['pin_cc']
         else:
@@ -196,6 +203,61 @@ def test_rolled_svep_gets_notches_and_a_clear_valsmall():
     assert 2 * n * 4 * 6 * 0.98 < removed < 2 * n * 4 * 6 / math.cos(math.radians(40))   # 4 deep square to the edge, 6 along s
     vm = flat_valsmall(G, 'T')
     assert vm.report['overlap_mm2'] == 0.0 and vm.subdir == 'verktyg/' and not vm.in_stycklista
+
+
+def test_pl_profile_inputs_reproduce_the_templates():
+    """Presets as profile inputs (round 10) rebuild their archive templates: every part within 0.2 % (symmetric
+    difference), the fitted features within the stated mm (tools/fit_pl_profile.py)."""
+    import copy
+    from fit_pl_profile import fit, compare
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.geom.cad import volume, cut
+    for pre, lim in (('PL1600_S60', dict(front=0.15, slit=0.6)), ('PL1800_S70', dict(front=0.35, slit=0.4))):
+        spec, G_old, params, ref = fit(pre)
+        rep, _ = compare(spec, G_old, params, ref)
+        assert rep['front_edge_mm'] <= lim['front'] and rep['sidoslit_mm'] <= lim['slit'], rep
+        assert rep['facet_angle_deg'] < 1e-4 and abs(rep['roof_main_mm']) < 0.02 and rep['tipB_mm'] < 0.02, rep
+        fam, s_new = registry.resolve(preset=pre)
+        s_new.pop('preset')
+        G_new = PLGeometry(s_new)                                    # the preset's own (rounded) inputs
+        for nm in ('svep', 'sidab', 'sidoslit', 'tak', 'takf', 'skar', 'keps'):
+            a, b = getattr(G_new, nm), getattr(G_old, nm)
+            sd = volume(cut(a, b)) + volume(cut(b, a))
+            assert sd <= 0.002 * volume(b), (pre, nm, sd)
+
+
+def test_pl_custom_profile_long_sweep_low_roof():
+    """A customer's 'long sweep, low roof': the svep back follows the roof, the roof lengthens, the bracket stays on the
+    roof's front flange."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.geom.cad import volume, common
+    fam, base = registry.resolve(preset='PL1600_S60')
+    fam, s = registry.resolve(preset='PL1600_S60', overrides={'profile.floor_len': base['profile']['floor_len'] + 300.0,
+                                                               'profile.roof_h': base['profile']['roof_h'] - 73.2579})
+    for x in (base, s):
+        x.pop('preset')
+    G0, G = PLGeometry(base), PLGeometry(s)
+    assert volume(common(G.svep, G.tak)) < 1.0                       # back ends 0.66 below the roof underside
+    assert abs((G.ARC_C[0] - G0.ARC_C[0]) - 300.0 * math.cos(math.radians(12))) < 1e-6
+    assert abs((G0.Z_TOP - G0.ARC_C[1]) - (G.Z_TOP - G.ARC_C[1]) - 73.2579) < 1e-3
+    assert G.L_MAIN > G0.L_MAIN + 280                                # the roof reaches back to the longer svep
+    assert np.linalg.norm(G.P0 - G0.P0) < 80                          # roof front (bracket) stays at the front
+
+
+def test_profile_chain_and_compound_rounding():
+    """The fillet chain and the sidoslit's compound rounding reproduce PL1600's as-drawn arcs."""
+    from bucketgen.families.pl import profile as PR
+    top_a, top_b = np.array([451.7, 724.06]), np.array([366.89, 704.67])
+    F, G_ = np.array([332.26, 644.54]), np.array([330.04, 414.77])
+    d0, d1 = (top_b - top_a) / np.linalg.norm(top_b - top_a), (G_ - F) / np.linalg.norm(G_ - F)
+    K = PR._hit(top_a, d0, F, d1)
+    arcs, (Ca, Cb) = PR.compound_corner(K, d0, d1, 36.2, 90.3, float(np.linalg.norm(F - K)))
+    assert np.linalg.norm(arcs[0][0] - [366.89, 704.67]) < 0.02 and np.linalg.norm(arcs[0][2] - [343.12, 686.59]) < 0.02
+    assert np.linalg.norm(Ca - [374.96, 669.38]) < 0.02 and np.linalg.norm(Cb - [422.56, 643.66]) < 0.02
+    pieces, corners, centres = PR.chain([785.45, 0.0], [dict(deg=150.48477, len=525.056878, r=264.813728), dict(deg=89.445996)],
+                                        (np.array([0.0, 680.0]), np.array([1.0, 0.0])))
+    assert [p[0] for p in pieces] == ['L', 'A', 'L']
+    assert np.linalg.norm(pieces[0][2] - [464.38, 181.76]) < 0.05 and np.linalg.norm(centres[0][0] - [594.85, 412.22]) < 0.05
 
 
 def test_short_flange_ends_are_accepted_per_die():

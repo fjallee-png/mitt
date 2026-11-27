@@ -72,7 +72,7 @@ def run(spec, out_dir, do_checks=True, log=print):
     if do_checks:
         t1 = time.time()
         cs = spec.get('checks', {})
-        chk['clash'] = C.clash(B, cs.get('clash_max_cm3', 0.25))
+        chk['clash'] = C.clash(B, cs.get('clash_max_cm3', 0.25), cs.get('contacts'))
         chk['plate_fit'] = C.plate_fit(B)
         chk['holes'] = C.holes(B, cs.get('hole_cc'))
         chk['bends'] = C.bends(B)

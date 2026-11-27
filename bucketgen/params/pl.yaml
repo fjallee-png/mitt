@@ -83,3 +83,42 @@ params:
      choices: [{value: guide, label: "Guideline sizes (riktvärden); welded to shop practice"},
                {value: strict, label: "Sizes to confirm before welding (e.g. mine-pit buckets)"},
                {value: none, label: "Joint list only, no sizes"}]}
+  # ---- Profile (Filip 2026-11-27: customers' own instructions: long sweep, low roof, custom angles). GA side view: the
+  # svep back is vertical; the floor rises towards the back, the roof towards the front. The side front edge and the
+  # sidoslit are drawn on the side plate's true shape, angles measured from the floor. See the PL profile sketch.
+  - {key: profile.floor_len, label: "1 Floor length (svep straight)", type: float, unit: mm, min: 50, max: 2000, tab: profile, group: Svep,
+     nullable: true, help: "From the lip to the start of the radius. PL1600 395, PL1800 585"}
+  - {key: profile.floor_deg, label: "2 Floor angle", type: float, unit: deg, min: 0, max: 40, tab: profile, group: Svep, nullable: true,
+     help: "Floor rise towards the back, against the back's normal; the arc is 90 - this. Archive: 12 (78 deg arc)"}
+  - {key: profile.radius, label: "3 Svep inside radius", type: float, unit: mm, min: 100, max: 1500, tab: profile, group: Svep,
+     nullable: true, help: "PL1600 482.5, PL1800 472.2, PL-RT 1400 400, PL 900 299"}
+  - {key: profile.roof_h, label: "4 Roof height above the radius", type: float, unit: mm, min: 20, max: 1500, tab: profile, group: Svep,
+     nullable: true, help: "Roof underside above the back end of the radius (inside). A low roof = a smaller value"}
+  - {key: profile.roof_deg, label: "5 Roof angle", type: float, unit: deg, min: -20, max: 20, tab: profile, group: Roof, nullable: true,
+     help: "Roof rise towards the front, against the back's normal. PL1600 1.40, PL1800 0"}
+  - {key: profile.back_rule, label: "Svep back ends", type: choice, tab: advanced, group: Profile, nullable: true,
+     choices: [{value: roof_underside, label: "At the roof underside"}, {value: template, label: "At a set back length (PL1600 r2)"}]}
+  - {key: roof.front_behind_slit, label: "6 Roof front behind the sidoslit top", type: float, unit: mm, min: -100, max: 300, tab: profile,
+     group: Roof, nullable: true, help: "Both archive models: 35"}
+  - {key: front.start, label: "8 Front edge start from the lip", type: float, unit: mm, min: -300, max: 300, tab: profile,
+     group: Side front edge, nullable: true, help: "Side plate's front corner on the floor, from the svep's inner lip (+ forward)"}
+  - {key: front.segs.0.deg, label: "8 First straight angle", type: float, unit: deg, min: 90, max: 180, tab: profile, group: Side front edge,
+     nullable: true, help: "From the floor, on the side plate's true shape. PL1600 150.5, PL1800 150.9"}
+  - {key: front.segs.0.len, label: "8 First straight to the corner", type: float, unit: mm, min: 20, max: 2000, tab: profile,
+     group: Side front edge, nullable: true}
+  - {key: front.segs.0.r, label: "8 Radius at that corner", type: float, unit: mm, min: 0, max: 1000, tab: profile, group: Side front edge,
+     nullable: true, help: "PL1600 264.8, PL1800 203.1"}
+  - {key: front.segs.1.deg, label: "8 Second straight angle", type: float, unit: deg, min: 45, max: 180, tab: profile,
+     group: Side front edge, nullable: true, help: "PL1600 89.4 (runs to the roof), PL1800 110.6"}
+  - {key: sidoslit.width, label: "9 Sidoslit band width", type: float, unit: mm, min: 40, max: 400, tab: profile, group: Sidoslit,
+     nullable: true, help: "Across the lower straight; both archive models 145.2"}
+  - {key: sidoslit.tip_len, label: "9 Sidoslit tip ahead of the side corner", type: float, unit: mm, min: 0, max: 600, tab: profile,
+     group: Sidoslit, nullable: true}
+  - {key: sidoslit.top_above_roof, label: "9 Sidoslit top above the roof", type: float, unit: mm, min: 0, max: 50, tab: profile,
+     group: Sidoslit, nullable: true, help: "Both archive models: 7"}
+  - {key: halfmoon.deg, label: "Half-moon bend angle", type: float, unit: deg, min: 20, max: 80, tab: profile, group: Half-moon,
+     nullable: true, help: "PL1600 45.4, PL1800 46.8"}
+  - {key: halfmoon.off_floor, label: "Half-moon line at the floor end", type: float, unit: mm, min: -300, max: 300, tab: profile,
+     group: Half-moon, nullable: true, help: "Bend line offset from the radius' chord (+ into the plate). PL1600 -4.9, PL1800 56.5"}
+  - {key: halfmoon.off_back, label: "Half-moon line at the back end", type: float, unit: mm, min: -300, max: 300, tab: profile,
+     group: Half-moon, nullable: true, help: "PL1600 6.0, PL1800 64.0"}
