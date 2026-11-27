@@ -418,6 +418,12 @@ is the flange minus 15 mm (`coupler.leg`, `coupler.leg_short`, VA default on).
 - **Round 17 (Filip: "too blocky"):** the leg tapers. Its front edge runs from the plate's front corner to a tip
   `coupler.leg_tip` wide (15) at the bottom, back face on the flange; the tip's corners rounded R5. S45: 38 → 15 wide.
 
+## Filip, 2026-11-27 (round 18)
+
+**VA500_S45: the four open points confirmed as built** ("no corrections"): S45 coupler class; wear ribs t15 (sidoslit
+15 proud, skär t25); roof flange 120 on the sidoskär face; the svep's back straight running to the roof underside
+(201.8, not the 2018 svep's 183.4).
+
 ## Findings during the PL port
 
 1. **The r3 source is not on Drive.** Only its output `PL1800 S70/PL1800_S70_r3_fusion.zip` is there. The r3 golden numbers are taken from that package.
