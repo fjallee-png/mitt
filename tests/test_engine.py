@@ -469,3 +469,17 @@ def test_s40_keps_is_t6_on_v80_and_still_carries_the_ears():
     fam, s = registry.resolve(preset='PL1200_S45', overrides=ov)
     G = PLGeometry(s)
     assert G.KEPS_T == 10.0 and G.KEPS_BEND['die'] == 'V160'
+
+
+def test_x_right_finds_the_outer_edge_past_holes():
+    """geom.flats.x_right (filler 8: one line intersection instead of a 36-step bisection): the largest X still inside,
+    past an internal hole, and None outside."""
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
+    from OCP.gp import gp_Pnt, gp_Ax2, gp_Dir
+    from bucketgen.geom.cad import cut
+    from bucketgen.geom.flats import x_right
+    box = BRepPrimAPI_MakeBox(gp_Pnt(-100, 0, 0), gp_Pnt(100, 50, 50)).Shape()
+    assert abs(x_right(box, 25.0, 25.0, hi=300.0) - 100.0) < 1e-6
+    holed = cut(box, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(40, -1, 25), gp_Dir(0, 1, 0)), 10.0, 52.0).Shape())   # hole x 30..50
+    assert abs(x_right(holed, 25.0, 25.0, hi=300.0) - 100.0) < 1e-6
+    assert x_right(holed, 25.0, 80.0, hi=300.0) is None

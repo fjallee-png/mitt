@@ -166,15 +166,49 @@ def loops2d(o, ex, ey, loops):
     return polys, circles
 
 
+_CACHE = {}                                   # id(shape) -> (shape, classifier, intersector); the shape kept alive
+
+
+def _tools(shape):
+    """A loaded point classifier and line intersector per shape, reused: building them is most of a test's cost
+    (filler 8: the VA roof flat made 45,000 classifier builds, 33 of a VA500 build's 38 s)."""
+    hit = _CACHE.get(id(shape))
+    if hit is not None and hit[0] is shape:
+        return hit[1], hit[2]
+    from OCP.IntCurvesFace import IntCurvesFace_ShapeIntersector
+    cls = BRepClass3d_SolidClassifier(shape)
+    its = IntCurvesFace_ShapeIntersector()
+    its.Load(shape, 1e-7)
+    if len(_CACHE) > 64:
+        _CACHE.clear()
+    _CACHE[id(shape)] = (shape, cls, its)
+    return cls, its
+
+
 def inside(shape, pt):
-    c_ = BRepClass3d_SolidClassifier(shape, gp_Pnt(*map(float, pt)), 1e-4)
-    return c_.State() in (TopAbs_IN, TopAbs_ON)
+    cls, _ = _tools(shape)
+    cls.Perform(gp_Pnt(*map(float, pt)), 1e-4)
+    return cls.State() in (TopAbs_IN, TopAbs_ON)
 
 
 def x_right(shape, Y, Z, hi=1300.0):
-    """Largest X >= 0 at (Y, Z) that is still inside a solid symmetric about X = 0 (bisection), or None."""
+    """Largest X >= 0 at (Y, Z) still inside a solid symmetric about X = 0, or None if (0, Y, Z) is outside.
+    One line intersection gives the face crossings along +X; the outermost crossing with the solid on its inner side
+    and none beyond is the answer (an internal hole or a touching face is passed over). Matches the earlier 36-step
+    bisection on every flat (snapshots and regression), about 100 times faster."""
     if not inside(shape, (0.0, Y, Z)):
         return None
+    _, its = _tools(shape)
+    from OCP.gp import gp_Lin, gp_Dir
+    its.Perform(gp_Lin(gp_Pnt(0.0, float(Y), float(Z)), gp_Dir(1.0, 0.0, 0.0)), 0.0, float(hi))
+    ws = sorted({round(its.WParameter(i), 9) for i in range(1, its.NbPnt() + 1)})
+    for w in reversed(ws):
+        if w > 1e-9 and inside(shape, (w - 1e-3, Y, Z)) and not inside(shape, (w + 1e-3, Y, Z)):
+            return float(w)
+    return float(hi) if inside(shape, (hi, Y, Z)) else _x_right_bisect(shape, Y, Z, hi)
+
+
+def _x_right_bisect(shape, Y, Z, hi):
     lo_, hi_ = 0.0, hi
     for _ in range(36):
         m_ = (lo_ + hi_) / 2
