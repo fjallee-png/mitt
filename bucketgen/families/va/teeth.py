@@ -27,10 +27,17 @@ def build_teeth(G, tp):
     lib = load_lib()
     std = getattr(G, 'coupler_std', None)
     size = std['size'].split('/')[0] if std else getattr(G, 'coupler_name', None)
-    sysname = tp.get('system') or lib['by_class'].get(size or '', 'J200')
+    notes, warnings = [], []
+    sysname = tp.get('system')
+    if not sysname:
+        if (size or '') in lib['by_class']:
+            sysname = lib['by_class'][size]
+        else:                                    # a class beyond the table (S80/S90): never silently the smallest system
+            sysname = max(lib['systems'], key=lambda k: int(''.join(ch for ch in k if ch.isdigit()) or 0))
+            warnings.append('No tooth system for %s in library/teeth.json: %s (the largest there) used; choose one '
+                            '(teeth.system).' % (size or 'this coupler', sysname))
     S = lib['systems'][sysname]
     A, T = S['adapter'], S['tip']
-    notes, warnings = [], []
     t = G.T_SKAR
     lo, hi = A['lip_t']
     if not (lo - 1.0 <= t <= hi + 1.0):

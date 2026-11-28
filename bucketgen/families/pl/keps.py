@@ -297,10 +297,10 @@ def _mid_on_arc(c, r, a, b):
     return (c[0] + r * math.cos(am), c[1] + r * math.sin(am))
 
 
-def ear_depth_into_leg1(ear_local, margin=60.0):
-    """Deepest point of an ear (V2 local frame) inside leg 1's thickness band, measured from leg 1's free edge."""
-    t = V2['t']
-    L1 = _Leg(V2['leg1_inner'], V2['leg1_outer'], t)
+def ear_depth_into_leg1(ear_local, margin=60.0, t=V2['t'], keep='outer'):
+    """Deepest point of an ear (V2 local frame) inside leg 1's thickness band, measured from leg 1's free edge. The band
+    is the keps' own leg (thickness t, reference face `keep`), so a thinner keps is measured where its plate is."""
+    L1 = legs(V2['ri'], t, keep)[0]
     lo, hi = bbox_z(ear_local)
     sf = L1.s_free
     band = [('L', (sf - 400.0, lo - margin), (sf + margin, lo - margin)), ('L', (sf + margin, lo - margin), (sf + margin, hi + margin)),
@@ -341,7 +341,8 @@ def build_keps(G, K):
     for ear in ([] if getattr(G, 'keps_level', False) else G.ears):     # plain ears sit on a level keps: no slots
         el = transform(ear, inv)
         lo, hi = bbox_z(el)
-        dp = max(ear_depth_into_leg1(el) + kp['slot_clear'], kp['slot_min_depth'])
+        dp = max(ear_depth_into_leg1(el, t=getattr(G, 'KEPS_T', V2['t']), keep=getattr(G, 'KEPS_KEEP', 'outer'))
+                 + kp['slot_clear'], kp['slot_min_depth'])
         slots.append((lo - kp['slot_clear'], hi + kp['slot_clear'], dp))
     slots.sort()
     kb = getattr(G, 'KEPS_BEND', None) or kp.get('bend', {})

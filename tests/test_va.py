@@ -205,3 +205,14 @@ def test_preset_base_inheritance_and_the_750_tandskopa():
     w = G.widths()
     assert abs(w['svep_front'] - 756.8) < 0.3 and abs(w['svep_top'] - 725.8) < 0.3
     assert abs(2 * G.Xout(*G.prof(G.Lf)[0]) - 730.1) < 0.3 and G.teeth['n'] == 5
+
+
+def test_tooth_system_beyond_the_class_table_is_never_silently_the_smallest():
+    """Self-review 2026-11-28: a tandskopa on S80/S90 with no teeth.system fell back to J200 without a word. Now the
+    largest system in the library, with a warning to choose one."""
+    from bucketgen.families.va.geometry import VAGeometry
+    fam, s = registry.resolve(preset='TAND2000_S90', overrides={'teeth.system': None})
+    s.pop('preset', None)
+    G = VAGeometry(s)
+    assert G.teeth['system'] == 'J350'
+    assert any('No tooth system for S90' in w for w in G.warnings)
