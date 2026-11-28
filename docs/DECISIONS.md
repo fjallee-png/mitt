@@ -582,9 +582,9 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
 | 4 | 2000 l: a one-off delivered without coupler, for a 60 t machine. Use the coupler class for that tonnage |
 | 5 | Svep bought pre-bent (Hardox 15 cannot be formed in-house): no roll check, bought-in forming |
 | 6 | "2000 l" was a ballpark name; the computed volume stands |
-| 7 | Stag rule: Filip cannot find the source; clarification sent (below) |
+| 7 | S60 outer stag midway between the ear and side mid-planes at every width (the S70 rule); the inner pair stays in the ear planes. Confirmed 2026-11-28 |
 | 8 | PL1800 ≤ about 2050 when rolled. Multi-bend: the Amada's 3000 die length is the limit |
-| 9 | Plates table: clarification sent (below) |
+| 9 | Plates-per-class table (SRF fit, S30–S50 rows) confirmed as it stands 2026-11-28; no longer UTKAST |
 | 10 | S30/180 stretched ear OK |
 | 11 | Keps on S40: t6 S355 |
 | 12 | Fusion test waits for the work PC |
