@@ -156,13 +156,14 @@ footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; }
 
 <footer id="foot"></footer>
 
-<script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+const fail = (msg) => { const l = document.getElementById('loading'); if (l) { l.hidden = false; l.textContent = msg; } };
+window.addEventListener('error', (e) => fail('The page hit an error: ' + (e.message || e.type)));
+if (!window.THREE || !window.THREE.OrbitControls) { fail('The 3D library did not load (three.js from the CDN). Tell Claude this message.'); }
+const THREE = window.THREE || {}; const OrbitControls = THREE.OrbitControls;
 
 const M = /*MANIFEST*/null;
 const $ = (id) => document.getElementById(id);
@@ -359,4 +360,5 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   const ec = edgeColor(); for (const m of meshes) m.userData.edges.material.color.copy(ec); dirty = true;
 });
 route();
+})();
 </script>
