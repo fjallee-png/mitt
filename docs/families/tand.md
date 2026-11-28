@@ -103,6 +103,7 @@ The same construction as VA900 stor:
   corner), the leg's front flush with the flange's outside (corner weld); the long leg meets the roof at 34.9° with its
   inner corner touching and a 6.6 mm wedge outside for the weld. The flat is unchanged (legs 90 / 161, 607 → 594) and
   equals the 3D to 0.001 %; the part moved 5.4 mm. 42° stays (the PL Det 5 bend; Filip: free to fit).
+  Section: `tand5_takforstarkning.png`, cut from the solids by `tools/section_view.py stiffener` (redrawn for round 25).
 
 ## Tandskopa 2000 l in today's construction (overnight, UTKAST): `TAND2000_S90`
 
