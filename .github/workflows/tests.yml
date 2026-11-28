@@ -1,0 +1,51 @@
+# BucketGen: tests, the r2/r3 regression and the snapshot regression on every push.
+# Python 3.13 and requirements.txt are what the engine is developed and tested with.
+# Actions are pinned by major tag; pin them to commit SHAs if the repository's policy asks for it.
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest tests -q
+
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: r2/r3 regression (PL1600, PL1800)
+        run: python tools/regression.py
+      - name: Snapshot regression (VA500, tandskopor, S30-S50)
+        run: python tools/snapshot.py --jobs 2
+      - name: Keep the build outputs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-outputs
+          path: out/
+          retention-days: 7

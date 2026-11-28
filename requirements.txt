@@ -1,4 +1,4 @@
-# BucketGen engine (Python 3.12). Pinned to the versions toolkit r2 was tested with.
+# BucketGen engine (Python 3.13 here and in CI; the Windows installer picks its own). Pinned to the versions toolkit r2 was tested with.
 cadquery-ocp==8.0.1
 numpy==2.5.*
 scipy==1.18.*
