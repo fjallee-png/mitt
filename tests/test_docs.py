@@ -28,3 +28,16 @@ def test_every_named_image_exists():
     named = set(re.findall(r'[\w\-]+\.(?:png|jpe?g|gif)\b', text))
     missing = sorted(n for n in named if n not in names)
     assert not missing, 'documents name images that are not in the repository: %s' % missing
+
+
+def test_review_page_software_renderer_depth_test():
+    """The review page's software renderer (the fallback where the viewer has no WebGL, e.g. a desktop app with the GPU
+    off) draws by depth, not by order: tools/review_render_check.js takes its drawing core out of the page and checks
+    that a near face drawn first is not covered by a far face drawn last. Needs node; skipped without it."""
+    import shutil
+    import pytest
+    if not shutil.which('node'):
+        pytest.skip('node not installed')
+    r = subprocess.run(['node', os.path.join(ROOT, 'tools', 'review_render_check.js'), os.path.join(ROOT, 'no-such-file.json')],
+                       cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0 and 'OK, the near face shows' in r.stdout, r.stdout + r.stderr

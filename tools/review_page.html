@@ -74,10 +74,14 @@ main { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); g
 }
 .tools button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
 .pick {
-  position: absolute; left: 8px; bottom: 8px; right: 8px; font: 0.82rem var(--font-data); color: var(--ink);
+  position: absolute; left: 8px; bottom: 8px; right: 92px; font: 0.82rem var(--font-data); color: var(--ink);
   background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 6px 9px; max-width: max-content;
 }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 0.9rem; }
+.engine { position: absolute; right: 8px; bottom: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  border-radius: 4px; padding: 3px 7px; font: 500 0.72rem var(--font-data); letter-spacing: 0.04em; cursor: pointer; }
+.engine-why { position: absolute; left: 8px; right: 8px; top: 48px; font-size: 0.78rem; color: var(--muted); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; max-width: max-content; }
 .panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .panel h2 { font-size: 1.05rem; margin: 0; font-weight: 600; text-wrap: balance; }
 .tagline { color: var(--muted); font: 0.82rem var(--font-data); margin-top: 2px; }
@@ -129,6 +133,8 @@ footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; }
     </div>
     <div class="loading" id="loading">Loading the model…</div>
     <div class="pick" id="pick" hidden></div>
+    <button type="button" class="engine" id="engine" hidden></button>
+    <div class="engine-why" id="engine-why" hidden></div>
   </div>
   <div class="panel">
     <div>
@@ -170,48 +176,71 @@ const fail = (msg) => { const l = $('loading'); l.hidden = false; l.textContent 
 window.addEventListener('error', (e) => fail('The page hit an error: ' + (e.message || e.type) + (e.lineno ? ' (line ' + e.lineno + ')' : '')));
 
 const viewer = $('viewer');
-const cv = document.createElement('canvas');
-viewer.prepend(cv);
-const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
+// Two renderers, one picture. WebGL on the GPU where the viewer allows it; otherwise (a desktop app with the GPU
+// disabled or blocklisted, as Electron on Linux often runs) the same depth-buffered drawing in software on a 2D canvas.
+const cvGL = document.createElement('canvas'), cvSW = document.createElement('canvas');
+viewer.prepend(cvSW); viewer.prepend(cvGL);
+let gl = null, glWhy = '', glName = '';
+cvGL.addEventListener('webglcontextcreationerror', (e) => { glWhy = e.statusMessage || glWhy; });
 let W = 1, H = 1, DPR = 1;
-let parts = [], nTri = 0, posF = null, center = [0, 0, 0], diag = 1;
-let az = 35, el = 28, zoom = 1, pan = [0, 0], edgesOn = true, selected = null, dirty = true;
-let PF = null, PL = null, bufPos = null, bufNrm = null, bufEdge = null, bufCap = null, bufSec = null, cutOn = false;
+let parts = [], nTri = 0, posF = null, nrmF = null, edgesF = null, capsF = null, secsF = null, center = [0, 0, 0], diag = 1;
+let az = 35, el = 28, zoom = 1, pan = [0, 0], edgesOn = true, selected = null, dirty = true, cutOn = false, interacting = false;
+let PF = null, PL = null, bufPos = null, bufNrm = null, bufEdge = null, bufCap = null, bufSec = null;
 
 function hexf(c) { const n = parseInt(String(c).slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }
 function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
-if (!gl) {
-  fail('This viewer has no WebGL, so the model cannot be drawn. The figures and the stycklista below are complete.');
-} else {
-  const sh = (type, src) => {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(s));
-    return s;
-  };
-  const prog = (vs, fs) => {
-    const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('program: ' + gl.getProgramInfoLog(p));
-    return p;
-  };
-  // the section view keeps the half X <= 0 (the cut faces the +X side, where the Side view looks from)
-  const PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
-  PF = prog('attribute vec3 aPos; attribute vec3 aNrm; uniform mat4 uM; uniform vec3 uL; varying float vS; varying float vX;' +
-            'void main(){ gl_Position = uM * vec4(aPos, 1.0); vS = 0.40 + 0.60 * abs(dot(aNrm, uL)); vX = aPos.x; }',
-            PREC + 'uniform vec3 uC; uniform float uA; uniform float uH; uniform float uCut; varying float vS; varying float vX;' +
-            'void main(){ if (uCut > 0.5 && vX > 0.0) discard; vec3 c = mix(uC, vec3(0.30, 0.62, 0.92), uH) * vS; gl_FragColor = vec4(c * uA, uA); }');
-  PL = prog('attribute vec3 aPos; uniform mat4 uM; varying float vX; void main(){ gl_Position = uM * vec4(aPos, 1.0); vX = aPos.x; }',
-            PREC + 'uniform vec3 uC; uniform float uA; uniform float uCut; varying float vX;' +
-            'void main(){ if (uCut > 0.5 && vX > 0.0) discard; gl_FragColor = vec4(uC * uA, uA); }');
-  bufPos = gl.createBuffer(); bufNrm = gl.createBuffer(); bufEdge = gl.createBuffer(); bufCap = gl.createBuffer(); bufSec = gl.createBuffer();
-  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('The graphics context was lost. Reload the page.'); });
+try {
+  const opts = { antialias: true, alpha: true, premultipliedAlpha: true };
+  gl = cvGL.getContext('webgl', opts) || cvGL.getContext('experimental-webgl', opts);
+  if (!gl && !glWhy) glWhy = 'the viewer gave no WebGL context';
+  if (gl) {
+    const sh = (type, src) => {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(s));
+      return s;
+    };
+    const prog = (vs, fs) => {
+      const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('program: ' + gl.getProgramInfoLog(p));
+      return p;
+    };
+    // the section view keeps the half X <= 0 (the cut faces the +X side, where the Side view looks from)
+    const PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+    PF = prog('attribute vec3 aPos; attribute vec3 aNrm; uniform mat4 uM; uniform vec3 uL; varying float vS; varying float vX;' +
+              'void main(){ gl_Position = uM * vec4(aPos, 1.0); vS = 0.40 + 0.60 * abs(dot(aNrm, uL)); vX = aPos.x; }',
+              PREC + 'uniform vec3 uC; uniform float uA; uniform float uH; uniform float uCut; varying float vS; varying float vX;' +
+              'void main(){ if (uCut > 0.5 && vX > 0.0) discard; vec3 c = mix(uC, vec3(0.30, 0.62, 0.92), uH) * vS; gl_FragColor = vec4(c * uA, uA); }');
+    PL = prog('attribute vec3 aPos; uniform mat4 uM; varying float vX; void main(){ gl_Position = uM * vec4(aPos, 1.0); vX = aPos.x; }',
+              PREC + 'uniform vec3 uC; uniform float uA; uniform float uCut; varying float vX;' +
+              'void main(){ if (uCut > 0.5 && vX > 0.0) discard; gl_FragColor = vec4(uC * uA, uA); }');
+    bufPos = gl.createBuffer(); bufNrm = gl.createBuffer(); bufEdge = gl.createBuffer(); bufCap = gl.createBuffer(); bufSec = gl.createBuffer();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    glName = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || 'WebGL');
+    cvGL.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; glWhy = 'the graphics context was lost'; useMode('sw'); });
+  }
+} catch (err) { gl = null; glWhy = (glWhy ? glWhy + '; ' : '') + err.message; }
+let mode = gl ? 'gl' : 'sw';
+function useMode(m) {
+  mode = (m === 'gl' && gl) ? 'gl' : 'sw';
+  cvGL.hidden = mode !== 'gl'; cvSW.hidden = mode !== 'sw';
+  const eng = $('engine');
+  eng.hidden = false;
+  eng.textContent = mode === 'gl' ? 'GPU' : 'Software';
+  eng.title = mode === 'gl' ? 'Drawn with WebGL on ' + glName + (gl ? '. Click to compare with the software renderer.' : '')
+                            : 'Drawn in software' + (gl ? ' (click for WebGL on ' + glName + ')' : '; WebGL is not available here: ' + glWhy);
+  $('engine-why').textContent = mode === 'sw' && !gl ? 'No WebGL in this viewer (' + glWhy + '). Drawn in software instead.' : '';
+  $('engine-why').hidden = !(mode === 'sw' && !gl);
+  dirty = true;
 }
+$('engine').addEventListener('click', () => { if (gl) useMode(mode === 'gl' ? 'sw' : 'gl'); });
 
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = Math.max(1, viewer.clientWidth); H = Math.max(1, viewer.clientHeight);
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  cv.style.width = W + 'px'; cv.style.height = H + 'px'; dirty = true;
+  cvGL.width = Math.round(W * DPR); cvGL.height = Math.round(H * DPR);
+  for (const c of [cvGL, cvSW]) { c.style.width = W + 'px'; c.style.height = H + 'px'; }
+  dirty = true;
 }
 new ResizeObserver(resize).observe(viewer);
 
@@ -225,7 +254,7 @@ function basis() {
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function camera() {
   const { v, r, u } = basis();
-  const s = 0.86 * Math.min(W, H) / diag * zoom;
+  const s = 0.86 * Math.min(W, H) / diag * zoom;                                          // CSS px per mm
   const sx = 2 * s / W, sy = 2 * s / H, sz = -1 / diag;                                   // nearer = smaller depth
   const tx = -dot(r, center) * sx + 2 * pan[0] / W, ty = -dot(u, center) * sy - 2 * pan[1] / H, tz = -dot(v, center) * sz;
   const m = new Float32Array([r[0] * sx, u[0] * sy, v[0] * sz, 0, r[1] * sx, u[1] * sy, v[1] * sz, 0,
@@ -234,6 +263,7 @@ function camera() {
   return { m, L, v, r, u, s };
 }
 
+// ---------------------------------------------------------------- WebGL
 function attribs(p, posBuf, nrmBuf) {                                                 // nrmBuf null: a constant +X normal
   for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i);
   const lp = gl.getAttribLocation(p, 'aPos');
@@ -247,9 +277,8 @@ function attribs(p, posBuf, nrmBuf) {                                           
   } else gl.vertexAttrib3f(ln, 1, 0, 0);
 }
 const U = (p, n) => gl.getUniformLocation(p, n);
-function draw() {
-  if (!gl) return;
-  gl.viewport(0, 0, cv.width, cv.height);
+function glDraw() {
+  gl.viewport(0, 0, cvGL.width, cvGL.height);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   if (!nTri) return;
@@ -306,37 +335,153 @@ function draw() {
   if (selected) faces(false);                                                              // ghosts last, no depth writes
   gl.depthMask(true);
 }
+
+// ---------------------------------------------------------------- software: the same picture with a depth buffer on the CPU
+const swCtx = cvSW.getContext('2d');
+let swW = 0, swH = 0, swImg = null, swDepth = null;
+const SW = window.BucketGenSoft = {                                                      // pure drawing core (tested outside the page)
+  // tri: screen x, y, depth (larger = nearer) and world x of three vertices; rgb 0..255; a < 1: blended, no depth write
+  tri(px, dep, w, h, x0, y0, z0, x1, y1, z1, x2, y2, z2, wx0, wx1, wx2, R, G, B, a, cut) {
+    const area = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
+    if (Math.abs(area) < 1e-9) return;
+    const inv = 1 / area;
+    const ymin = Math.max(0, Math.ceil(Math.min(y0, y1, y2) - 0.5)), ymax = Math.min(h - 1, Math.floor(Math.max(y0, y1, y2) - 0.5));
+    const E = [[x0, y0, x1, y1], [x1, y1, x2, y2], [x2, y2, x0, y0]];
+    for (let y = ymin; y <= ymax; y++) {
+      const py = y + 0.5;
+      let lo = Infinity, hi = -Infinity;
+      for (const [ax, ay, bx, by] of E) {                                                  // the row's span: where it crosses the edges
+        if ((py - ay) * (py - by) > 0 || ay === by) continue;
+        const x = ax + (py - ay) * (bx - ax) / (by - ay);
+        if (x < lo) lo = x; if (x > hi) hi = x;
+      }
+      if (lo > hi) continue;
+      const xa = Math.max(0, Math.ceil(lo - 0.5)), xb = Math.min(w - 1, Math.floor(hi - 0.5));
+      for (let x = xa; x <= xb; x++) {
+        const px_ = x + 0.5;
+        const b0 = ((x1 - px_) * (y2 - py) - (y1 - py) * (x2 - px_)) * inv;
+        const b1 = ((x2 - px_) * (y0 - py) - (y2 - py) * (x0 - px_)) * inv;
+        const b2 = 1 - b0 - b1;
+        const z = b0 * z0 + b1 * z1 + b2 * z2, i = y * w + x;
+        if (z < dep[i]) continue;
+        if (cut && b0 * wx0 + b1 * wx1 + b2 * wx2 > 0) continue;
+        const o = 4 * i;
+        if (a >= 1) { px[o] = R; px[o + 1] = G; px[o + 2] = B; px[o + 3] = 255; dep[i] = z; }
+        else { px[o] = px[o] * (1 - a) + R * a; px[o + 1] = px[o + 1] * (1 - a) + G * a; px[o + 2] = px[o + 2] * (1 - a) + B * a; px[o + 3] = Math.max(px[o + 3], 255 * a); }
+      }
+    }
+  },
+  // line: drawn where it is not behind the surface (within tol in depth), no depth write
+  line(px, dep, w, h, x0, y0, z0, x1, y1, z1, wx0, wx1, R, G, B, tol, cut, thick) {
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+    for (let k = 0; k <= n; k++) {
+      const t = k / n, x = Math.floor(x0 + (x1 - x0) * t), y = Math.floor(y0 + (y1 - y0) * t);
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      if (cut && wx0 + (wx1 - wx0) * t > 1e-6) continue;
+      const i = y * w + x, z = z0 + (z1 - z0) * t;
+      if (z < dep[i] - tol) continue;
+      const o = 4 * i; px[o] = R; px[o + 1] = G; px[o + 2] = B; px[o + 3] = 255;
+      if (thick && x + 1 < w && y + 1 < h) {                                               // 2 px when drawn at 1.5x
+        for (const j of [i + 1, i + w]) if (z >= dep[j] - tol) { const q = 4 * j; px[q] = R; px[q + 1] = G; px[q + 2] = B; px[q + 3] = 255; }
+      }
+    }
+  },
+};
+function swDraw() {
+  const k = interacting ? 0.5 : Math.min(DPR, 1.5);                                        // coarse while turning, fine at rest
+  const w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+  if (w !== swW || h !== swH) { cvSW.width = w; cvSW.height = h; swW = w; swH = h; swImg = swCtx.createImageData(w, h); swDepth = new Float32Array(w * h); }
+  const px = swImg.data;
+  px.fill(0); swDepth.fill(-Infinity);
+  if (nTri) {
+    const { v, r, u, s, L } = camera();
+    const S = s * k, cx = (W / 2 + pan[0]) * k, cy = (H / 2 + pan[1]) * k;
+    const proj = (P, i) => {
+      const qx = P[3 * i] - center[0], qy = P[3 * i + 1] - center[1], qz = P[3 * i + 2] - center[2];
+      return [cx + (qx * r[0] + qy * r[1] + qz * r[2]) * S, cy - (qx * u[0] + qy * u[1] + qz * u[2]) * S, qx * v[0] + qy * v[1] + qz * v[2], P[3 * i]];
+    };
+    const HL = [0.30, 0.62, 0.92];
+    const shadeRGB = (rgb, nx, ny, nz, hl) => {
+      const f = 0.40 + 0.60 * Math.abs(nx * L[0] + ny * L[1] + nz * L[2]);
+      return [0, 1, 2].map((c) => 255 * f * (rgb[c] * (1 - hl) + HL[c] * hl));
+    };
+    const faces = (opaque) => {
+      for (const p of parts) {
+        const on = !selected || selected.has(p.name);
+        if (on !== opaque) continue;
+        const hl = selected && on ? 0.35 : 0;
+        for (let t = p.t0 / 3; t < (p.t0 + p.tn) / 3; t++) {
+          const A = proj(posF, 3 * t), B = proj(posF, 3 * t + 1), C = proj(posF, 3 * t + 2);
+          const [R, G, Bc] = shadeRGB(p.rgb, nrmF[9 * t], nrmF[9 * t + 1], nrmF[9 * t + 2], hl);
+          SW.tri(px, swDepth, w, h, A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], A[3], B[3], C[3], R, G, Bc, opaque ? 1 : 0.12, cutOn);
+        }
+      }
+    };
+    faces(true);
+    if (cutOn) for (const p of parts) {
+      if (!p.cn || (selected && !selected.has(p.name))) continue;
+      const [R, G, Bc] = shadeRGB(p.rgb.map((c) => c * 0.78), 1, 0, 0, selected ? 0.35 : 0);
+      for (let i = p.c0; i < p.c0 + p.cn; i += 3) {
+        const A = proj(capsF, i), B = proj(capsF, i + 1), C = proj(capsF, i + 2);
+        SW.tri(px, swDepth, w, h, A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], 0, 0, 0, R, G, Bc, 1, false);
+      }
+    }
+    const er = hexf(cssVar('--edge') || '#27303a').map((c) => 255 * c);
+    const tol = 2.5 / S + 0.002 * diag;                                                    // about two pixels, in mm
+    const lines = (arr, i0, n, cut) => {
+      for (let i = i0; i < i0 + n; i += 2) {
+        const A = proj(arr, i), B = proj(arr, i + 1);
+        SW.line(px, swDepth, w, h, A[0], A[1], A[2], B[0], B[1], B[2], A[3], B[3], er[0], er[1], er[2], tol, cut, k >= 1.25);
+      }
+    };
+    for (const p of parts) {
+      if (selected && !selected.has(p.name)) continue;
+      if (edgesOn && p.en) lines(edgesF, p.e0, p.en, cutOn);
+      if (cutOn && p.sn) lines(secsF, p.s0, p.sn, false);
+    }
+    if (selected) faces(false);
+  }
+  swCtx.putImageData(swImg, 0, 0);
+}
+
+function draw() { if (mode === 'gl' && gl) glDraw(); else swDraw(); }
 (function loop() { if (dirty) { dirty = false; draw(); } requestAnimationFrame(loop); })();
+let settle = null;
+function busy() { interacting = true; clearTimeout(settle); settle = setTimeout(() => { interacting = false; dirty = true; }, 160); }
 
 // ---------------------------------------------------------------- interaction: drag turns, two fingers or wheel zoom, tap picks
 const ptrs = new Map();
 let downAt = null, moved = 0, pinch0 = null;
-cv.style.touchAction = 'none';
-cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); downAt = [e.clientX, e.clientY]; moved = 0; pinch0 = null; });
-cv.addEventListener('pointermove', (e) => {
-  if (!ptrs.has(e.pointerId)) return;
-  const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-  const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy);
-  if (ptrs.size === 2) {
-    const [a, b] = [...ptrs.values()], dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    if (pinch0) zoom = Math.min(20, Math.max(0.2, zoom * dist / pinch0));
-    pinch0 = dist;
-  } else if (e.shiftKey || e.buttons === 4 || e.buttons === 2) { pan[0] += dx; pan[1] += dy; }
-  else { az -= dx * 0.45; el = Math.max(-90, Math.min(90, el + dy * 0.45)); }
-  dirty = true;
-});
-const up = (e) => {
-  ptrs.delete(e.pointerId); pinch0 = null;
-  if (downAt && moved < 6 && ptrs.size === 0) pick(e);
-  downAt = null;
-};
-cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('contextmenu', (e) => e.preventDefault());
-cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.min(20, Math.max(0.2, zoom * Math.exp(-e.deltaY * 0.0012))); dirty = true; }, { passive: false });
+const activeCanvas = () => (mode === 'gl' && gl ? cvGL : cvSW);
+for (const cv of [cvGL, cvSW]) {
+  cv.style.touchAction = 'none';
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); downAt = [e.clientX, e.clientY]; moved = 0; pinch0 = null; });
+  cv.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy);
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch0) zoom = Math.min(20, Math.max(0.2, zoom * dist / pinch0));
+      pinch0 = dist;
+    } else if (e.shiftKey || e.buttons === 4 || e.buttons === 2) { pan[0] += dx; pan[1] += dy; }
+    else { az -= dx * 0.45; el = Math.max(-90, Math.min(90, el + dy * 0.45)); }
+    busy(); dirty = true;
+  });
+  const up = (e) => {
+    ptrs.delete(e.pointerId); pinch0 = null;
+    if (downAt && moved < 6 && ptrs.size === 0) pick(e);
+    downAt = null;
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.min(20, Math.max(0.2, zoom * Math.exp(-e.deltaY * 0.0012))); busy(); dirty = true; }, { passive: false });
+}
+useMode(mode);
 
 function pick(e) {                                                                       // nearest triangle under the tap
   if (!nTri) return;
-  const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  const b = activeCanvas().getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
   const { v, r, u, s } = camera();
   const cx = W / 2 + pan[0], cy = H / 2 + pan[1];
   let best = null, bestD = -Infinity;
@@ -440,16 +585,16 @@ function prepare(d) {
                  en: edges.length / 3 - e0, c0, cn: caps.length / 3 - c0, s0, sn: secs.length / 3 - s0 });
     o += p.ntri;
   });
-  posF = pos;
+  posF = pos; nrmF = nrm; edgesF = new Float32Array(edges); capsF = new Float32Array(caps); secsF = new Float32Array(secs);
   let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { const x = pos[i + k]; if (x < mn[k]) mn[k] = x; if (x > mx[k]) mx[k] = x; }
   center = [0, 1, 2].map((k) => (mn[k] + mx[k]) / 2); diag = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) || 1;
   if (gl) {
     gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, bufNrm); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, bufEdge); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(edges), gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, bufCap); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(caps), gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, bufSec); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(secs), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufEdge); gl.bufferData(gl.ARRAY_BUFFER, edgesF, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufCap); gl.bufferData(gl.ARRAY_BUFFER, capsF, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSec); gl.bufferData(gl.ARRAY_BUFFER, secsF, gl.STATIC_DRAW);
   }
 }
 
@@ -466,7 +611,7 @@ async function load(b) {
   selected = null; $('pick').hidden = true; $('v-clear').hidden = true;
   prepare(d);
   view('iso');
-  if (gl) $('loading').hidden = true;
+  $('loading').hidden = true;
   panel(d);
   try { localStorage.setItem('bucketgen-review-last', b.hash); } catch (e) { /* per-viewer convenience only */ }
 }

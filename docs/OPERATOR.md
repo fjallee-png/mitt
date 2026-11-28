@@ -58,6 +58,8 @@ The review page (`python tools/review_page.py`, published as a private artifact)
 - turn it with a finger, and switch between the Iso, Front, Side and Top views;
 - tap a part, or a stycklista row, to show that part alone with its material, thickness and mass;
 - press Section to cut the model at the centre plane and see the profile: the cut faces are filled per part;
+- the badge in the model's lower right corner says how it is drawn: GPU (WebGL), or Software where the viewer has no WebGL
+  (the reason is shown above the model). Where both work, tapping the badge switches between them;
 - read the mass, ISO 7451 volume, width and coupler, every check with its notes, the warnings and the build notes.
 
 It is rebuilt after each round. The link is in `docs/DECISIONS.md` (filler log).
