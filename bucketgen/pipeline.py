@@ -73,6 +73,8 @@ def run(spec, out_dir, do_checks=True, log=print):
         t1 = time.time()
         cs = spec.get('checks', {})
         chk['clash'] = C.clash(B, cs.get('clash_max_cm3', 0.25), cs.get('contacts'))
+        from .checks.cutfiles import cutfiles
+        chk['cutfiles'] = cutfiles(flats_dir)                 # the written DXFs as the CAM will import them
         chk['plate_fit'] = C.plate_fit(B)
         hole_cc = dict(cs.get('hole_cc') or {})
         cp_ = spec.get('coupler') or {}

@@ -9,6 +9,7 @@
  "heaped_l": 609.5,
  "checks": {
   "clash": "OK",
+  "cutfiles": "OK",
   "plate_fit": "OK",
   "holes": "OK",
   "bends": "OK",

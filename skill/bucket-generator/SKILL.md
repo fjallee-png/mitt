@@ -24,7 +24,7 @@ Never hand-model a bucket outside the engine.
    - ezdxf 1.4
    - matplotlib
    - PyYAML
-3. **Sanity:** `python -m pytest tests -q` should pass all 50 tests in about 3 minutes. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
+3. **Sanity:** `python -m pytest tests -q` should pass all 52 tests in about 3.5 minutes. `python tools/check_keps.py` should print `KEPS_RULE_CHECK: OK`.
 
 ## Build or resize
 

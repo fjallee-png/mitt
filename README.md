@@ -88,7 +88,8 @@ python -m bucketgen schema                                 # parameter definitio
   - clash on all part pairs
   - plate fit
   - holes are single circles at the right centre distance
-  - bends: SSAB R/t, die flange, press force and length; rolled parts against the rolls
+  - bends: SSAB R/t, die flange, press force and length (3000 mm of die at most); rolled parts against the rolls; bought pre-formed parts listed
+  - cut files: every DXF read back as the CAM imports it (closed contours, no repeated points, loops and holes inside the outline and apart, mm units, nothing but polylines and circles on CUT); cut length and narrowest web per file
   - Fusion API mock with the placement check
   - capacity
 
@@ -108,7 +109,7 @@ skill/                the Claude skill (bucket-generator) that replaces bucket-d
 
 ```
 python tools/sweep.py            # 47 builds across classes and widths -> docs/sweep_report.md
-python -m pytest tests -q        # 50 tests: keps rule vs V2, keps flat and radius, keps on plain ears, registry, bends, rolls, tool ratings, short ends per die, hole centres, PL profile inputs vs templates, custom profile, S-class ears, profile scale, capacity, welds, r2/r3, VA vs the shop files, VA profile inputs vs the stor template, VA500, tandskopa 5 t with teeth, add-in
+python -m pytest tests -q        # 52 tests: keps rule vs V2, keps flat and radius, keps on plain ears, registry, bends, rolls, tool ratings, short ends per die, hole centres, PL profile inputs vs templates, custom profile, S-class ears, profile scale, capacity, welds, r2/r3, VA vs the shop files, VA profile inputs vs the stor template, VA500, tandskopa 5 t with teeth, add-in
 python tools/check_keps.py       # KEPS_RULE_CHECK: OK
 python tools/regression.py       # REGRESSION: OK (0 unexplained)
 python tools/snapshot.py         # SNAPSHOT: 12 cases, 0 not matching (VA500, tandskopor, S30-S50)

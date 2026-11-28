@@ -97,6 +97,8 @@ def compare(old, new):
     for k in ('mass_total', 'struck_l', 'heaped_l'):
         d += _num_diff(old.get(k), new.get(k), k, pct=True)
     for k in sorted(set(old['checks']) | set(new['checks'])):
+        if k not in old['checks']:                            # a check added after the snapshot: no reference yet
+            continue
         if old['checks'].get(k) != new['checks'].get(k):
             d.append('check %s: %s -> %s' % (k, old['checks'].get(k), new['checks'].get(k)))
     if old['warnings'] != new['warnings']:

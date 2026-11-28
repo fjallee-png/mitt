@@ -20,6 +20,18 @@ def file_name(tag, flat):
     return f'{flat.subdir}{tag}_{nm}_t{_fmt(flat.thickness)}_{mat}_x{flat.qty}.dxf'
 
 
+def _dedupe(q, tol=0.01):
+    """Consecutive points closer than tol dropped, and a closing point equal to the first: CAM imports (OmniWin,
+    Intelli-MAX) turn them into zero-length moves (found by checks/cutfiles.py on 12 of 645 sweep files)."""
+    keep = [q[0]]
+    for p in q[1:]:
+        if np.linalg.norm(p - keep[-1]) >= tol:
+            keep.append(p)
+    while len(keep) > 3 and np.linalg.norm(keep[-1] - keep[0]) < tol:
+        keep.pop()
+    return np.array(keep)
+
+
 def write_dxf(fname, loops, bends=(), circles=(), label=()):
     allp = np.vstack([np.asarray(l) for l in loops] +
                      ([np.array([[c_[0] - c_[2], c_[1] - c_[2]], [c_[0] + c_[2], c_[1] + c_[2]]]) for c_ in circles] if circles else []))
@@ -32,9 +44,7 @@ def write_dxf(fname, loops, bends=(), circles=(), label=()):
     doc.layers.add('TEXT', color=3)
     msp = doc.modelspace()
     for l in loops:
-        q = np.asarray(l) - off
-        if np.linalg.norm(q[0] - q[-1]) < 1e-6:
-            q = q[:-1]
+        q = _dedupe(np.asarray(l, float) - off)
         msp.add_lwpolyline([tuple(map(float, v)) for v in q], close=True, dxfattribs={'layer': 'CUT'})
     for c_ in circles:
         msp.add_circle((float(c_[0] - off[0]), float(c_[1] - off[1])), float(c_[2]), dxfattribs={'layer': 'CUT'})

@@ -15,6 +15,7 @@
  "heaped_l": 515.2,
  "checks": {
   "clash": "OK",
+  "cutfiles": "OK",
   "plate_fit": "OK",
   "holes": "OK",
   "bends": "OK",
@@ -125,7 +126,7 @@
    "holes": [],
    "inner_loops": 0,
    "area": 1155937.0,
-   "perimeter": 5068.66,
+   "perimeter": 5068.65,
    "ext": [
     1333.34,
     1061.85
