@@ -138,6 +138,6 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
 
 ## Change the engine safely
 
-- After any shared change, run `python tools/regression.py`. It must end with `REGRESSION: OK (0 unexplained)`. Intended differences go into its EXPLAINED list, with the reason.
+- After any shared change, run `python tools/regression.py`. It must end with `REGRESSION: OK (0 unexplained)`. Intended differences go into its EXPLAINED list, with the reason. Then run `python tools/snapshot.py` (the builds without an r2/r3 golden: VA500, tandskopor, S30–S50). A difference Filip approved is stored with `--bless` and named in the commit message.
 - Commit to the session's branch, push, and save a release zip to Drive › Arbete/Skopor (`bucketgen_r<N>.zip`).
 - Record Filip's new decisions in `docs/DECISIONS.md` or the family rule book. Shop data goes in `bucketgen/library/`.

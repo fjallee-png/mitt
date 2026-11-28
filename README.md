@@ -112,6 +112,7 @@ python tools/sweep.py            # 45 builds across classes and widths -> docs/s
 python -m pytest tests -q        # 40 tests: keps rule vs V2, keps flat and radius, keps on plain ears, registry, bends, rolls, tool ratings, short ends per die, hole centres, PL profile inputs vs templates, custom profile, S-class ears, profile scale, capacity, welds, r2/r3, VA vs the shop files, VA profile inputs vs the stor template, VA500, tandskopa 5 t with teeth, add-in
 python tools/check_keps.py       # KEPS_RULE_CHECK: OK
 python tools/regression.py       # REGRESSION: OK (0 unexplained)
+python tools/snapshot.py         # SNAPSHOT: 12 cases, 0 not matching (VA500, tandskopor, S30-S50)
 ```
 
 ## Adding a family

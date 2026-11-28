@@ -589,6 +589,12 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
 | 11 | Keps on S40: t6 S355 |
 | 12 | Fusion test waits for the work PC |
 
+## Filler log (no-input work between rounds)
+
+| Date | Item | Result |
+|---|---|---|
+| 2026-11-28 | 1. Snapshots for the builds without an r2/r3 golden | `tools/snapshot.py`, `tests/snapshots/` (12 cases: VA500 S45/S40, TAND5T with and without teeth, TAND750, TAND2000, PL S30, S30/180, S40, S40 keps, S45, S50). Fingerprint per 3D part (volume, centroid, mass) and per flat (area, perimeter, extents, centroid, loops, holes, layer counts), ±0.5 mm / ±0.5 %. Blessed on `183cc4d`; a re-run matches 12/12; `tests/test_snapshot.py` proves changes are caught |
+
 ## Open questions for Filip (consolidated 2026-11-28)
 
 **Tandskopa 5 t (TAND5T_S40 / TAND750_S40)**

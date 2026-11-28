@@ -1,0 +1,752 @@
+{
+ "case": "tand2000",
+ "preset": "TAND2000_S70",
+ "overrides": {},
+ "mass_total": 1499.7,
+ "struck_l": 2509.5,
+ "heaped_l": 3180.4,
+ "checks": {
+  "clash": "OK",
+  "plate_fit": "OK",
+  "holes": "OK",
+  "bends": "WARN",
+  "coupler": "OK",
+  "fusion_mock": "OK"
+ },
+ "warnings": 0,
+ "parts": {
+  "01 Svep": {
+   "volume_cm3": 51426.01,
+   "mass": 403.7,
+   "centroid": [
+    0.0,
+    1373.33,
+    287.5
+   ]
+  },
+  "02 Tak": {
+   "volume_cm3": 19798.39,
+   "mass": 155.4,
+   "centroid": [
+    -0.0,
+    1440.93,
+    1280.96
+   ]
+  },
+  "03 Sida H": {
+   "volume_cm3": 9691.89,
+   "mass": 76.1,
+   "centroid": [
+    764.93,
+    1369.19,
+    608.92
+   ]
+  },
+  "03 Sida V": {
+   "volume_cm3": 9691.89,
+   "mass": 76.1,
+   "centroid": [
+    -764.93,
+    1369.19,
+    608.92
+   ]
+  },
+  "06 Sidoslit H": {
+   "volume_cm3": 4154.67,
+   "mass": 32.6,
+   "centroid": [
+    783.77,
+    1226.3,
+    230.57
+   ]
+  },
+  "06 Sidoslit V": {
+   "volume_cm3": 4154.67,
+   "mass": 32.6,
+   "centroid": [
+    -783.77,
+    1226.3,
+    230.57
+   ]
+  },
+  "07 Skär": {
+   "volume_cm3": 23538.43,
+   "mass": 184.8,
+   "centroid": [
+    -0.0,
+    200.39,
+    17.5
+   ]
+  },
+  "08 Öra H": {
+   "volume_cm3": 3269.01,
+   "mass": 25.7,
+   "centroid": [
+    241.0,
+    1355.82,
+    1411.47
+   ]
+  },
+  "08 Öra V": {
+   "volume_cm3": 3269.01,
+   "mass": 25.7,
+   "centroid": [
+    -241.0,
+    1355.82,
+    1411.47
+   ]
+  },
+  "12 Sidoskär H": {
+   "volume_cm3": 10253.21,
+   "mass": 80.5,
+   "centroid": [
+    782.96,
+    745.23,
+    586.09
+   ]
+  },
+  "12 Sidoskär V": {
+   "volume_cm3": 10253.21,
+   "mass": 80.5,
+   "centroid": [
+    -782.96,
+    745.23,
+    586.09
+   ]
+  },
+  "13 Slitlist 01": {
+   "volume_cm3": 2527.61,
+   "mass": 19.8,
+   "centroid": [
+    -0.0,
+    541.3,
+    10.0
+   ]
+  },
+  "13 Slitlist 02": {
+   "volume_cm3": 2520.23,
+   "mass": 19.8,
+   "centroid": [
+    -0.0,
+    681.3,
+    10.0
+   ]
+  },
+  "13 Slitlist 03": {
+   "volume_cm3": 2512.85,
+   "mass": 19.7,
+   "centroid": [
+    -0.0,
+    821.3,
+    10.0
+   ]
+  },
+  "13 Slitlist 04": {
+   "volume_cm3": 2505.47,
+   "mass": 19.7,
+   "centroid": [
+    -0.0,
+    961.3,
+    10.0
+   ]
+  },
+  "13 Slitlist 05": {
+   "volume_cm3": 2505.3,
+   "mass": 19.7,
+   "centroid": [
+    0.0,
+    1101.41,
+    10.01
+   ]
+  },
+  "13 Slitlist 06": {
+   "volume_cm3": 2521.2,
+   "mass": 19.8,
+   "centroid": [
+    0.0,
+    1242.29,
+    19.1
+   ]
+  },
+  "13 Slitlist 07": {
+   "volume_cm3": 2512.74,
+   "mass": 19.7,
+   "centroid": [
+    -0.0,
+    1379.95,
+    51.88
+   ]
+  },
+  "13 Slitlist 08": {
+   "volume_cm3": 2503.89,
+   "mass": 19.7,
+   "centroid": [
+    -0.0,
+    1509.88,
+    107.93
+   ]
+  },
+  "13 Slitlist 09": {
+   "volume_cm3": 2494.93,
+   "mass": 19.6,
+   "centroid": [
+    -0.0,
+    1628.19,
+    185.57
+   ]
+  },
+  "13 Slitlist 10": {
+   "volume_cm3": 2486.12,
+   "mass": 19.5,
+   "centroid": [
+    0.0,
+    1731.32,
+    282.46
+   ]
+  },
+  "13 Slitlist 11": {
+   "volume_cm3": 2477.73,
+   "mass": 19.5,
+   "centroid": [
+    -0.0,
+    1816.18,
+    395.7
+   ]
+  },
+  "13 Slitlist 12": {
+   "volume_cm3": 2470.0,
+   "mass": 19.4,
+   "centroid": [
+    -0.0,
+    1880.22,
+    521.88
+   ]
+  },
+  "13 Slitlist 13": {
+   "volume_cm3": 2463.18,
+   "mass": 19.3,
+   "centroid": [
+    -0.0,
+    1921.52,
+    657.23
+   ]
+  },
+  "11 Tandhållare 01": {
+   "volume_cm3": 1042.34,
+   "mass": 8.2,
+   "centroid": [
+    -806.22,
+    4.06,
+    15.57
+   ]
+  },
+  "11 Tand 01": {
+   "volume_cm3": 464.05,
+   "mass": 3.6,
+   "centroid": [
+    -806.22,
+    -190.84,
+    17.5
+   ]
+  },
+  "11 Tandhållare 02": {
+   "volume_cm3": 1042.34,
+   "mass": 8.2,
+   "centroid": [
+    -483.73,
+    4.06,
+    15.57
+   ]
+  },
+  "11 Tand 02": {
+   "volume_cm3": 464.05,
+   "mass": 3.6,
+   "centroid": [
+    -483.73,
+    -190.84,
+    17.5
+   ]
+  },
+  "11 Tandhållare 03": {
+   "volume_cm3": 1042.34,
+   "mass": 8.2,
+   "centroid": [
+    -161.24,
+    4.06,
+    15.57
+   ]
+  },
+  "11 Tand 03": {
+   "volume_cm3": 464.05,
+   "mass": 3.6,
+   "centroid": [
+    -161.24,
+    -190.84,
+    17.5
+   ]
+  },
+  "11 Tandhållare 04": {
+   "volume_cm3": 1042.34,
+   "mass": 8.2,
+   "centroid": [
+    161.24,
+    4.06,
+    15.57
+   ]
+  },
+  "11 Tand 04": {
+   "volume_cm3": 464.05,
+   "mass": 3.6,
+   "centroid": [
+    161.24,
+    -190.84,
+    17.5
+   ]
+  },
+  "11 Tandhållare 05": {
+   "volume_cm3": 1042.34,
+   "mass": 8.2,
+   "centroid": [
+    483.73,
+    4.06,
+    15.57
+   ]
+  },
+  "11 Tand 05": {
+   "volume_cm3": 464.05,
+   "mass": 3.6,
+   "centroid": [
+    483.73,
+    -190.84,
+    17.5
+   ]
+  },
+  "11 Tandhållare 06": {
+   "volume_cm3": 1042.34,
+   "mass": 8.2,
+   "centroid": [
+    806.22,
+    4.06,
+    15.57
+   ]
+  },
+  "11 Tand 06": {
+   "volume_cm3": 464.05,
+   "mass": 3.6,
+   "centroid": [
+    806.22,
+    -190.84,
+    17.5
+   ]
+  }
+ },
+ "flats": {
+  "01_Svep_t15_Hardox450_x1.dxf": {
+   "layers": {
+    "BEND:LINE": 2,
+    "BEND:TEXT": 2,
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 3
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 3427491.6,
+   "perimeter": 7835.32,
+   "ext": [
+    1584.0,
+    2217.33
+   ],
+   "centroid": [
+    792.0,
+    1099.51
+   ],
+   "inner_area": 0.0
+  },
+  "02_Tak_t12_S355J2+N_x1.dxf": {
+   "layers": {
+    "BEND:LINE": 1,
+    "BEND:TEXT": 1,
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 1643874.2,
+   "perimeter": 5209.66,
+   "ext": [
+    1528.53,
+    1082.94
+   ],
+   "centroid": [
+    764.26,
+    541.53
+   ],
+   "inner_area": 0.0
+  },
+  "03_Sida_t10_Hardox450_x2.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 1
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 969189.2,
+   "perimeter": 4663.91,
+   "ext": [
+    1492.92,
+    1360.03
+   ],
+   "centroid": [
+    947.31,
+    786.07
+   ],
+   "inner_area": 0.0
+  },
+  "06_Sidoslit_t15_Hardox450_x2.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 1
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 276977.8,
+   "perimeter": 4013.54,
+   "ext": [
+    1428.16,
+    878.03
+   ],
+   "centroid": [
+    723.52,
+    647.45
+   ],
+   "inner_area": 0.0
+  },
+  "07_Skar_t35_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 1
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 672378.7,
+   "perimeter": 4153.65,
+   "ext": [
+    401.31,
+    1682.07
+   ],
+   "centroid": [
+    200.39,
+    841.04
+   ],
+   "inner_area": 0.0
+  },
+  "08_S70_ora_t30_S355J2+N_x2.dxf": {
+   "layers": {
+    "CUT:CIRCLE": 2,
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 1
+   },
+   "holes": [
+    35.25,
+    35.25
+   ],
+   "inner_loops": 0,
+   "area": 116774.1,
+   "perimeter": 2055.7,
+   "ext": [
+    741.57,
+    455.83
+   ],
+   "centroid": [
+    377.19,
+    231.82
+   ],
+   "inner_area": 0.0
+  },
+  "12_Sidoskar_t25_Hardox450_x2.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 1
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 410128.4,
+   "perimeter": 4343.71,
+   "ext": [
+    1199.49,
+    1444.51
+   ],
+   "centroid": [
+    454.06,
+    893.38
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_01_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 126380.5,
+   "perimeter": 3319.54,
+   "ext": [
+    1581.08,
+    80.0
+   ],
+   "centroid": [
+    790.54,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_02_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 126011.5,
+   "perimeter": 3310.31,
+   "ext": [
+    1576.46,
+    80.0
+   ],
+   "centroid": [
+    788.23,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_03_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 125642.4,
+   "perimeter": 3301.08,
+   "ext": [
+    1571.85,
+    80.0
+   ],
+   "centroid": [
+    785.92,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_04_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 125273.3,
+   "perimeter": 3291.85,
+   "ext": [
+    1567.23,
+    80.0
+   ],
+   "centroid": [
+    783.62,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_05_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 124903.7,
+   "perimeter": 3282.61,
+   "ext": [
+    1562.62,
+    80.0
+   ],
+   "centroid": [
+    781.31,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_06_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 124516.2,
+   "perimeter": 3272.93,
+   "ext": [
+    1557.9,
+    80.0
+   ],
+   "centroid": [
+    778.95,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_07_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 124098.5,
+   "perimeter": 3262.49,
+   "ext": [
+    1552.77,
+    80.0
+   ],
+   "centroid": [
+    776.38,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_08_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 123661.9,
+   "perimeter": 3251.58,
+   "ext": [
+    1547.35,
+    80.0
+   ],
+   "centroid": [
+    773.68,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_09_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 123219.6,
+   "perimeter": 3240.52,
+   "ext": [
+    1541.82,
+    80.0
+   ],
+   "centroid": [
+    770.91,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_10_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 122784.9,
+   "perimeter": 3229.65,
+   "ext": [
+    1536.34,
+    80.0
+   ],
+   "centroid": [
+    768.17,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_11_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 122370.9,
+   "perimeter": 3219.3,
+   "ext": [
+    1531.06,
+    80.0
+   ],
+   "centroid": [
+    765.53,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_12_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 121989.9,
+   "perimeter": 3209.77,
+   "ext": [
+    1526.16,
+    80.0
+   ],
+   "centroid": [
+    763.08,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_13_t20_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 121653.4,
+   "perimeter": 3201.35,
+   "ext": [
+    1521.78,
+    80.0
+   ],
+   "centroid": [
+    760.89,
+    39.99
+   ],
+   "inner_area": 0.0
+  },
+  "verktyg/VM_Valsmall_t5_S355J2+N_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 3
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 480931.5,
+   "perimeter": 4065.5,
+   "ext": [
+    1492.54,
+    1045.06
+   ],
+   "centroid": [
+    690.3,
+    615.42
+   ],
+   "inner_area": 0.0
+  }
+ }
+}
