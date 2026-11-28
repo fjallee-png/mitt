@@ -1,0 +1,68 @@
+# Using a build
+
+What a BucketGen build gives you, how to read its checks, and what the markings mean. Installing and running are in
+the README (Fusion add-in on the work PC, `python -m bucketgen build` anywhere, including the Linux PC at home).
+
+## The files of one build
+
+A build of tag `TAG` and revision `r1` writes one folder:
+
+| File | What it is | Used for |
+|---|---|---|
+| `TAG_r1_flats.zip` | One DXF per part, plus `TAG_r1_stycklista.csv` and `TAG_r1_underlag_offert.csv` | OmniWin / Intelli-MAX import, ordering, quoting |
+| `flats/verktyg/` (inside the zip) | Shop aids that are not parts: the valsmall (roll check gauge) | Cut once, keep |
+| `TAG_r1_sammanstallning.pdf` | Assembly sheet: four views, main dimensions, ISO 7451 volume, stycklista; page 2 the weld list (ISO 2553, riktvärden, SSAB preheat) | The shop floor, the customer |
+| `TAG_r1_bockunderlag.pdf` | One page per bent or rolled part: flat, bend lines, angle, Ri/K, tooling, position, force | The press brake and the rolls |
+| `TAG_r1.step` | The assembly, one solid per part | Fusion, or any CAD |
+| `TAG_r1_fusion.zip` | The Fusion package: parts placed, plates as sketches | The add-in builds it into a new design (BucketGen: New bucket / Edit bucket) |
+| `TAG_r1_report.json` | Everything: the spec, every check with its details, meta figures, warnings, notes | Claude, the review page, comparisons |
+| `TAG_r1_quote.json` | Cut length, pierces, net and rectangle area and mass, per part and per material and thickness | Quotes (geometry only; cutting time comes from OmniWin) |
+
+**DXF conventions** (every flat):
+- R2010, millimetres, net shape. OmniWin applies the kerf; holes are true size (Filip round 4).
+- Layers: `CUT` (closed polylines, holes as circles), `BEND` (bend and roll lines with their angle text), `TEXT` (the label under the part).
+- File name: `TAG_Det_Benämning_t<thickness>_<material>_x<quantity>.dxf`. A mirrored pair is drawn once with quantity 2: cut one of them mirrored (the label says so).
+
+## Reading the checks
+
+Every build runs every check. A build is FAIL if any check fails, and WARN if any warns.
+
+| Check | FAIL means | Typical notes that do not fail |
+|---|---|---|
+| Krock (clash) | Two parts overlap by more than the limit and the overlap is thicker than a contact sliver | Contact slivers of the polygon flats, listed with their volume |
+| Plåtpassning (plate fit) | A part does not fit on a 2000 × 4000 plate with 10 mm margin | — |
+| Hål (holes) | A pin hole is missing, doubled or at the wrong centre distance | — |
+| Bockning / valsning (bends) | Over the press, the die length (3000), the tool rating, SSAB's R/t for Hardox, or the rolls | Accepted conditions (Filip's), bought pre-formed parts |
+| Fäste (coupler) | Ears outside the S-standard (spacing, pin centres, plate) | — |
+| Skärfiler (cut files) | A DXF that would import wrong: open or crossing contours, repeated points, holes outside the outline or touching, wrong units | Cut length and narrowest web per file |
+| Fusion-paket | The package would not place correctly in Fusion (tested against a mock of Fusion's API) | — |
+
+The two failures you will see in the size sweep are real shop limits, not bugs:
+- a PL1800 wider than about 2050 has a svep plate wider than the 2000 mm rolls;
+- a section-bent Hardox t10 svep on R10 is below SSAB's minimum radius. Rolling is the method.
+
+## Markings
+
+- **UTKAST**: a draft the engine had to assume (a dimension, a plate, a rule) and Filip has not confirmed. Every UTKAST
+  says what was assumed in the build notes and in `docs/DECISIONS.md`. Examples today: the S80/S90 ear plates (drafted from the
+  S-standard), the S40 keps tooling (Ri 13 / K 0.41), adapter and tip dimensions.
+- **Riktvärde** (weld sizes): guideline sizes from the draft rule (about 0.5 × the thinner plate). The buckets are welded
+  to shop practice, not to a procedure (Filip round 3). `welds.mode: strict` marks them UTKAST instead, for a bucket that
+  needs a procedure.
+- **Accepted by Filip**: a condition outside a rule that Filip has accepted for a part on a die, for example the keps'
+  short tapered ends on V160. It is listed, but the build stays OK.
+
+## Reviewing a build on the phone
+
+The review page (`python tools/review_page.py`, published as a private artifact) shows every preset as a 3D model:
+- turn it with a finger, and switch between the Iso, Front, Side and Top views;
+- tap a part, or a stycklista row, to show that part alone with its material, thickness and mass;
+- read the mass, ISO 7451 volume, width and coupler, every check with its notes, the warnings and the build notes.
+
+It is rebuilt after each round. The link is in `docs/DECISIONS.md` (filler log).
+
+## Where the decisions are
+
+`docs/DECISIONS.md` opens with the current rules (what holds today). Below them is every round of answers, oldest
+first, with what was built. The open questions are at the end. The family pages (`docs/families/`) hold the rule
+details and the measurements behind them.

@@ -53,6 +53,8 @@ Regression against Filip's toolkit r2/r3 (`python tools/regression.py`) passes w
 
    **BucketGen: Edit bucket** reopens the parameters stored in a BucketGen design so you can change them and regenerate.
 
+What a build gives you, how to read its checks and what UTKAST / riktvärde mean: `docs/OPERATOR.md`.
+
 ## Command line (and the Claude skill)
 
 ```
