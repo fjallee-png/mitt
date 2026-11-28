@@ -124,6 +124,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; }
       <button type="button" id="v-side">Side</button>
       <button type="button" id="v-top">Top</button>
       <button type="button" id="v-edges" aria-pressed="true">Edges</button>
+      <button type="button" id="v-cut" aria-pressed="false">Section</button>
       <button type="button" id="v-clear" hidden>Show all</button>
     </div>
     <div class="loading" id="loading">Loading the model…</div>
@@ -175,7 +176,7 @@ const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedA
 let W = 1, H = 1, DPR = 1;
 let parts = [], nTri = 0, posF = null, center = [0, 0, 0], diag = 1;
 let az = 35, el = 28, zoom = 1, pan = [0, 0], edgesOn = true, selected = null, dirty = true;
-let PF = null, PL = null, bufPos = null, bufNrm = null, bufEdge = null;
+let PF = null, PL = null, bufPos = null, bufNrm = null, bufEdge = null, bufCap = null, bufSec = null, cutOn = false;
 
 function hexf(c) { const n = parseInt(String(c).slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }
 function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
@@ -193,13 +194,16 @@ if (!gl) {
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('program: ' + gl.getProgramInfoLog(p));
     return p;
   };
-  PF = prog('attribute vec3 aPos; attribute vec3 aNrm; uniform mat4 uM; uniform vec3 uL; varying float vS;' +
-            'void main(){ gl_Position = uM * vec4(aPos, 1.0); vS = 0.40 + 0.60 * abs(dot(aNrm, uL)); }',
-            'precision mediump float; uniform vec3 uC; uniform float uA; uniform float uH; varying float vS;' +
-            'void main(){ vec3 c = mix(uC, vec3(0.30, 0.62, 0.92), uH) * vS; gl_FragColor = vec4(c * uA, uA); }');
-  PL = prog('attribute vec3 aPos; uniform mat4 uM; void main(){ gl_Position = uM * vec4(aPos, 1.0); }',
-            'precision mediump float; uniform vec3 uC; uniform float uA; void main(){ gl_FragColor = vec4(uC * uA, uA); }');
-  bufPos = gl.createBuffer(); bufNrm = gl.createBuffer(); bufEdge = gl.createBuffer();
+  // the section view keeps the half X <= 0 (the cut faces the +X side, where the Side view looks from)
+  const PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+  PF = prog('attribute vec3 aPos; attribute vec3 aNrm; uniform mat4 uM; uniform vec3 uL; varying float vS; varying float vX;' +
+            'void main(){ gl_Position = uM * vec4(aPos, 1.0); vS = 0.40 + 0.60 * abs(dot(aNrm, uL)); vX = aPos.x; }',
+            PREC + 'uniform vec3 uC; uniform float uA; uniform float uH; uniform float uCut; varying float vS; varying float vX;' +
+            'void main(){ if (uCut > 0.5 && vX > 0.0) discard; vec3 c = mix(uC, vec3(0.30, 0.62, 0.92), uH) * vS; gl_FragColor = vec4(c * uA, uA); }');
+  PL = prog('attribute vec3 aPos; uniform mat4 uM; varying float vX; void main(){ gl_Position = uM * vec4(aPos, 1.0); vX = aPos.x; }',
+            PREC + 'uniform vec3 uC; uniform float uA; uniform float uCut; varying float vX;' +
+            'void main(){ if (uCut > 0.5 && vX > 0.0) discard; gl_FragColor = vec4(uC * uA, uA); }');
+  bufPos = gl.createBuffer(); bufNrm = gl.createBuffer(); bufEdge = gl.createBuffer(); bufCap = gl.createBuffer(); bufSec = gl.createBuffer();
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('The graphics context was lost. Reload the page.'); });
 }
 
@@ -230,17 +234,19 @@ function camera() {
   return { m, L, v, r, u, s };
 }
 
-function attribs(p, withNrm) {
+function attribs(p, posBuf, nrmBuf) {                                                 // nrmBuf null: a constant +X normal
   for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i);
   const lp = gl.getAttribLocation(p, 'aPos');
-  gl.bindBuffer(gl.ARRAY_BUFFER, withNrm ? bufPos : bufEdge);
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
   gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
-  if (withNrm) {
-    const ln = gl.getAttribLocation(p, 'aNrm');
-    gl.bindBuffer(gl.ARRAY_BUFFER, bufNrm);
+  const ln = gl.getAttribLocation(p, 'aNrm');
+  if (ln < 0) return;
+  if (nrmBuf) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, nrmBuf);
     gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 0, 0);
-  }
+  } else gl.vertexAttrib3f(ln, 1, 0, 0);
 }
+const U = (p, n) => gl.getUniformLocation(p, n);
 function draw() {
   if (!gl) return;
   gl.viewport(0, 0, cv.width, cv.height);
@@ -251,28 +257,51 @@ function draw() {
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.0, 1.0);                          // edges win over their faces
+  const edgeRGB = hexf(cssVar('--edge') || '#27303a');
   const faces = (opaque) => {
-    gl.useProgram(PF); attribs(PF, true);
-    gl.uniformMatrix4fv(gl.getUniformLocation(PF, 'uM'), false, m);
-    gl.uniform3fv(gl.getUniformLocation(PF, 'uL'), L);
+    gl.useProgram(PF); attribs(PF, bufPos, bufNrm);
+    gl.uniformMatrix4fv(U(PF, 'uM'), false, m);
+    gl.uniform3fv(U(PF, 'uL'), L);
+    gl.uniform1f(U(PF, 'uCut'), cutOn ? 1 : 0);
     gl.depthMask(opaque);
     for (const p of parts) {
       const on = !selected || selected.has(p.name);
       if (on !== opaque) continue;
-      gl.uniform3fv(gl.getUniformLocation(PF, 'uC'), p.rgb);
-      gl.uniform1f(gl.getUniformLocation(PF, 'uA'), opaque ? 1.0 : 0.12);
-      gl.uniform1f(gl.getUniformLocation(PF, 'uH'), selected && on ? 0.35 : 0.0);
+      gl.uniform3fv(U(PF, 'uC'), p.rgb);
+      gl.uniform1f(U(PF, 'uA'), opaque ? 1.0 : 0.12);
+      gl.uniform1f(U(PF, 'uH'), selected && on ? 0.35 : 0.0);
       gl.drawArrays(gl.TRIANGLES, p.t0, p.tn);
     }
   };
   faces(true);
-  if (edgesOn) {
-    gl.useProgram(PL); attribs(PL, false);
-    gl.uniformMatrix4fv(gl.getUniformLocation(PL, 'uM'), false, m);
-    gl.uniform3fv(gl.getUniformLocation(PL, 'uC'), hexf(cssVar('--edge') || '#27303a'));
-    gl.uniform1f(gl.getUniformLocation(PL, 'uA'), 0.9);
+  if (cutOn) {                                                                             // the cut faces, filled
+    gl.useProgram(PF); attribs(PF, bufCap, null);
+    gl.uniform1f(U(PF, 'uCut'), 0);
     gl.depthMask(true);
-    for (const p of parts) if ((!selected || selected.has(p.name)) && p.en) gl.drawArrays(gl.LINES, p.e0, p.en);
+    for (const p of parts) {
+      if (!p.cn || (selected && !selected.has(p.name))) continue;
+      gl.uniform3fv(U(PF, 'uC'), p.rgb.map((c) => c * 0.78));
+      gl.uniform1f(U(PF, 'uA'), 1.0);
+      gl.uniform1f(U(PF, 'uH'), selected ? 0.35 : 0.0);
+      gl.drawArrays(gl.TRIANGLES, p.c0, p.cn);
+    }
+  }
+  if (edgesOn || cutOn) {
+    gl.useProgram(PL);
+    gl.uniformMatrix4fv(U(PL, 'uM'), false, m);
+    gl.uniform3fv(U(PL, 'uC'), edgeRGB);
+    gl.uniform1f(U(PL, 'uA'), 0.9);
+    gl.depthMask(true);
+    if (edgesOn) {
+      attribs(PL, bufEdge, null);
+      gl.uniform1f(U(PL, 'uCut'), cutOn ? 1 : 0);
+      for (const p of parts) if ((!selected || selected.has(p.name)) && p.en) gl.drawArrays(gl.LINES, p.e0, p.en);
+    }
+    if (cutOn) {
+      attribs(PL, bufSec, null);
+      gl.uniform1f(U(PL, 'uCut'), 0);
+      for (const p of parts) if ((!selected || selected.has(p.name)) && p.sn) gl.drawArrays(gl.LINES, p.s0, p.sn);
+    }
   }
   if (selected) faces(false);                                                              // ghosts last, no depth writes
   gl.depthMask(true);
@@ -314,6 +343,7 @@ function pick(e) {                                                              
   for (const p of parts) {
     if (selected && !selected.has(p.name)) continue;
     for (let t = p.t0 / 3; t < (p.t0 + p.tn) / 3; t++) {
+      if (cutOn && posF[9 * t] + posF[9 * t + 3] + posF[9 * t + 6] > 0) continue;        // cut away in the section view
       const X = [], Y = [], Dp = [];
       for (let k = 0; k < 3; k++) {
         const i = 9 * t + 3 * k, q = [posF[i] - center[0], posF[i + 1] - center[1], posF[i + 2] - center[2]];
@@ -335,6 +365,10 @@ const VIEWS = { iso: [35, 28], front: [0, 0], side: [90, 0], top: [0, 90] };
 function view(n) { [az, el] = VIEWS[n]; zoom = 1; pan = [0, 0]; dirty = true; }
 for (const n of Object.keys(VIEWS)) $('v-' + n).addEventListener('click', () => view(n));
 $('v-edges').addEventListener('click', () => { edgesOn = !edgesOn; $('v-edges').setAttribute('aria-pressed', String(edgesOn)); dirty = true; });
+$('v-cut').addEventListener('click', () => {
+  cutOn = !cutOn; $('v-cut').setAttribute('aria-pressed', String(cutOn));
+  if (cutOn) view('side'); else dirty = true;
+});
 $('v-clear').addEventListener('click', () => select(null));
 
 function select(names, label) {
@@ -363,7 +397,7 @@ function partsFor(row, ps) {
 }
 function prepare(d) {
   nTri = d.parts.reduce((a, p) => a + p.ntri, 0);
-  const pos = new Float32Array(nTri * 9), nrm = new Float32Array(nTri * 9), edges = [];
+  const pos = new Float32Array(nTri * 9), nrm = new Float32Array(nTri * 9), edges = [], caps = [], secs = [];
   parts = [];
   let o = 0;
   d.parts.forEach((p) => {
@@ -398,7 +432,12 @@ function prepare(d) {
       const [, ia, ib] = val;
       edges.push(pos[3 * ia], pos[3 * ia + 1], pos[3 * ia + 2], pos[3 * ib], pos[3 * ib + 1], pos[3 * ib + 2]);
     }
-    parts.push({ ...p, q: undefined, rgb: hexf(p.color), t0: o * 3, tn: p.ntri * 3, e0, en: edges.length / 3 - e0 });
+    const c0 = caps.length / 3, s0 = secs.length / 3;                                       // the section at X = 0
+    const cap = p.cap || [], seg = p.seg || [];
+    for (let i = 0; i < cap.length; i += 2) caps.push(0, cap[i], cap[i + 1]);
+    for (let i = 0; i < seg.length; i += 2) secs.push(0, seg[i], seg[i + 1]);
+    parts.push({ ...p, q: undefined, cap: undefined, seg: undefined, rgb: hexf(p.color), t0: o * 3, tn: p.ntri * 3, e0,
+                 en: edges.length / 3 - e0, c0, cn: caps.length / 3 - c0, s0, sn: secs.length / 3 - s0 });
     o += p.ntri;
   });
   posF = pos;
@@ -409,6 +448,8 @@ function prepare(d) {
     gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, bufNrm); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, bufEdge); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(edges), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufCap); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(caps), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSec); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(secs), gl.STATIC_DRAW);
   }
 }
 

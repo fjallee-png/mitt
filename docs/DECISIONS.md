@@ -708,6 +708,7 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
 | 2026-11-28 | Found after the queue: assembly sheet | The assembly PDF drew each hidden or visible edge with its own plot call (about 13,000 for a tandskopa): two line collections per view draw the same sheet in 1.8 s instead of 6.4 |
 | 2026-11-28 | Review page fixed and confirmed | The first versions failed in the viewer (CDN scripts blocked: "Script error"), then drew the plates shredded: painting triangles back to front by their centres fails for long plate triangles and thin plates. Now the browser's own WebGL with a depth buffer, nothing loaded from outside. Filip 2026-11-28: the models look right on his Android phone |
 | 2026-11-28 | Stiffener section redrawn | `docs/families/tand5_takforstarkning.png` showed the old, pre-round 25 placement. Now cut from the solids by `tools/section_view.py stiffener` (rerunnable), with the flange on the short leg, the long leg's inner corner on the roof and the weld wedge dimensioned |
+| 2026-11-28 | Review page: section view, finer mesh | A Section button cuts every model at the centre plane and turns it to the side view: the cut faces are filled per part and outlined. The sections are cut from the solids at build time, as for the stiffener drawing. The mesh is finer for smoother curves (0.3 mm / 7°; 5,500–9,300 triangles, 0.14–0.24 MB per bucket) |
 
 ## Open questions for Filip (updated 2026-11-28, after round 25)
 

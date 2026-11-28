@@ -57,6 +57,7 @@ The two failures you will see in the size sweep are real shop limits, not bugs:
 The review page (`python tools/review_page.py`, published as a private artifact) shows every preset as a 3D model:
 - turn it with a finger, and switch between the Iso, Front, Side and Top views;
 - tap a part, or a stycklista row, to show that part alone with its material, thickness and mass;
+- press Section to cut the model at the centre plane and see the profile: the cut faces are filled per part;
 - read the mass, ISO 7451 volume, width and coupler, every check with its notes, the warnings and the build notes.
 
 It is rebuilt after each round. The link is in `docs/DECISIONS.md` (filler log).

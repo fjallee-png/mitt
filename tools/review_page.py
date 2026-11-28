@@ -4,7 +4,8 @@
 
 Builds each preset with every check (the same pipeline as the CLI), meshes its parts and writes
 out/review_page/index.html (from tools/review_page.html) and data/<tag>.json per bucket. Vertex positions are
-quantised to 16 bits over the bucket's box (about 0.04 mm at 2.3 m) and loaded only when a bucket is picked. Publish the
+quantised to 16 bits over the bucket's box (about 0.04 mm at 2.3 m) and loaded only when a bucket is picked; each
+part also carries its section at the centre plane (filled triangles and outline) for the page's section view. Publish the
 folder as an artifact: index.html with data/*.json beside it.
 """
 import argparse
@@ -22,6 +23,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 PRESETS = ['PL1600_S60', 'PL1800_S70', 'PL1200_S45', 'VA900_stor', 'VA500_S45', 'TAND5T_S40', 'TAND750_S40', 'TAND2000_S90']
 CHECK_LABELS = {'clash': 'Krock', 'plate_fit': 'Plåtpassning', 'holes': 'Hål', 'bends': 'Bockning / valsning',
@@ -38,10 +40,49 @@ def _rows(fn):
     return [dict(zip(['det', 'name', 'qty', 'material', 't', 'flat', 'kg', 'note'], row)) for row in r[1:] if row]
 
 
-def build_one(preset, out_root, defl=0.8):
+def mesh(shape, lin=0.3, ang=0.12):
+    """Triangles (n, 3, 3) of a solid, finer than the engine's checks need (smooth curves on the review page)."""
+    from OCP.BRep import BRep_Tool
+    from OCP.BRepMesh import BRepMesh_IncrementalMesh
+    from OCP.TopAbs import TopAbs_FACE
+    from OCP.TopExp import TopExp_Explorer
+    from OCP.TopLoc import TopLoc_Location
+    from OCP.TopoDS import TopoDS
+    BRepMesh_IncrementalMesh(shape, lin, False, ang, True)
+    out = []
+    ex = TopExp_Explorer(shape, TopAbs_FACE)
+    while ex.More():
+        f = TopoDS.Face(ex.Current())
+        loc = TopLoc_Location()
+        T = BRep_Tool.Triangulation_s(f, loc)
+        if T is not None:
+            tr = loc.Transformation()
+            P = np.array([[q.X(), q.Y(), q.Z()] for q in (T.Node(i).Transformed(tr) for i in range(1, T.NbNodes() + 1))])
+            idx = np.array([T.Triangle(i).Get() for i in range(1, T.NbTriangles() + 1)]) - 1
+            out.append(P[idx])
+        ex.Next()
+    return np.concatenate(out) if out else np.zeros((0, 3, 3))
+
+
+def section_cap(shape):
+    """The part cut at the centre plane X = 0: filled triangles and outline segments in (Y, Z), rounded to 0.1 mm."""
+    import shapely
+    from section_view import section_polys
+    tri, seg = [], []
+    for P in section_polys(shape):
+        for t in shapely.constrained_delaunay_triangles(P).geoms:
+            c = list(t.exterior.coords)[:3]
+            tri += [round(v, 1) for q in c for v in q]
+        for ring in [P.exterior, *P.interiors]:
+            c = list(ring.coords)
+            for a, b in zip(c[:-1], c[1:]):
+                seg += [round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1)]
+    return tri, seg
+
+
+def build_one(preset, out_root):
     from bucketgen import registry
     from bucketgen.pipeline import run
-    from bucketgen.geom.occ_util import tris
     fam, spec = registry.resolve(preset=preset)
     out = os.path.join(out_root, 'build', preset)
     summary, B = run(spec, out, log=lambda *a, **k: None)
@@ -53,11 +94,12 @@ def build_one(preset, out_root, defl=0.8):
     for name, p in B.parts.items():
         if p.placeholder:
             continue
-        T = tris(p.solid, defl).astype(np.float64)
+        T = mesh(p.solid).astype(np.float64)
         if not len(T):
             continue
+        cap, seg = section_cap(p.solid)
         parts.append(dict(name=name, det=name.split(' ')[0], material=p.material, t=p.thickness,
-                          color=color.get(name, '#8c9199'), mass=mass.get(name), T=T))
+                          color=color.get(name, '#8c9199'), mass=mass.get(name), cap=cap, seg=seg, T=T))
     allp = np.concatenate([q['T'].reshape(-1, 3) for q in parts])
     lo, hi = allp.min(0), allp.max(0)
     span = np.where(hi - lo > 1e-9, hi - lo, 1.0)
