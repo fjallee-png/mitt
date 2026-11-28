@@ -1,0 +1,362 @@
+<title>BucketGen Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a sticky bucket bar; the model beside its figures on a wide screen, stacked on a phone; stycklista below. */
+:root {
+  --bg: #eceff2;
+  --surface: #ffffff;
+  --ink: #1a1f25;
+  --muted: #5b6570;
+  --line: #d2d8de;
+  --accent: #1d5f8a;
+  --accent-soft: #dce9f3;
+  --ok: #2d7a4e;
+  --warn: #9a5d12;
+  --fail: #b42318;
+  --view-top: #f8f9fb;
+  --view-bot: #d9dfe5;
+  --edge: #27303a;
+  --font-text: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161b; --surface: #1a2027; --ink: #e4e9ee; --muted: #98a3ae; --line: #2b333c;
+    --accent: #6cb2e2; --accent-soft: #1d2f3d; --ok: #5cc48a; --warn: #e3a64e; --fail: #f27a6c;
+    --view-top: #252d36; --view-bot: #13181d; --edge: #06080a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161b; --surface: #1a2027; --ink: #e4e9ee; --muted: #98a3ae; --line: #2b333c;
+  --accent: #6cb2e2; --accent-soft: #1d2f3d; --ok: #5cc48a; --warn: #e3a64e; --fail: #f27a6c;
+  --view-top: #252d36; --view-bot: #13181d; --edge: #06080a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 32px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.num, td.n, .fig dd { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+header.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; flex-direction: column; gap: 8px; padding-block: 12px 10px; border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.brand h1 { font-size: 1.15rem; font-weight: 600; margin: 0; letter-spacing: 0.01em; }
+.brand .sub { color: var(--muted); font-size: 0.85rem; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.chip {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 500 0.85rem var(--font-data);
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.chip:focus-visible, button:focus-visible, tr[tabindex]:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.dot.OK { background: var(--ok); } .dot.WARN { background: var(--warn); } .dot.FAIL { background: var(--fail); }
+.chip[aria-pressed="true"] .dot { box-shadow: 0 0 0 2px var(--surface); }
+main { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+@media (max-width: 880px) { main { grid-template-columns: minmax(0, 1fr); } }
+.viewer {
+  position: relative; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; max-height: 72vh; border-radius: 6px; overflow: hidden;
+  background: linear-gradient(180deg, var(--view-top), var(--view-bot)); border: 1px solid var(--line);
+}
+.viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.tools { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.tools button {
+  pointer-events: auto; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 4px;
+  padding: 5px 9px; font: 500 0.8rem var(--font-text); cursor: pointer;
+}
+.tools button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.pick {
+  position: absolute; left: 8px; bottom: 8px; right: 8px; font: 0.82rem var(--font-data); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 6px 9px; max-width: max-content;
+}
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 0.9rem; }
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.panel h2 { font-size: 1.05rem; margin: 0; font-weight: 600; text-wrap: balance; }
+.tagline { color: var(--muted); font: 0.82rem var(--font-data); margin-top: 2px; }
+.pill { display: inline-block; font: 600 0.72rem var(--font-data); letter-spacing: 0.06em; padding: 2px 8px; border-radius: 3px; color: var(--surface); background: var(--muted); }
+.pill.OK { background: var(--ok); } .pill.WARN { background: var(--warn); } .pill.FAIL { background: var(--fail); }
+dl.fig { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0; }
+.fig dt { color: var(--muted); font-size: 0.85rem; }
+.fig dd { margin: 0; font-size: 0.88rem; }
+.label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+ul.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+ul.checks li { border-bottom: 1px solid var(--line); padding: 7px 0; }
+ul.checks details > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+ul.checks details > summary::-webkit-details-marker { display: none; }
+ul.checks .notes { margin: 6px 0 2px; padding-left: 16px; color: var(--muted); font-size: 0.82rem; }
+ul.checks .plain { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+section.below { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+td.note { white-space: normal; min-width: 16rem; color: var(--muted); }
+td.n { text-align: right; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--accent-soft); }
+tbody tr.sel { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+details.log { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+details.log summary { cursor: pointer; font-weight: 500; }
+details.log ul { margin: 8px 0 4px; padding-left: 18px; font-size: 0.85rem; color: var(--muted); }
+details.log li { margin-bottom: 4px; }
+footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<header class="bar">
+  <div class="brand"><h1>BucketGen Review</h1><span class="sub" id="sub"></span></div>
+  <div class="chips" id="chips" role="toolbar" aria-label="Buckets"></div>
+</header>
+
+<main>
+  <div class="viewer" id="viewer">
+    <div class="tools">
+      <button type="button" id="v-iso">Iso</button>
+      <button type="button" id="v-front">Front</button>
+      <button type="button" id="v-side">Side</button>
+      <button type="button" id="v-top">Top</button>
+      <button type="button" id="v-edges" aria-pressed="true">Edges</button>
+      <button type="button" id="v-clear" hidden>Show all</button>
+    </div>
+    <div class="loading" id="loading">Loading the model…</div>
+    <div class="pick" id="pick" hidden></div>
+  </div>
+  <div class="panel">
+    <div>
+      <h2 id="title">—</h2>
+      <div class="tagline" id="tagline"></div>
+    </div>
+    <dl class="fig" id="fig"></dl>
+    <div>
+      <div class="label">Checks</div>
+      <ul class="checks" id="checks"></ul>
+    </div>
+  </div>
+</main>
+
+<section class="below">
+  <div class="label">Stycklista · tap a row to show the part</div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Det</th><th>Benämning</th><th>St</th><th>Material</th><th>t mm</th><th>Utbredning mm</th><th>kg/st</th><th>Anm.</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <details class="log" id="warn-box"><summary id="warn-sum">Warnings</summary><ul id="warns"></ul></details>
+  <details class="log"><summary id="note-sum">Build notes</summary><ul id="notes"></ul></details>
+</section>
+
+<footer id="foot"></footer>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const M = /*MANIFEST*/null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (v, d = 0) => (v == null || Number.isNaN(+v)) ? '–' : (+v).toLocaleString('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------------------------------------------------------------- scene
+const viewer = $('viewer');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+viewer.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 4 / 3, 5, 60000);
+camera.up.set(0, 0, 1);                                   // the engine's frame: Z up, Y towards the back
+scene.add(camera);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a3, 1.15));
+const key = new THREE.DirectionalLight(0xffffff, 1.55);
+key.position.set(0.6, 0.4, 1);                           // follows the camera: the lit side is always the one in view
+camera.add(key);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = !reduce;
+controls.dampingFactor = 0.12;
+let group = new THREE.Group();
+scene.add(group);
+let meshes = [], box = new THREE.Box3(), edgesOn = true, dirty = true;
+controls.addEventListener('change', () => { dirty = true; });
+
+function edgeColor() { return new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--edge').trim() || '#27303a'); }
+function resize() {
+  const w = viewer.clientWidth, h = viewer.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix(); dirty = true;
+}
+new ResizeObserver(resize).observe(viewer);
+renderer.setAnimationLoop(() => { if (controls.update() || dirty) { renderer.render(scene, camera); dirty = false; } });
+
+const VIEWS = { iso: [0.95, -1.25, 0.85], front: [0, -1, 0.0001], side: [1, 0, 0.0001], top: [0.0001, -0.0001, 1] };
+function view(name) {
+  if (box.isEmpty()) return;
+  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  const d = new THREE.Vector3(...VIEWS[name]).normalize();
+  const r = 0.5 * s.length();
+  const dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.aspect < 1 ? 1.25 : 1.0);
+  camera.position.copy(c).addScaledVector(d, dist);
+  controls.target.copy(c); camera.lookAt(c); controls.update(); dirty = true;
+}
+for (const v of Object.keys(VIEWS)) $('v-' + v).addEventListener('click', () => view(v));
+$('v-edges').addEventListener('click', () => {
+  edgesOn = !edgesOn; $('v-edges').setAttribute('aria-pressed', String(edgesOn));
+  for (const m of meshes) m.userData.edges.visible = edgesOn; dirty = true;
+});
+$('v-clear').addEventListener('click', () => select(null));
+
+// ---------------------------------------------------------------- selection
+let selected = null;
+function select(names, label) {
+  selected = names && names.length ? new Set(names) : null;
+  for (const m of meshes) {
+    const on = !selected || selected.has(m.userData.name);
+    m.material.transparent = !on; m.material.opacity = on ? 1 : 0.13; m.material.depthWrite = on;
+    m.material.emissive.set(selected && on ? 0x1d5f8a : 0x000000); m.material.emissiveIntensity = selected && on ? 0.35 : 0;
+    m.userData.edges.material.opacity = on ? 0.6 : 0.08;
+  }
+  document.querySelectorAll('#rows tr').forEach((tr) => tr.classList.toggle('sel', !!selected && tr.dataset.parts.split('|').some((n) => selected.has(n))));
+  $('v-clear').hidden = !selected;
+  const pick = $('pick');
+  if (selected) {
+    const ms = meshes.filter((m) => selected.has(m.userData.name)).map((m) => m.userData);
+    const kg = ms.reduce((a, p) => a + (+p.mass || 0), 0);
+    pick.textContent = (label || ms.map((p) => p.name).join(', ')) + ' · ' + (ms[0] ? ms[0].material + ' t' + fmt(ms[0].t, 0) : '') + ' · ' + fmt(kg, 1) + ' kg';
+    pick.hidden = false;
+  } else pick.hidden = true;
+  dirty = true;
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;  // a drag turns the model, a tap picks
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(meshes.filter((m) => !selected || selected.has(m.userData.name)), false)[0];
+  select(hit ? [hit.object.userData.name] : null);
+});
+
+// ---------------------------------------------------------------- data
+function decode(b64) {
+  const s = atob(b64), u = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  return new Uint16Array(u.buffer);
+}
+function partsFor(row, parts) {
+  const exact = parts.filter((p) => p.name === row.det + ' ' + row.name || p.name.startsWith(row.det + ' ' + row.name + ' '));
+  return (exact.length ? exact : parts.filter((p) => p.det === row.det)).map((p) => p.name);
+}
+let current = null, token = 0;
+async function load(b) {
+  const my = ++token;
+  current = b;
+  document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.hash === b.hash)));
+  $('loading').hidden = false; $('loading').textContent = 'Loading ' + b.tag + '…';
+  let d;
+  try { d = await (await fetch(b.file)).json(); }
+  catch (err) { $('loading').textContent = 'The model for ' + b.tag + ' could not be loaded (' + err.message + ').'; return; }
+  if (my !== token) return;
+  scene.remove(group); group.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
+  group = new THREE.Group(); meshes = []; selected = null;
+  const ec = edgeColor();
+  for (const p of d.parts) {
+    const q = decode(p.q), pos = new Float32Array(q.length);
+    for (let i = 0; i < q.length; i += 3) {
+      pos[i] = d.lo[0] + q[i] / 65535 * d.span[0];
+      pos[i + 1] = d.lo[1] + q[i + 1] / 65535 * d.span[1];
+      pos[i + 2] = d.lo[2] + q[i + 2] / 65535 * d.span[2];
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.7, metalness: 0.12, side: THREE.DoubleSide,
+                                                 polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const mesh = new THREE.Mesh(g, mat);
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(g, 28), new THREE.LineBasicMaterial({ color: ec, transparent: true, opacity: 0.6 }));
+    edges.visible = edgesOn;
+    const { q: _drop, ...info } = p;
+    mesh.userData = { ...info, edges };
+    group.add(mesh); group.add(edges); meshes.push(mesh);
+  }
+  scene.add(group);
+  box = new THREE.Box3().setFromObject(group);
+  view('iso');
+  $('loading').hidden = true;
+  panel(d);
+  try { localStorage.setItem('bucketgen-review-last', b.hash); } catch (e) { /* per-viewer convenience only */ }
+}
+
+function panel(d) {
+  const f = d.figures;
+  $('title').textContent = d.title;
+  $('tagline').innerHTML = esc(d.tag) + ' · ' + esc(d.rev) + ' · <span class="pill ' + esc(d.status) + '">' + esc(d.status) + '</span>';
+  const wdef = { cutting: 'cutting width', clear_tips: 'clear between the sidoslit tips', clear_lip: 'clear at the lip',
+                 over_sidoskar_front: 'over the sidoskär at the svep front' }[f.width_def] || (f.width_def || '');
+  const rows = [
+    ['Mass', fmt(f.mass, 1) + ' kg'],
+    ['ISO 7451', fmt(f.struck) + ' l struck · ' + fmt(f.heaped) + ' l heaped'],
+    ['Width', fmt(f.width, 1) + ' mm' + (wdef ? ' (' + wdef + ')' : '')],
+    ['Coupler', f.coupler || '–'],
+    ['Box B × D × H', f.box ? f.box.map((x) => fmt(x)).join(' × ') + ' mm' : '–'],
+  ];
+  if (f.ear_inside_roof != null) rows.push(['Ear end vs roof back', (f.ear_inside_roof >= 0 ? fmt(f.ear_inside_roof, 1) + ' mm inside' : fmt(-f.ear_inside_roof, 1) + ' mm past')]);
+  $('fig').innerHTML = rows.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('');
+  $('checks').innerHTML = d.checks.map((c) => c.notes.length
+    ? '<li><details><summary><span>' + esc(c.label) + '</span><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span></summary><ul class="notes">' + c.notes.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul></details></li>'
+    : '<li><div class="plain"><span>' + esc(c.label) + '</span><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span></div></li>').join('');
+  $('rows').innerHTML = d.stycklista.map((r, i) => '<tr tabindex="0" data-i="' + i + '" data-parts="' + esc(partsFor(r, d.parts).join('|')) + '">' +
+    '<td class="num">' + esc(r.det) + '</td><td>' + esc(r.name) + '</td><td class="n">' + esc(r.qty) + '</td><td>' + esc(r.material) + '</td>' +
+    '<td class="n">' + esc(r.t) + '</td><td class="num">' + esc(r.flat) + '</td><td class="n">' + esc(r.kg) + '</td><td class="note">' + esc(r.note) + '</td></tr>').join('');
+  document.querySelectorAll('#rows tr').forEach((tr) => {
+    const act = () => {
+      const names = tr.dataset.parts ? tr.dataset.parts.split('|') : [];
+      const same = selected && names.length && names.every((n) => selected.has(n)) && selected.size === names.length;
+      select(same ? null : names, d.stycklista[+tr.dataset.i].det + ' ' + d.stycklista[+tr.dataset.i].name);
+      if (!same) viewer.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+    };
+    tr.addEventListener('click', act);
+    tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+  });
+  $('warns').innerHTML = d.warnings.map((w) => '<li>' + esc(w) + '</li>').join('') || '<li>None.</li>';
+  $('warn-sum').textContent = 'Warnings (' + d.warnings.length + ')';
+  $('warn-box').open = d.warnings.length > 0;
+  $('notes').innerHTML = d.notes.map((n) => '<li>' + esc(n) + '</li>').join('');
+  $('note-sum').textContent = 'Build notes (' + d.notes.length + ')';
+}
+
+// ---------------------------------------------------------------- bucket bar and routing
+$('sub').textContent = M.buckets.length + ' presets · built ' + M.built + (M.commit ? ' · ' + M.commit : '');
+$('foot').textContent = 'Every figure comes from the engine build of the preset at ' + (M.commit || 'this commit') +
+  ' (' + M.built + '). Frame: X across the width, Y towards the back, Z up. Drafts (UTKAST) are marked in the build notes.';
+$('chips').innerHTML = M.buckets.map((b) => '<button type="button" class="chip" data-hash="' + esc(b.hash) + '" aria-pressed="false" title="' + esc(b.title) + '">' +
+  '<span class="dot ' + esc(b.status) + '"></span>' + esc(b.tag) + '</button>').join('');
+document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
+  if (location.hash.slice(1) === c.dataset.hash) return;
+  location.hash = c.dataset.hash;
+}));
+function route() {
+  const h = location.hash.slice(1);
+  let last = null;
+  try { last = localStorage.getItem('bucketgen-review-last'); } catch (e) { last = null; }
+  const b = M.buckets.find((x) => x.hash === h) || M.buckets.find((x) => x.hash === last) || M.buckets[0];
+  if (!current || current.hash !== b.hash) load(b);
+}
+addEventListener('hashchange', route);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  const ec = edgeColor(); for (const m of meshes) m.userData.edges.material.color.copy(ec); dirty = true;
+});
+route();
+</script>
