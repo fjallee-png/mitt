@@ -98,7 +98,6 @@ python -m bucketgen schema                                 # parameter definitio
 bucketgen/            engine: registry, pipeline, geom/, families/, export/, checks/, library/, params/, presets/
 fusion_addin/         Fusion 360 add-in (dialog from the registry, engine runner, importer)
 install/              Windows installer
-legacy/               Filip's toolkit r2, unchanged (regression reference)
 tests/                pytest (engine, add-in end to end), goldens (r2 builds, r3 package)
 tools/                template extraction, keps check, regression, part comparison
 docs/                 decisions, family rule books

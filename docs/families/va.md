@@ -233,6 +233,7 @@ Source: `VA 500-vinklad-V2 2018-03-01.dxf` (HR, same folder as the DWG; Filip ro
 - **Result:** all checks OK (clash, plate fit, holes, bends, coupler, Fusion placement). 349.5 kg; ISO 7451 509 l struck,
   610 l heaped (350.8 kg with the ear legs); side tilt 14.8°; 488.9 over the sidoskär at the svep front (svep 465.6, the drawing's 458 at the cutting
   edge 140 mm further forward); 9 ribs 15 × 80.
+- **Sheet:** `va500_sammanstallning-1.png` (assembly drawing, page 1).
 
 ## Open points
 

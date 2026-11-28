@@ -5,14 +5,18 @@ Fitting happens here, once: the values r2 computed at import time from the GA/te
 points and front edge, sidoslit contour, half-moon facet plane, wall-plane fit) are written at full precision into
 bucketgen/families/pl/data/<MODEL>.json. A build then only evaluates rules on these numbers.
 
-    python tools/make_pl_templates.py            # writes PL1600.json and PL1800.json
+    git worktree add ../mitt-r2 234f486          # toolkit r2 was removed from the branch after that commit
+    python tools/make_pl_templates.py --r2 ../mitt-r2/legacy/pl_bucket_toolkit_r2   # writes PL1600.json and PL1800.json
 
 Each model is extracted in its own subprocess because the r2 modules compute everything at import (module globals, env).
 """
 import json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LEGACY = os.path.join(ROOT, 'legacy', 'pl_bucket_toolkit_r2')
+LEGACY = os.environ.get('BUCKETGEN_R2') or (sys.argv[sys.argv.index('--r2') + 1] if '--r2' in sys.argv else '')
+if not os.path.isdir(os.path.join(LEGACY, 'lib')):
+    sys.exit('Toolkit r2 is not in the repository any more (archived at commit 234f486). Check it out with\n'
+             '  git worktree add ../mitt-r2 234f486\nand pass --r2 ../mitt-r2/legacy/pl_bucket_toolkit_r2')
 OUT = os.path.join(ROOT, 'bucketgen', 'families', 'pl', 'data')
 R3_PARTS = os.path.join(ROOT, 'tests', 'goldens', 'r3_PL1800_S70', 'PL1800_S70_parts.json')
 

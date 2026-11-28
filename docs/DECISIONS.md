@@ -1,5 +1,70 @@
 # Decisions and findings
 
+## Current rules (read this first; as of 2026-11-28)
+
+This summary states what holds today. The rounds below it are the history, oldest first, and say why. Where they
+disagree, this summary and the latest round win. "Pending" means answered by Filip but not yet built.
+
+**Scope and workflow**
+
+| Topic | Rule | Round |
+|---|---|---|
+| Families | PL, VA/smal, tandskopor (on the VA engine), såll/profil later | 1, 19 |
+| Front end | Fusion add-in dialog; the CLI and the Claude skill run the same engine. Changes = regenerate from parameters | 1 |
+| Det numbers | 01 Svep, 02 Tak, 03 Sida, 04 Halvmåne, 05 Takförstärkning, 06 Sidoslit, 07 Skär, 08 Öra, 09 Keps, 10 Stag, 11 Tandadapter (bought), 12 Sidoskär, 13 Slitlist, 14 Slitplåt, 15 Hörnskydd, 16+ såll | 1 |
+| Custom geometry | Every profile length and angle is an input; presets are input sets (`base:` inherits). A longer floor grows forward; roof and coupler stay | 9, 10, 12 |
+| Cutting | Net shape, holes true size on the plasma. Process routing is Filip's in OmniWin; the engine assigns none | 1, 4 |
+| Quote basis | Geometry figures only; cutting time from OmniWin plan reports | 1 |
+| Welds | `welds.mode: guide` (riktvärde) by default; buckets are not welded to a strict procedure | 3 |
+| Regression | ±0.5 mm / ±0.5 % against r2/r3 (`tools/regression.py`) and against stored snapshots (`tools/snapshot.py`) | 1, filler |
+
+**Plates and grades**
+
+| Topic | Rule | Round |
+|---|---|---|
+| Grades | Skär and wear ribs Hardox 500; every other Hardox part Hardox 450; roof S355; ears, keps, stag S355J2+N | 2, 5, 6 |
+| Plates per class | S30–S50 from the SRF fit (table in round 13), confirmed; S60/S70 are the PL1600/PL1800 presets | 13, 25 |
+| VA skär | Thickness = svep + wear rib, flush with the floor and the ribs | 5 |
+| Wear ribs | Cross ribs: first 100 behind the skär, then 60 gaps (spacer jig). Width t10–t20 → 80, t30 → 100 | 6, 7 |
+| Plate size | 2000 × 4000, 10 margin | 1 |
+
+**Forming**
+
+| Topic | Rule | Round |
+|---|---|---|
+| Svep | Rolled by default, with roll notches and a valsmall. Section bends R10/V160 when chosen (on Hardox t10 this fails SSAB's Rp/t: rolling is the method) | 2, 4, sweep |
+| Rolls | T28 rating plate; practical limit Hardox 450 t10 × 1800. PL1800 rolled ≤ about 2050 wide | 7, 3, 25 |
+| Multi-bend svep | Limited by the Amada's 3000 mm die length (pending) | 25 |
+| Bought forming | Svep thicker than the rolls take (2000 l Hardox 15) is bought pre-bent: no roll check (pending) | 25 |
+| Large buckets | One V160 setup for the whole bucket: roof, Det 5, half-moon, keps, VA roof on R10/V160 (Ri 16, K 0.33) | 8 |
+| Small buckets | R10/V80 (Ri 13.5, K 0.385) | 3, 8 |
+| Tool ratings | 100 t/m on R10, R25, V10–V160; press 242 t × 4420 | 7, 13 |
+| Accepted | Keps short ends on V160; PL1800 half-moon at 112 t/m; wide keps near the press limit (notes, not warnings) | 3, 12 |
+
+**Couplers, ears, keps**
+
+| Topic | Rule | Round |
+|---|---|---|
+| Source | S-standard 2011 (Maskinleverantörerna) and Open-S Rev A; the earlier "specification" PDF is wrong | 12 |
+| Classes | Machine weight from the S-standard load table: S30 2, S40 6, S40/240 7, S45/S50 11, S60 18, S70 30, S80 40, S90 70 t | 12 |
+| Pins | c/c = Open-S nominal (S60 480.25, S70 600.25); S30/S40 by the 10 n + 0.25 rule; holes pin + 0.5 | 8, 11 |
+| Ear spacing | L1 + 0.5 (S60 342, S70 452) | 11, 12 |
+| Ear plates | Shop grindar plates. t: S30 12, S40 15, S45/S50 20, S60 25, S70 30. Slope runs down/back. S30/180 = S30 plate stretched (OK) | 11, 12, 15, 25 |
+| Ear position | Front pin centred on the roof flange (legless ears); S60/S70 hook ears as drawn | 12, 14 |
+| VA ears | Leg down the roof flange, flange − 15, tapering to a 15 tip with R5 corners | 16, 17 |
+| Keps | Optional, from S40 up. No slots on legless-ear buckets. S40 keps t6 S355 (pending). S60/S70: slotted V2 keps with stag | 14, 25 |
+| Stag | Inner pair in the ear planes; outer pair midway between ear and side mid-planes at every width (S60 pending; S70 already) | 25 |
+
+**Tandskopor**
+
+| Topic | Rule | Round |
+|---|---|---|
+| Teeth | CAT J by class (S30/S40 J200 … S70 J350), two-strap adapters on a Hardox 500 cutter plate; outer teeth centred on the sidoslit, even spacing; cutter extended under the outer adapters | 19, 21, 25 |
+| 5 t | `TAND5T_S40`: S40, J200, cutter t20, wear ribs t10, plates as drafted (confirmed), long HR profile with the sweeping side | 20–23, 25 |
+| Roof stiffener | PL Det 5 rule; must fit between the side plates as drawn, not the shop's cut-long-and-trim flat (pending) | 24, 25 |
+| 2000 l | One-off for a 60 t machine, delivered without coupler: the coupler class for 60 t is S90 by the load table (S80 ≤ 40 t, S90 ≤ 70 t; pending, no S90 ear drawing). "2000 l" is a name; the computed volume stands | 25 |
+
+
 ## Filip's answers, 2026-11-26
 
 | Topic | Decision |
@@ -471,7 +536,7 @@ The environment now also allows cdn.starwebserver.se (SRF's product sheets).
   elbow-like": `TAND5T_S45_kort` (`tools/tand5_kort.py`): svep R450 (from R360; the sides' lower edge and the sidoslit
   follow it), floor 150 shorter, side front edge 150 shorter with R350 at its bend (from R230), the framreslit band
   following, the roof line lowered so the roof front keeps its height. Tooth tip to front pin 996 (from 1085), 223 / 272 l
-  (from 233 / 289), 205.9 kg. Both variants: all checks OK. Comparison: `docs/families/tand5_kort_jamforelse.png`.
+  (from 233 / 289), 205.9 kg. Both variants: all checks OK. Comparison image removed with the variant in round 22 (in history before `b84e3b0`).
 - Found: the S45 ear (566 long) overhangs the original's roof back end by 63 mm (roof 455 to the bend); on the short
   variant the roof is 529 and the ear stays on it.
 
@@ -596,29 +661,17 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
 | 2026-11-28 | 1. Snapshots for the builds without an r2/r3 golden | `tools/snapshot.py`, `tests/snapshots/` (12 cases: VA500 S45/S40, TAND5T with and without teeth, TAND750, TAND2000, PL S30, S30/180, S40, S40 keps, S45, S50). Fingerprint per 3D part (volume, centroid, mass) and per flat (area, perimeter, extents, centroid, loops, holes, layer counts), ±0.5 mm / ±0.5 %. Blessed on `183cc4d`; a re-run matches 12/12; `tests/test_snapshot.py` proves changes are caught |
 | 2026-11-28 | 2. Automatic tests on GitHub | `.github/workflows/tests.yml`: on every push, pytest (44 tests, about 3 min) and, in parallel, the r2/r3 regression plus the snapshot regression; build outputs kept 7 days when a run fails. Python 3.13 (the version tested here; the requirements note said 3.12) |
 
-## Open questions for Filip (consolidated 2026-11-28)
+## Open questions for Filip (updated 2026-11-28)
 
-**Tandskopa 5 t (TAND5T_S40 / TAND750_S40)**
-1. Roof stiffener: is 42° (PL's Det 5) the bend, and how does the shop's full-flange-width flat (747) fit between the
-   side plates (737 inside)? Notched sides, or is it set inside?
-2. Plates: svep 10, sides 8, sidoslit 10, framreslit 18, cutter plate 20, roof 8 (all drafted).
-3. Teeth: adapter make/drawing. CAT J200 two-strap is assumed; the top strap, strap thickness and tip are estimated.
+The 2026-11-28 morning list is answered (round 25). Still open:
+1. **Round 25 build:** waits for Filip's go (stiffener fit, S60 stag, S40 keps t6, 2000 l coupler and bought svep, multi-bend limit).
+2. **2000 l coupler:** S90 by the S-standard load table (60 t is over S80's 40 t). There is no S90 ear drawing: draft one
+   from the standard's S90 dimensions and the S70 plate's shape (UTKAST), or does Filip have one?
+3. **Cut-process hint (filler idea, not built):** round 1 says the engine assigns no cutting process. Would a
+   *suggestion* column help (waterjet where a hole is under the plate thickness or a web/slot is narrower than t), or
+   leave routing entirely to OmniWin?
+4. **DXF layers for OmniWin / Intelli-MAX:** the flats carry CUT, BEND (line + angle text) and TEXT (label). Do the
+   BEND and TEXT layers import as wanted (ignored, or marked/etched), or should they be named or split differently?
 
-**Tandskopa 2000 l (TAND2000_S70, drafted overnight)**
-4. Coupler: S70 or S80 (2000 l suits an S80 machine; there is no S80 ear plate in the library)?
-5. Svep Hardox 15 is beyond the plate roll's rating plate (max 12): rolled elsewhere, or thinner? Sides, sidoslit,
-   sidoskär, roof and ribs are drafted (VA900-like).
-6. "2000 l": ours is 2509 l struck / 3180 l heaped (ISO 7451). Was 2000 a nominal figure?
-
-**PL**
-7. S60 V2 stag positions at widths other than 1600 (kept at the V2 positions; every such build warns).
-8. Widest PL1800 the rolls take is about 2050 (svep plate ≤ 2000): accept as the limit?
-
-**General**
-9. The plates-per-class table (UTKAST since round 13).
-10. S30/180 ear: the S30/150 plate stretched 30.25 between the pins until there is a drawing. OK?
-11. Keps on S40 buckets: t10 now; thinner wanted?
-12. Fusion: try the add-in dialog with the VA presets (VA500, tandskopa) on the PC.
-
-**Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (S80, OQ,
+**Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (S80/S90, OQ,
 Lehnhoff, pin-on, tilt brackets); the 90 l S30 tandskopa DWG.

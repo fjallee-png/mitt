@@ -111,6 +111,7 @@ From the 2018–2022 tube-eye drawings (`tools/fit_tand2000.py`), built like VA5
   thickness (the old one sat on the side above the svep).
 - **Width and tilt:** svep 1584 at its front edge and 1512 at its top, as on the shop flat (floor 0.944°, roof 0.611°).
   Developed 2217 against the shop's 2185: our arc is 90°, the drawing's 84.3° with a kinked back.
+- **Sheet:** `tand2000_sammanstallning-1.png` (assembly drawing, page 1).
 - **Assumed (not in the files):**
   - Coupler: S70 plain ears with the flange leg. A 2000 l bucket suits an S80 machine; the library has no S80 ear plate.
   - Plates: sides 10, sidoslit 15, sidoskär 25 (VA900 stor's); roof t12 S355 bent R10/V160 with a 140 flange; ribs
