@@ -158,9 +158,8 @@ footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; }
 
 <script>
 (function () {
-// A small canvas renderer (no external library: the viewer blocks CDN module loading). Painter's algorithm over the
-// bucket's ~5,000 triangles, flat shading from a light that follows the view, sharp edges drawn with their faces so
-// hidden edges stay hidden. Orthographic, Z up, like the shop drawings.
+// 3D viewer on the browser's own WebGL with a depth buffer (no external library: the artifact viewer blocks CDN
+// scripts). Flat shading from a light that follows the view, sharp edges as lines over their faces, orthographic, Z up.
 const M = /*MANIFEST*/null;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -172,17 +171,42 @@ window.addEventListener('error', (e) => fail('The page hit an error: ' + (e.mess
 const viewer = $('viewer');
 const cv = document.createElement('canvas');
 viewer.prepend(cv);
-const ctx = cv.getContext('2d');
+const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
 let W = 1, H = 1, DPR = 1;
-let parts = [], tris = null, nTri = 0, center = [0, 0, 0], diag = 1;
-let az = 35, el = 28, zoom = 1, pan = [0, 0], edgesOn = true, selected = null, proj = null, order = null, dirty = true;
+let parts = [], nTri = 0, posF = null, center = [0, 0, 0], diag = 1;
+let az = 35, el = 28, zoom = 1, pan = [0, 0], edgesOn = true, selected = null, dirty = true;
+let PF = null, PL = null, bufPos = null, bufNrm = null, bufEdge = null;
 
-function hex(c) { const n = parseInt(String(c).slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function hexf(c) { const n = parseInt(String(c).slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }
 function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+if (!gl) {
+  fail('This viewer has no WebGL, so the model cannot be drawn. The figures and the stycklista below are complete.');
+} else {
+  const sh = (type, src) => {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = (vs, fs) => {
+    const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('program: ' + gl.getProgramInfoLog(p));
+    return p;
+  };
+  PF = prog('attribute vec3 aPos; attribute vec3 aNrm; uniform mat4 uM; uniform vec3 uL; varying float vS;' +
+            'void main(){ gl_Position = uM * vec4(aPos, 1.0); vS = 0.40 + 0.60 * abs(dot(aNrm, uL)); }',
+            'precision mediump float; uniform vec3 uC; uniform float uA; uniform float uH; varying float vS;' +
+            'void main(){ vec3 c = mix(uC, vec3(0.30, 0.62, 0.92), uH) * vS; gl_FragColor = vec4(c * uA, uA); }');
+  PL = prog('attribute vec3 aPos; uniform mat4 uM; void main(){ gl_Position = uM * vec4(aPos, 1.0); }',
+            'precision mediump float; uniform vec3 uC; uniform float uA; void main(){ gl_FragColor = vec4(uC * uA, uA); }');
+  bufPos = gl.createBuffer(); bufNrm = gl.createBuffer(); bufEdge = gl.createBuffer();
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('The graphics context was lost. Reload the page.'); });
+}
+
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = viewer.clientWidth; H = viewer.clientHeight;
-  cv.width = Math.max(1, Math.round(W * DPR)); cv.height = Math.max(1, Math.round(H * DPR));
+  W = Math.max(1, viewer.clientWidth); H = Math.max(1, viewer.clientHeight);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; dirty = true;
 }
 new ResizeObserver(resize).observe(viewer);
@@ -194,46 +218,64 @@ function basis() {
   const u = [v[1] * r[2] - v[2] * r[1], v[2] * r[0] - v[0] * r[2], v[0] * r[1] - v[1] * r[0]];   // screen up = v x r
   return { v, r, u };
 }
-
-function draw() {
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  if (!nTri) return;
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function camera() {
   const { v, r, u } = basis();
-  const s = 0.86 * Math.min(W, H) / diag * zoom, cx = W / 2 + pan[0], cy = H / 2 + pan[1];
+  const s = 0.86 * Math.min(W, H) / diag * zoom;
+  const sx = 2 * s / W, sy = 2 * s / H, sz = -1 / diag;                                   // nearer = smaller depth
+  const tx = -dot(r, center) * sx + 2 * pan[0] / W, ty = -dot(u, center) * sy - 2 * pan[1] / H, tz = -dot(v, center) * sz;
+  const m = new Float32Array([r[0] * sx, u[0] * sy, v[0] * sz, 0, r[1] * sx, u[1] * sy, v[1] * sz, 0,
+                              r[2] * sx, u[2] * sy, v[2] * sz, 0, tx, ty, tz, 1]);
   const L = [0.35 * r[0] + 0.55 * u[0] + 0.76 * v[0], 0.35 * r[1] + 0.55 * u[1] + 0.76 * v[1], 0.35 * r[2] + 0.55 * u[2] + 0.76 * v[2]];
-  const P = proj, D = new Float32Array(nTri);
-  for (let i = 0; i < nTri * 3; i++) {
-    const x = tris.pos[3 * i] - center[0], y = tris.pos[3 * i + 1] - center[1], z = tris.pos[3 * i + 2] - center[2];
-    P[2 * i] = cx + (x * r[0] + y * r[1] + z * r[2]) * s;
-    P[2 * i + 1] = cy - (x * u[0] + y * u[1] + z * u[2]) * s;
-    D[(i / 3) | 0] += (x * v[0] + y * v[1] + z * v[2]);
+  return { m, L, v, r, u, s };
+}
+
+function attribs(p, withNrm) {
+  for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i);
+  const lp = gl.getAttribLocation(p, 'aPos');
+  gl.bindBuffer(gl.ARRAY_BUFFER, withNrm ? bufPos : bufEdge);
+  gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
+  if (withNrm) {
+    const ln = gl.getAttribLocation(p, 'aNrm');
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufNrm);
+    gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 0, 0);
   }
-  order.sort((a, b) => D[a] - D[b]);                                                     // far first
-  const edge = cssVar('--edge') || '#27303a';
-  for (const t of order) {
-    const p = parts[tris.part[t]];
-    const on = !selected || selected.has(p.name);
-    const n = tris.nrm, k = 0.42 + 0.58 * Math.abs(n[3 * t] * L[0] + n[3 * t + 1] * L[1] + n[3 * t + 2] * L[2]);
-    const c = p.rgb, hl = selected && on ? 0.25 : 0;
-    const R = Math.min(255, c[0] * k * (1 - hl) + 60 * hl), G = Math.min(255, c[1] * k * (1 - hl) + 140 * hl), B = Math.min(255, c[2] * k * (1 - hl) + 220 * hl);
-    ctx.globalAlpha = on ? 1 : 0.1;
-    ctx.beginPath();
-    ctx.moveTo(P[6 * t], P[6 * t + 1]); ctx.lineTo(P[6 * t + 2], P[6 * t + 3]); ctx.lineTo(P[6 * t + 4], P[6 * t + 5]); ctx.closePath();
-    const col = 'rgb(' + (R | 0) + ',' + (G | 0) + ',' + (B | 0) + ')';
-    ctx.fillStyle = col; ctx.fill();
-    ctx.strokeStyle = col; ctx.lineWidth = 0.6; ctx.stroke();                            // closes hairline seams
-    const fe = tris.edge[t];
-    if (edgesOn && fe && on) {
-      ctx.strokeStyle = edge; ctx.lineWidth = 0.9; ctx.beginPath();
-      for (let e = 0; e < 3; e++) if (fe & (1 << e)) {
-        const a = e, b = (e + 1) % 3;
-        ctx.moveTo(P[6 * t + 2 * a], P[6 * t + 2 * a + 1]); ctx.lineTo(P[6 * t + 2 * b], P[6 * t + 2 * b + 1]);
-      }
-      ctx.stroke();
+}
+function draw() {
+  if (!gl) return;
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (!nTri) return;
+  const { m, L } = camera();
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.0, 1.0);                          // edges win over their faces
+  const faces = (opaque) => {
+    gl.useProgram(PF); attribs(PF, true);
+    gl.uniformMatrix4fv(gl.getUniformLocation(PF, 'uM'), false, m);
+    gl.uniform3fv(gl.getUniformLocation(PF, 'uL'), L);
+    gl.depthMask(opaque);
+    for (const p of parts) {
+      const on = !selected || selected.has(p.name);
+      if (on !== opaque) continue;
+      gl.uniform3fv(gl.getUniformLocation(PF, 'uC'), p.rgb);
+      gl.uniform1f(gl.getUniformLocation(PF, 'uA'), opaque ? 1.0 : 0.12);
+      gl.uniform1f(gl.getUniformLocation(PF, 'uH'), selected && on ? 0.35 : 0.0);
+      gl.drawArrays(gl.TRIANGLES, p.t0, p.tn);
     }
+  };
+  faces(true);
+  if (edgesOn) {
+    gl.useProgram(PL); attribs(PL, false);
+    gl.uniformMatrix4fv(gl.getUniformLocation(PL, 'uM'), false, m);
+    gl.uniform3fv(gl.getUniformLocation(PL, 'uC'), hexf(cssVar('--edge') || '#27303a'));
+    gl.uniform1f(gl.getUniformLocation(PL, 'uA'), 0.9);
+    gl.depthMask(true);
+    for (const p of parts) if ((!selected || selected.has(p.name)) && p.en) gl.drawArrays(gl.LINES, p.e0, p.en);
   }
-  ctx.globalAlpha = 1;
+  if (selected) faces(false);                                                              // ghosts last, no depth writes
+  gl.depthMask(true);
 }
 (function loop() { if (dirty) { dirty = false; draw(); } requestAnimationFrame(loop); })();
 
@@ -263,16 +305,30 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.min(20, Math.max(0.2, zoom * Math.exp(-e.deltaY * 0.0012))); dirty = true; }, { passive: false });
 
-function pick(e) {
-  const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, P = proj;
-  for (let i = order.length - 1; i >= 0; i--) {                                            // nearest first
-    const t = order[i], p = parts[tris.part[t]];
+function pick(e) {                                                                       // nearest triangle under the tap
+  if (!nTri) return;
+  const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  const { v, r, u, s } = camera();
+  const cx = W / 2 + pan[0], cy = H / 2 + pan[1];
+  let best = null, bestD = -Infinity;
+  for (const p of parts) {
     if (selected && !selected.has(p.name)) continue;
-    const ax = P[6 * t], ay = P[6 * t + 1], bx = P[6 * t + 2], by = P[6 * t + 3], qx = P[6 * t + 4], qy = P[6 * t + 5];
-    const d1 = (x - bx) * (ay - by) - (ax - bx) * (y - by), d2 = (x - qx) * (by - qy) - (bx - qx) * (y - qy), d3 = (x - ax) * (qy - ay) - (qx - ax) * (y - ay);
-    if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) { select([p.name]); return; }
+    for (let t = p.t0 / 3; t < (p.t0 + p.tn) / 3; t++) {
+      const X = [], Y = [], Dp = [];
+      for (let k = 0; k < 3; k++) {
+        const i = 9 * t + 3 * k, q = [posF[i] - center[0], posF[i + 1] - center[1], posF[i + 2] - center[2]];
+        X.push(cx + dot(q, r) * s); Y.push(cy - dot(q, u) * s); Dp.push(dot(q, v));
+      }
+      const den = (Y[1] - Y[2]) * (X[0] - X[2]) + (X[2] - X[1]) * (Y[0] - Y[2]);
+      if (Math.abs(den) < 1e-9) continue;
+      const w0 = ((Y[1] - Y[2]) * (x - X[2]) + (X[2] - X[1]) * (y - Y[2])) / den;
+      const w1 = ((Y[2] - Y[0]) * (x - X[2]) + (X[0] - X[2]) * (y - Y[2])) / den, w2 = 1 - w0 - w1;
+      if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+      const dd = w0 * Dp[0] + w1 * Dp[1] + w2 * Dp[2];
+      if (dd > bestD) { bestD = dd; best = p.name; }
+    }
   }
-  select(null);
+  select(best ? [best] : null);
 }
 
 const VIEWS = { iso: [35, 28], front: [0, 0], side: [90, 0], top: [0, 90] };
@@ -306,44 +362,54 @@ function partsFor(row, ps) {
   return (exact.length ? exact : ps.filter((p) => p.det === row.det)).map((p) => p.name);
 }
 function prepare(d) {
-  parts = d.parts.map((p) => ({ ...p, q: undefined, rgb: hex(p.color) }));
   nTri = d.parts.reduce((a, p) => a + p.ntri, 0);
-  const pos = new Float32Array(nTri * 9), part = new Uint16Array(nTri), nrm = new Float32Array(nTri * 3), edge = new Uint8Array(nTri);
+  const pos = new Float32Array(nTri * 9), nrm = new Float32Array(nTri * 9), edges = [];
+  parts = [];
   let o = 0;
-  d.parts.forEach((p, pi) => {
+  d.parts.forEach((p) => {
     const q = decode(p.q);
     for (let i = 0; i < q.length; i += 3) {
-      pos[o * 3 + i] = d.lo[0] + q[i] / 65535 * d.span[0];
-      pos[o * 3 + i + 1] = d.lo[1] + q[i + 1] / 65535 * d.span[1];
-      pos[o * 3 + i + 2] = d.lo[2] + q[i + 2] / 65535 * d.span[2];
+      pos[o * 9 + i] = d.lo[0] + q[i] / 65535 * d.span[0];
+      pos[o * 9 + i + 1] = d.lo[1] + q[i + 1] / 65535 * d.span[1];
+      pos[o * 9 + i + 2] = d.lo[2] + q[i + 2] / 65535 * d.span[2];
     }
-    for (let t = 0; t < p.ntri; t++) part[o + t] = pi;
+    const fn = [];
+    for (let t = o; t < o + p.ntri; t++) {                                                  // face normals, per vertex
+      const a = 9 * t, ux = pos[a + 3] - pos[a], uy = pos[a + 4] - pos[a + 1], uz = pos[a + 5] - pos[a + 2];
+      const vx = pos[a + 6] - pos[a], vy = pos[a + 7] - pos[a + 1], vz = pos[a + 8] - pos[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+      for (let k = 0; k < 3; k++) { nrm[a + 3 * k] = nx / l; nrm[a + 3 * k + 1] = ny / l; nrm[a + 3 * k + 2] = nz / l; }
+      fn.push([nx / l, ny / l, nz / l]);
+    }
+    // sharp edges inside this part: an edge with one face, or two faces more than 25 deg apart
+    const key = (i) => Math.round(pos[3 * i] * 20) + ',' + Math.round(pos[3 * i + 1] * 20) + ',' + Math.round(pos[3 * i + 2] * 20);
+    const seen = new Map(), e0 = edges.length / 3;
+    for (let t = o; t < o + p.ntri; t++) for (let e = 0; e < 3; e++) {
+      const ia = 3 * t + e, ib = 3 * t + (e + 1) % 3, ka = key(ia), kb = key(ib), k = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+      const prev = seen.get(k);
+      if (prev === undefined) { seen.set(k, [t, ia, ib]); continue; }
+      if (prev === null) continue;
+      const n1 = fn[t - o], n2 = fn[prev[0] - o];
+      if (Math.abs(n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2]) < 0.906)
+        edges.push(pos[3 * ia], pos[3 * ia + 1], pos[3 * ia + 2], pos[3 * ib], pos[3 * ib + 1], pos[3 * ib + 2]);
+      seen.set(k, null);
+    }
+    for (const val of seen.values()) if (val) {
+      const [, ia, ib] = val;
+      edges.push(pos[3 * ia], pos[3 * ia + 1], pos[3 * ia + 2], pos[3 * ib], pos[3 * ib + 1], pos[3 * ib + 2]);
+    }
+    parts.push({ ...p, q: undefined, rgb: hexf(p.color), t0: o * 3, tn: p.ntri * 3, e0, en: edges.length / 3 - e0 });
     o += p.ntri;
   });
-  for (let t = 0; t < nTri; t++) {                                                       // face normals
-    const a = 9 * t, ux = pos[a + 3] - pos[a], uy = pos[a + 4] - pos[a + 1], uz = pos[a + 5] - pos[a + 2];
-    const vx = pos[a + 6] - pos[a], vy = pos[a + 7] - pos[a + 1], vz = pos[a + 8] - pos[a + 2];
-    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
-    nrm[3 * t] = nx / l; nrm[3 * t + 1] = ny / l; nrm[3 * t + 2] = nz / l;
-  }
-  const key = (i) => Math.round(pos[3 * i] * 20) + ',' + Math.round(pos[3 * i + 1] * 20) + ',' + Math.round(pos[3 * i + 2] * 20);
-  const seen = new Map();                                                                // sharp edges: one face, or faces > 25 deg apart
-  for (let t = 0; t < nTri; t++) for (let e = 0; e < 3; e++) {
-    const ka = key(3 * t + e), kb = key(3 * t + (e + 1) % 3), k = ka < kb ? ka + '|' + kb : kb + '|' + ka, k2 = part[t] + ':' + k;
-    const prev = seen.get(k2);
-    if (prev === undefined) seen.set(k2, t * 3 + e);
-    else { seen.set(k2, -1 - prev); }
-    if (prev !== undefined && prev >= 0) {
-      const t0 = (prev / 3) | 0, cos = Math.abs(nrm[3 * t] * nrm[3 * t0] + nrm[3 * t + 1] * nrm[3 * t0 + 1] + nrm[3 * t + 2] * nrm[3 * t0 + 2]);
-      if (cos < 0.906) { edge[t] |= 1 << e; edge[t0] |= 1 << (prev % 3); }
-    }
-  }
-  for (const [k2, v] of seen) if (v >= 0) edge[(v / 3) | 0] |= 1 << (v % 3);           // open edge (one face only)
-  tris = { pos, part, nrm, edge };
-  proj = new Float32Array(nTri * 6); order = new Uint32Array(nTri).map((_, i) => i);
+  posF = pos;
   let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < nTri * 3; i++) for (let k = 0; k < 3; k++) { const x = pos[3 * i + k]; if (x < mn[k]) mn[k] = x; if (x > mx[k]) mx[k] = x; }
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { const x = pos[i + k]; if (x < mn[k]) mn[k] = x; if (x > mx[k]) mx[k] = x; }
   center = [0, 1, 2].map((k) => (mn[k] + mx[k]) / 2); diag = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) || 1;
+  if (gl) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufNrm); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufEdge); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(edges), gl.STATIC_DRAW);
+  }
 }
 
 let current = null, token = 0;
@@ -359,7 +425,7 @@ async function load(b) {
   selected = null; $('pick').hidden = true; $('v-clear').hidden = true;
   prepare(d);
   view('iso');
-  $('loading').hidden = true;
+  if (gl) $('loading').hidden = true;
   panel(d);
   try { localStorage.setItem('bucketgen-review-last', b.hash); } catch (e) { /* per-viewer convenience only */ }
 }
