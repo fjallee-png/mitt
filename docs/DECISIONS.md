@@ -572,6 +572,23 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
    - PL2000 S70's tapered ends are 62 mm short of V80's 45 mm flange at each end.
    - The keps bend needs about 225 t (S355 at 630 MPa upper bound), which gives a WARN at > 85 % of 242 t.
 
+## Round 25 (2026-11-28): Filip's answers to the morning list (not yet implemented)
+
+| # | Answer |
+|---|---|
+| 1 | The shop flat was cut long and trimmed at fit-up (not preferred). Make the stiffener fit between the sides as drawn |
+| 2 | Tandskopa plates OK |
+| 3 | Teeth: continue with CAT J200 two-strap |
+| 4 | 2000 l: a one-off delivered without coupler, for a 60 t machine. Use the coupler class for that tonnage |
+| 5 | Svep bought pre-bent (Hardox 15 cannot be formed in-house): no roll check, bought-in forming |
+| 6 | "2000 l" was a ballpark name; the computed volume stands |
+| 7 | Stag rule: Filip cannot find the source; clarification sent (below) |
+| 8 | PL1800 ≤ about 2050 when rolled. Multi-bend: the Amada's 3000 die length is the limit |
+| 9 | Plates table: clarification sent (below) |
+| 10 | S30/180 stretched ear OK |
+| 11 | Keps on S40: t6 S355 |
+| 12 | Fusion test waits for the work PC |
+
 ## Open questions for Filip (consolidated 2026-11-28)
 
 **Tandskopa 5 t (TAND5T_S40 / TAND750_S40)**
