@@ -1,5 +1,5 @@
 {
- "_status": "UTKAST (draft, 2026-11-27, round 13): S30-S45 fitted to Svenska Redskapsfabriken's published bucket weights; S60/S70 are the shop's presets. Filip to correct.",
+ "_status": "Confirmed by Filip 2026-11-28 (round 25) as it stands. S30-S50 fitted to Svenska Redskapsfabriken's published bucket weights (round 13); S60/S70 are the shop's presets.",
  "_basis": [
   "Round 13 fit (tools in DECISIONS): our PL profile scaled to each SRF bucket's width and volume (taken as struck), keps off, one common factor on every plate (svep, sida, tak, takf, sidoslit, skär) solved so the mass matches SRF's; then rounded to stock thicknesses and rechecked. SRF points (width/litre/kg): S30 800/55/50, S30-180 1000/90/78, S40 1000/90/77 .. 1300/300/180, S45 1300/300/190, 1300/350/215, 1400/400/240, S60 1500/600/450 (keps), S70 2000/1300/950 (skär 30x270).",
   "HR old tube variants (S355J2G3): PL 900 / PL 1000 / PL-RT 1400 (S45) / PL1300 / PL1500 (8 t) all t10 svep, sides, half-moons and roof; sidoslit Hardox t20; PL1300/1500 skär Hardox 25 (GA BOMs).",

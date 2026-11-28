@@ -29,25 +29,28 @@ def flat_svep(G, tag, mat):
     right = simplify(np.stack([hw, S], 1), 0.02)
     poly = np.vstack([right, (right * [-1, 1])[::-1]])
     sw = G.spec['sweep']
+    bought = sw.get('forming', 'rolled') == 'bought'       # Filip round 25: thick Hardox svep ordered pre-bent
     bends = []
-    for s_, txt in ((G.Lf, 'valsstart'), (G.Lf + G.La, 'valsslut')):
+    for s_, txt in ((G.Lf, 'radie start' if bought else 'valsstart'), (G.Lf + G.La, 'radie slut' if bought else 'valsslut')):
         h = svep_halfwidth(G, s_)
         bends.append(((-h, s_), (h, s_), txt))
     wroll = 2 * max(svep_halfwidth(G, s_) for s_ in np.linspace(G.Lf, G.Lf + G.La, 60))
-    bd = [dict(part='01 Svep', angle=90.0, length=wroll, ri=G.Ri, k=0.5, t=G.T_SV, mat=mat, kind='rolled', plate_width=float(2 * hw.max()))]
+    bd = [dict(part='01 Svep', angle=90.0, length=wroll, ri=G.Ri, k=0.5, t=G.T_SV, mat=mat, kind='bought' if bought else 'rolled',
+               plate_width=float(2 * hw.max()))]
     notch_txt, rep = '', {}
-    if sw.get('roll_notches', True):
+    if sw.get('roll_notches', True) and not bought:           # the notches mark our own roll passes
         step = float(sw.get('notch_step_deg', NOTCH['step_deg']))
         pos, pitch = notch_positions(G.Lf, G.Lf + G.La, G.Rm, step)
         poly = cut_notches(poly, lambda s_: svep_halfwidth(G, s_), pos)
         notch_txt = ' Valsmarkeringar %gx%g mm i båda kanter var %s° (c/c %.1f), %d st/kant.' % (
             NOTCH['depth'], NOTCH['length'], _fmt(step), pitch, len(pos))
         rep = dict(roll_notches=len(pos), notch_pitch=round(pitch, 2))
-    label = [f'{tag} 01 Svep  t={_fmt(G.T_SV)}  {mat}  1 st',
-             'Valsas Ri %.1f / 90° mellan linjerna' % G.Ri,
+    form = (('Köps förformad: Ri %.1f / 90° mellan linjerna (leverantören formar; underlag för beställning)' % G.Ri) if bought
+            else ('Valsas Ri %.1f / 90° mellan linjerna' % G.Ri))
+    label = [f'{tag} 01 Svep  t={_fmt(G.T_SV)}  {mat}  1 st', form,
              'Utbredning på mittytan (K 0.5). Nederkant = skärsida. Kanterna i liv med sidornas utsidor.' + notch_txt]
     return FlatDef(det='01', title='Svep', qty=1, material=mat, thickness=G.T_SV, loops=[poly], bends=bends, label=label,
-                   note='Valsas Ri %.1f/90°' % G.Ri, volume=volume(G.svep), bend_data=bd,
+                   note=('Köps förformad Ri %.1f/90°' if bought else 'Valsas Ri %.1f/90°') % G.Ri, volume=volume(G.svep), bend_data=bd,
                    report=dict(front=round(2 * svep_halfwidth(G, 0), 2), roll_start=round(2 * svep_halfwidth(G, G.Lf), 2),
                                top=round(2 * svep_halfwidth(G, G.L_SW), 2), length=round(G.L_SW, 2), **rep))
 
@@ -168,13 +171,13 @@ def flat_takf(G, tag, mat):
     D = G.TAKF
     RI, KF, T, DEG = D['ri'], D['k'], D['t'], D['deg']
     s1, s2, L1, Q1, Q2, C5 = D['s1'], D['s2'], D['L1'], D['Q1'], D['Q2'], D['C5']
-    t_end = float(G.nu @ (G.roof_back - Q2) / (G.nu @ s2))
+    t_end = float(D['t_end'])                                     # square-cut ends (Filip round 25: fits as cut)
     SB = (RI + T / 2) * math.tan(math.radians(DEG / 2))
     BA = D['BA']
     hi = G.W / 2 + 300.0
     pts = []
     for t in np.linspace(0, L1 - SB, 90):
-        xr = x_right(G.takf, *(Q1 + t * s1), hi=hi)
+        xr = x_right(G.takf, *(Q1 + max(t, 1e-3) * s1), hi=hi)         # just inside the square end
         if xr is not None:
             pts.append((xr, t))
     sg5 = 1.0 if s1[0] * s2[1] - s1[1] * s2[0] > 0 else -1.0
@@ -187,7 +190,7 @@ def flat_takf(G, tag, mat):
         if xr is not None:
             pts.append((xr, (L1 - SB) + BA * k_ / 15))
     for t in np.linspace(SB, t_end, 160):
-        xr = x_right(G.takf, *(Q2 + t * s2), hi=hi)
+        xr = x_right(G.takf, *(Q2 + min(t, t_end - 1e-3) * s2), hi=hi)
         if xr is not None:
             pts.append((xr, (L1 - SB) + BA + (t - SB)))
     R_ = simplify(np.array(pts), 0.1)
@@ -201,7 +204,8 @@ def flat_takf(G, tag, mat):
     pd = '%s-stans, %s' % (tool.get('punch', 'R10'), tool.get('die', 'V80'))
     legs = [round(yb, 1), round(R_[-1, 1] - yb, 1)]
     label = [f'{tag} 05 Takförstärkning  t={_fmt(T)}  {mat}  1 st',
-             '%.0f-benet kant-mot-kant mot takflänsens underkant, %.0f-benet upp mot takets undersida.' % (lf, lr),
+             '%.0f-benet under takflänsen, framkant i liv med flänsens utsida; %.0f-benet upp mot takets undersida '
+             '(kilspalt %.1f mm utvändigt). Passar som skuren, ingen efterputs.' % (lf, lr, D['roof_wedge']),
              f'Bock {DEG:.0f}° med {pd} (Ri {_fmt(RI, 1)} / K {_fmt(KF, 3)}).']
     bd = [dict(part='05 Takförstärkning', angle=DEG, length=2 * hwb, ri=RI, k=KF, t=T, mat=mat, punch=tool.get('punch'),
                die=tool.get('die'), flange=min(legs), other=max(legs))]

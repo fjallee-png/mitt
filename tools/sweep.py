@@ -78,6 +78,8 @@ CASES = [
     ('tand5_noteeth', 'TAND5T_S40', {'teeth.enabled': False}),
     ('tand5_nostiff', 'TAND5T_S40', {'roof.stiffener.enabled': False}),
     ('tand5_noribs', 'TAND5T_S40', {'wear_ribs.enabled': False}),
+    ('tand2000', 'TAND2000_S90', {}),
+    ('tand2000_s80', 'TAND2000_S90', {'coupler.size': 'S80'}),
 ]
 
 

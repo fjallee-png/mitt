@@ -17,7 +17,7 @@
   "thickness.skar": 15,
   "skar_w": 150
  },
- "mass_total": 157.4,
+ "mass_total": 147.1,
  "struck_l": 222.3,
  "heaped_l": 296.2,
  "checks": {
@@ -121,12 +121,12 @@
    ]
   },
   "09 Keps": {
-   "volume_cm3": 3249.08,
-   "mass": 25.5,
+   "volume_cm3": 1937.93,
+   "mass": 15.2,
    "centroid": [
     0.0,
-    277.47,
-    563.61
+    278.75,
+    565.11
    ]
   }
  },
@@ -276,24 +276,24 @@
    ],
    "inner_area": 0.0
   },
-  "09_Keps_t10_S355J2+N_x1.dxf": {
+  "09_Keps_t6_S355J2+N_x1.dxf": {
    "layers": {
     "BEND:LINE": 1,
     "BEND:TEXT": 1,
     "CUT:LWPOLYLINE": 1,
-    "TEXT:TEXT": 4
+    "TEXT:TEXT": 3
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 322998.0,
-   "perimeter": 2765.14,
+   "area": 322365.4,
+   "perimeter": 2763.23,
    "ext": [
     1153.23,
-    297.77
+    297.21
    ],
    "centroid": [
     576.61,
-    141.63
+    141.35
    ],
    "inner_area": 0.0
   },

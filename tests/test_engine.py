@@ -397,3 +397,75 @@ def test_tool_rating_and_preheat_rules():
     assert abs(r['t_per_m'] - 120.5) < 0.2 and r['tool_rating_t_per_m'] == 100 and 'tool rating' in r['notes'][0]
     assert _grade_preheat('Hardox 450', 25) is None and _grade_preheat('Hardox 450', 25.1) == 125
     assert _grade_preheat('Hardox 500', 20) == 175 and _grade_preheat('Hardox 500', 30) == 175 and _grade_preheat('Hardox 500', 12) is None
+
+
+def test_press_brake_bends_limited_to_the_3000_die():
+    """Filip round 25: at most 3000 mm of die on the Amada, although the press is 4420 long."""
+    import types
+    from bucketgen import checks as C
+    bd = dict(part='01 Svep', angle=6.5, length=2900.0, t=10, mat='Hardox 450', kind='section', punch='R25', die='V160', ri=25.0)
+    b = types.SimpleNamespace(spec={}, flats=[types.SimpleNamespace(subdir='', bend_data=[dict(bd)])])
+    r = C.bends(b)
+    assert r['press']['die_length_mm'] == 3000
+    assert not any('longest die' in n for n in r['bends'][0]['notes'])
+    b.flats[0].bend_data[0]['length'] = 3100.0
+    r = C.bends(b)
+    assert r['status'] == 'FAIL' and any('longest die setup (3000 mm)' in n for n in r['bends'][0]['notes'])
+
+
+def test_s60_outer_stag_midway_at_every_width():
+    """Filip round 25: the S60 outer stag midway between the ear and side mid-planes (the S70 rule), keps taper with it."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    for w, ref in ((1600, 468.42), (2000, 568.42)):
+        fam, spec = registry.resolve(preset='PL1600_S60', overrides={'width': w})
+        G = PLGeometry(spec)
+        assert abs(G.X_GUSSET_OUT - (G.X_EAR_MID + G.X_SIDE_MID) / 2) < 1e-9
+        assert abs(G.X_GUSSET_OUT - ref) < 0.05 and G.keps_taper == G.stag_outer_local == G.X_GUSSET_OUT
+        assert not any('stag positions' in x for x in G.warnings)
+
+
+def test_drafted_ear_plates_follow_the_s70_rules_and_the_standard():
+    """S80/S90 have no shop drawing (Filip round 25): drafted by the rules that reproduce 's70 standardert' to 0.05 mm,
+    within the S-standard's plate length, boss radius and pin height."""
+    import json
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import make_ear_library as M
+    from shapely.geometry import Polygon
+    lib = os.path.join(ROOT, 'bucketgen', 'library')
+    e70 = json.load(open(os.path.join(lib, 'ears', 'S70.json'), encoding='utf-8'))
+    d70 = M.draft('S70', cc=e70['cc_drawn'])
+    assert Polygon(d70['outline']).exterior.hausdorff_distance(Polygon(e70['outline']).exterior) < 0.05
+    std = json.load(open(os.path.join(lib, 'couplers.json'), encoding='utf-8'))['sizes']
+    for k in ('S80', 'S90'):
+        d = json.load(open(os.path.join(lib, 'ears', k + '.json'), encoding='utf-8'))
+        assert d == M.draft(k)                                       # the library file is the drafter's output
+        assert d['drafted'] and d['length'] <= std[k]['K_max'] and -d['u_front'] <= std[k]['M2']
+        assert d['seat_v'] >= std[k]['F_min'] and d['hole_d'] == std[k]['M1'] + 0.5 and d['cc_drawn'] == std[k]['L3']
+
+
+def test_s40_keps_is_t6_on_v80_and_still_carries_the_ears():
+    """Filip round 25: keps on S40 buckets t6 S355. The plain-ear keps keeps leg 1's upper face (the ears' seat, flush
+    with the roof top) and its free edges; bent on R10/V80 by class (Ri 13 chart, K 0.41 DIN 6935, provisional)."""
+    import math
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    from shapely.geometry import Polygon
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.families.pl.flats import flat_keps
+    from bucketgen.families.pl.keps import section, V2
+    from bucketgen.geom.cad import volume, common
+    assert section(16.0, 10.0, 'inner')['bend_centre'] == pytest.approx(section(16.0)['bend_centre'], abs=1e-9)  # t10: either reference is V2
+    ov = {'coupler.type': 'S_GRIND', 'coupler.pin_cc': None, 'coupler.ear_inside': None, 'coupler.size': 'S40',
+          'profile.scale': 0.7, 'width': 1200, 'keps.enabled': True, 'thickness.svep': 6, 'thickness.sida': 5,
+          'thickness.tak': 6, 'thickness.takf': 6, 'thickness.slit': 12, 'thickness.skar': 15, 'skar_w': 150}
+    fam, s = registry.resolve(preset='PL1200_S45', overrides=ov)
+    G = PLGeometry(s)
+    assert G.KEPS_T == 6.0 and G.KEPS_KEEP == 'inner' and G.KEPS_BEND['die'] == 'V80' and G.KEPS_BEND['k'] == 0.41
+    assert BRepExtrema_DistShapeShape(G.keps, G.ears[1]).Value() < 1e-3 and volume(common(G.keps, G.ears[1])) < 1e-3
+    f = flat_keps(G, 'T', 'S355J2+N')
+    assert f.thickness == 6.0 and f.bend_data[0]['die'] == 'V80' and not f.bend_data[0].get('short_ends')
+    pred = 6.0 * Polygon(f.loops[0]).area + math.radians(55.0) * 36.0 * (0.5 - 0.41) * f.bend_data[0]['length']
+    assert abs(pred / volume(G.keps) - 1) < 2e-4
+    ov['coupler.size'] = 'S45'                                        # other classes keep V2's t10 and the preset's pair
+    fam, s = registry.resolve(preset='PL1200_S45', overrides=ov)
+    G = PLGeometry(s)
+    assert G.KEPS_T == 10.0 and G.KEPS_BEND['die'] == 'V160'

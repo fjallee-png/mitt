@@ -4,6 +4,8 @@
   "name": "Press brake",
   "tonnage_t": 242,
   "length_mm": 4420,
+  "die_length_mm": 3000,
+  "die_length_source": "Filip 2026-11-28 (round 25): the Amada takes at most 3000 mm of die, so no press-brake bend is longer",
   "make": "Amada Promecam (air-bending chart on the machine)"
  },
  "punches": {
@@ -156,6 +158,8 @@
   "superseded": "Filip 2026-11-26 recalled '16 mm 1.4404 full width, about 2 m'; the rating plate (2026-11-27) tops out at 12 mm and 1.5 m (D >= 1000) for stainless, so that reference was dropped"
  },
  "verified_pairs": [
+  {"material": "S355", "t_range": [6, 6], "punch": "R10", "die": "V80", "ri": 13.0, "k": 0.41, "status": "provisional", "source": "Filip 2026-11-28 (round 25): S40 keps t6 S355. Ri = the Amada chart's natural inside radius for V80 (13; the R10 punch is smaller); K = 0.325 + 0.25 lg(13/6) = 0.41 per DIN 6935; about 30 t/m (chart: t6 V80 300 kN/m). Not shop-verified."},
+  
   {
    "material": "S355",
    "t_range": [

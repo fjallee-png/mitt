@@ -1,7 +1,7 @@
 # Tandskopa 5 ton + S40 + CAT J200 teeth (UTKAST, Filip round 19). Profile, front edge, framreslit (as the sidoskär) and
 # sidoslit from HR 'tandskopa 5tonni' (tools/fit_tand5.py); the VA900 stor construction. Teeth: two-strap adapters on a
 # Hardox 500 cutter plate, outermost centred on the sidoslit, the rest evenly spaced; J200 for S40 (SRF's class table).
-# Plate thicknesses are not in the files: drafted, see docs/families/tand.md.
+# Plate thicknesses are not in the files: drafted (docs/families/tand.md), confirmed by Filip in round 25; J200 kept (round 25).
 family: va
 template: TAND5T
 tag: TAND5T_S40
@@ -42,7 +42,7 @@ sidoslit:             # proud = thickness.slitlist (cutter plate - svep): flush 
   end_r: 21.6
   end_deg: -2.4651
 roof: {flat_to_bend: 455.0, length: 535.0, flange: 80.0, notch_clear: 0.0, bend: {ri: 13.5, k: 0.385, punch: R10, die: V80},   # takbockat 455 + 80; t8 with an 80 flange: V80 (V160 needs 113)
-       stiffener: {enabled: true, leg_flange: 90.0, leg_roof: 161.0, deg: 42.0, t: 8.0}}   # takförstärkning 90 / 161 (shop flat); 42 deg as PL Det 5 (UTKAST)
+       stiffener: {enabled: true, leg_flange: 90.0, leg_roof: 161.0, deg: 42.0, t: 8.0}}   # takförstärkning 90 / 161 (shop flat), 42 deg as PL Det 5; square-cut, placed by contact (Filip round 25: fits as cut)
 sweep: {forming: rolled, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
 coupler: {type: S_GRIND, size: S40, leg: true, leg_short: 15.0}   # Filip round 23: S40 after all (S45 too big; the width suggests S40)
 wear_ribs: {enabled: true, width: null, first_gap: 100.0, gap: 60.0}   # Filip round 20: ribs, the thin t10 (-> 80 wide)

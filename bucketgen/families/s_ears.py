@@ -18,6 +18,13 @@ from ..geom.cad import face, prism, cut, mirror_x, poly_segs
 from ..registry import _lib, LIB
 
 
+def roof_support(ear, roof, origin, along):
+    """How far the ear plate's rear end stays inside the roof's back end along the roof (mm; negative: it overhangs and
+    the rear boss has no roof under it). origin: a point on the roof's front; along: unit vector towards the back."""
+    from ..geom.cad import reach
+    return reach(roof, origin, along) - reach(ear, origin, along)
+
+
 def _unify(s_):
     u_ = ShapeUpgrade_UnifySameDomain(s_, True, True, False)
     u_.Build()
@@ -68,10 +75,10 @@ def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0)
     stretch = R.EAR_CC - float(ear['cc_drawn'])
     if stretch > 1.0:
         # a class longer than its drawn plate (S30/180 uses the S30/150 plate: c/c 230.25 against 200): the plate is
-        # stretched between the pins, both bosses kept (sweep 2026-11-28; UTKAST until a drawing exists)
+        # stretched between the pins, both bosses kept (sweep 2026-11-28; Filip round 25: OK)
         EO = EO.copy()
         EO[EO[:, 0] > float(ear['cc_drawn']) / 2, 0] += stretch
-        R.notes.append('%s ear: no drawing of its own; the %s plate stretched %.2f between the pins (UTKAST).'
+        R.notes.append('%s ear: no drawing of its own; the %s plate stretched %.2f between the pins (Filip round 25: OK).'
                        % (size, dflt['ear'], stretch))
     R.leg_depth = None
     if leg_depth and float(ear.get('hook_depth') or 0.0) == 0.0:

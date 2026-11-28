@@ -67,7 +67,7 @@ def build(spec):
                                'Flatstål %sx%s kapat %.0f' % (_fmt(T('skar')), _fmt(G.W_SKAR), G.W_CUT)))
     if G.coupler == 'S60_V2':
         note, row = 'hål c/c %.1f' % G.EAR_CC, 'Hål c/c %.1f' % G.EAR_CC
-        yt_row, in_row = '', ''
+        yt_row, in_row = 'x = ±%.1f' % G.X_GUSSET_OUT, 'i öronens mittplan, x = ±%.1f' % G.X_EAR_MID
     elif G.coupler == 'S_GRIND':
         note = 'hål c/c %.2f, Ø%.1f' % (G.EAR_CC, 2 * G.EAR_R)
         row = 'Hål c/c %.2f, Ø%.1f (HR grindar, %s); invändigt %.1f' % (G.EAR_CC, 2 * G.EAR_R, cn, G.EAR_IN)
@@ -94,7 +94,7 @@ def build(spec):
     mats = {'01': m('01'), '02': m('02'), '03': m('03'), '04': m('03'), '05': m('05'), '06': m('06'), '07': m('07'), '08': m('08'),
             '09': m('09'), '10': m('10')}
     thick = {'01': T('svep'), '02': T('tak'), '03': T('sida'), '04': T('sida'), '05': T('takf'), '06': T('slit'), '07': T('skar'),
-             '08': G.ear_t, '09': 10, '10': 10}
+             '08': G.ear_t, '09': getattr(G, 'KEPS_T', 10.0), '10': 10}
     plate_like = {'06', '07', '08', '10', '04'}
     for name, sh in parts.items():
         det = name[:2]

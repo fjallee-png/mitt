@@ -105,11 +105,13 @@ def bends(build):
     - SSAB minimum punch radius Rp/t and die opening W/t (Hardox, Bending of Hardox 105-En-V3-2024 Table 2)
     - press force (SSAB c = 1 + 4t/W formula; matches the Amada chart within 1 % at Rm 450) against the press, and the
       force per metre against the lowest tool rating of the punch and die (Amada markings: R10, V80, V160 100 t/m)
-    - die flange and press length
-    - rolled parts: the T28 rating plate (width, smallest diameter for the thickness) and the known Hardox job.
+    - die flange, and the bend length against the press and the longest die setup (3000 mm, Filip round 25)
+    - rolled parts: the T28 rating plate (width, smallest diameter for the thickness) and the known Hardox job;
+      bought pre-formed parts are listed, not checked.
     Conditions Filip has accepted (spec 'accepted') stay as notes and do not raise the status."""
     tool, mats = _lib('tooling.json'), _lib('materials.json')['grades']
     press_t, press_l = tool['press']['tonnage_t'], tool['press']['length_mm']
+    die_l = tool['press'].get('die_length_mm', press_l)          # Filip round 25: 3000 mm of die at most
     acc = build.spec.get('accepted', {}) or {}
     rows, status = [], 'OK'
 
@@ -127,6 +129,12 @@ def bends(build):
             t = b['t']
             row = dict(part=b['part'], angle=round(b['angle'], 2), length=round(b['length'], 1), t=t, material=mat,
                        punch=b.get('punch'), die=b.get('die'), notes=[])
+            if b.get('kind') == 'bought':                 # Filip round 25: formed by the supplier (thick Hardox svep)
+                row.update(width=round(b['length'], 1), ri=round(b['ri'], 1))
+                row['notes'].append('bought pre-formed (Ri %.0f, %g deg, %.0f wide): formed by the supplier, not checked '
+                                    'against the shop\'s rolls or press' % (b['ri'], b['angle'], b['length']))
+                rows.append(row)
+                continue
             if b.get('kind') == 'rolled':
                 rolls = tool.get('rolls')
                 w, ri = b['length'], b['ri']
@@ -209,13 +217,15 @@ def bends(build):
                     se = [float(x) for x in b['short_ends']]
                     msg = 'flange shorter than %s needs over the last %.0f / %.0f mm of the bend' % (die, se[0], se[1])
                     ok_die = (acc.get('short_ends') or {}).get(b['part'])        # accepted per part AND die (Filip)
-                    if ok_die and str(ok_die).upper() == str(die).upper():
+                    ok_dies = [str(x).upper() for x in (ok_die if isinstance(ok_die, (list, tuple)) else [ok_die]) if x]
+                    if str(die).upper() in ok_dies:
                         row['notes'].append(msg + ' (accepted by Filip on %s)' % die)
                     else:
-                        row['notes'].append(msg + ((' (accepted on %s only)' % ok_die) if ok_die else ''))
+                        row['notes'].append(msg + ((' (accepted on %s only)' % '/'.join(ok_dies)) if ok_dies else ''))
                         worse('WARN')
-            if b['length'] > press_l:
-                row['notes'].append('bend %.0f mm longer than the press (%d mm)' % (b['length'], press_l))
+            if b['length'] > min(press_l, die_l):
+                row['notes'].append('bend %.0f mm longer than the %s (%d mm)' % (
+                    b['length'], 'press' if press_l <= die_l else 'longest die setup', min(press_l, die_l)))
                 worse('FAIL')
             if 'Hardox' in mat:
                 rp_ = p_tool.get('r') or b.get('ri')
@@ -245,7 +255,7 @@ def bends(build):
                     row['notes'].append('no SSAB R/t figure in the library for %s t%g' % (mat, t))
                     worse('WARN')
             rows.append(row)
-    return dict(status=status, press=dict(tonnage_t=press_t, length_mm=press_l), bends=rows)
+    return dict(status=status, press=dict(tonnage_t=press_t, length_mm=press_l, die_length_mm=die_l), bends=rows)
 
 
 def coupler(build):

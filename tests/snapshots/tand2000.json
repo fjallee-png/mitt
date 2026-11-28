@@ -1,15 +1,15 @@
 {
  "case": "tand2000",
- "preset": "TAND2000_S70",
+ "preset": "TAND2000_S90",
  "overrides": {},
- "mass_total": 1499.7,
+ "mass_total": 1585.7,
  "struck_l": 2509.5,
  "heaped_l": 3180.4,
  "checks": {
   "clash": "OK",
   "plate_fit": "OK",
   "holes": "OK",
-  "bends": "WARN",
+  "bends": "OK",
   "coupler": "OK",
   "fusion_mock": "OK"
  },
@@ -79,21 +79,21 @@
    ]
   },
   "08 Öra H": {
-   "volume_cm3": 3269.01,
-   "mass": 25.7,
+   "volume_cm3": 8753.09,
+   "mass": 68.7,
    "centroid": [
-    241.0,
-    1355.82,
-    1411.47
+    398.5,
+    1436.28,
+    1407.87
    ]
   },
   "08 Öra V": {
-   "volume_cm3": 3269.01,
-   "mass": 25.7,
+   "volume_cm3": 8753.09,
+   "mass": 68.7,
    "centroid": [
-    -241.0,
-    1355.82,
-    1411.47
+    -398.5,
+    1436.28,
+    1407.87
    ]
   },
   "12 Sidoskär H": {
@@ -350,15 +350,15 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 3427491.6,
-   "perimeter": 7835.32,
+   "area": 3428403.9,
+   "perimeter": 7531.26,
    "ext": [
     1584.0,
     2217.33
    ],
    "centroid": [
     792.0,
-    1099.51
+    1099.58
    ],
    "inner_area": 0.0
   },
@@ -440,26 +440,26 @@
    ],
    "inner_area": 0.0
   },
-  "08_S70_ora_t30_S355J2+N_x2.dxf": {
+  "08_S90_ora_t45_S355J2+N_x2.dxf": {
    "layers": {
     "CUT:CIRCLE": 2,
     "CUT:LWPOLYLINE": 1,
     "TEXT:TEXT": 1
    },
    "holes": [
-    35.25,
-    35.25
+    45.25,
+    45.25
    ],
    "inner_loops": 0,
-   "area": 116774.1,
-   "perimeter": 2055.7,
+   "area": 207378.3,
+   "perimeter": 2616.74,
    "ext": [
-    741.57,
-    455.83
+    950.03,
+    603.71
    ],
    "centroid": [
-    377.19,
-    231.82
+    484.99,
+    306.48
    ],
    "inner_area": 0.0
   },

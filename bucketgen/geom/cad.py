@@ -62,6 +62,17 @@ def centroid(s):
     g=GProp_GProps(); BRepGProp.VolumeProperties_s(s,g); c=g.CentreOfMass(); return np.array([c.X(),c.Y(),c.Z()])
 def bbox(s):
     b=Bnd_Box(); BRepBndLib.Add_s(s,b); a=b.CornerMin(); c=b.CornerMax(); return np.array([a.X(),a.Y(),a.Z()]),np.array([c.X(),c.Y(),c.Z()])
+def reach(s, origin, direction):
+    """How far the shape reaches along `direction` from `origin` (exact on curved edges: a tight box in a frame whose
+    x axis is the direction)."""
+    d = np.asarray(direction, float); d = d / np.linalg.norm(d)
+    a = np.array([1.0, 0, 0]) if abs(d[0]) < 0.9 else np.array([0, 1.0, 0])
+    n = np.cross(d, a); n = n / np.linalg.norm(n)
+    t = gp_Trsf(); t.SetTransformation(gp_Ax3(P(origin), gp_Dir(*n), gp_Dir(*d)))
+    b = Bnd_Box(); BRepBndLib.AddOptimal_s(BRepBuilderAPI_Transform(s, t, True).Shape(), b, False, False)
+    return float(b.CornerMax().X())
+
+
 def transform(s, trsf):
     return BRepBuilderAPI_Transform(s,trsf,True).Shape()
 def mirror_x(s):

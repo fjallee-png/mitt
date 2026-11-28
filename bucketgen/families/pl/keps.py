@@ -66,31 +66,40 @@ def _arc_mid(c, r, a0, a1):
     return (c[0] + r * math.cos(am), c[1] + r * math.sin(am))
 
 
-def section(ri=V2['ri']):
-    """V2's section for a bend inner radius ri, keeping V2's leg face lines (its outer mould line) and free edges: the bend
-    centre slides along the bisector, the tangent points slide along the legs. section(13) is V2 itself."""
-    if abs(ri - V2['ri']) < 1e-12:
-        return {k: V2[k] for k in ('leg1_inner', 'leg1_outer', 'leg2_inner', 'leg2_outer', 'bend_centre')} | dict(ri=ri, t=V2['t'])
-    t = V2['t']
+def section(ri=V2['ri'], t=V2['t'], keep='outer'):
+    """V2's section for a bend inner radius ri and plate thickness t. keep='outer' keeps V2's outer faces (its outer
+    mould line: the slotted S60/S70 keps); keep='inner' keeps its inner faces (the plain-ear keps, Filip round 14: leg 1's
+    upper face is the roof-top plane the ears sit on, so a thinner keps keeps that face, round 25: S40 t6). The free
+    edges stay square; the bend centre slides along the bisector, the tangent points along the legs. section() is V2."""
+    if abs(ri - V2['ri']) < 1e-12 and abs(t - V2['t']) < 1e-12:
+        return {k: V2[k] for k in ('leg1_inner', 'leg1_outer', 'leg2_inner', 'leg2_outer', 'bend_centre')} | dict(ri=ri, t=t)
     l1i, l1o, l2i, l2o = (np.array(V2[k], float) for k in ('leg1_inner', 'leg1_outer', 'leg2_inner', 'leg2_outer'))
-    d1 = (l1i[1] - l1i[0]) / np.linalg.norm(l1i[1] - l1i[0])          # along each leg, towards its free edge
-    d2 = (l2i[1] - l2i[0]) / np.linalg.norm(l2i[1] - l2i[0])
+    unit = lambda v: v / np.linalg.norm(v)
+    n1, n2 = unit(l1i[1] - l1o[1]), unit(l2i[1] - l2o[1])           # outer -> inner face (V2's free edges are square)
+    if keep == 'inner':
+        e1i, e2i = l1i[1], l2i[1]
+        e1o, e2o = e1i - t * n1, e2i - t * n2
+    else:
+        e1o, e2o = l1o[1], l2o[1]
+        e1i, e2i = e1o + t * n1, e2o + t * n2
+    d1 = unit(l1i[1] - l1i[0])                                        # along each leg, towards its free edge
+    d2 = unit(l2i[1] - l2i[0])
     M = np.array([d1, -d2]).T
-    a, _ = np.linalg.solve(M, l2o[1] - l1o[1])
-    Ko = l1o[1] + a * d1                                              # virtual corner of the outer faces
+    a, _ = np.linalg.solve(M, e2o - e1o)
+    Ko = e1o + a * d1                                                 # virtual corner of the outer faces
     bis = (d1 + d2) / np.linalg.norm(d1 + d2)
     half = math.acos(float(np.clip(d1 @ d2, -1, 1))) / 2
     C = Ko + (ri + t) / math.sin(half) * bis
     foot = lambda P, d: P + ((C - P) @ d) * d
-    return dict(leg1_inner=(tuple(foot(l1i[1], d1)), tuple(l1i[1])), leg1_outer=(tuple(foot(l1o[1], d1)), tuple(l1o[1])),
-                leg2_inner=(tuple(foot(l2i[1], d2)), tuple(l2i[1])), leg2_outer=(tuple(foot(l2o[1], d2)), tuple(l2o[1])),
+    return dict(leg1_inner=(tuple(foot(e1i, d1)), tuple(e1i)), leg1_outer=(tuple(foot(e1o, d1)), tuple(e1o)),
+                leg2_inner=(tuple(foot(e2i, d2)), tuple(e2i)), leg2_outer=(tuple(foot(e2o, d2)), tuple(e2o)),
                 bend_centre=tuple(C), ri=ri, t=t)
 
 
-def _section_face(z0, ri=V2['ri']):
+def _section_face(z0, ri=V2['ri'], t=V2['t'], keep='outer'):
     def p(v):
         return np.array([v[0], v[1], z0])
-    S = section(ri)
+    S = section(ri, t, keep)
     c = S['bend_centre']
     l1i, l1o, l2i, l2o = S['leg1_inner'], S['leg1_outer'], S['leg2_inner'], S['leg2_outer']
 
@@ -107,8 +116,8 @@ def _section_face(z0, ri=V2['ri']):
     return face(segs)
 
 
-def legs(ri=V2['ri']):
-    S = section(ri)
+def legs(ri=V2['ri'], t=V2['t'], keep='outer'):
+    S = section(ri, t, keep)
     return _Leg(S['leg1_inner'], S['leg1_outer'], S['t']), _Leg(S['leg2_inner'], S['leg2_outer'], S['t'])
 
 
@@ -119,11 +128,11 @@ def bend_angle_deg():
 
 
 def cut_regions(length, taper_corner, slots, z_mid=V2['z_mid'], r=V2['r_round'], drop=V2['taper_drop'], run=V2['taper_run'],
-                ri=V2['ri']):
+                ri=V2['ri'], t=V2['t'], keep='outer'):
     """Every material removal of the keps rule as a closed (s, z) outline on its leg: [(leg 1|2, segments), ...].
     One definition for both the solid (cut through the leg thickness) and the flat (mapped into developed coordinates).
     Every feature is placed from a free edge, so the bend radius does not move it."""
-    L1, L2 = legs(ri)
+    L1, L2 = legs(ri, t, keep)
     z0, z1 = z_mid - length / 2, z_mid + length / 2
     m = 30.0                                               # overshoot past the free edge / end faces
     out = []
@@ -167,18 +176,18 @@ def cut_regions(length, taper_corner, slots, z_mid=V2['z_mid'], r=V2['r_round'],
 
 
 def keps_local(length, taper_corner, slots, z_mid=V2['z_mid'], r=V2['r_round'], drop=V2['taper_drop'], run=V2['taper_run'],
-               ri=V2['ri']):
+               ri=V2['ri'], t=V2['t'], keep='outer'):
     """Rule-built keps in V2's local frame.
 
     length: overall length; taper_corner: distance of the taper's virtual corner from the keps centre (outer stag mid-plane);
     slots: list of (z0, z1, depth) in local z (slot walls) with depth measured from leg 1's free edge."""
     z0 = z_mid - length / 2
-    body = prism(_section_face(z0, ri), (0, 0, length))
-    L = dict(zip((1, 2), legs(ri)))
-    regions, th = cut_regions(length, taper_corner, slots, z_mid, r, drop, run, ri)
+    body = prism(_section_face(z0, ri, t, keep), (0, 0, length))
+    L = dict(zip((1, 2), legs(ri, t, keep)))
+    regions, th = cut_regions(length, taper_corner, slots, z_mid, r, drop, run, ri, t, keep)
     for leg, segs in regions:
         body = cut(body, L[leg].cutter(segs))
-    return body, dict(length=length, taper_corner=taper_corner, taper_deg=math.degrees(th), ri=ri,
+    return body, dict(length=length, taper_corner=taper_corner, taper_deg=math.degrees(th), ri=ri, t=t,
                       slots=[[round(a, 3), round(b, 3), round(dp, 3)] for a, b, dp in slots])
 
 
@@ -209,7 +218,7 @@ def _region_polygon(segs, mapping):
     return Polygon(pts).buffer(0)
 
 
-def keps_flat(length, taper_corner, slots, ri, k, notch_hulls=(), z_mid=V2['z_mid']):
+def keps_flat(length, taper_corner, slots, ri, k, notch_hulls=(), z_mid=V2['z_mid'], t=V2['t'], keep='outer'):
     """Cut-ready flat of the rule-built keps, developed with the bend tooling's Ri/K.
 
     Flat frame: x = z (along the keps), y = 0 at leg 1's free edge, across leg 1, the bend zone (BA = theta (Ri + K t)) and
@@ -217,8 +226,7 @@ def keps_flat(length, taper_corner, slots, ri, k, notch_hulls=(), z_mid=V2['z_mi
     polygons removed after the rule (sidoslit notches), already the union over both faces.
     Returns dict(poly, bend=(p0, p1), BA, y_bend, width)."""
     from shapely.geometry import Polygon, box
-    L1, L2 = legs(ri)
-    t = V2['t']
+    L1, L2 = legs(ri, t, keep)
     th = math.radians(bend_angle_deg())
     BA = th * (ri + k * t)
     s1f, s2f = L1.s_free, L2.s_free
@@ -226,7 +234,7 @@ def keps_flat(length, taper_corner, slots, ri, k, notch_hulls=(), z_mid=V2['z_mi
     m1 = lambda q: (q[1], s1f - q[0])
     m2 = lambda q: (q[1], s1f + BA + q[0])
     flat = box(z0, 0.0, z1, s1f + BA + s2f)
-    regions, _ = cut_regions(length, taper_corner, slots, z_mid, ri=ri)
+    regions, _ = cut_regions(length, taper_corner, slots, z_mid, ri=ri, t=t, keep=keep)
     for leg, segs in regions:
         flat = flat.difference(_region_polygon(segs, m1 if leg == 1 else m2))
     for hull in notch_hulls:
@@ -237,14 +245,13 @@ def keps_flat(length, taper_corner, slots, ri, k, notch_hulls=(), z_mid=V2['z_mi
     return dict(poly=flat, bend=((z0, yb), (z1, yb)), BA=BA, y_bend=yb, width=s1f + BA + s2f, angle=math.degrees(th))
 
 
-def notch_hulls(removed_local, ri=V2['ri']):
+def notch_hulls(removed_local, ri=V2['ri'], t=V2['t'], keep='outer'):
     """Pieces cut off the rule keps afterwards (V2 local frame) -> leg-1 (s, z) convex hulls over the leg's whole thickness
     (the square cut must clear both faces). Pieces off leg 1 are returned separately (the flat cannot show them)."""
     from shapely.geometry import MultiPoint
     from ...geom.occ_util import tris, solids
     from ...geom.cad import volume as _vol
-    L1, _ = legs(ri)
-    t = V2['t']
+    L1, _ = legs(ri, t, keep)
     P0 = np.array([L1.P0[0], L1.P0[1], 0.0])
     hulls, other = [], []
     for sh in solids(removed_local):
@@ -337,8 +344,10 @@ def build_keps(G, K):
         dp = max(ear_depth_into_leg1(el) + kp['slot_clear'], kp['slot_min_depth'])
         slots.append((lo - kp['slot_clear'], hi + kp['slot_clear'], dp))
     slots.sort()
-    ri = kp.get('bend', {}).get('ri', V2['ri'])
-    body, info = keps_local(G.L_KEPS, getattr(G, 'keps_taper', G.stag_outer_local), slots, ri=ri)
+    kb = getattr(G, 'KEPS_BEND', None) or kp.get('bend', {})
+    ri = kb.get('ri', V2['ri'])
+    t, keep = getattr(G, 'KEPS_T', V2['t']), getattr(G, 'KEPS_KEEP', 'outer')
+    body, info = keps_local(G.L_KEPS, getattr(G, 'keps_taper', G.stag_outer_local), slots, ri=ri, t=t, keep=keep)
     G.keps_slots = slots                                    # exact (local z0, z1, depth) for the flat
     info['slot_cc'] = (slots[1][0] + slots[1][1]) / 2 - (slots[0][0] + slots[0][1]) / 2 if len(slots) == 2 else None
     info['slot_depth'] = max(s[2] for s in slots) if slots else None

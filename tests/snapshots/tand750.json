@@ -3,8 +3,8 @@
  "preset": "TAND750_S40",
  "overrides": {},
  "mass_total": 241.5,
- "struck_l": 273.6,
- "heaped_l": 349.8,
+ "struck_l": 273.3,
+ "heaped_l": 349.4,
  "checks": {
   "clash": "OK",
   "plate_fit": "OK",
@@ -34,12 +34,12 @@
    ]
   },
   "05 Takförstärkning": {
-   "volume_cm3": 1459.52,
+   "volume_cm3": 1470.27,
    "mass": 11.5,
    "centroid": [
     -0.0,
-    671.82,
-    574.98
+    666.38,
+    573.03
    ]
   },
   "03 Sida H": {
@@ -348,14 +348,14 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 183246.7,
-   "perimeter": 1963.32,
+   "area": 183292.5,
+   "perimeter": 1963.69,
    "ext": [
-    737.01,
+    737.18,
     251.0
    ],
    "centroid": [
-    368.5,
+    368.59,
     125.14
    ],
    "inner_area": 0.0

@@ -68,7 +68,7 @@ def build_teeth(G, tp):
         notes.append('The outer %s adapters (centred on the sidoslit, %.1f wide) reach %.1f mm past the sidoskär / '
                      'sidoslit outside.' % (sysname, w, over))
     notes.append('Teeth: %d x %s, two-strap adapters on the t%g cutter plate, outermost centred on the sidoslit (x = +-%.1f), '
-                 'spacing %.1f; the sidoskär noses notched round the outer top straps (%.0f x %.0f). UTKAST: adapter and '
-                 'tip dimensions partly estimated (library/teeth.json).' % (n, sysname, t, Xc, spacing, Lt + c, st + c))
+                 'spacing %.1f; the sidoskär noses notched round the outer top straps (%.0f x %.0f). The J-system is Filip\'s choice '
+                 '(round 25); adapter and tip dimensions partly estimated (library/teeth.json): check against the bought part.' % (n, sysname, t, Xc, spacing, Lt + c, st + c))
     return dict(system=sysname, adapter=A, tip=T, n=n, xs=[float(x) for x in xs], spacing=spacing, adapters=adapters,
                 tips=tips, notch=notch, Xc=float(Xc), reach=float(Ln + Lp), notes=notes, warnings=warnings, over_end=float(over))

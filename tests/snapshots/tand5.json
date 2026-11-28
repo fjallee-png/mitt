@@ -2,9 +2,9 @@
  "case": "tand5",
  "preset": "TAND5T_S40",
  "overrides": {},
- "mass_total": 211.5,
- "struck_l": 224.6,
- "heaped_l": 280.5,
+ "mass_total": 211.6,
+ "struck_l": 224.3,
+ "heaped_l": 280.2,
  "checks": {
   "clash": "OK",
   "plate_fit": "OK",
@@ -34,12 +34,12 @@
    ]
   },
   "05 Takförstärkning": {
-   "volume_cm3": 1199.69,
-   "mass": 9.4,
+   "volume_cm3": 1208.61,
+   "mass": 9.5,
    "centroid": [
-    0.0,
-    671.74,
-    574.98
+    -0.0,
+    666.31,
+    573.02
    ]
   },
   "03 Sida H": {
@@ -330,14 +330,14 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 150626.8,
-   "perimeter": 1703.4,
+   "area": 150672.5,
+   "perimeter": 1703.77,
    "ext": [
-    607.05,
+    607.22,
     251.0
    ],
    "centroid": [
-    303.52,
+    303.61,
     125.06
    ],
    "inner_area": 0.0

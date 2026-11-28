@@ -23,7 +23,7 @@ import numpy as np
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
 from OCP.gp import gp_Ax2, gp_Pnt, gp_Dir, gp_Trsf, gp_Vec
 
-from ...geom.cad import face, prism, common, cut, halfspace, mirror_x, poly_segs, transform
+from ...geom.cad import face, prism, common, cut, halfspace, mirror_x, poly_segs, transform, volume
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 _A = lambda p: np.asarray(p, float)
@@ -304,6 +304,11 @@ class VAGeometry:
             self._ear_s70_template(cp, d, nu, Tt)
         else:
             raise ValueError('VA: coupler %r has no builder' % cp['type'])
+        from ..s_ears import roof_support
+        self.EAR_INSIDE_ROOF = roof_support(self.ear, self.tak, np.array([0.0, *self.Q0]), np.array([0.0, *(-d)]))
+        if self.EAR_INSIDE_ROOF < -0.5:                 # a note, not a warning: the shop's own PL1600 V2 bracket overhangs 52
+            self.notes.append('The %s ear plate reaches %.0f mm past the roof\'s back end (PL1600\'s V2 S60 bracket: 52, '
+                              'PL1800 S70: 9; no limit set).' % (self.coupler_name, -self.EAR_INSIDE_ROOF))
         if getattr(self, '_teeth_pending', None):
             from .teeth import build_teeth
             self.teeth = build_teeth(self, self._teeth_pending)
@@ -341,9 +346,14 @@ class VAGeometry:
         self.FINAL.SetTranslation(gp_Vec(0.0, self.L_NOSE, self.T_SKAR))
 
     def _roof_stiffener(self, stf):
-        """05 Takförstärkning. Legs as on the shop's flat (to the bend line), bend `deg` (PL Det 5: 42; the tandskopa file
-        gives no angle), the first leg's direction solved so the second ends on the roof's underside. Full width between
-        the side planes, then cut by the roof, the sides and the sidoskär: its outline is what fits."""
+        """05 Takförstärkning, built as the square-cut bent plate it is (Filip round 25: the shop's flat was cut long and
+        trimmed at fit-up; it must fit as cut). Legs as on the shop's flat (to the bend line), bend `deg` (PL Det 5: 42).
+        Placed by contact, so the plate as cut from its flat seats without overlap:
+          - the flange's lower end rests on the short leg's upper face, the leg's front end flush with the flange's outer
+            face (outside corner joint);
+          - the first leg's direction is solved so the long leg's inner corner touches the roof's underside, leaving a
+            wedge on the outside for the weld.
+        Full width between the side planes, then cut by the sides and the sidoskär (their inner faces are its ends)."""
         from scipy.optimize import brentq
         from ...geom.bend import bent_strip
         d, nu, Tt = self.d, self.nu, self.T_TAK
@@ -356,32 +366,49 @@ class VAGeometry:
         leg_mid = lambda flat: float(flat) - BA / 2 + (ri + T5 / 2) * math.tan(th / 2)
         L1, L2 = leg_mid(stf['leg_flange']), leg_mid(stf['leg_roof'])
         ub = -d
-        Q1 = self.P3 + (Tt / 2) * d                                   # mid-thickness of the flange's lower end
+        P_ol = self.P3 + Tt * d                                       # the flange's outer lower corner
+        rot = lambda a: math.cos(a) * ub + math.sin(a) * nu
 
-        def ends(th1):
-            s1 = math.cos(th1) * ub + math.sin(th1) * nu
-            s2 = math.cos(th1 + th) * ub + math.sin(th1 + th) * nu
-            Q2 = Q1 + L1 * s1
-            return s1, Q2, s2, Q2 + L2 * s2
-        f = lambda th1: float(nu @ (ends(th1)[3] - self.roof_back))     # the mid-line's end on the underside line
+        def place(th1):
+            s1, s2 = rot(th1), rot(th1 + th)
+            sg = 1.0 if s1[0] * s2[1] - s1[1] * s2[0] > 0 else -1.0
+            lft = lambda v: sg * np.array([-v[1], v[0]])               # towards the concave side (the box inside)
+            n1, n2 = lft(s1), lft(s2)
+            F = P_ol + max(0.0, T5 * float(ub @ n1)) * ub                # upper front corner on the flange's end face,
+            S = F - (T5 / 2) * n1                                        # the forward-most corner in the outer face
+            V = S + L1 * s1
+            E = V + L2 * s2
+            return s1, s2, n1, n2, S, V, E
+        f = lambda th1: float(nu @ (place(th1)[6] + (T5 / 2) * place(th1)[3] - self.roof_back))   # inner corner on the underside
         lo, hi = math.radians(-85.0), math.radians(40.0)
         if f(lo) * f(hi) > 0:
             self.warnings.append('Roof stiffener: legs %g / %g at %g deg cannot reach the roof underside: not built.'
                                  % (stf['leg_flange'], stf['leg_roof'], DEG))
             return
-        th1 = brentq(f, lo, hi)
-        s1, Q2, s2, Q3 = ends(th1)
-        segs, C5 = bent_strip(Q1, s1, L1, Q3, s2, T5, ri)
+        th1 = brentq(f, lo, hi, xtol=1e-12)
+        s1, s2, n1, n2, S, V, E = place(th1)
+        if th1 > 0:
+            self.warnings.append('Roof stiffener: its short leg rises towards the back (%.1f deg), so it would run into the '
+                                 'flange\'s inner corner: check the legs.' % math.degrees(th1))
+        segs, C5 = bent_strip(S, s1, L1, E, s2, T5, ri, ext_end=0.0)
         takf = common(self.yz_prism_segs(segs), self.between(0.0))
-        takf = common(takf, self.roof_under)
-        for sh in [self.tak, self.side, mirror_x(self.side), self.sidoskar, mirror_x(self.sidoskar)]:
+        for sh in [self.side, mirror_x(self.side), self.sidoskar, mirror_x(self.sidoskar)]:
             takf = cut(takf, sh)
+        over = volume(common(takf, self.tak))
+        if over > 1.0:
+            self.warnings.append('Roof stiffener overlaps the roof by %.0f mm3: check its placement.' % over)
+        a_roof = math.degrees(math.acos(float(np.clip(s2 @ ub, -1, 1))))
+        wedge = T5 * math.cos(math.radians(a_roof))
         self.takf = takf
-        self.TAKF = dict(t=T5, deg=DEG, ri=ri, k=kf, L1=L1, L2=L2, th1=math.degrees(th1), Q1=Q1, Q2=Q2, Q3=Q3, s1=s1, s2=s2,
-                         C5=C5, BA=BA, legs=(float(stf['leg_flange']), float(stf['leg_roof'])), bend=bd)
-        self.notes.append('Roof stiffener (05): legs %g / %g, bend %g deg, first leg %.1f deg from the roof line; between the '
-                          'side planes, cut round the sides and the sidoskär. UTKAST: the bend angle is the PL Det 5 one.'
-                          % (stf['leg_flange'], stf['leg_roof'], DEG, math.degrees(th1)))
+        self.TAKF = dict(t=T5, deg=DEG, ri=ri, k=kf, L1=L1, L2=L2, th1=math.degrees(th1), Q1=S, Q2=V, Q3=E, s1=s1, s2=s2,
+                         C5=C5, BA=BA, legs=(float(stf['leg_flange']), float(stf['leg_roof'])), bend=bd, t_end=L2,
+                         roof_angle=a_roof, roof_wedge=wedge, flange_gap=Tt * math.tan(abs(th1)), overlap_mm3=over)
+        self.notes.append('Roof stiffener (05): legs %g / %g, bend %g deg (the PL Det 5 bend; Filip round 25: free to fit). '
+                          'Square-cut and placed by contact: the flange rests on the short leg, its front flush with the '
+                          'flange\'s outside (%.1f mm under the flange\'s inner corner); the long leg meets the roof at %.1f deg, '
+                          'its inner corner touching, a %.1f mm wedge outside for the weld. Between the side planes, cut round '
+                          'the sides and the sidoskär.' % (stf['leg_flange'], stf['leg_roof'], DEG, Tt * math.tan(abs(th1)),
+                                                          a_roof, wedge))
 
     def _ear_s70_template(self, cp, d, nu, Tt):
         """S70 'VA-planer stor bockat tak' ear from the template: the front leg against the flange's outer face, the base on
@@ -461,6 +488,7 @@ class VAGeometry:
     def meta(self):
         w = self.widths()
         m = dict(width=self.W, X0=self.X0, tilt_deg=self.tilt_deg, b=self.b, c=self.c, Ri=self.Ri, L_svep=self.L_SW,
+                 ear_rear_inside_roof=self.EAR_INSIDE_ROOF,
                  roll_deg=90.0, L_nose=self.L_NOSE, roof_L1=self.L1, roof_L2=self.L2, roof_BA=self.BA,
                  ear_inside=self.EAR_IN, ear_cc=self.EAR_CC)
         m.update(w)

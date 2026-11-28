@@ -88,7 +88,8 @@ def joints(spec, G):
     if G.takf is not None:
         tf = G.TAKF['t']
         j.append(dict(joint='05 Takförstärkning – 02 Tak', kind='fillet', t=(tf, tk), sides='utvändigt',
-                      type='Kortbenet kant mot kant mot flänsens underkant, långbenet mot takets undersida: sluten låda'))
+                      type='Flänsens underkant på kortbenet, framkanten i liv med flänsens utsida (hörnsvets); långbenet '
+                           'mot takets undersida, kilspalt utvändigt: sluten låda'))
     if G.teeth:
         j.append(dict(joint='11 Tandhållare – 07 Skär', kind='fillet', t=(G.teeth['adapter']['strap_t'], ska), sides='runt båda banden',
                       type='%d st %s, 2-strap: övre och undre bandet runt om mot skäret' % (G.teeth['n'], G.teeth['system'])))

@@ -476,6 +476,7 @@ class PLGeometry:
             self._s_grind()
         else:
             raise ValueError('PL: coupler %r has no builder yet' % cp['type'])
+        self._ear_on_roof(yz(*P0), np.array([0.0, *ub]))
         kp = self.spec['keps']
         self.TS_KEPS, self.keps_taper = TS, self.stag_outer_local
         on = kp.get('enabled', True)
@@ -485,6 +486,7 @@ class PLGeometry:
                 on = False
             else:
                 self._keps_frame_level()
+        self._keps_plate()
         if on:
             if kp.get('method', 'rule') == 'v2_scaled':        # r2 behaviour, kept only for regression diagnostics
                 kf = self.L_KEPS / V2['length']
@@ -508,6 +510,35 @@ class PLGeometry:
             self.keps = cut(cut(keps, self.sidoslit), mirror_x(self.sidoslit))
         else:
             self.keps, self.keps_info = None, dict(method='none')
+
+    def _keps_plate(self):
+        """Keps thickness, section reference and bend tooling. keps.t empty: by class (library couplers.json ear_classes
+        'keps_t': S40 6 S355, Filip round 25), else V2's 10. A class thickness other than V2's brings the class's tooling
+        ('keps_bend'): a preset's keps.bend is a t10 pair. The plain-ear keps keeps leg 1's upper face (the ears' seat)."""
+        from ...registry import _lib
+        kp = self.spec['keps']
+        std = getattr(self, 'coupler_std', None)
+        cls = std['size'].split('/')[0] if (std and self.coupler == 'S_GRIND') else None
+        ec = (_lib('couplers.json')['ear_classes'].get(cls) or {}) if cls else {}
+        t_in = kp.get('t')
+        self.KEPS_T = float(t_in if t_in is not None else ec.get('keps_t', 10.0))
+        self.KEPS_KEEP = 'inner' if getattr(self, 'keps_level', False) else 'outer'
+        self.KEPS_BEND = dict(kp.get('bend') or {})
+        if t_in is None and ec.get('keps_bend') and abs(self.KEPS_T - 10.0) > 1e-9:
+            self.KEPS_BEND = dict(ec['keps_bend'])
+            if kp.get('enabled', True):
+                self.notes.append('Keps t%g by the %s class (Filip round 25), bent %s/%s with Ri %g, K %g (%s).'
+                                  % (self.KEPS_T, cls, self.KEPS_BEND['punch'], self.KEPS_BEND['die'], self.KEPS_BEND['ri'],
+                                     self.KEPS_BEND['k'], self.KEPS_BEND.get('status', 'provisional')))
+
+    def _ear_on_roof(self, origin, along):
+        """How far the ear plate's rear end stays inside the roof's back end (EAR_INSIDE_ROOF; negative = overhang, noted).
+        A moderate overhang is shop practice (PL1600's V2 S60 bracket: 52 mm), so it is a note, not a warning."""
+        from ..s_ears import roof_support
+        self.EAR_INSIDE_ROOF = roof_support(self.ears[1], self.tak, origin, along)
+        if self.EAR_INSIDE_ROOF < -0.5:                 # a note, not a warning: the shop's own PL1600 V2 bracket overhangs 52
+            self.notes.append('The %s ear plate reaches %.0f mm past the roof\'s back end (PL1600\'s V2 S60 bracket: 52, '
+                              'PL1800 S70: 9; no limit set).' % (self.coupler_name, -self.EAR_INSIDE_ROOF))
 
     def _keps_frame_level(self):
         """Keps on plain (legless) ears, Filip round 14: no slots. V2's section turned so leg 1 lies level, its upper face
@@ -565,13 +596,24 @@ class PLGeometry:
         self.ear_t = 20.0
         self.EAR_CC = cc
         self.ear_planes_local = [(dlt, 20.0 + dlt), (365.0 - dlt, 385.0 - dlt)]   # V2 local z of the two ears (keps slots)
-        self.gussets = [transform(K[0], TS), xshift(transform(K[1], TS), dlt), xshift(transform(K[2], TS), -dlt), transform(K[3], TS)]
+        self.X_EAR_MID = ear_in / 2 + 10.0                                 # V2 ears t20
+        g_out = self._outer_stag([transform(K[0], TS), transform(K[3], TS)])
+        self.gussets = [g_out[0], xshift(transform(K[1], TS), dlt), xshift(transform(K[2], TS), -dlt), g_out[1]]
         self.gusset_flat_src = {'yttre': K[3], 'inre': K[1]}         # flats: shapes unchanged by the shift
-        self.stag_outer_local = 467.5                                      # V2: outer stag mid-plane +-467.5 from the keps centre
         self.coupler_name = 'S60'
-        if abs(self.W_CUT - 1600.0) > 0.5:
-            self.warnings.append('S60 stag positions kept where the V2 STEP has them (ear gussets +-182.5, outer +-467.5). '
-                                 'At widths other than PL1600 Filip has not decided the rule: confirm.')
+        self.notes.append('S60 outer stag at x = +-%.1f, midway between the ear (+-%.1f) and side (+-%.1f) mid-planes '
+                          '(Filip round 25, every width; the V2 STEP has +-467.5). The keps taper corner follows it.'
+                          % (self.X_GUSSET_OUT, self.X_EAR_MID, self.X_SIDE_MID))
+
+    def _outer_stag(self, g_out_raw):
+        """The outer stag pair midway between the ear and side mid-planes, at the gusset's own height (Filip round 25:
+        every width, S60 and S70 alike). g_out_raw: V2's outer gussets (left, right) placed, at -/+467.5. Sets
+        X_SIDE_MID, X_GUSSET_OUT and stag_outer_local (the keps taper corner follows the stag)."""
+        cen_go = centroid(g_out_raw[1])
+        self.X_SIDE_MID = self.Xface(self.p, cen_go[1], cen_go[2], self.T_SIDE / 2)
+        self.X_GUSSET_OUT = X_GO = (self.X_EAR_MID + self.X_SIDE_MID) / 2
+        self.stag_outer_local = X_GO
+        return [xshift(g_out_raw[0], -(X_GO - 467.5)), xshift(g_out_raw[1], X_GO - 467.5)]
 
     def _s70_p1800(self, K, TS):
         """S70 ears from 'Nest Plans Databas/P1800 30mm S70 Grindar': seat on the roof top, hook against the flange face."""
@@ -610,14 +652,9 @@ class PLGeometry:
         g_in = [transform(K[i], TS) for i in (1, 2)]                        # V2 ear-plane gussets at -/+182.5
         g_in = [xshift(g_in[0], -(X_EAR_MID - 182.5)), xshift(g_in[1], X_EAR_MID - 182.5)]
         g_in = [cut(g_in[0], ear_L), cut(g_in[1], ear_R)]
-        g_out_raw = [transform(K[i], TS) for i in (0, 3)]                   # V2 outer gussets at -/+467.5
-        cen_go = centroid(g_out_raw[1])
-        self.X_SIDE_MID = X_SIDE_MID = self.Xface(self.p, cen_go[1], cen_go[2], self.T_SIDE / 2)
-        self.X_GUSSET_OUT = X_GO = (X_EAR_MID + X_SIDE_MID) / 2              # outer stag midway between ear and side mid-planes
-        g_out = [xshift(g_out_raw[0], -(X_GO - 467.5)), xshift(g_out_raw[1], X_GO - 467.5)]
+        g_out = self._outer_stag([transform(K[i], TS) for i in (0, 3)])
         self.gussets = [g_out[0], g_in[0], g_in[1], g_out[1]]
         self.gusset_flat_src = {'yttre': g_out[1], 'inre': g_in[1]}
-        self.stag_outer_local = X_GO
         self.coupler_name = 'S70'
 
     def _s_grind(self):
@@ -688,9 +725,12 @@ class PLGeometry:
                  keps_len=self.L_KEPS, det5_th1=math.degrees(self.th1), det5_deg=self.DET5_DEG, bend_deg=math.degrees(self.theta_b),
                  flange_ledge=self.LEDGE, slit_tip_behind_cutter_front=self.SLIT_TIP_BEHIND_FRONT,
                  sweep_top_trim=self.Z_TOP_TEMPLATE - self.Z_TOP)
-        if self.coupler == 'S70_P1800':
+        m['ear_rear_inside_roof'] = self.EAR_INSIDE_ROOF
+        if self.coupler in ('S60_V2', 'S70_P1800'):
             m.update(ear_inside=self.EAR_IN, ear_mid_x=self.X_EAR_MID, gusset_out_x=self.X_GUSSET_OUT,
-                     side_mid_x_at_gusset=self.X_SIDE_MID,
+                     side_mid_x_at_gusset=self.X_SIDE_MID)
+        if self.coupler == 'S70_P1800':
+            m.update(
                      pin_front_above_roof=float((self.PIN_FRONT - self.P0) @ self.nu),
                      pin_front_ahead_of_face=float(-(self.PIN_FRONT - self.P0) @ self.ub))
         if self.coupler == 'S_GRIND':

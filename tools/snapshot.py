@@ -30,7 +30,7 @@ _by_name = {c[0]: c for c in sweep.CASES}
 CASES = [_by_name[n] for n in ('va500', 'va500_s40', 'tand5', 'tand5_noteeth', 'pl_s30', 'pl_s30_180', 'pl_s40',
                                'pl_s40_keps', 'pl_s45', 'pl_s50')] + [
     ('tand750', 'TAND750_S40', {}),
-    ('tand2000', 'TAND2000_S70', {}),
+    ('tand2000', 'TAND2000_S90', {}),
 ]
 
 

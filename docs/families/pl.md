@@ -62,7 +62,7 @@ The regression still builds from the templates. `test_pl_profile_inputs_reproduc
   - The pins are level at the class c/c.
   - The ears sit L1 + 0.5 apart, with holes of pin + 0.5.
   - Thickness: the class default or `coupler.ear_t`.
-- **Keps (Filip round 14):** offered from S40 up, optional. On plain ears it has no slots: V2's section turned so leg 1 lies level in the roof's top plane against the flange front, and the ears' overhanging seats rest on it. No stag; the taper corner sits midway between the ear mid-plane and the keps end. t10 on R10/V160. Not built below S40 (warning). Section: `pl_keps_plain_ears.png`.
+- **Keps (Filip round 14):** offered from S40 up, optional. On plain ears it has no slots: V2's section turned so leg 1 lies level in the roof's top plane against the flange front, and the ears' overhanging seats rest on it. No stag; the taper corner sits midway between the ear mid-plane and the keps end. t10 on R10/V160; on S40 buckets t6 S355 on R10/V80 (Filip round 25; Ri 13 from the Amada chart, K 0.41 by DIN 6935, provisional), which keeps leg 1's upper face (the ears' seat) and free edges, 15 kg against 23. `keps.t` overrides the class value. Not built below S40 (warning). Section: `pl_keps_plain_ears.png`.
 - **Existing types:** `S60_V2` and `S70_P1800` stay for the PL1600/PL1800 presets.
 - **`profile.scale`** multiplies every profile length (the shop's "uppskalad 15 %").
 
@@ -109,7 +109,7 @@ The regression still builds from the templates. `test_pl_profile_inputs_reproduc
 - From V2. Pin centres: V2's 480.53, corrected to 480.00 in r2, now 480.25, the Open-S nominal (Filip, round 8). No keps end plates. Keps length = side outer planes − 8.
 - The bracket is 345 inside against Open-S L1 341.5 (+1.0/−0.5): the coupler check flags it (Filip: yes, since it is wider than the standard).
 - **Ears S355J2+N** (Filip, 2026-11-26).
-- **Open:** the stag positions at widths other than 1600.
+- **Stag (Filip round 25):** inner pair in the ear planes; outer pair midway between the ear and side mid-planes at every width, the S70 rule: ±468.4 at 1600 (V2 ±467.5), ±418.4 at 1400, ±568.4 at 2000. The keps taper corner follows the outer stag.
 
 ## PL1800 + S70 rules (Filip, 25 Nov 2026)
 

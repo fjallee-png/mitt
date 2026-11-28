@@ -94,10 +94,17 @@ The same construction as VA900 stor:
 - **Round 23:** back to S40 (the S45 bracket was too big and did not fit), J200 on a t20 cutter plate flush with the
   floor and the t10 ribs, on the reshaped profile. All checks OK, no warnings, 202.1 kg, 233 / 289 l. Preset
   `TAND5T_S40`.
-- **Overnight 1:** roof stiffener (05) by the PL Det 5 rule: legs 90 / 161, 42° (UTKAST), a box under the roof front,
+- **Overnight 1:** roof stiffener (05) by the PL Det 5 rule: legs 90 / 161, 42°, a box under the roof front,
   between the sides' inner faces (607 → 594). `tand5_takforstarkning.png`. 211.5 kg, 225 l struck.
+- **Round 25 (fits as cut):** the shop's flat was cut long and trimmed at fit-up. The engine's flat was already the
+  right width, but its square-cut ends had not been placed where they seat: the 3D was trimmed by the roof and flange,
+  which a plasma-cut plate cannot copy (a square end at the old place sat 3.3 mm into the roof). Now the 3D is the
+  square-cut plate itself, placed by contact: the flange's lower end rests on the short leg (1.0 mm under its inner
+  corner), the leg's front flush with the flange's outside (corner weld); the long leg meets the roof at 34.9° with its
+  inner corner touching and a 6.6 mm wedge outside for the weld. The flat is unchanged (legs 90 / 161, 607 → 594) and
+  equals the 3D to 0.001 %; the part moved 5.4 mm. 42° stays (the PL Det 5 bend; Filip: free to fit).
 
-## Tandskopa 2000 l in today's construction (overnight, UTKAST): `TAND2000_S70`
+## Tandskopa 2000 l in today's construction (overnight, UTKAST): `TAND2000_S90`
 
 From the 2018–2022 tube-eye drawings (`tools/fit_tand2000.py`), built like VA500:
 - **Profile:**
@@ -112,13 +119,20 @@ From the 2018–2022 tube-eye drawings (`tools/fit_tand2000.py`), built like VA5
 - **Width and tilt:** svep 1584 at its front edge and 1512 at its top, as on the shop flat (floor 0.944°, roof 0.611°).
   Developed 2217 against the shop's 2185: our arc is 90°, the drawing's 84.3° with a kinked back.
 - **Sheet:** `tand2000_sammanstallning-1.png` (assembly drawing, page 1).
+- **Filip round 25:** a one-off for a 60 t machine, delivered without coupler, so the coupler is the 60 t class: S90 by
+  the S-standard load table (S80 ≤ 40 t, S90 ≤ 70 t). There is no shop drawing of an S90 plate: it is drafted from the
+  standard's S90 row with the rules that reproduce 's70 standardert' to 0.03 mm (boss R = M2 − 5 = 105, capped by
+  K_max; seat F_min + 5 = 160 below the pins; waist at the pin line over the middle third), 960.25 × 265, holes Ø90.5
+  at 750.25, 752 inside, t45 (the classes' 0.55 × L5). The rear end stays 94.6 mm inside the roof's back end. The
+  Hardox 15 svep is bought pre-bent (`sweep.forming: bought`): no roll notches, no roll check, the flat is the order
+  drawing, the valsmall the check gauge. "2000 l" was a ballpark name. Preset renamed `TAND2000_S90`.
 - **Assumed (not in the files):**
-  - Coupler: S70 plain ears with the flange leg. A 2000 l bucket suits an S80 machine; the library has no S80 ear plate.
   - Plates: sides 10, sidoslit 15, sidoskär 25 (VA900 stor's); roof t12 S355 bent R10/V160 with a 140 flange; ribs
     t20 × 80; cutter plate t35 (svep 15 + rib 20), 401 deep.
   - Teeth: 6 × J350 at 322.5.
-- **Result:**
-  - All checks OK except bends, which warns: the Hardox 15 svep is outside the plate roll's rating plate (max 12 mm), at
+- **Result (round 25):** all checks OK, no warnings. 1585.7 kg (S90 ears 68.7 kg each).
+- **Before round 25:**
+  - All checks OK except bends, which warned: the Hardox 15 svep is outside the plate roll's rating plate (max 12 mm), at
     1.95 × the largest known roll job.
   - 1499.7 kg. ISO 7451 2509 l struck / 3180 l heaped: more than the name, either a nominal 2000 or the old construction
     held less.

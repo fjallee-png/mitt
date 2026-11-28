@@ -1,6 +1,7 @@
 """Ear plates per S class from the shop's drawings (bucketgen/library/ears/src, from HR › grindar) -> library/ears/<S>.json.
 
-    python -I tools/make_ear_library.py
+    python -I tools/make_ear_library.py             # S30-S70 from the shop drawings
+    python -I tools/make_ear_library.py --drafted   # S80, S90 drafted from the S-standard (UTKAST)
 
 Each drawing holds one plate (S30, S70) or a plate and its mirror (S40-S60). The upright plate is the one whose holes
 are nearer its top. Its outline is rotated so the pin line is level and stored in the engine's ear frame: u along the ear
@@ -101,6 +102,35 @@ def build(size, fn):
                       'its front end at u_front; hook_depth > 0: a leg reaching below the seat in front of it')
 
 
+# Classes without a shop drawing (Filip round 25: the 2000 l is for a 60 t machine, S90 by the load table): the plate is
+# drafted from the S-standard 2011 row with the rules read off 's70 standardert' (redrafting S70 reproduces it, see
+# tests): a boss of radius M2 - 5 round each pin (less if the plate would exceed K_max: S70's plate is exactly K_max), the seat F_min + 5 below the pin line, vertical ends, and a waist at the
+# pin line over the middle third of the c/c, joined to the bosses by tangent lines. UTKAST until Filip has a drawing.
+DRAFTED = ('S80', 'S90')
+
+
+def draft(size, cc=None, step_deg=3.0):
+    std = json.load(open(os.path.join(ROOT, 'bucketgen', 'library', 'couplers.json'), encoding='utf-8'))['sizes'][size]
+    cc = float(cc if cc is not None else std['L3'])
+    R = min(float(std['M2']) - 5.0, math.floor((float(std['K_max']) - cc)) / 2.0)   # within the standard's plate length
+    seat = float(std['F_min']) + 5.0
+    d = cc / 3.0
+    th = math.degrees(math.acos(R / d))                        # tangent point from the waist end, from the pin line
+    n = lambda a, b: max(2, int(math.ceil(abs(b - a) / step_deg)) + 1)
+    front = [(R * math.cos(math.radians(a)), -R * math.sin(math.radians(a))) for a in np.linspace(180.0, th, n(180.0, th))]
+    rear = [(cc - R * math.cos(math.radians(a)), -R * math.sin(math.radians(a))) for a in np.linspace(th, 180.0, n(th, 180.0))]
+    out = [(cc + R, seat), (-R, seat)] + front + [(d, 0.0), (2 * d, 0.0)] + rear
+    out = np.array(out)
+    return dict(size=size, source='UTKAST: drafted from the S-standard 2011 %s row (M1 %g, M2 %g, F_min %g, L3 %g, K_max %g) '
+                                  'with the shape rules of HR/grindar/s70 standardert' % (size, std['M1'], std['M2'], std['F_min'],
+                                                                                         std['L3'], std['K_max']),
+                drafted=True, outline=[[round(float(x), 4), round(float(y), 4)] for x, y in out],
+                hole_d=float(std['M1']) + 0.5, cc_drawn=round(cc, 4), pin_skew=0.0, seat_v=seat, u_front=-R, u_back=cc + R,
+                hook_depth=0.0, length=round(cc + 2 * R, 3), height=round(R + seat, 3), turned_end_for_end=False,
+                frame='u from the front pin towards the rear pin, v downward from the pin line; seat (on the roof) at v = seat_v, '
+                      'its front end at u_front; hook_depth > 0: a leg reaching below the seat in front of it')
+
+
 def main():
     for size, name in FILES.items():
         fn = os.path.join(SRC, size + '.dxf')
@@ -112,5 +142,14 @@ def main():
               % (size, d['cc_drawn'], d['hole_d'], d['seat_v'], d['u_front'], d['u_back'], d['hook_depth'], d['length'], d['height'], d['pin_skew']))
 
 
+def main_drafted():
+    for size in DRAFTED:
+        d = draft(size)
+        with open(os.path.join(OUT, size + '.json'), 'w', encoding='utf-8') as fh:
+            json.dump(d, fh, indent=1)
+        print('%-4s drafted: c/c %.2f  hole %.1f  seat %.1f below the pins  %.1f x %.1f' % (size, d['cc_drawn'], d['hole_d'],
+              d['seat_v'], d['length'], d['height']))
+
+
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main_drafted() if '--drafted' in sys.argv else main())

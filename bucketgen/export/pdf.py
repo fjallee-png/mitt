@@ -95,7 +95,8 @@ def bend_sheets(build, fn):
                 bd = f.bend_data[k - 1] if k - 1 < len(f.bend_data) else (f.bend_data[0] if f.bend_data else {})
                 ang = bd.get('angle')
                 ri, kf = bd.get('ri'), bd.get('k')
-                rolled = bd.get('kind') == 'rolled'
+                rolled = bd.get('kind') in ('rolled', 'bought')
+                bought = bd.get('kind') == 'bought'
                 die = '' if rolled else (bd.get('die') or build.spec.get('sweep', {}).get('die', ''))
                 punch = '' if rolled else (bd.get('punch') or '')
                 length = float(np.linalg.norm(np.asarray(b) - np.asarray(a)))
@@ -104,8 +105,9 @@ def bend_sheets(build, fn):
                 if rm and die:
                     force = '%.0f t' % ssab_punch_force_t(length, f.thickness, rm, float(str(die).lstrip('Vv')))
                 vals = [str(k), (note or '—') if rolled else (('%.2f°' % ang) if ang is not None else (note or '—')),
-                        ('Ri %.1f (valsas)' % ri) if rolled else (('%g / %s' % (ri, kf)) if ri else ('— / %s' % kf if kf else '—')),
-                        'valsning' if rolled else (' '.join(x for x in (punch, die) if x) or '—'), '%.0f' % length, '%.1f' % pos, force]
+                        ('Ri %.1f (%s)' % (ri, 'köps' if bought else 'valsas')) if rolled else (('%g / %s' % (ri, kf)) if ri else ('— / %s' % kf if kf else '—')),
+                        ('leverantör' if bought else 'valsning') if rolled else (' '.join(x for x in (punch, die) if x) or '—'),
+                        '%.0f' % length, '%.1f' % pos, force]
                 for x, v in zip(xs, vals):
                     tx.text(x, y, v, fontsize=8.5)
                 y -= 0.022
@@ -113,8 +115,9 @@ def bend_sheets(build, fn):
                     break
             y -= 0.02
             notes = ['* Läge = bocklinjens avstånd från utbredningens nederkant (mm).',
-                     'Kraft: uppskattning enligt SSAB (P = c b t² Rm / (W 9800)); press %d t / %d mm.'
-                     % (tool['press']['tonnage_t'], tool['press']['length_mm'])]
+                     'Kraft: uppskattning enligt SSAB (P = c b t² Rm / (W 9800)); press %d t / %d mm, verktyg max %d mm.'
+                     % (tool['press']['tonnage_t'], tool['press']['length_mm'],
+                        tool['press'].get('die_length_mm', tool['press']['length_mm']))]
             if 'Hardox' in f.material:
                 if any(b.get('kind') == 'rolled' for b in f.bend_data):
                     notes.append('Hardox: valsaxeln tvärs plåtens valsriktning (SSAB).')

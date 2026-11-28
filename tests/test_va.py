@@ -153,19 +153,43 @@ def test_tandskopa_5t_from_the_shop_files_with_teeth():
     f5 = flat_takf(G, 'T', 'S355J2+N')
     assert f5.report['legs'] == [90.0, 161.0] and volume(common(G.takf, G.tak)) < 1e-3
     assert 10 < f5.report['edge_at_flange'] - f5.report['edge_at_roof'] < 16          # tapers like the shop's 747 -> 734
+    # Filip round 25: it must fit as cut (the shop's flat was cut long and trimmed). Square-cut ends placed by contact:
+    # touching the roof and the sides with no overlap, and the flat (t * area + the bend's K correction) is the solid
+    import math
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    from shapely.geometry import Polygon
+    D = G.TAKF
+    for other in (G.tak, G.side, G.sidoskar):
+        assert volume(common(G.takf, other)) < 1e-3
+    assert BRepExtrema_DistShapeShape(G.takf, G.tak).Value() < 1e-3 and BRepExtrema_DistShapeShape(G.takf, G.side).Value() < 1e-3
+    A, W = Polygon(f5.loops[0]).area, f5.bend_data[0]['length']
+    pred = D['t'] * A + math.radians(D['deg']) * D['t'] ** 2 * (0.5 - D['k']) * W
+    assert abs(pred - volume(G.takf)) / volume(G.takf) < 1e-4
+    assert 6.0 < D['roof_wedge'] < 7.0 and D['flange_gap'] < 1.5                      # weld wedge outside, seat under the flange
 
 
 def test_tandskopa_2000l_draft_from_the_tube_eye_drawings():
     """Overnight draft: HR 'tandskopa 2000liter' (old tube-eye construction) in today's construction. The svep matches the
-    shop flat's widths (1584 front, 1512 top); the R888 sweep is tangent; J350 teeth by SRF's S70 class table."""
+    shop flat's widths (1584 front, 1512 top); the R888 sweep is tangent; J350 teeth. Round 25: S90, svep bought pre-bent."""
     from bucketgen.families.va.geometry import VAGeometry
-    fam, s = registry.resolve(preset='TAND2000_S70')
+    fam, s = registry.resolve(preset='TAND2000_S90')
     s.pop('preset')
     G = VAGeometry(s)
     w = G.widths()
     assert abs(w['svep_front'] - 1584.0) < 0.3 and abs(w['svep_top'] - 1512.0) < 0.3 and not G.warnings
     assert G.teeth['system'] == 'J350' and G.teeth['n'] == 6 and abs((G.L_NOSE + G.Y0) - 401.31) < 0.05
     assert G.T_SKAR == G.T_SV + G.T_RIB                               # the cutter plate flush with the floor and the ribs
+    # Filip round 25: a 60 t machine -> S90 (S-standard load table); the drafted plate stays on the roof (94.6 inside)
+    assert G.coupler_std['size'] == 'S90' and G.EAR_IN == 752.0 and G.EAR_CC == 750.25 and G.EAR_T == 45.0
+    assert 90 < G.EAR_INSIDE_ROOF < 100
+    # the Hardox 15 svep is bought pre-bent: no roll notches, its bend data says so and the bends check only lists it
+    from bucketgen.families.va.flats import flat_svep
+    f = flat_svep(G, 'T', 'Hardox 450')
+    assert f.bend_data[0]['kind'] == 'bought' and 'roll_notches' not in f.report and 'Köps förformad' in f.label[1]
+    import types
+    from bucketgen import checks as C
+    r = C.bends(types.SimpleNamespace(spec=s, flats=[f]))
+    assert r['status'] == 'OK' and 'bought pre-formed' in r['bends'][0]['notes'][0]
 
 
 def test_preset_base_inheritance_and_the_750_tandskopa():

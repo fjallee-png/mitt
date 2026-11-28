@@ -33,6 +33,8 @@ EXPLAINED = {
     ('PL1600', '09 Keps'): 'r3 keps rule (V2 section extruded, slots by the ear rule 72.8 deep, notched at the sidoslit tops) '
                            'replaces r2\'s V2 STEP stretched by 1.0007 along its length; new keps flat (Filip 2026-11-26)',
     ('PL1600', '08 S60 öra'): 'ear grade S355J2+N (Filip 2026-11-26) instead of "enl. STEP": file name/material only',
+    ('PL1600', '10 S60 stag'): 'outer stag midway between the ear and side mid-planes (Filip round 25, the S70 rule): '
+                               '+-469.2 here (V2 bracket 345 inside) against r2/V2 +-467.5; inner pair unchanged',
     ('PL1800', '06 Sidoslit'): 'r3 sidoslit outline (vs r2 flats); bodies match r3',
     ('PL1800', '02 Tak'): 'roof notch follows the r3 sidoslit (vs r2 flats); body matches r3',
     ('PL1800', '09 Keps'): 'new keps flat (Filip 2026-11-26: R10/V80); body matches r3',

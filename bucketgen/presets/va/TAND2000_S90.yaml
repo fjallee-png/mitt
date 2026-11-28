@@ -1,13 +1,16 @@
-# Tandskopa 2000 l (UTKAST, overnight 2026-11-28): HR 'tandskopa 2000liter' (the old tube-eye construction) rebuilt in
-# today's construction like VA500: profile, front edge, sidoskär (from the front skär) and sidoslit from its drawings
-# (tools/fit_tand2000.py); bent box roof, ribs, cutter plate, plain S70 ears with the flange leg, CAT J350 teeth.
-# NOT shop-verified: coupler class (a 2000 l bucket suits S80 machines; no S80 ear plate in the library), side, sidoslit,
-# sidoskär and roof thicknesses (VA900 stor's), tooth system by SRF's class table.
+# Tandskopa 2000 l (UTKAST, overnight 2026-11-28; Filip round 25): HR 'tandskopa 2000liter' (the old tube-eye
+# construction) rebuilt in today's construction like VA500: profile, front edge, sidoskär (from the front skär) and
+# sidoslit from its drawings (tools/fit_tand2000.py); bent box roof, ribs, cutter plate, plain ears with the flange leg,
+# CAT J350 teeth.
+# Filip round 25: a one-off for a 60 t machine, delivered without coupler -> S90 by the S-standard load table (S80 <= 40 t,
+# S90 <= 70 t); the S90 plate is drafted from the standard (no shop drawing). The Hardox 15 svep is bought pre-bent (the
+# shop cannot form it). "2000 l" was a ballpark name; the computed volume stands.
+# NOT shop-verified: the S90 plate, side, sidoslit, sidoskär and roof thicknesses (VA900 stor's), the tooth system.
 family: va
 template: TAND2000
-tag: TAND2000_S70
+tag: TAND2000_S90
 rev: r1
-title: tandskopa 2000 l, S70, J350 (utkast)
+title: tandskopa 2000 l, S90, J350 (utkast)
 width_def: over_sidoskar_front
 width: 1613.85        # the svep 1584 wide at its front edge (the shop's svep flat)
 taper: {floor_deg: 0.944, roof_deg: 0.611}   # floor: the svep flat's 0.944 deg edges; roof 0.611: the svep top 1512 as on the shop flat
@@ -44,8 +47,8 @@ sidoslit:
   end_deg: -0.4919
 roof: {flat_to_bend: null, length: null, flange: 140.0, flange_behind_face: 34.5, notch_clear: 0.0,
        bend: {ri: 16.0, k: 0.33, punch: R10, die: V160}}
-sweep: {forming: rolled, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
-coupler: {type: S_GRIND, size: S70, leg: true, leg_short: 15.0}
+sweep: {forming: bought, roll_notches: false, notch_step_deg: 5.0, valsmall: true}   # valsmall = check gauge for the delivered svep
+coupler: {type: S_GRIND, size: S90, leg: true, leg_short: 15.0}
 wear_ribs: {enabled: true, width: null, first_gap: 100.0, gap: 60.0}
 teeth: {enabled: true, system: J350, count: null, max_spacing: null}
 checks: {clash_max_cm3: 0.25}

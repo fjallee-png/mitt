@@ -37,7 +37,8 @@ params:
   - {key: coupler.size, label: S class, type: choice, tab: main, group: Coupler, nullable: true, when: {coupler.type: S_GRIND},
      choices: [{value: S30, label: "S30 (/150)"}, {value: S30/180, label: S30/180}, {value: S40, label: "S40 (/200)"},
                {value: S40/240, label: S40/240}, {value: S45, label: S45}, {value: S50, label: S50}, {value: S60, label: S60},
-               {value: S70, label: S70}],
+               {value: S70, label: S70}, {value: S80, label: "S80 (drafted plate, UTKAST)"},
+               {value: S90, label: "S90 (drafted plate, UTKAST)"}],
      help: "Pins, spacing and plate from library/couplers.json; ear plate from HR grindar"}
   - {key: coupler.ear_inside, label: Ear inside width, type: float, unit: mm, min: 100, max: 800, tab: main, group: Coupler,
      nullable: true, when: {coupler.type: [S70_P1800, S_GRIND]},
@@ -47,6 +48,8 @@ params:
   - {key: coupler.pin_cc, label: Pin centres, type: float, unit: mm, min: 150, max: 800, tab: advanced, group: Coupler,
      nullable: true, help: "Filip 2026-11-27: the Open-S nominal, 10 n + 0.25 (S30 200.25 ... S70 600.25)"}
   - {key: keps.enabled, label: Keps (overfill guard), type: bool, tab: main, group: Coupler}
+  - {key: keps.t, label: Keps plate t, type: float, unit: mm, min: 4, max: 15, tab: main, group: Coupler, nullable: true,
+     when: {keps.enabled: true}, help: "Empty: by class (S40 6 S355 on R10/V80, Filip round 25; the rest V2's 10)"}
   - {key: thickness.svep, label: "01 Svep t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
   - {key: thickness.sida, label: "03 Sida t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
   - {key: thickness.tak, label: "02 Tak t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
