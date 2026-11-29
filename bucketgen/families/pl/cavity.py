@@ -37,6 +37,7 @@ def capacity(G, parts_ga):
         void = cut(void, sh)
     pieces = sorted(solids(void), key=volume, reverse=True)
     struck = volume(pieces[0]) if pieces else 0.0
+    G._cavity_void = pieces[0] if pieces else None                # the struck cavity (tools/prototype_page.py cuts its section)
     # opening quadrilateral in the strike plane: cutter line and flange line between the side inner faces
     def x_in(Q):
         return G.Xface(G.p, Q[1], Q[2], G.T_SIDE)

@@ -116,6 +116,7 @@ def _capacity(G, parts_ga):
         void = cut(void, sh)
     pieces = sorted(solids(void), key=volume, reverse=True)
     struck = volume(pieces[0]) if pieces else 0.0
+    G._cavity_void = pieces[0] if pieces else None
     A = np.array([0.0, *A2])
     Bp = np.array([0.0, *B2])
     ex = np.array([1.0, 0, 0])

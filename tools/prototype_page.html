@@ -1,0 +1,784 @@
+<title>BucketGen Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: the generator's dialog beside the live model (stacked on a phone); figures, checks and the job file below. */
+:root {
+  --bg: #eceff2; --surface: #ffffff; --sunk: #f5f7f9; --ink: #1a1f25; --muted: #5b6570; --line: #d2d8de;
+  --accent: #1d5f8a; --accent-soft: #dce9f3; --ok: #2d7a4e; --warn: #9a5d12; --fail: #b42318; --live: #6a4c93;
+  --view-top: #f8f9fb; --view-bot: #d9dfe5; --edge: #27303a;
+  --font-text: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161b; --surface: #1a2027; --sunk: #161b21; --ink: #e4e9ee; --muted: #98a3ae; --line: #2b333c;
+    --accent: #6cb2e2; --accent-soft: #1d2f3d; --ok: #5cc48a; --warn: #e3a64e; --fail: #f27a6c; --live: #b79ce0;
+    --view-top: #252d36; --view-bot: #13181d; --edge: #06080a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161b; --surface: #1a2027; --sunk: #161b21; --ink: #e4e9ee; --muted: #98a3ae; --line: #2b333c;
+  --accent: #6cb2e2; --accent-soft: #1d2f3d; --ok: #5cc48a; --warn: #e3a64e; --fail: #f27a6c; --live: #b79ce0;
+  --view-top: #252d36; --view-bot: #13181d; --edge: #06080a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 32px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.num, td.n, .fig dd, code, pre { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+header.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-block: 12px 10px; border-bottom: 1px solid var(--line);
+}
+header h1 { font-size: 1.15rem; font-weight: 600; margin: 0; letter-spacing: 0.01em; }
+header .sel { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+select, input[type="text"], input[type="number"] {
+  font: 0.9rem var(--font-text); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+  padding: 5px 7px; min-width: 0;
+}
+input[type="number"], input.num { font-family: var(--font-data); text-align: right; width: 100%; }
+button {
+  font: 500 0.85rem var(--font-text); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+  padding: 6px 11px; cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, tr[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pill { display: inline-block; font: 600 0.72rem var(--font-data); letter-spacing: 0.06em; padding: 2px 8px; border-radius: 3px; color: var(--surface); background: var(--muted); }
+.pill.OK { background: var(--ok); } .pill.WARN { background: var(--warn); } .pill.FAIL { background: var(--fail); }
+.tagmark { font: 600 0.66rem var(--font-data); letter-spacing: 0.05em; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.tagmark.live { color: var(--live); border-color: var(--live); }
+main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+.left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.viewer {
+  position: relative; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; max-height: 70vh; border-radius: 6px; overflow: hidden;
+  background: linear-gradient(180deg, var(--view-top), var(--view-bot)); border: 1px solid var(--line);
+}
+.viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.tools { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.tools button { pointer-events: auto; padding: 5px 9px; font-size: 0.8rem; }
+.tools button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.pick { position: absolute; left: 8px; bottom: 8px; right: 92px; font: 0.82rem var(--font-data); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 6px 9px; max-width: max-content; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 0.9rem; padding: 16px; text-align: center; }
+.engine { position: absolute; right: 8px; bottom: 8px; padding: 3px 7px; font: 500 0.72rem var(--font-data); letter-spacing: 0.04em; color: var(--muted); }
+.engine-why { position: absolute; left: 8px; right: 8px; top: 48px; font-size: 0.78rem; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; max-width: max-content; }
+.source { position: absolute; left: 8px; top: 46px; font: 600 0.72rem var(--font-data); letter-spacing: 0.05em; padding: 3px 8px; border-radius: 3px; color: var(--surface); background: var(--ok); }
+.source.preview { background: var(--live); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; min-width: 0; }
+.card .k { color: var(--muted); font-size: 0.78rem; }
+.card .v { font: 500 1.15rem var(--font-data); font-variant-numeric: tabular-nums; }
+.card .d { font: 0.78rem var(--font-data); color: var(--muted); }
+.card .d.up { color: var(--accent); }
+.label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+/* dialog */
+.dialog { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-width: 0; display: flex; flex-direction: column; }
+.dhead { padding: 10px 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.dhead .row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: center; }
+.tabs { display: flex; gap: 2px; padding: 8px 10px 0; border-bottom: 1px solid var(--line); }
+.tabs button { border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0; background: none; color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--sunk); border-color: var(--line); color: var(--ink); margin-bottom: -1px; }
+.dbody { padding: 6px 12px 12px; background: var(--sunk); max-height: 62vh; overflow-y: auto; }
+@media (max-width: 900px) { .dbody { max-height: none; } }
+details.grp { border-bottom: 1px solid var(--line); }
+details.grp > summary { cursor: pointer; padding: 8px 0; font-weight: 600; font-size: 0.88rem; list-style: none; display: flex; justify-content: space-between; }
+details.grp > summary::-webkit-details-marker { display: none; }
+details.grp > summary::after { content: "–"; color: var(--muted); }
+details.grp:not([open]) > summary::after { content: "+"; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, 42%); gap: 4px 10px; align-items: center; padding: 4px 0 6px; }
+.field label { font-size: 0.85rem; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.field .unit { color: var(--muted); font: 0.75rem var(--font-data); }
+.field .help { grid-column: 1 / -1; font-size: 0.76rem; color: var(--muted); }
+.field.changed label { color: var(--accent); font-weight: 500; }
+.field.bad input, .field.bad select { border-color: var(--fail); }
+.field input[type="checkbox"] { justify-self: end; width: 18px; height: 18px; }
+.dfoot { padding: 10px 12px; border-top: 1px solid var(--line); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dfoot .msg { font-size: 0.8rem; color: var(--muted); flex: 1 1 160px; }
+/* below */
+section.below { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 900px) { section.below { grid-template-columns: minmax(0, 1fr); } }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+ul.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+ul.checks li { border-bottom: 1px solid var(--line); padding: 6px 0; }
+ul.checks li:last-child { border-bottom: none; }
+ul.checks .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+ul.checks .head span:first-child { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+ul.checks .notes { margin: 4px 0 0; padding-left: 16px; color: var(--muted); font-size: 0.8rem; }
+ul.plain { margin: 0; padding-left: 18px; font-size: 0.84rem; color: var(--muted); }
+ul.plain li { margin-bottom: 3px; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; }
+td.n { text-align: right; }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tbody tr.sel { background: var(--accent-soft); }
+pre.job { margin: 0; max-height: 280px; overflow: auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 4px; padding: 8px; font-size: 0.75rem; }
+.files { margin: 0; padding-left: 18px; font: 0.8rem var(--font-data); }
+.wide { grid-column: 1 / -1; }
+.sizer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.sizer label { font-size: 0.78rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; max-width: 80ch; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<header class="bar">
+  <h1>BucketGen Prototype</h1>
+  <div class="sel">
+    <select id="family" aria-label="Family"></select>
+    <select id="preset" aria-label="Preset"></select>
+    <span class="pill" id="status">–</span>
+  </div>
+</header>
+
+<main>
+  <div class="left">
+    <div class="viewer" id="viewer">
+      <div class="tools">
+        <button type="button" id="v-iso">Iso</button>
+        <button type="button" id="v-front">Front</button>
+        <button type="button" id="v-side">Side</button>
+        <button type="button" id="v-top">Top</button>
+        <button type="button" id="v-edges" aria-pressed="true">Edges</button>
+        <button type="button" id="v-cut" aria-pressed="false">Section</button>
+        <button type="button" id="v-ghost" aria-pressed="false">Preset ghost</button>
+        <button type="button" id="v-clear" hidden>Show all</button>
+      </div>
+      <div class="source" id="source">ENGINE BUILD</div>
+      <div class="loading" id="loading">Loading the generator…</div>
+      <div class="pick" id="pick" hidden></div>
+      <button type="button" class="engine" id="engine" hidden></button>
+      <div class="engine-why" id="engine-why" hidden></div>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+
+  <div class="dialog" id="dialog">
+    <div class="dhead">
+      <div class="row"><span class="label">Bucket</span><span id="dtitle" class="num">–</span></div>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="dbody" id="dbody"></div>
+    <div class="dfoot">
+      <button type="button" id="reset">Reset to preset</button>
+      <button type="button" class="primary" id="build">Build</button>
+      <span class="msg" id="dmsg">Change any field: the model, figures and checks follow.</span>
+    </div>
+  </div>
+</main>
+
+<section class="below">
+  <div class="box">
+    <div class="label">Checks</div>
+    <ul class="checks" id="checks"></ul>
+  </div>
+  <div class="box">
+    <div class="label">Size to volume</div>
+    <div class="sizer">
+      <label for="sz-target">Target litres<input id="sz-target" type="number" min="10" max="10000" step="1" value="700"></label>
+      <label for="sz-basis">Basis<select id="sz-basis"><option value="heaped">Heaped (1:1)</option><option value="struck">Struck</option></select></label>
+      <button type="button" id="sz-go">Solve width</button>
+    </div>
+    <div class="msg" id="sz-msg" style="font-size:0.82rem;color:var(--muted)">Solves the width for an ISO 7451 volume, as <code>sizing.target_l</code> does in the engine.</div>
+    <div class="label">Warnings and notes</div>
+    <ul class="plain" id="warns"></ul>
+  </div>
+  <div class="box wide" id="buildbox" hidden>
+    <div class="label">Build</div>
+    <div id="buildsum"></div>
+    <div class="label">What the engine writes for this job</div>
+    <ul class="files" id="files"></ul>
+    <div class="label">Job file (the add-in's <code>TAG_rev_job.json</code>)</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="copy-job">Copy job file</button><button type="button" id="copy-cli">Copy command</button><span class="msg" id="copymsg" style="font-size:0.8rem;color:var(--muted)"></span></div>
+    <pre class="job" id="job"></pre>
+    <pre class="job" id="cli"></pre>
+  </div>
+  <div class="wide">
+    <div class="label" style="margin-bottom:6px">Stycklista · tap a row to show the part</div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Det</th><th>Benämning</th><th>St</th><th>Material</th><th>t mm</th><th>Utbredning mm</th><th>kg/st</th><th>Preset kg/st</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer id="foot"></footer>
+
+<script>
+/*CORE*/
+</script>
+<script>
+(function () {
+const M = /*MANIFEST*/null;
+const C = window.BucketGenCore;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (v, d = 0) => (v == null || Number.isNaN(+v)) ? '–' : (+v).toLocaleString('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fail = (msg) => { const l = $('loading'); l.hidden = false; l.textContent = msg; };
+window.addEventListener('error', (e) => fail('The page hit an error: ' + (e.message || e.type) + (e.lineno ? ' (line ' + e.lineno + ')' : '')));
+
+// ================================================================ renderer (the review page's: WebGL, else software)
+const viewer = $('viewer');
+const cvGL = document.createElement('canvas'), cvSW = document.createElement('canvas');
+viewer.prepend(cvSW); viewer.prepend(cvGL);
+let gl = null, glWhy = '', glName = '';
+cvGL.addEventListener('webglcontextcreationerror', (e) => { glWhy = e.statusMessage || glWhy; });
+let W = 1, H = 1, DPR = 1;
+let parts = [], nTri = 0, posF = null, nrmF = null, edgesF = null, capsF = null, secsF = null, ghostF = null, center = [0, 0, 0], diag = 1;
+let az = 35, el = 28, zoom = 1, pan = [0, 0], edgesOn = true, selected = null, dirty = true, cutOn = false, ghostOn = false, interacting = false;
+let PF = null, PL = null, bufPos = null, bufNrm = null, bufEdge = null, bufCap = null, bufSec = null, bufGhost = null;
+function hexf(c) { const n = parseInt(String(c).slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+try {
+  const opts = { antialias: true, alpha: true, premultipliedAlpha: true };
+  gl = cvGL.getContext('webgl', opts) || cvGL.getContext('experimental-webgl', opts);
+  if (!gl && !glWhy) glWhy = 'the viewer gave no WebGL context';
+  if (gl) {
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(s)); return s; };
+    const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('program: ' + gl.getProgramInfoLog(p)); return p; };
+    const PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+    PF = prog('attribute vec3 aPos; attribute vec3 aNrm; uniform mat4 uM; uniform vec3 uL; varying float vS; varying float vX;' +
+              'void main(){ gl_Position = uM * vec4(aPos, 1.0); vS = 0.40 + 0.60 * abs(dot(aNrm, uL)); vX = aPos.x; }',
+              PREC + 'uniform vec3 uC; uniform float uA; uniform float uH; uniform float uCut; varying float vS; varying float vX;' +
+              'void main(){ if (uCut > 0.5 && vX > 0.0) discard; vec3 c = mix(uC, vec3(0.30, 0.62, 0.92), uH) * vS; gl_FragColor = vec4(c * uA, uA); }');
+    PL = prog('attribute vec3 aPos; uniform mat4 uM; varying float vX; void main(){ gl_Position = uM * vec4(aPos, 1.0); vX = aPos.x; }',
+              PREC + 'uniform vec3 uC; uniform float uA; uniform float uCut; varying float vX;' +
+              'void main(){ if (uCut > 0.5 && vX > 0.0) discard; gl_FragColor = vec4(uC * uA, uA); }');
+    bufPos = gl.createBuffer(); bufNrm = gl.createBuffer(); bufEdge = gl.createBuffer(); bufCap = gl.createBuffer(); bufSec = gl.createBuffer(); bufGhost = gl.createBuffer();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    glName = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || 'WebGL');
+    cvGL.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; glWhy = 'the graphics context was lost'; useMode('sw'); });
+  }
+} catch (err) { gl = null; glWhy = (glWhy ? glWhy + '; ' : '') + err.message; }
+let mode = gl ? 'gl' : 'sw';
+function useMode(m) {
+  mode = (m === 'gl' && gl) ? 'gl' : 'sw';
+  cvGL.hidden = mode !== 'gl'; cvSW.hidden = mode !== 'sw';
+  const eng = $('engine'); eng.hidden = false;
+  eng.textContent = mode === 'gl' ? 'GPU' : 'Software';
+  eng.title = mode === 'gl' ? 'Drawn with WebGL on ' + glName : 'Drawn in software' + (gl ? ' (click for WebGL)' : '; WebGL is not available here: ' + glWhy);
+  $('engine-why').hidden = true; dirty = true;
+}
+$('engine').addEventListener('click', () => {
+  if (gl) { useMode(mode === 'gl' ? 'sw' : 'gl'); return; }
+  const why = $('engine-why'); why.textContent = 'No WebGL in this viewer (' + glWhy + '), so the model is drawn in software.'; why.hidden = !why.hidden;
+});
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(1, viewer.clientWidth); H = Math.max(1, viewer.clientHeight);
+  cvGL.width = Math.round(W * DPR); cvGL.height = Math.round(H * DPR);
+  for (const c of [cvGL, cvSW]) { c.style.width = W + 'px'; c.style.height = H + 'px'; }
+  dirty = true;
+}
+new ResizeObserver(resize).observe(viewer);
+function basis() {
+  const a = az * Math.PI / 180, e = el * Math.PI / 180;
+  const v = [Math.cos(e) * Math.sin(a), -Math.cos(e) * Math.cos(a), Math.sin(e)], r = [Math.cos(a), Math.sin(a), 0];
+  const u = [v[1] * r[2] - v[2] * r[1], v[2] * r[0] - v[0] * r[2], v[0] * r[1] - v[1] * r[0]];
+  return { v, r, u };
+}
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function camera() {
+  const { v, r, u } = basis();
+  const s = 0.86 * Math.min(W, H) / diag * zoom;
+  const sx = 2 * s / W, sy = 2 * s / H, sz = -1 / diag;
+  const tx = -dot(r, center) * sx + 2 * pan[0] / W, ty = -dot(u, center) * sy - 2 * pan[1] / H, tz = -dot(v, center) * sz;
+  const m = new Float32Array([r[0] * sx, u[0] * sy, v[0] * sz, 0, r[1] * sx, u[1] * sy, v[1] * sz, 0, r[2] * sx, u[2] * sy, v[2] * sz, 0, tx, ty, tz, 1]);
+  const L = [0.35 * r[0] + 0.55 * u[0] + 0.76 * v[0], 0.35 * r[1] + 0.55 * u[1] + 0.76 * v[1], 0.35 * r[2] + 0.55 * u[2] + 0.76 * v[2]];
+  return { m, L, v, r, u, s };
+}
+function attribs(p, posBuf, nrmBuf) {
+  for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i);
+  const lp = gl.getAttribLocation(p, 'aPos'); gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
+  const ln = gl.getAttribLocation(p, 'aNrm'); if (ln < 0) return;
+  if (nrmBuf) { gl.bindBuffer(gl.ARRAY_BUFFER, nrmBuf); gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 0, 0); }
+  else gl.vertexAttrib3f(ln, 1, 0, 0);
+}
+const U = (p, n) => gl.getUniformLocation(p, n);
+function glDraw() {
+  gl.viewport(0, 0, cvGL.width, cvGL.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (!nTri) return;
+  const { m, L } = camera();
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.0, 1.0);
+  const edgeRGB = hexf(cssVar('--edge') || '#27303a');
+  const faces = (opaque) => {
+    gl.useProgram(PF); attribs(PF, bufPos, bufNrm);
+    gl.uniformMatrix4fv(U(PF, 'uM'), false, m); gl.uniform3fv(U(PF, 'uL'), L); gl.uniform1f(U(PF, 'uCut'), cutOn ? 1 : 0); gl.depthMask(opaque);
+    for (const p of parts) {
+      const on = !selected || selected.has(p.name); if (on !== opaque) continue;
+      gl.uniform3fv(U(PF, 'uC'), p.rgb); gl.uniform1f(U(PF, 'uA'), opaque ? 1.0 : 0.12); gl.uniform1f(U(PF, 'uH'), selected && on ? 0.35 : 0.0);
+      gl.drawArrays(gl.TRIANGLES, p.t0, p.tn);
+    }
+  };
+  faces(true);
+  if (cutOn) {
+    gl.useProgram(PF); attribs(PF, bufCap, null); gl.uniform1f(U(PF, 'uCut'), 0); gl.depthMask(true);
+    for (const p of parts) { if (!p.cn || (selected && !selected.has(p.name))) continue;
+      gl.uniform3fv(U(PF, 'uC'), p.rgb.map((c) => c * 0.78)); gl.uniform1f(U(PF, 'uA'), 1.0); gl.uniform1f(U(PF, 'uH'), selected ? 0.35 : 0.0);
+      gl.drawArrays(gl.TRIANGLES, p.c0, p.cn); }
+  }
+  gl.useProgram(PL); gl.uniformMatrix4fv(U(PL, 'uM'), false, m); gl.depthMask(true);
+  if (edgesOn || cutOn) {
+    gl.uniform3fv(U(PL, 'uC'), edgeRGB); gl.uniform1f(U(PL, 'uA'), 0.9);
+    if (edgesOn) { attribs(PL, bufEdge, null); gl.uniform1f(U(PL, 'uCut'), cutOn ? 1 : 0);
+      for (const p of parts) if ((!selected || selected.has(p.name)) && p.en) gl.drawArrays(gl.LINES, p.e0, p.en); }
+    if (cutOn) { attribs(PL, bufSec, null); gl.uniform1f(U(PL, 'uCut'), 0);
+      for (const p of parts) if ((!selected || selected.has(p.name)) && p.sn) gl.drawArrays(gl.LINES, p.s0, p.sn); }
+  }
+  if (ghostOn && ghostF && ghostF.length) {                                                // the preset's outline, for comparison
+    attribs(PL, bufGhost, null); gl.uniform1f(U(PL, 'uCut'), cutOn ? 1 : 0); gl.disable(gl.DEPTH_TEST);
+    gl.uniform3fv(U(PL, 'uC'), hexf(cssVar('--live') || '#6a4c93')); gl.uniform1f(U(PL, 'uA'), 0.55);
+    gl.drawArrays(gl.LINES, 0, ghostF.length / 3); gl.enable(gl.DEPTH_TEST);
+  }
+  if (selected) faces(false);
+  gl.depthMask(true);
+}
+const swCtx = cvSW.getContext('2d');
+let swW = 0, swH = 0, swImg = null, swDepth = null;
+const SW = window.BucketGenSoft = {
+  tri(px, dep, w, h, x0, y0, z0, x1, y1, z1, x2, y2, z2, wx0, wx1, wx2, R, G, B, a, cut) {
+    const area = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0); if (Math.abs(area) < 1e-9) return;
+    const inv = 1 / area;
+    const ymin = Math.max(0, Math.ceil(Math.min(y0, y1, y2) - 0.5)), ymax = Math.min(h - 1, Math.floor(Math.max(y0, y1, y2) - 0.5));
+    const E = [[x0, y0, x1, y1], [x1, y1, x2, y2], [x2, y2, x0, y0]];
+    for (let y = ymin; y <= ymax; y++) {
+      const py = y + 0.5; let lo = Infinity, hi = -Infinity;
+      for (const [ax, ay, bx, by] of E) { if ((py - ay) * (py - by) > 0 || ay === by) continue; const x = ax + (py - ay) * (bx - ax) / (by - ay); if (x < lo) lo = x; if (x > hi) hi = x; }
+      if (lo > hi) continue;
+      const xa = Math.max(0, Math.ceil(lo - 0.5)), xb = Math.min(w - 1, Math.floor(hi - 0.5));
+      for (let x = xa; x <= xb; x++) {
+        const px_ = x + 0.5;
+        const b0 = ((x1 - px_) * (y2 - py) - (y1 - py) * (x2 - px_)) * inv, b1 = ((x2 - px_) * (y0 - py) - (y2 - py) * (x0 - px_)) * inv, b2 = 1 - b0 - b1;
+        const z = b0 * z0 + b1 * z1 + b2 * z2, i = y * w + x;
+        if (z < dep[i]) continue;
+        if (cut && b0 * wx0 + b1 * wx1 + b2 * wx2 > 0) continue;
+        const o = 4 * i;
+        if (a >= 1) { px[o] = R; px[o + 1] = G; px[o + 2] = B; px[o + 3] = 255; dep[i] = z; }
+        else { px[o] = px[o] * (1 - a) + R * a; px[o + 1] = px[o + 1] * (1 - a) + G * a; px[o + 2] = px[o + 2] * (1 - a) + B * a; px[o + 3] = Math.max(px[o + 3], 255 * a); }
+      }
+    }
+  },
+  line(px, dep, w, h, x0, y0, z0, x1, y1, z1, wx0, wx1, R, G, B, tol, cut, thick) {
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+    for (let k = 0; k <= n; k++) {
+      const t = k / n, x = Math.floor(x0 + (x1 - x0) * t), y = Math.floor(y0 + (y1 - y0) * t);
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      if (cut && wx0 + (wx1 - wx0) * t > 1e-6) continue;
+      const i = y * w + x, z = z0 + (z1 - z0) * t;
+      if (z < dep[i] - tol) continue;
+      const o = 4 * i; px[o] = R; px[o + 1] = G; px[o + 2] = B; px[o + 3] = 255;
+      if (thick && x + 1 < w && y + 1 < h) for (const j of [i + 1, i + w]) if (z >= dep[j] - tol) { const q = 4 * j; px[q] = R; px[q + 1] = G; px[q + 2] = B; px[q + 3] = 255; }
+    }
+  },
+};
+function swDraw() {
+  const k = interacting ? 0.5 : Math.min(DPR, 1.5);
+  const w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+  if (w !== swW || h !== swH) { cvSW.width = w; cvSW.height = h; swW = w; swH = h; swImg = swCtx.createImageData(w, h); swDepth = new Float32Array(w * h); }
+  const px = swImg.data; px.fill(0); swDepth.fill(-Infinity);
+  if (nTri) {
+    const { v, r, u, s, L } = camera();
+    const S = s * k, cx = (W / 2 + pan[0]) * k, cy = (H / 2 + pan[1]) * k;
+    const proj = (P, i) => { const qx = P[3 * i] - center[0], qy = P[3 * i + 1] - center[1], qz = P[3 * i + 2] - center[2];
+      return [cx + (qx * r[0] + qy * r[1] + qz * r[2]) * S, cy - (qx * u[0] + qy * u[1] + qz * u[2]) * S, qx * v[0] + qy * v[1] + qz * v[2], P[3 * i]]; };
+    const HL = [0.30, 0.62, 0.92];
+    const shadeRGB = (rgb, nx, ny, nz, hl) => { const f = 0.40 + 0.60 * Math.abs(nx * L[0] + ny * L[1] + nz * L[2]); return [0, 1, 2].map((c) => 255 * f * (rgb[c] * (1 - hl) + HL[c] * hl)); };
+    const faces = (opaque) => {
+      for (const p of parts) {
+        const on = !selected || selected.has(p.name); if (on !== opaque) continue;
+        const hl = selected && on ? 0.35 : 0;
+        for (let t = p.t0 / 3; t < (p.t0 + p.tn) / 3; t++) {
+          const A = proj(posF, 3 * t), B = proj(posF, 3 * t + 1), Cc = proj(posF, 3 * t + 2);
+          const [R, G, Bc] = shadeRGB(p.rgb, nrmF[9 * t], nrmF[9 * t + 1], nrmF[9 * t + 2], hl);
+          SW.tri(px, swDepth, w, h, A[0], A[1], A[2], B[0], B[1], B[2], Cc[0], Cc[1], Cc[2], A[3], B[3], Cc[3], R, G, Bc, opaque ? 1 : 0.12, cutOn);
+        }
+      }
+    };
+    faces(true);
+    if (cutOn) for (const p of parts) {
+      if (!p.cn || (selected && !selected.has(p.name))) continue;
+      const [R, G, Bc] = shadeRGB(p.rgb.map((c) => c * 0.78), 1, 0, 0, selected ? 0.35 : 0);
+      for (let i = p.c0; i < p.c0 + p.cn; i += 3) { const A = proj(capsF, i), B = proj(capsF, i + 1), Cc = proj(capsF, i + 2);
+        SW.tri(px, swDepth, w, h, A[0], A[1], A[2], B[0], B[1], B[2], Cc[0], Cc[1], Cc[2], 0, 0, 0, R, G, Bc, 1, false); }
+    }
+    const er = hexf(cssVar('--edge') || '#27303a').map((c) => 255 * c);
+    const tol = 2.5 / S + 0.002 * diag;
+    const lines = (arr, i0, n, cut, rgb, tl) => { for (let i = i0; i < i0 + n; i += 2) { const A = proj(arr, i), B = proj(arr, i + 1);
+      SW.line(px, swDepth, w, h, A[0], A[1], A[2], B[0], B[1], B[2], A[3], B[3], rgb[0], rgb[1], rgb[2], tl, cut, k >= 1.25); } };
+    for (const p of parts) { if (selected && !selected.has(p.name)) continue;
+      if (edgesOn && p.en) lines(edgesF, p.e0, p.en, cutOn, er, tol);
+      if (cutOn && p.sn) lines(secsF, p.s0, p.sn, false, er, tol); }
+    if (ghostOn && ghostF && ghostF.length) lines(ghostF, 0, ghostF.length / 3, cutOn, hexf(cssVar('--live') || '#6a4c93').map((c) => 255 * c), Infinity);
+    if (selected) faces(false);
+  }
+  swCtx.putImageData(swImg, 0, 0);
+}
+function draw() { if (mode === 'gl' && gl) glDraw(); else swDraw(); }
+(function loop() { if (dirty) { dirty = false; draw(); } requestAnimationFrame(loop); })();
+let settle = null;
+function busy() { interacting = true; clearTimeout(settle); settle = setTimeout(() => { interacting = false; dirty = true; }, 160); }
+const ptrs = new Map();
+let downAt = null, moved = 0, pinch0 = null;
+const activeCanvas = () => (mode === 'gl' && gl ? cvGL : cvSW);
+for (const cv of [cvGL, cvSW]) {
+  cv.style.touchAction = 'none';
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); downAt = [e.clientX, e.clientY]; moved = 0; pinch0 = null; });
+  cv.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy);
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], dist = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0) zoom = Math.min(20, Math.max(0.2, zoom * dist / pinch0)); pinch0 = dist; }
+    else if (e.shiftKey || e.buttons === 4 || e.buttons === 2) { pan[0] += dx; pan[1] += dy; }
+    else { az -= dx * 0.45; el = Math.max(-90, Math.min(90, el + dy * 0.45)); }
+    busy(); dirty = true;
+  });
+  const up = (e) => { ptrs.delete(e.pointerId); pinch0 = null; if (downAt && moved < 6 && ptrs.size === 0) pick(e); downAt = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.min(20, Math.max(0.2, zoom * Math.exp(-e.deltaY * 0.0012))); busy(); dirty = true; }, { passive: false });
+}
+useMode(mode);
+function pick(e) {
+  if (!nTri) return;
+  const b = activeCanvas().getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  const { v, r, u, s } = camera(); const cx = W / 2 + pan[0], cy = H / 2 + pan[1];
+  let best = null, bestD = -Infinity;
+  for (const p of parts) {
+    if (selected && !selected.has(p.name)) continue;
+    for (let t = p.t0 / 3; t < (p.t0 + p.tn) / 3; t++) {
+      if (cutOn && posF[9 * t] + posF[9 * t + 3] + posF[9 * t + 6] > 0) continue;
+      const X = [], Y = [], Dp = [];
+      for (let k = 0; k < 3; k++) { const i = 9 * t + 3 * k, q = [posF[i] - center[0], posF[i + 1] - center[1], posF[i + 2] - center[2]]; X.push(cx + dot(q, r) * s); Y.push(cy - dot(q, u) * s); Dp.push(dot(q, v)); }
+      const den = (Y[1] - Y[2]) * (X[0] - X[2]) + (X[2] - X[1]) * (Y[0] - Y[2]); if (Math.abs(den) < 1e-9) continue;
+      const w0 = ((Y[1] - Y[2]) * (x - X[2]) + (X[2] - X[1]) * (y - Y[2])) / den, w1 = ((Y[2] - Y[0]) * (x - X[2]) + (X[0] - X[2]) * (y - Y[2])) / den, w2 = 1 - w0 - w1;
+      if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+      const dd = w0 * Dp[0] + w1 * Dp[1] + w2 * Dp[2]; if (dd > bestD) { bestD = dd; best = p.name; }
+    }
+  }
+  select(best ? [best] : null);
+}
+const VIEWS = { iso: [35, 28], front: [0, 0], side: [90, 0], top: [0, 90] };
+function view(n) { [az, el] = VIEWS[n]; zoom = 1; pan = [0, 0]; dirty = true; }
+for (const n of Object.keys(VIEWS)) $('v-' + n).addEventListener('click', () => view(n));
+$('v-edges').addEventListener('click', () => { edgesOn = !edgesOn; $('v-edges').setAttribute('aria-pressed', String(edgesOn)); dirty = true; });
+$('v-cut').addEventListener('click', () => { cutOn = !cutOn; $('v-cut').setAttribute('aria-pressed', String(cutOn)); if (cutOn) view('side'); else dirty = true; });
+$('v-ghost').addEventListener('click', () => { ghostOn = !ghostOn; $('v-ghost').setAttribute('aria-pressed', String(ghostOn)); dirty = true; });
+$('v-clear').addEventListener('click', () => select(null));
+function select(names, label) {
+  selected = names && names.length ? new Set(names) : null;
+  document.querySelectorAll('#rows tr').forEach((tr) => tr.classList.toggle('sel', !!selected && tr.dataset.parts.split('|').some((n) => selected.has(n))));
+  $('v-clear').hidden = !selected;
+  const pk = $('pick');
+  if (selected) {
+    const ms = parts.filter((p) => selected.has(p.name));
+    const kg = ms.reduce((a, p) => a + (state.res ? state.res.partMass[p.name] : (+p.mass || 0)), 0);
+    pk.textContent = (label || ms.map((p) => p.name).join(', ') + ' · ' + (ms[0] ? ms[0].material + ' t' + fmt(ms[0].t, 0) : '')) + ' · ' + fmt(kg, 1) + ' kg';
+    pk.hidden = false;
+  } else pk.hidden = true;
+  dirty = true;
+}
+
+// ================================================================ geometry upload
+function decode(b64) { const s = atob(b64), u8 = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i); return new Uint16Array(u8.buffer); }
+function basePositions(d) {
+  const n = d.parts.reduce((a, p) => a + p.ntri, 0), pos = new Float32Array(n * 9);
+  let o = 0;
+  for (const p of d.parts) { const q = decode(p.q); for (let i = 0; i < q.length; i += 3) for (let k = 0; k < 3; k++) pos[o * 9 + i + k] = d.lo[k] + q[i + k] / 65535 * d.span[k]; o += p.ntri; }
+  return pos;
+}
+function edgePairs(d, pos) {                                                                 // vertex index pairs of the sharp edges, once per bucket
+  const out = []; let o = 0; const spans = [];
+  for (const p of d.parts) {
+    const fn = [];
+    for (let t = o; t < o + p.ntri; t++) { const a = 9 * t, ux = pos[a + 3] - pos[a], uy = pos[a + 4] - pos[a + 1], uz = pos[a + 5] - pos[a + 2], vx = pos[a + 6] - pos[a], vy = pos[a + 7] - pos[a + 1], vz = pos[a + 8] - pos[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1; fn.push([nx / l, ny / l, nz / l]); }
+    const key = (i) => Math.round(pos[3 * i] * 20) + ',' + Math.round(pos[3 * i + 1] * 20) + ',' + Math.round(pos[3 * i + 2] * 20);
+    const seen = new Map(), e0 = out.length;
+    for (let t = o; t < o + p.ntri; t++) for (let e = 0; e < 3; e++) {
+      const ia = 3 * t + e, ib = 3 * t + (e + 1) % 3, ka = key(ia), kb = key(ib), k = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+      const prev = seen.get(k);
+      if (prev === undefined) { seen.set(k, [t, ia, ib]); continue; }
+      if (prev === null) continue;
+      const n1 = fn[t - o], n2 = fn[prev[0] - o];
+      if (Math.abs(n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2]) < 0.906) out.push(ia, ib);
+      seen.set(k, null);
+    }
+    for (const val of seen.values()) if (val) out.push(val[1], val[2]);
+    spans.push([e0 / 2, (out.length - e0) / 2]);
+    o += p.ntri;
+  }
+  return { idx: out, spans };
+}
+function upload(d, pos, map) {
+  nTri = d.parts.reduce((a, p) => a + p.ntri, 0);
+  const nrm = new Float32Array(nTri * 9);
+  for (let t = 0; t < nTri; t++) { const a = 9 * t, ux = pos[a + 3] - pos[a], uy = pos[a + 4] - pos[a + 1], uz = pos[a + 5] - pos[a + 2], vx = pos[a + 6] - pos[a], vy = pos[a + 7] - pos[a + 1], vz = pos[a + 8] - pos[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+    for (let k = 0; k < 3; k++) { nrm[a + 3 * k] = nx / l; nrm[a + 3 * k + 1] = ny / l; nrm[a + 3 * k + 2] = nz / l; } }
+  const E = state.edges, edges = new Float32Array(E.idx.length * 3);
+  for (let j = 0; j < E.idx.length; j++) { const i = E.idx[j]; edges[3 * j] = pos[3 * i]; edges[3 * j + 1] = pos[3 * i + 1]; edges[3 * j + 2] = pos[3 * i + 2]; }
+  const caps = [], secs = [];
+  parts = [];
+  let o = 0;
+  d.parts.forEach((p, k) => {
+    const c0 = caps.length / 3, s0 = secs.length / 3, cap = p.cap || [], seg = p.seg || [];
+    for (let i = 0; i < cap.length; i += 2) { const q = map ? map(cap[i], cap[i + 1]) : [cap[i], cap[i + 1]]; caps.push(0, q[0], q[1]); }
+    for (let i = 0; i < seg.length; i += 2) { const q = map ? map(seg[i], seg[i + 1]) : [seg[i], seg[i + 1]]; secs.push(0, q[0], q[1]); }
+    parts.push({ name: p.name, det: p.det, material: p.material, t: p.t, mass: p.mass, rgb: hexf(p.color), t0: o * 3, tn: p.ntri * 3,
+                 e0: 2 * E.spans[k][0], en: 2 * E.spans[k][1], c0, cn: caps.length / 3 - c0, s0, sn: secs.length / 3 - s0 });
+    o += p.ntri;
+  });
+  posF = pos; nrmF = nrm; edgesF = edges; capsF = new Float32Array(caps); secsF = new Float32Array(secs);
+  if (gl) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufNrm); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufEdge); gl.bufferData(gl.ARRAY_BUFFER, edgesF, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufCap); gl.bufferData(gl.ARRAY_BUFFER, capsF, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSec); gl.bufferData(gl.ARRAY_BUFFER, secsF, gl.DYNAMIC_DRAW);
+  }
+  dirty = true;
+}
+function frame(pos) {
+  let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { const x = pos[i + k]; if (x < mn[k]) mn[k] = x; if (x > mx[k]) mx[k] = x; }
+  center = [0, 1, 2].map((k) => (mn[k] + mx[k]) / 2); diag = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) || 1;
+}
+function setGhost(on) {
+  ghostF = on ? state.ghost : null;
+  if (gl && ghostF) { gl.bindBuffer(gl.ARRAY_BUFFER, bufGhost); gl.bufferData(gl.ARRAY_BUFFER, ghostF, gl.STATIC_DRAW); }
+}
+
+// ================================================================ the dialog (as the Fusion add-in builds it from the registry)
+const state = { schema: null, family: null, preset: null, base: null, job: null, data: null, pos0: null, edges: null, res: null, ghost: null, cache: {} };
+const TABS = [['main', 'Main'], ['profile', 'Profile'], ['advanced', 'Advanced']];
+let tab = 'main';
+const famDef = () => state.schema.families[state.family];
+function fieldHTML(p) {
+  const key = p.key, id = 'f-' + key.replace(/\./g, '__'), v = C.get(state.job, key);
+  const isLive = C.live(state.family, key);
+  const lab = '<label for="' + id + '">' + esc(p.label) + (p.unit ? ' <span class="unit">' + esc(p.unit) + '</span>' : '') +
+              ' <span class="tagmark' + (isLive ? ' live' : '') + '" title="' + (isLive ? 'Previewed here' : 'Applied by the engine build; not drawn in the preview') + '">' + (isLive ? 'LIVE' : 'ENGINE') + '</span></label>';
+  let inp;
+  if (p.type === 'choice') {
+    const none = v == null ? '<option value="" selected>(rule)</option>' : (p.nullable ? '<option value="">(rule)</option>' : '');
+    inp = '<select id="' + id + '" data-key="' + esc(key) + '">' + none + p.choices.map((c) => '<option value="' + esc(c.value) + '"' + (c.value === v ? ' selected' : '') + '>' + esc(c.label) + '</option>').join('') + '</select>';
+  } else if (p.type === 'bool') {
+    inp = '<input type="checkbox" id="' + id + '" data-key="' + esc(key) + '"' + (v ? ' checked' : '') + '>';
+  } else if (p.type === 'float' || p.type === 'int') {
+    inp = '<input class="num" type="number" id="' + id + '" data-key="' + esc(key) + '" step="' + (p.type === 'int' ? 1 : 'any') + '"' +
+          (p.min != null ? ' min="' + p.min + '"' : '') + (p.max != null ? ' max="' + p.max + '"' : '') + ' value="' + (v == null ? '' : esc(v)) + '"' + (p.nullable ? ' placeholder="rule"' : '') + '>';
+  } else {
+    inp = '<input type="text" id="' + id + '" data-key="' + esc(key) + '" value="' + esc(v == null ? '' : v) + '">';
+  }
+  return '<div class="field" data-key="' + esc(key) + '"' + (C.active(p, state.job) ? '' : ' hidden') + '>' + lab + inp + (p.help ? '<div class="help">' + esc(p.help) + '</div>' : '') + '</div>';
+}
+function renderDialog() {
+  const f = famDef();
+  const tabs = TABS.filter(([t]) => t !== 'profile' || f.params.some((p) => p.tab === 'profile'));
+  $('tabs').innerHTML = tabs.map(([t, l]) => '<button type="button" role="tab" aria-selected="' + (t === tab) + '" data-tab="' + t + '">' + l + '</button>').join('');
+  document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; renderDialog(); }));
+  const groups = new Map();
+  for (const p of f.params) { if ((p.tab || 'main') !== tab) continue; const g = p.group || 'General'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
+  $('dbody').innerHTML = [...groups.entries()].map(([g, ps]) => '<details class="grp" open><summary>' + esc(g) + '</summary>' + ps.map(fieldHTML).join('') + '</details>').join('');
+  $('dbody').querySelectorAll('[data-key]').forEach((el) => {
+    if (el.classList.contains('field')) return;
+    el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => onField(el));
+  });
+  markFields();
+}
+function readField(el, p) {
+  if (p.type === 'bool') return el.checked;
+  if (p.type === 'choice') return el.value === '' ? null : el.value;
+  if (p.type === 'float' || p.type === 'int') { const s = String(el.value).trim().replace(',', '.'); if (s === '') return null; const v = +s; return Number.isNaN(v) ? s : (p.type === 'int' ? Math.round(v) : v); }
+  return el.value;
+}
+function onField(el) {
+  const p = famDef().params.find((q) => q.key === el.dataset.key);
+  C.put(state.job, p.key, readField(el, p));
+  for (const q of famDef().params) { const f = document.querySelector('.field[data-key="' + CSS.escape(q.key) + '"]'); if (f) f.hidden = !C.active(q, state.job); }
+  schedule();
+}
+function markFields() {
+  const probs = C.validate(famDef(), state.job);
+  for (const p of famDef().params) {
+    const f = document.querySelector('.field[data-key="' + CSS.escape(p.key) + '"]'); if (!f) continue;
+    const a = C.get(state.job, p.key), b = C.get(state.base, p.key);
+    f.classList.toggle('changed', JSON.stringify(a ?? null) !== JSON.stringify(b ?? null));
+    f.classList.toggle('bad', probs.some((x) => x.startsWith(p.label + ':') || x.startsWith(p.key + ':')));
+  }
+  return probs;
+}
+let timer = null;
+function schedule() { clearTimeout(timer); timer = setTimeout(update, 60); }
+
+// ================================================================ evaluate and show
+function changedKeys() {
+  const out = [];
+  for (const p of famDef().params) {
+    const a = C.get(state.job, p.key), b = C.get(state.base, p.key);
+    if (JSON.stringify(a ?? null) !== JSON.stringify(b ?? null)) out.push(p);
+  }
+  return out;
+}
+function update() {
+  if (!state.data) return;
+  const probs = markFields();
+  const d = state.data;
+  const res = C.evaluate(d, state.pos0, state.job);
+  state.res = res;
+  upload(d, res.pos, (y, z) => yzMapFor(res.m)(y, z));
+  const ch = changedKeys(), eng = ch.filter((p) => !C.live(state.family, p.key));
+  const src = $('source');
+  src.textContent = !res.changed && !eng.length ? 'ENGINE BUILD · ' + d.tag : (res.changed ? 'PREVIEW · stretched from ' + d.tag : 'ENGINE BUILD · ' + d.tag + ' (changes for the engine)');
+  src.classList.toggle('preview', res.changed);
+  // figures
+  const F = d.figures;
+  const card = (k, v, v0, unit, dp) => {
+    const dd = v - v0, rel = v0 ? 100 * dd / v0 : 0;
+    const delta = Math.abs(dd) < Math.pow(10, -dp) / 2 ? 'as preset' : (dd > 0 ? '+' : '−') + fmt(Math.abs(dd), dp) + ' ' + unit + ' (' + (rel > 0 ? '+' : '−') + fmt(Math.abs(rel), 1) + ' %)';
+    return '<div class="card"><div class="k">' + esc(k) + '</div><div class="v">' + fmt(v, dp) + ' <span class="unit">' + unit + '</span></div><div class="d' + (Math.abs(dd) > 0 ? ' up' : '') + '">' + delta + '</div></div>';
+  };
+  const wdef = state.job.width_def || d.spec.width_def;
+  $('cards').innerHTML = card('Mass', res.mass, F.mass, 'kg', 1) + card('ISO 7451 struck', res.struck, F.struck, 'l', 0) +
+    card('ISO 7451 heaped', res.heaped, F.heaped, 'l', 0) + card('Width (' + ({ cutting: 'cutting', clear_tips: 'clear tips', clear_lip: 'clear lip', over_sidoskar_front: 'over sidoskär' }[wdef] || wdef) + ')', +state.job.width, +d.spec.width, 'mm', 1) +
+    '<div class="card"><div class="k">Box B × D × H</div><div class="v" style="font-size:0.95rem">' + res.box.map((x) => fmt(x)).join(' × ') +
+    ' <span class="unit">mm</span></div><div class="d">preset ' + F.box.map((x) => fmt(x)).join(' × ') + '</div></div>';
+  // checks: live ones recomputed, the rest the preset's (greyed when the inputs changed)
+  const live = Object.fromEntries(res.checks.map((c) => [c.key, c]));
+  const rows = d.checks.map((c) => live[c.key] ? Object.assign({}, live[c.key]) : Object.assign({}, c, { carried: res.changed || eng.length > 0 }));
+  for (const c of res.checks) if (!d.checks.some((x) => x.key === c.key)) rows.push(c);
+  if (probs.length) rows.unshift({ key: 'input', label: 'Inputs (registry ranges)', status: 'FAIL', notes: probs, live: true });
+  let status = 'OK';
+  for (const c of rows) { if (c.status === 'FAIL') status = 'FAIL'; else if (c.status === 'WARN' && status === 'OK') status = 'WARN'; }
+  $('status').className = 'pill ' + status; $('status').textContent = status;
+  state.status = status;
+  $('checks').innerHTML = rows.map((c) => '<li><div class="head"><span>' + esc(c.label) +
+      (c.live ? ' <span class="tagmark live">LIVE</span>' : (c.carried ? ' <span class="tagmark" title="The preset\'s engine result; the engine re-runs it on Build">PRESET</span>' : '')) +
+      '</span><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span></div>' +
+      (c.notes && c.notes.length ? '<ul class="notes">' + c.notes.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul>' : '') + '</li>').join('');
+  // warnings
+  const w = [];
+  if (eng.length) w.push('Applied by the engine build, not drawn here: ' + eng.map((p) => p.label + ' = ' + JSON.stringify(C.get(state.job, p.key))).join('; '));
+  res.notes.forEach((n) => w.push(n));
+  d.warnings.forEach((x) => w.push('Preset build: ' + x));
+  if (!w.length) w.push('None.');
+  $('warns').innerHTML = w.map((x) => '<li>' + esc(x) + '</li>').join('');
+  // stycklista with the stretched masses
+  $('rows').innerHTML = d.stycklista.map((r, i) => {
+    const names = partsFor(r, d.parts);                                                     // kg per piece: the mean of its parts
+    const per = names.length ? names.reduce((a, n) => a + (res.partMass[n] || 0), 0) / names.length : null;
+    return '<tr tabindex="0" data-i="' + i + '" data-parts="' + esc(names.join('|')) + '"><td class="num">' + esc(r.det) + '</td><td>' + esc(r.name) + '</td><td class="n">' + esc(r.qty) +
+      '</td><td>' + esc(r.material) + '</td><td class="n">' + esc(r.t) + '</td><td class="num">' + esc(r.flat) + '</td><td class="n">' + (per != null ? fmt(per, 1) : '–') + '</td><td class="n">' + esc(r.kg) + '</td></tr>';
+  }).join('');
+  document.querySelectorAll('#rows tr').forEach((tr) => {
+    const act = () => { const names = tr.dataset.parts ? tr.dataset.parts.split('|') : []; const r = d.stycklista[+tr.dataset.i];
+      const same = selected && names.length && names.every((n) => selected.has(n)) && selected.size === names.length;
+      select(same ? null : names, r.det + ' ' + r.name); if (!same) viewer.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }); };
+    tr.addEventListener('click', act); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+  });
+  $('dtitle').textContent = (state.job.tag || d.tag) + ' · ' + (state.job.rev || 'r1') + ' · ' + (d.title || '');
+  $('dmsg').textContent = probs.length ? probs.length + ' input(s) outside the registry ranges: fix them before building.' :
+    ch.length ? ch.length + ' field(s) changed from ' + state.preset + '.' : 'As preset ' + state.preset + '.';
+  if (!$('buildbox').hidden) showBuild();
+  if (selected) select([...selected]);
+}
+function yzMapFor(m) { return C.yzMap(state.data.datums, m); }                            // the caps follow the same stretch
+function partsFor(row, ps) {
+  const exact = ps.filter((p) => p.name === row.det + ' ' + row.name || p.name.startsWith(row.det + ' ' + row.name + ' '));
+  return (exact.length ? exact : ps.filter((p) => p.det === row.det)).map((p) => p.name);
+}
+
+// ================================================================ Build: what the add-in writes and runs
+function showBuild() {
+  const j = state.job, d = state.data, tag = j.tag || d.tag, rev = j.rev || 'r1', res = state.res;
+  $('buildbox').hidden = false;
+  const probs = C.validate(famDef(), j);
+  $('buildsum').innerHTML = probs.length
+    ? '<p style="color:var(--fail);margin:0">Not built: ' + esc(probs.join('; ')) + '</p>'
+    : '<p style="margin:0">' + esc(tag + '_' + rev) + ' · <span class="pill ' + esc(state.status) + '">' + esc(state.status) + '</span> · ' + fmt(res.mass, 1) + ' kg · ' + fmt(res.struck) + ' / ' + fmt(res.heaped) +
+      ' l. ' + (res.changed || changedKeys().length ? 'Prototype preview: the engine builds the exact files from this job file (about 15–30 s on the work PC).' : 'This is the preset\'s engine build.') + '</p>';
+  const files = [tag + '_' + rev + '.step', tag + '_' + rev + '_flats.zip (one DXF per part, stycklista, underlag offert)', tag + '_' + rev + '_fusion.zip',
+                 tag + '_' + rev + '_sammanstallning.pdf', tag + '_' + rev + '_bockunderlag.pdf', tag + '_' + rev + '_report.json', tag + '_' + rev + '_quote.json'];
+  $('files').innerHTML = files.map((f) => '<li>' + esc(f) + '</li>').join('');
+  const job = JSON.parse(JSON.stringify(j)); job.family = state.family; job.preset = state.preset;
+  state.jobText = JSON.stringify(job, null, 1);
+  $('job').textContent = state.jobText;
+  state.cliText = 'python -m bucketgen build --params ' + tag + '_' + rev + '_job.json --out ' + tag + '_' + rev;
+  $('cli').textContent = state.cliText;
+}
+$('build').addEventListener('click', () => { showBuild(); $('buildbox').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); $('copymsg').textContent = what + ' copied.'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(what === 'Job file' ? $('job') : $('cli')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copymsg').textContent = 'Selected: copy it with your device\'s Copy.'; }
+}
+$('copy-job').addEventListener('click', () => copy(state.jobText, 'Job file'));
+$('copy-cli').addEventListener('click', () => copy(state.cliText, 'Command'));
+$('reset').addEventListener('click', () => { state.job = JSON.parse(JSON.stringify(state.base)); renderDialog(); update(); });
+$('sz-go').addEventListener('click', () => {
+  const p = famDef().params.find((q) => q.key === 'width');
+  const t = +$('sz-target').value, basis = $('sz-basis').value;
+  if (!(t > 0)) { $('sz-msg').textContent = 'Give a volume in litres.'; return; }
+  const r = C.sizeWidth(state.data, state.pos0, state.job, t, basis, p.min, p.max);
+  C.put(state.job, 'width', r.width); renderDialog(); update();
+  $('sz-msg').textContent = r.reached ? 'Width ' + fmt(r.width, 1) + ' mm gives ' + fmt(r.volume) + ' l ' + basis + ' (preview). The engine solves it exactly with sizing.target_l = ' + t + '.'
+    : 'Out of reach: the nearest is ' + fmt(r.volume) + ' l at ' + fmt(r.width, 1) + ' mm (the width range is ' + p.min + '–' + p.max + ' mm).';
+});
+
+// ================================================================ loading
+async function loadPreset(fam, name) {
+  state.family = fam; state.preset = name;
+  const b = M.buckets.find((x) => x.preset === name);
+  state.base = JSON.parse(JSON.stringify(state.schema.families[fam].presets[name]));
+  state.job = JSON.parse(JSON.stringify(state.base));
+  $('preset').innerHTML = Object.keys(state.schema.families[fam].presets).map((p) => '<option value="' + esc(p) + '"' + (p === name ? ' selected' : '') + '>' + esc(p) + '</option>').join('');
+  $('family').value = fam;
+  renderDialog();
+  if (!b) { state.data = null; nTri = 0; dirty = true; fail('No engine build of ' + name + ' on this page: the dialog works, the preview needs the build.'); return; }
+  $('loading').hidden = false; $('loading').textContent = 'Loading ' + name + '…';
+  let d = state.cache[name];
+  if (!d) {
+    try { const r = await fetch(b.file); if (!r.ok) throw new Error('HTTP ' + r.status); d = await r.json(); state.cache[name] = d; }
+    catch (err) { fail('The engine build of ' + name + ' could not be loaded (' + err.message + ').'); return; }
+  }
+  if (state.preset !== name) return;
+  state.data = d; state.pos0 = basePositions(d); state.edges = edgePairs(d, state.pos0);
+  const g = []; for (let j = 0; j < state.edges.idx.length; j++) { const i = state.edges.idx[j]; g.push(state.pos0[3 * i], state.pos0[3 * i + 1], state.pos0[3 * i + 2]); }
+  state.ghost = new Float32Array(g); setGhost(true); ghostF = ghostOn ? state.ghost : null;
+  frame(state.pos0); selected = null; $('pick').hidden = true; $('v-clear').hidden = true;
+  $('loading').hidden = true; view('iso');
+  update();
+  try { localStorage.setItem('bucketgen-proto-last', name); } catch (e) { /* convenience only */ }
+}
+$('v-ghost').addEventListener('click', () => { ghostF = ghostOn ? state.ghost : null; });
+$('family').addEventListener('change', () => { const f = $('family').value; const ps = Object.keys(state.schema.families[f].presets); loadPreset(f, ps[0]); });
+$('preset').addEventListener('change', () => loadPreset(state.family, $('preset').value));
+
+(async function init() {
+  try { const r = await fetch('schema.json'); if (!r.ok) throw new Error('HTTP ' + r.status); state.schema = await r.json(); }
+  catch (err) { fail('The parameter registry could not be loaded (' + err.message + ').'); return; }
+  $('family').innerHTML = Object.entries(state.schema.families).map(([k, f]) => '<option value="' + esc(k) + '">' + esc(k.toUpperCase() + ' · ' + f.title) + '</option>').join('');
+  let last = null; try { last = localStorage.getItem('bucketgen-proto-last'); } catch (e) { last = null; }
+  const h = location.hash.slice(1);
+  const pick = M.buckets.find((b) => b.hash === h) || M.buckets.find((b) => b.preset === last) || M.buckets.find((b) => b.preset === 'PL1600_S60') || M.buckets[0];
+  const v = M.validation;
+  $('foot').innerHTML = 'Each preset is the engine build at ' + esc(M.commit || 'this commit') + ' (' + esc(M.built) + '). Changed inputs are previewed by stretching that build with the engine\'s rules; ' +
+    (v ? 'on ' + v.cases + ' engine builds of changed presets the preview\'s mass was within ' + fmt(v.max_err_pct.mass, 1) + ' %, struck volume within ' + fmt(v.max_err_pct.struck, 1) + ' % and heaped within ' + fmt(v.max_err_pct.heaped, 1) + ' %. ' : '') +
+    'Fields marked ENGINE go into the job file and are applied by the engine; the preview leaves them out. The job file is the one the Fusion add-in writes: build it with the engine for exact flats, PDFs and STEP. Frame: X across, Y back, Z up.';
+  loadPreset(pick.family, pick.preset);
+})();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { dirty = true; });
+})();
+</script>

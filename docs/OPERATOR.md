@@ -65,6 +65,20 @@ The review page (`python tools/review_page.py`, published as a private artifact)
 
 It is rebuilt after each round. The link is in `docs/DECISIONS.md` (filler log).
 
+## Trying a bucket on the phone: the prototype page
+
+The prototype page (`python tools/prototype_page.py`, a private artifact; link in `docs/DECISIONS.md`, away work) is the
+generator's dialog in a browser, for when the work PC is out of reach:
+- pick the family and preset, change fields on the Main, Profile and Advanced tabs exactly as in the Fusion dialog;
+- LIVE fields (width, floor length, roof height / back length, profile scale, thicknesses) redraw the model and the
+  figures at once; ENGINE fields go into the job file and are applied by the engine build;
+- the badge on the model says ENGINE BUILD (the preset as the engine built it) or PREVIEW (stretched by the rules);
+  checks marked LIVE are recomputed for the change, PRESET ones are the preset's result until the engine re-runs them;
+- Size to volume solves the width for a target struck or heaped volume;
+- Build shows the files and the job file to copy; on the work PC, `python -m bucketgen build --params <job>.json` (or the
+  add-in) makes the exact files. The preview is within about 2 % of the engine on mass and volume (checked against 15
+  engine builds).
+
 ## Where the decisions are
 
 `docs/DECISIONS.md` opens with the current rules (what holds today). Below them is every round of answers, oldest

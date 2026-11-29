@@ -1,0 +1,56 @@
+"""The prototype page's core (tools/prototype_core.js): its geometry rules on a synthetic box bucket, run in node.
+
+The full check against engine builds is tools/prototype_check.js (needs out/prototype from tools/prototype_page.py);
+this test runs everywhere CI runs."""
+import json
+import os
+import shutil
+import subprocess
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+JS = r"""
+const C = require(process.argv[1]);
+const out = {};
+// a 1 x 1 m square: area 1e6, first moments about the origin
+out.mom = C.polyMoments([[0, 0], [1000, 0], [1000, 1000], [0, 1000]]);
+out.heap = C.heapF(1000, 2000);                       // a^2 b / 4 - a^3 / 12
+const job = { width: 1200, sizing: { target_l: null } };
+const fam = { params: [{ key: 'width', label: 'Width', type: 'float', min: 300, max: 2000 },
+                       { key: 'sizing.target_l', label: 'Size', type: 'float', nullable: true }] };
+out.valid = C.validate(fam, job);
+C.put(job, 'width', 2500);
+out.invalid = C.validate(fam, job);
+// datums of a box bucket: floor along +Y at z = 0, back vertical at y = 1000, strike from A (0, 0) to B (0, 800)
+const D = { uf: [1, 0], nf: [0, 1], ub: [0, 1], arc0: [500, 0], back0: [1000, 300], scale_o: [1000, 300], h_top: 800,
+            h_shear: 400, floor_rule: 'shear', A: [0, 0], B: [0, 800], wref: [0, 0], side_plane: [500, 0, 0], roof_dir: [-1, 0] };
+const m = { dW: 0, dFloor: 100, dRoof: 0, scale: 1 };
+const f = C.yzMap(D, m);
+out.floor_low = f(0, 0, false);                       // full shift at the floor
+out.floor_mid = f(0, 200, false);                     // half way to the shear height
+out.floor_high = f(0, 600, false);                    // above it: stays
+out.behind = f(800, 0, false);                        // behind the arc start: stays
+m.dFloor = 0; m.dRoof = 50;
+out.roof = [C.yzMap(D, m)(1000, 600), C.yzMap(D, m)(1000, 100)];
+D.side_plane = [500, -0.1, 0];                        // sides converge 0.1 per mm towards the back
+out.dWe = C.effectiveWidth(D, { dW: 0, dFloor: 100, dRoof: 0, scale: 1 });
+console.log(JSON.stringify(out));
+"""
+
+
+@pytest.mark.skipif(shutil.which('node') is None, reason='node not installed')
+def test_prototype_core_rules():
+    r = subprocess.run(['node', '-e', JS, os.path.join(ROOT, 'tools', 'prototype_core.js')], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    o = json.loads(r.stdout)
+    assert o['mom'] == {'A': 1e6, 'My': 5e8, 'Mz': 5e8}
+    assert abs(o['heap'] - (1e6 * 2000 / 4 - 1e9 / 12)) < 1e-3
+    assert o['valid'] == [] and 'outside' in o['invalid'][0]
+    assert o['floor_low'] == [-100, 0] and o['floor_mid'] == [-50, 200] and o['floor_high'] == [0, 600]
+    assert o['behind'] == [800, 0]
+    assert o['roof'] == [[1000, 650], [1000, 100]]      # above the back datum moves up, below stays
+    # the cutter front moved 100 forward (-Y) on sides with |x| = 500 - 0.1 y: holding the width there narrows the
+    # bucket by 2 x 0.1 x 100 = 20 mm everywhere else
+    assert abs(o['dWe'] - (-20.0)) < 1e-9
