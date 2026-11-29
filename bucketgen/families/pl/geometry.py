@@ -790,7 +790,20 @@ class PLGeometry:
             if self.T_RIB <= 0:
                 self.warnings.append('Wear ribs need a skär thicker than the svep (rib = skär - svep): none built.')
             else:
-                w = float(wr.get('width') or _rib_width(self.T_RIB))
+                w = wr.get('width')
+                if not w and self.RIB_KIND != 'plate':
+                    try:
+                        w = _rib_width(self.T_RIB)
+                    except ValueError:                             # a rib thickness the shop rule does not list (PL: skär - svep)
+                        import json as _json
+                        from ...registry import LIB as _LIB
+                        with open(os.path.join(_LIB, 'wear_parts.json'), encoding='utf-8') as fh:
+                            table = {float(k): v for k, v in _json.load(fh)['rib_width_by_t'].items()}
+                        near = min(table, key=lambda k: abs(k - self.T_RIB))
+                        w = table[near]
+                        self.warnings.append('Wear ribs t%g: no shop width for that thickness; the t%g width %g used '
+                                             '(give wear_ribs.width).' % (self.T_RIB, float(near), w))
+                w = float(w or 0.0)
                 g0, g = float(wr.get('first_gap') or 100.0), float(wr.get('gap') or 60.0)
                 s_end = self.Lf + self.R_out * math.radians(self.dth)
                 s_ = g0

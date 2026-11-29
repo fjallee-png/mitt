@@ -63,8 +63,8 @@ Every family built across S classes, widths and profile variants with all checks
 | pl1200_lean15 | PL1200_S45 (lean_deg=15) | built | – | 197.0 | 328.2 / 438.2 | The S45 ear plate reaches 64 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 8 |
 | pl1600_teeth_ribs | PL1600_S60 (wear_ribs.enabled=True, teeth.enabled=True) | built | – | 570.4 | 606.6 / 815.5 | – | 13 |
 | pl1800_teeth | PL1800_S70 (teeth.enabled=True) | built | – | 729.4 | 919.5 / 1235.1 | – | 12 |
-| pl1200_double_bottom | PL1200_S45 (wear_ribs.enabled=True, wear_ribs.kind=plate) | CRASH: Building PL1200_DOUBLE_BOTTOM (pl/PL1600, r1) -> /home/user/mitt/out/sweep/pl1200_double_bottom | – | – | – | – | 2 |
-| va900_double_bottom | VA900_stor (wear_ribs.kind=plate) | built | bends WARN | 784.6 | 971.6 / 1186.0 | – | 14 |
+| pl1200_double_bottom | PL1200_S45 (wear_ribs.enabled=True, wear_ribs.kind=plate) | built | bends WARN | 250.4 | 289.2 / 386.7 | The S45 ear plate reaches 64 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 10 |
+| va900_double_bottom | VA900_stor (wear_ribs.kind=plate) | built | bends WARN | 784.6 | 971.6 / 1186.0 | – | 12 |
 | pl1600_pin80 | PL1600_S60 (coupler.type=PIN_ON, coupler.ear_t=None) | built | – | 460.3 | 607.1 / 816.0 | The pin80 ear plate reaches 7 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 9 |
 | va500_pin60 | VA500_S45 (coupler.type=PIN_ON) | built | – | 359.8 | 509.0 / 609.5 | – | 17 |
 | tand5_pin50 | TAND5T_S40 (coupler.type=PIN_ON) | built | – | 218.2 | 224.3 / 280.2 | – | 16 |
@@ -75,4 +75,5 @@ Every family built across S classes, widths and profile variants with all checks
 
 - **pl_1800_s70_w2200 / bends:** 01 Svep: plate 2147 mm wide > rolls 2000 mm
 - **pl_1600_section_svep / bends:** 01 Svep: 112 t/m at Rm 1400 > tool rating 100 t/m (R10/V160 marking); Rp/t 1.00 < SSAB 3.5; 01 Svep: 112 t/m at Rm 1400 > tool rating 100 t/m (R10/V160 marking); Rp/t 1.00 < SSAB 3.5; 01 Svep: 112 t/m at Rm 1400 > tool rating 100 t/m (R10/V160 marking); Rp/t 1.00 < SSAB 3.5
+- **pl1200_double_bottom / bends:** 14 Slitplåt botten: t14 is outside the roll's rating plate (max 12 mm): check before rolling; bending moment 1.31 x the largest known roll job (shop practice Hardox 450 t10 x 1800 mm): check the rolls
 - **va900_double_bottom / bends:** 14 Slitplåt botten: t20 is outside the roll's rating plate (max 12 mm): check before rolling; bending moment 2.16 x the largest known roll job (shop practice Hardox 450 t10 x 1800 mm): check the rolls
