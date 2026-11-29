@@ -248,3 +248,16 @@ def test_double_bottom_plate(tmp_path):
     assert f.bend_data and f.bend_data[0]['kind'] == 'rolled'
     row = next(b for b in B.report['checks']['bends']['bends'] if b['part'].startswith('14'))
     assert 'roll_index' in row and B.report['checks']['clash']['status'] == 'OK'
+
+
+def test_smaller_radius_keeps_a_sidoslit_band():
+    """Away fuzz: the tandskopa 5 t at Ri 302 put the sidoslit's inner arc (R331) outside its outer edge (R322) and the
+    sidoslit came out empty (crash in the flats). A degenerate band falls back to 10 % of the radius, with a note; the
+    presets' bands (35-40 mm) are untouched."""
+    from bucketgen.families.va.geometry import VAGeometry
+    from bucketgen.geom.cad import volume
+    fam, spec = registry.resolve(preset='TAND5T_S40', overrides={'profile.Ri': 301.85})
+    G = VAGeometry(spec)
+    assert volume(G.sidoslit) > 1e5 and any('inner arc' in n for n in G.notes)
+    fam, spec = registry.resolve(preset='TAND5T_S40')
+    assert not any('inner arc' in n for n in VAGeometry(spec).notes)

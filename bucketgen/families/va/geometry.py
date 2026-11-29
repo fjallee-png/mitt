@@ -57,7 +57,7 @@ class VAGeometry:
             from .profile import make_template
             tpl = make_template(spec, base=tpl)
         self.tpl = tpl
-        self.notes, self.warnings = [], []
+        self.notes, self.warnings = list(tpl.get("notes") or []), []
         th = spec['thickness']
         self.T_SV, self.T_SIDE, self.T_TAK = th['svep'], th['sida'], th['tak']
         self.T_SL, self.T_SK, self.T_SKAR, self.T_RIB = th['sidoslit'], th['sidoskar'], th['skar'], th['slitlist']

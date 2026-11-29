@@ -573,3 +573,12 @@ def test_pl_smaller_radius_keeps_the_sidoslit(tmp_path):
     assert any('back rounding scaled' in n for n in G.notes)
     fam, spec = registry.resolve(preset='PL1800_S70')
     assert not any('back rounding scaled' in n for n in PLGeometry(spec).notes)     # the preset itself is untouched
+
+
+def test_steep_welded_halfmoon_is_square_edged(tmp_path):
+    """Away fuzz: a profile bucket (27 deg sides) with a welded half-moon - the plate met the svep and the side at an angle
+    and came out bevelled (Fusion mock 1.5 mm off). Square-edged inside its mating geometry now."""
+    from bucketgen.pipeline import run
+    fam, spec = registry.resolve(preset='PROFIL600_S30', overrides={'side.construction': 'welded_halfmoon', 'tag': 'PHM'})
+    summary, B = run(spec, str(tmp_path))
+    assert B.report['checks']['fusion_mock']['status'] == 'OK' and B.report['checks']['clash']['status'] == 'OK'

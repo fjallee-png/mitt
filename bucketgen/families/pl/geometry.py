@@ -399,6 +399,12 @@ class PLGeometry:
         self.sida_w = sida_w
         mone_w = common(common(common(halfspace(self.M_out, FN), halfspace(self.M_in, -FN)), self.IN_inner), self.inside_out_R)
         self.mone_w = common(mone_w, self.behind_butt_deep)
+        if self.LEAN > 5.0:
+            # a steep side meets the welded half-moon at an angle: its edges on the svep and on the side would be bevelled,
+            # which a flat plasma cut cannot make (Fusion mock 1.5 mm off at 27 deg, away fuzz): the largest square-edged
+            # plate inside it, as the VA plates (geom.flats.square_edged)
+            from ...geom.flats import square_edged
+            self.mone_w = square_edged(self.mone_w, self.M_out, self.M_in, FN)
         # plain side (no half-moon): stands on the sweep along the whole curve
         sida_p = slab(self.Pout, -n_out, 0, T_SIDE)
         for h_ in (self.IN_inner, self.below_Dline, self.behind_butt):

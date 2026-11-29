@@ -139,6 +139,7 @@ def make_template(spec, base=None):
     """Template dict (profile, side, sidoskar, sidoslit, sidoslit_proud, tilt) from the spec's profile inputs. `base` is
     the stored template the ear and roof data come from."""
     pr, fr, sk, sl = spec['profile'], spec['front'], spec['sidoskar'], spec['sidoslit']
+    tpl_notes = []
     Ri, Lf = float(pr['Ri']), float(pr['floor_len'])
     C = np.array([Lf, Ri + float(pr.get('floor_rise') or 0.0)])
     Y_back = C[0] + Ri
@@ -207,6 +208,15 @@ def make_template(spec, base=None):
     dt = _dir(sl['tongue_deg'])
     T_front = fillet_corner(Fk, up, dt, float(sl['front_r']))
     Rin, re, rt = float(sl['inner_r']), float(sl['end_r']), float(sl['top_r'])
+    # the band between the outer arc (Ro about C) and the inner arc (Rin about C + inner_c) must stay a band: a smaller
+    # svep radius than the preset's (Ri 302 on the tandskopa 5 t, away fuzz) put the inner arc outside the outer one and the
+    # sidoslit came out empty. Keep at least 10 % of Ro (the tandskopa has 38 of 380) and say so.
+    off_c = float(np.hypot(*sl['inner_c']))
+    if Ro - (Rin + off_c) < 5.0:                                       # degenerate (the presets keep 35-40 mm)
+        Rin_new = Ro - off_c - 0.1 * Ro
+        tpl_notes.append('Sidoslit inner arc R%.1f does not fit inside the svep outside + proud (R%.1f): R%.1f used, a band of '
+                         '10 %% of the radius (set sidoslit.inner_r).' % (Rin, Ro, Rin_new))
+        Rin = Rin_new
     ea = math.radians(float(sl['end_deg']))
     cen_e = C + (Ro - re) * np.array([math.cos(ea), math.sin(ea)])            # end round, tangent inside the outer arc
     Ci = C + np.array(sl['inner_c'], float)                                  # inner arc centre from the svep centre
@@ -246,4 +256,5 @@ def make_template(spec, base=None):
         face=dict(point=face_pt.tolist(), dir=face_dir.tolist(), ahead=f_ahead),
     )
     tpl['tilt'] = None                                                # the tilt follows from spec taper, no template fit
+    tpl['notes'] = tpl_notes
     return tpl
