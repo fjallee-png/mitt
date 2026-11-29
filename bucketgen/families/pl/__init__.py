@@ -8,6 +8,10 @@ FAMILY = 'pl'
 
 
 def _mat(spec, det):
+    if det == '11':
+        return spec['materials'].get('11', 'Köpdel')                  # bought teeth
+    if det == '13':
+        return spec['materials'].get('13', 'Hardox 500')               # wear ribs (the VA rule, Filip round 5)
     return spec['materials'][det]
 
 
@@ -87,15 +91,23 @@ def build(spec):
             B.flats.append(flat_keps(G, tag, m('09')))
         else:
             B.extra_rows.append(['09', 'Keps (enl. V2 STEP, skalad)', 1, m('09'), 10, None, volume(G.keps), 'Längd %.0f' % G.L_KEPS])
+    if G.ribs:
+        from ..va.flats import flat_ribs
+        B.flats += flat_ribs(G, tag, m('13'))
+    if G.teeth:
+        T_ = G.teeth
+        B.extra_rows.append(['11', 'Tandhållare %s, 2-strap påsvetsad (köpdel)' % T_['system'], T_['n'], 'Köpdel', 0, None,
+                             volume(T_['adapters'][0]), '%s; för skär t%g; c/c %.1f' % (T_['adapter']['part'], G.T_SKAR, T_['spacing'])])
+        B.extra_rows.append(['11', 'Tand %s (köpdel)' % T_['system'], T_['n'], 'Köpdel', 0, None, volume(T_['tips'][0]), T_['tip']['part']])
     # ------------------------------------------------------------ assembly (final frame, sides as fabricated)
     parts = dict(G.parts_ga)
     if side_fab is not None:
         parts['03 Sida H'] = side_fab
         parts['03 Sida V'] = mirror_x(side_fab)
     mats = {'01': m('01'), '02': m('02'), '03': m('03'), '04': m('03'), '05': m('05'), '06': m('06'), '07': m('07'), '08': m('08'),
-            '09': m('09'), '10': m('10')}
+            '09': m('09'), '10': m('10'), '11': m('11'), '13': m('13')}
     thick = {'01': T('svep'), '02': T('tak'), '03': T('sida'), '04': T('sida'), '05': T('takf'), '06': T('slit'), '07': T('skar'),
-             '08': G.ear_t, '09': getattr(G, 'KEPS_T', 10.0), '10': 10}
+             '08': G.ear_t, '09': getattr(G, 'KEPS_T', 10.0), '10': 10, '11': 0, '13': G.T_RIB}
     plate_like = {'06', '07', '08', '10', '04'}
     for name, sh in parts.items():
         det = name[:2]
@@ -151,6 +163,12 @@ def joints(spec, G):
     if G.gussets:
         j.append(dict(joint='10 Stag – 09 Keps / 02 Tak', kind='fillet', t=(10.0, 10.0), sides=two,
                       type='Stag i öronens mittplan och mellan öra och sida'))
+    if getattr(G, 'teeth', None):
+        j.append(dict(joint='11 Tandhållare – 07 Skär', kind='fillet', t=(G.teeth['adapter']['strap_t'], sk), sides='runt båda banden',
+                      type='%d st %s, 2-strap: övre och undre bandet runt om mot skäret' % (G.teeth['n'], G.teeth['system'])))
+    if getattr(G, 'ribs', None):
+        j.append(dict(joint='13 Slitlist – 01 Svep', kind='fillet', t=(G.T_RIB, sv), sides=two,
+                      type='Tvärs under svepet, %d st, mellanrum %g mm' % (len(G.ribs), spec['wear_ribs']['gap'])))
     return j
 
 

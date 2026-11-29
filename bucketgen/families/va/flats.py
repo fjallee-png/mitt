@@ -127,7 +127,7 @@ def flat_ribs(G, tag, mat):
     for i, ((sa, sb), sol) in enumerate(zip(G.rib_s, G.ribs)):
         La, Lb = G.rib_length(sa, t / 2), G.rib_length(sb, t / 2)
         poly = np.array([(-La / 2, 0.0), (La / 2, 0.0), (Lb / 2, w), (-Lb / 2, w)])
-        Lfo = G.Yc - G.Y0
+        Lfo = getattr(G, 'RIB_FLOOR', None) or (G.Yc - G.Y0)
         where = 'golvet' if sb <= Lfo else ('radien' if sa >= Lfo else 'golvet/radien')
         nm = 'Slitlist %02d' % (i + 1)
         label = [f'{tag} 13 {nm}  t={_fmt(t)}  {mat}  1 st',

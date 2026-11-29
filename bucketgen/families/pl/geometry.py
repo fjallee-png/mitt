@@ -104,6 +104,7 @@ class PLGeometry:
         self._roof_and_det5()
         self._cutter()
         self._coupler_and_keps()
+        self._extras()
         self._assemble()
 
     # ------------------------------------------------------------------ sweep profile (mid-surface)
@@ -455,7 +456,23 @@ class PLGeometry:
         nf = self.nf
         self.skar = self.yz_prism(_lines([self.lip_in, self.front_top, self.front_top - self.T_SKAR * nf, self.lip_in - self.T_SKAR * nf]),
                                   -self.W_CUT / 2, self.W_CUT / 2)
-        self.sidoslit = cut(self.sidoslit, self.skar)
+        # the skär crosses the sidoslit; on the template's 3 deg lean the cut is square within 0.5 cm3, on a steeper
+        # (conical) side it would be a bevel a flat-cut plate cannot have: cut it square through the plate instead
+        from ...geom.cad import square_cut
+        from ...geom.cad import square_cut_swept
+        self.sidoslit, ov = square_cut_swept(self.sidoslit, self.svep, self.P_inR, self.n_out, self.T_SLIT)
+        if ov >= 500.0:
+            self.notes.append('Sidoslit cut square along the svep (the %.1f deg side would let a plain cut overlap the svep '
+                              'by %.1f cm3): straight plasma edge, weld gap on the outer face.' % (self.LEAN, ov / 1000.0))
+        sq, extra = square_cut(self.sidoslit, self.skar, self.P_inR, self.n_out, self.T_SLIT)
+        # the plan taper (10.5 deg) already bevels the cut 2-3 mm on every preset, as on r2/r3 and the shop's buckets; the
+        # square cut is for sides leaning further than the templates' 3 deg (conical / profile buckets, away work)
+        if self.LEAN > 5.0 and extra > 0.0:
+            self.sidoslit = sq
+            self.notes.append('Sidoslit cut square to its faces round the skär (%.1f cm3 more than the bevel a %.1f deg side '
+                              'would give; plasma-cut plates have square edges).' % (extra / 1000.0, self.LEAN))
+        else:
+            self.sidoslit = cut(self.sidoslit, self.skar)
         self.SLIT_TIP_BEHIND_FRONT = float((self.det3_to3d(self.tipB)[1:] - self.front_top) @ self.uf)
 
     # ------------------------------------------------------------------ 08 öron, 09 keps, 10 stag
@@ -720,6 +737,136 @@ class PLGeometry:
         self.coupler_name = R.tag
         self.coupler_std = dict(size=R.size, std=R.std)
 
+    # ------------------------------------------------------------------ 13 Slitlist, 11 teeth (away work 2026-11-29)
+    def out_pt(self, s, r=0.0):
+        """Point (Y, Z) on the svep's outer surface at developed length s from the lip (on the outer surface), moved r
+        outwards (down on the floor, out on the radius)."""
+        Lfo = self.Lf
+        if s <= Lfo:
+            return self.lip_out + s * self.uf - r * self.nf
+        ph = math.degrees((s - Lfo) / self.R_out)
+        return self.arcpt(self.R_out + r, self.th0 + ph)
+
+    def _rib_segs(self, sa, sb):
+        t, Lfo = self.T_RIB, self.Lf
+
+        def path(r, a, b):
+            out = []
+            cuts = [a] + ([Lfo] if a < Lfo < b else []) + [b]
+            for u, v in zip(cuts, cuts[1:]):
+                if v <= Lfo + 1e-9:
+                    out.append(('L', self.out_pt(u, r), self.out_pt(v, r)))
+                else:
+                    out.append(('A', self.out_pt(u, r), self.out_pt((u + v) / 2, r), self.out_pt(v, r)))
+            return out
+        inner = path(0.0, sa, sb)
+        outer = [(q[0],) + tuple(q[1:][::-1]) for q in path(t, sa, sb)[::-1]]
+        return inner + [('L', self.out_pt(sb, 0.0), self.out_pt(sb, t))] + outer + [('L', self.out_pt(sa, t), self.out_pt(sa, 0.0))]
+
+    def rib_length(self, s, r=0.0):
+        """Rib length across the bucket at developed length s: between the side plates' outer planes."""
+        P = self.out_pt(s, r)
+        return 2 * self.Xface(self.p, P[0], P[1])
+
+    def _extras(self):
+        """PL extras by the VA rules (custom list point 4, away work 2026-11-29; UTKAST until Filip confirms them on a PL):
+        13 Slitlist: cross wear ribs under the svep, the first `first_gap` behind the skär (the lip), then `gap` apart, to
+        the end of the radius, between the side plates' outer planes; thickness = skär - svep, so the ribs are flush with
+        the skär's underside (the VA rule, round 5), width by the shop rule (t10-t20: 80, t30: 100).
+        11 Tänder: CAT J two-strap adapters on the skär, evenly spaced; the outermost clear of the side plates and the
+        sidoslit (a PL's sidoslit reaches onto the skär), count by the system's largest spacing."""
+        from ..va.geometry import _rib_width
+        sp = self.spec
+        wr = sp.get('wear_ribs') or {}
+        self.ribs, self.rib_s, self.rib_w = [], [], None
+        self.T_RIB = float(sp['thickness'].get('slitlist') or (self.T_SKAR - self.T_SWEEP))
+        if wr.get('enabled'):
+            if self.T_RIB <= 0:
+                self.warnings.append('Wear ribs need a skär thicker than the svep (rib = skär - svep): none built.')
+            else:
+                w = float(wr.get('width') or _rib_width(self.T_RIB))
+                g0, g = float(wr.get('first_gap', 100.0)), float(wr.get('gap', 60.0))
+                s_end = self.Lf + self.R_out * math.radians(self.dth)
+                s_ = g0
+                while s_ + w <= s_end + 1e-6:
+                    self.rib_s.append((s_, s_ + w))
+                    s_ += w + g
+                keep = [self.inside_out_R, self.inside_out_L] + ([self.facetkeep_R, self.facetkeep_L] if self.halfmoon else [])
+                for sa, sb in self.rib_s:
+                    r_ = self.yz_prism(self._rib_segs(sa, sb), -self.XB, self.XB)
+                    for h in keep:
+                        r_ = common(r_, h)
+                    self.ribs.append(r_)
+                self.rib_w = w
+                self.RIB_FLOOR = self.Lf
+                self.notes.append('Wear ribs (UTKAST on a PL): %d x %gx%g under the svep, the first %g behind the lip, %g apart, '
+                                  'to the end of the radius (the VA rule, Filip rounds 5-7).' % (len(self.ribs), self.T_RIB, w, g0, g))
+        self.teeth = None
+        tp = sp.get('teeth') or {}
+        if tp.get('enabled'):
+            self.teeth = self._pl_teeth(tp)
+            self.notes += self.teeth['notes']
+            self.warnings += self.teeth['warnings']
+
+    def _pl_teeth(self, tp):
+        from ..va.teeth import load_lib
+        lib = load_lib()
+        std = getattr(self, 'coupler_std', None)
+        size = (std['size'].split('/')[0] if std and std.get('size') else self.coupler_name)
+        notes, warnings = [], []
+        sysname = tp.get('system') or lib['by_class'].get(size)
+        if not sysname:
+            sysname = max(lib['systems'], key=lambda k: int(''.join(ch for ch in k if ch.isdigit()) or 0))
+            warnings.append('No tooth system for %s in library/teeth.json: %s used; choose one per order (teeth.system).'
+                            % (size, sysname))
+        t_ = self.T_SKAR
+        fits = lambda k: lib['systems'][k]['adapter']['lip_t'][0] - 1.0 <= t_ <= lib['systems'][k]['adapter']['lip_t'][1] + 1.0
+        if not tp.get('system') and not fits(sysname):
+            ok = [k for k in lib['systems'] if fits(k)]
+            if ok:                                               # a PL's skär is a flat bar: the adapter must fit its thickness
+                alt = max(ok, key=lambda k: int(''.join(ch for ch in k if ch.isdigit()) or 0))
+                notes.append('%s (the %s class system) takes a %g-%g mm lip; the skär is t%g: %s used instead.'
+                             % (sysname, size, *lib['systems'][sysname]['adapter']['lip_t'], t_, alt))
+                sysname = alt
+        S = lib['systems'][sysname]
+        A, T = S['adapter'], S['tip']
+        t = self.T_SKAR
+        lo, hi = A['lip_t']
+        if not (lo - 1.0 <= t <= hi + 1.0):
+            warnings.append('Skär t%g is outside the %s adapter range %g-%g mm.' % (t, sysname, lo, hi))
+        st, Lt, Lb = A['strap_t'], A['top_strap'], A['bottom_strap']
+        Ln, Hn, w = A['length'] - Lb, A['nose_h'], A['width']
+        if Lb > self.W_SKAR + 1.0:
+            warnings.append('The %s bottom strap (%g) is longer than the skär is wide (%g): it reaches under the svep.'
+                            % (sysname, Lb, self.W_SKAR))
+        ch = min(10.0, st)
+        Zm = -t / 2
+        # VA's adapter section (teeth.py) in the floor frame: a along the floor (back), b along its normal (up)
+        prof = [(Lt, 0.0), (Lt - ch, st), (0.0, st), (-Ln, Zm + Hn / 2), (-Ln, Zm - Hn / 2), (0.0, -t - st), (Lb - ch, -t - st),
+                (Lb, -t), (0.0, -t), (0.0, 0.0)]
+        Lp, wt, e = T['length'], T['width'], T['edge_t']
+        tip = [(-Ln, Zm + Hn / 2), (-Ln - Lp, Zm + e / 2), (-Ln - Lp, Zm - e / 2), (-Ln, Zm - Hn / 2)]
+        P = lambda a, b: self.front_top + a * self.uf + b * self.nf
+        segs = lambda pts: _lines([P(a, b) for a, b in pts])
+        # outermost: its outer face 5 mm inside the side plates' (and the sidoslit's) inner face over the whole adapter
+        # footprint (the sides converge towards the back, 10.5 deg on the templates)
+        foot = [P(a, b) for a in (-Ln - Lp, 0.0, Lt, Lb) for b in (st, -t - st)]
+        Xc = min(self.Xface(self.p, q[0], q[1], self.T_SIDE) for q in foot) - 5.0 - w / 2
+        n = tp.get('count')
+        smax = float(tp.get('max_spacing') or S['max_spacing'])
+        if not n:
+            n = max(2, int(math.ceil(2 * Xc / smax - 1e-9)) + 1)
+        n = int(n)
+        xs = np.linspace(-Xc, Xc, n)
+        spacing = float(2 * Xc / (n - 1)) if n > 1 else 0.0
+        adapters = [self.yz_prism(segs(prof), x - w / 2, x + w / 2) for x in xs]
+        tips = [self.yz_prism(segs(tip), x - wt / 2, x + wt / 2) for x in xs]
+        notes.append('Teeth (UTKAST on a PL): %d x %s two-strap adapters on the t%g skär, the outermost 5 mm inside the side '
+                     'plates (x = +-%.1f; a PL sidoslit reaches onto the skär), spacing %.1f; adapter and tip dimensions partly '
+                     'estimated (library/teeth.json).' % (n, sysname, t, Xc, spacing))
+        return dict(system=sysname, adapter=A, tip=T, n=n, xs=[float(x) for x in xs], spacing=spacing, adapters=adapters,
+                    tips=tips, Xc=float(Xc), reach=float(Ln + Lp), notes=notes, warnings=warnings)
+
     # ------------------------------------------------------------------ final frame
     def _assemble(self):
         side_kind = self.spec['side']['construction']
@@ -741,6 +888,12 @@ class PLGeometry:
             parts['09 Keps'] = self.keps
         for i, gs in enumerate(self.gussets):
             parts[f'10 {cn} stag {i + 1}'] = gs
+        for i, r_ in enumerate(self.ribs):
+            parts['13 Slitlist %02d' % (i + 1)] = r_
+        if self.teeth:
+            for i, (a_, t_) in enumerate(zip(self.teeth['adapters'], self.teeth['tips'])):
+                parts['11 Tandhållare %02d' % (i + 1)] = a_
+                parts['11 Tand %02d' % (i + 1)] = t_
         self.parts_ga = parts
         fb = self.front_top - self.T_SKAR * self.nf
         rotT = gp_Trsf()

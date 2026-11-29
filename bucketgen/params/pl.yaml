@@ -63,6 +63,23 @@ params:
   - {key: keps.enabled, label: Keps (overfill guard), type: bool, tab: main, group: Coupler}
   - {key: keps.t, label: Keps plate t, type: float, unit: mm, min: 4, max: 15, tab: main, group: Coupler, nullable: true,
      when: {keps.enabled: true}, help: "Empty: by class (S40 6 S355 on R10/V80, Filip round 25; the rest V2's 10)"}
+  - {key: wear_ribs.enabled, label: "13 Wear ribs under the svep (UTKAST on a PL)", type: bool, tab: main, group: Construction, nullable: true,
+     help: "The VA rule: Hardox 500 cross ribs, t = skär - svep (flush with the skär's underside)"}
+  - {key: wear_ribs.width, label: "13 Wear rib width (empty = shop rule)", type: float, nullable: true, unit: mm, min: 10, max: 200,
+     tab: main, group: Construction, when: {wear_ribs.enabled: true}, help: "Shop rule: t10/15/20 -> 80, t30 -> 100 (Filip)"}
+  - {key: wear_ribs.first_gap, label: "13 First rib behind the lip", type: float, unit: mm, min: 0, max: 500, tab: main, nullable: true,
+     group: Construction, when: {wear_ribs.enabled: true}, default: 100.0, help: "Filip (VA): 100"}
+  - {key: wear_ribs.gap, label: "13 Gap between ribs", type: float, unit: mm, min: 10, max: 500, tab: main, group: Construction,
+     nullable: true, when: {wear_ribs.enabled: true}, default: 60.0, help: "Filip (VA): 60, ribs to the end of the svep radius"}
+  - {key: teeth.enabled, label: "11 Teeth on the skär (UTKAST on a PL)", type: bool, tab: main, group: Construction, nullable: true,
+     help: "CAT J two-strap weld-on adapters; the outermost 5 mm inside the side plates"}
+  - {key: teeth.system, label: "11 Tooth system", type: choice, tab: main, group: Construction, nullable: true, when: {teeth.enabled: true},
+     choices: [{value: J200, label: J200}, {value: J250, label: J250}, {value: J300, label: J300}, {value: J350, label: J350}],
+     help: "Empty: by the S class (library/teeth.json)"}
+  - {key: teeth.count, label: "11 Number of teeth", type: int, nullable: true, min: 2, max: 15, tab: main, group: Construction,
+     when: {teeth.enabled: true}, help: "Empty: the fewest within the system's largest spacing"}
+  - {key: teeth.max_spacing, label: "11 Largest tooth spacing", type: float, unit: mm, nullable: true, min: 100, max: 600, tab: advanced,
+     group: Rules, when: {teeth.enabled: true}}
   - {key: thickness.svep, label: "01 Svep t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
   - {key: thickness.sida, label: "03 Sida t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}
   - {key: thickness.tak, label: "02 Tak t", type: float, unit: mm, min: 4, max: 30, tab: main, group: Plates}

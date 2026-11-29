@@ -532,3 +532,30 @@ def test_ear_plates_end_before_the_rear():
     G = PLGeometry(s)
     assert 10.0 <= G.EAR_INSIDE_ROOF < 11.0 and not any('past the roof' in w for w in G.warnings)
     assert s['roof']['length'] == 680.0
+
+
+def test_conical_pl_sides_cut_square(tmp_path):
+    """Away work (custom list point 4): a PL with steeply leaning sides (a trapezoid / profile bucket) builds clean: the
+    sidoslit is cut square round the skär and along the svep, so it is a flat-cut plate (Fusion mock places it within
+    1 mm) and does not overlap the svep."""
+    from bucketgen.pipeline import run
+    fam, spec = registry.resolve(preset='PL1200_S45', overrides={'lean_deg': 25.0, 'side.construction': 'plain', 'tag': 'PLC'})
+    summary, B = run(spec, str(tmp_path))
+    ch = B.report['checks']
+    assert ch['clash']['status'] == 'OK' and ch['fusion_mock']['status'] == 'OK' and ch['cutfiles']['status'] == 'OK'
+    assert any('cut square along the svep' in n for n in B.notes) and any('square to its faces round the sk' in n for n in B.notes)
+
+
+def test_pl_wear_ribs_and_teeth(tmp_path):
+    """Away work (custom list points 3-4): the VA wear ribs and teeth on a PL. Ribs flush with the skär's underside
+    (t = skär - svep), the first 100 behind the lip, 60 apart, to the end of the radius; teeth inside the side plates over
+    the whole adapter, on a system whose lip range takes the skär."""
+    from bucketgen.pipeline import run
+    fam, spec = registry.resolve(preset='PL1600_S60', overrides={'wear_ribs.enabled': True, 'teeth.enabled': True, 'tag': 'PLT'})
+    summary, B = run(spec, str(tmp_path))
+    assert summary['status'] == 'OK'
+    G = B.geometry
+    assert G.T_RIB == spec['thickness']['skar'] - spec['thickness']['svep'] and len(G.ribs) == 7 and G.rib_s[0][0] == 100.0
+    assert G.teeth['system'] == 'J250' and G.teeth['n'] == 7          # J300 takes 30-40 mm; the PL1600 skär is t25
+    assert sum(1 for f in B.flats if f.det == '13') == 7
+    assert any(r[0] == '11' for r in B.extra_rows)
