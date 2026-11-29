@@ -2,9 +2,9 @@
  "case": "pl_s45",
  "preset": "PL1200_S45",
  "overrides": {},
- "mass_total": 180.5,
- "struck_l": 289.6,
- "heaped_l": 387.2,
+ "mass_total": 180.6,
+ "struck_l": 289.2,
+ "heaped_l": 386.7,
  "checks": {
   "clash": "OK",
   "cutfiles": "OK",
@@ -14,7 +14,7 @@
   "coupler": "OK",
   "fusion_mock": "OK"
  },
- "warnings": 0,
+ "warnings": 1,
  "parts": {
   "01 Svep": {
    "volume_cm3": 5411.89,
@@ -53,12 +53,12 @@
    ]
   },
   "05 Takförstärkning": {
-   "volume_cm3": 1891.52,
-   "mass": 14.8,
+   "volume_cm3": 1901.38,
+   "mass": 14.9,
    "centroid": [
     0.0,
-    601.73,
-    478.14
+    597.91,
+    476.15
    ]
   },
   "06 Sidoslit H": {
@@ -180,15 +180,15 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 316145.9,
-   "perimeter": 2712.26,
+   "area": 316363.6,
+   "perimeter": 2713.71,
    "ext": [
-    1095.59,
+    1096.27,
     302.17
    ],
    "centroid": [
-    547.79,
-    148.98
+    548.13,
+    148.99
    ],
    "inner_area": 0.0
   },

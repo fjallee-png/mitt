@@ -37,8 +37,8 @@ params:
   - {key: coupler.size, label: S class, type: choice, tab: main, group: Coupler, nullable: true, when: {coupler.type: S_GRIND},
      choices: [{value: S30, label: "S30 (/150)"}, {value: S30/180, label: S30/180}, {value: S40, label: "S40 (/200)"},
                {value: S40/240, label: S40/240}, {value: S45, label: S45}, {value: S50, label: S50}, {value: S60, label: S60},
-               {value: S70, label: S70}, {value: S80, label: "S80 (drafted plate, UTKAST)"},
-               {value: S90, label: "S90 (drafted plate, UTKAST)"}],
+               {value: S70, label: S70}, {value: S80, label: "S80 (plate from the S-standard)"},
+               {value: S90, label: "S90 (plate from the S-standard)"}],
      help: "Pins, spacing and plate from library/couplers.json; ear plate from HR grindar"}
   - {key: coupler.ear_inside, label: Ear inside width, type: float, unit: mm, min: 100, max: 800, tab: main, group: Coupler,
      nullable: true, when: {coupler.type: [S70_P1800, S_GRIND]},

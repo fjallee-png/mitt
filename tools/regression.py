@@ -35,6 +35,14 @@ EXPLAINED = {
     ('PL1600', '08 S60 öra'): 'ear grade S355J2+N (Filip 2026-11-26) instead of "enl. STEP": file name/material only',
     ('PL1600', '10 S60 stag'): 'outer stag midway between the ear and side mid-planes (Filip round 25, the S70 rule): '
                                '+-469.2 here (V2 bracket 345 inside) against r2/V2 +-467.5; inner pair unchanged',
+    ('PL1600', '05 Takförstärkning'): 'Det 5 placed by contact so it fits as cut (Filip round 26: trimmed by hand today; the model shows it where the '
+                                     'square-cut plate seats). Legs unchanged; the part moves a few mm, so its width between the tapered sides changes ~1 mm',
+    ('PL1600', '05 Takforstarkning'): 'Det 5 placed by contact so it fits as cut (Filip round 26: trimmed by hand today; the model shows it where the '
+                                     'square-cut plate seats). Legs unchanged; the part moves a few mm, so its width between the tapered sides changes ~1 mm',
+    ('PL1800', '05 Takförstärkning'): 'Det 5 placed by contact so it fits as cut (Filip round 26: trimmed by hand today; the model shows it where the '
+                                     'square-cut plate seats). Legs unchanged; the part moves a few mm, so its width between the tapered sides changes ~1 mm',
+    ('PL1800', '05 Takforstarkning'): 'Det 5 placed by contact so it fits as cut (Filip round 26: trimmed by hand today; the model shows it where the '
+                                     'square-cut plate seats). Legs unchanged; the part moves a few mm, so its width between the tapered sides changes ~1 mm',
     ('PL1800', '06 Sidoslit'): 'r3 sidoslit outline (vs r2 flats); bodies match r3',
     ('PL1800', '02 Tak'): 'roof notch follows the r3 sidoslit (vs r2 flats); body matches r3',
     ('PL1800', '09 Keps'): 'new keps flat (Filip 2026-11-26: R10/V80); body matches r3',

@@ -25,7 +25,8 @@ from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
 from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
 from scipy.optimize import brentq
 
-from ...geom.cad import (face, prism, common, cut, fuse, halfspace, slab, transform, mirror_x, poly_segs, centroid, bbox)
+from ...geom.cad import (face, prism, common, cut, fuse, halfspace, slab, transform, mirror_x, poly_segs, centroid, bbox,
+                         volume)
 from ...geom.occ_util import read_step, solids
 from ...geom.bend import bent_strip, din6935_k
 
@@ -424,24 +425,30 @@ class PLGeometry:
         def leg_mid(flat):                       # template flat leg (to the bend line, drawn for t_template) -> mid-line leg
             return flat + self.bd(DEG, d5['t_template']) / 2 - (T_TAKF / 2) * math.tan(math.radians(DEG / 2))
         self.L1, self.L2 = L1, L2 = leg_mid(self.det5_legs[0]), leg_mid(self.det5_legs[1])
-        self.Q1 = Q1 = P0 - self.L_FL * nu + (T_TAK / 2) * ub
-
-        def det5_end(th1):
-            s1 = math.cos(th1) * ub + math.sin(th1) * nu
-            s2 = math.cos(th1 + math.radians(DEG)) * ub + math.sin(th1 + math.radians(DEG)) * nu
-            Q2 = Q1 + L1 * s1
-            return Q2, Q2 + L2 * s2, s2
-        fth = lambda th: nu @ (det5_end(th)[1] - self.RB_top) + T_TAK
-        lo, hi = (math.radians(a) for a in d5['th1_bracket_deg'])
-        self.th1 = th1 = brentq(fth, lo, hi)
-        self.Q2, self.Q3, self.s2 = det5_end(th1)
-        self.s1_ = math.cos(th1) * ub + math.sin(th1) * nu
-        takf_segs, self.C5 = bent_strip(Q1, self.s1_, L1, self.Q3, self.s2, T_TAKF, RI)
+        # Filip round 26: Det 5 is trimmed by hand at assembly today; the model places the square-cut plate by contact
+        # (geom.bend.contact_strip, as the tandskopa stiffener) so it fits as cut. The flat (the template's legs) is unchanged.
+        from ...geom.bend import contact_strip
+        P_ol = P0 - self.L_FL * nu                                          # the flange's outer lower corner
+        lo, hi = d5['th1_bracket_deg']
+        cs = contact_strip(P_ol, ub, nu, T_TAK, T_TAKF, L1, L2, DEG, self.RB_top - T_TAK * nu, lo, hi)
+        if cs is None:
+            raise ValueError('Det 5: legs %.1f / %.1f at %g deg cannot reach the roof underside' % (L1, L2, DEG))
+        self.th1 = th1 = cs['th1']
+        self.Q1, self.Q2, self.Q3, self.s1_, self.s2 = cs['S'], cs['V'], cs['E'], cs['s1'], cs['s2']
+        self.DET5_FIT = dict(flange_gap=cs['flange_gap'], roof_angle=cs['roof_angle'], roof_wedge=cs['roof_wedge'], t_end=L2)
+        takf_segs, self.C5 = bent_strip(self.Q1, self.s1_, L1, self.Q3, self.s2, T_TAKF, RI, ext_end=0.0)
         takf = self.yz_prism(takf_segs, -XR, XR)
         self.below_roof_bot = halfspace(yz(*(self.RB_top - T_TAK * nu)), np.array([0, -nu[0], -nu[1]]))
-        for h_ in (self.inside_in_R, self.inside_in_L, self.below_roof_bot):
+        for h_ in (self.inside_in_R, self.inside_in_L):
             takf = common(takf, h_)
-        self.takf = cut(takf, self.tak)
+        over = volume(common(takf, self.tak))
+        if over > 1.0:
+            self.warnings.append('Det 5 overlaps the roof by %.0f mm3: check its placement.' % over)
+        self.takf = takf
+        self.notes.append('Det 5 placed by contact so it fits as cut (Filip round 26): the flange rests on the short leg '
+                          '(%.1f mm gap at the other flange corner), the long leg meets the roof at %.1f deg with its end '
+                          'corner touching and a %.1f mm weld wedge; first leg %.1f deg from the roof line.'
+                          % (cs['flange_gap'], cs['roof_angle'], cs['roof_wedge'], math.degrees(th1)))
 
     # ------------------------------------------------------------------ 07 Skär
     def _cutter(self):
@@ -532,13 +539,14 @@ class PLGeometry:
                                      self.KEPS_BEND['k'], self.KEPS_BEND.get('status', 'provisional')))
 
     def _ear_on_roof(self, origin, along):
-        """How far the ear plate's rear end stays inside the roof's back end (EAR_INSIDE_ROOF; negative = overhang, noted).
-        A moderate overhang is shop practice (PL1600's V2 S60 bracket: 52 mm), so it is a note, not a warning."""
+        """How far the ear plate's rear end stays inside the roof's back end (EAR_INSIDE_ROOF; negative = overhang, a
+        warning: Filip round 26, ear plates never go past the roof)."""
         from ..s_ears import roof_support
         self.EAR_INSIDE_ROOF = roof_support(self.ears[1], self.tak, origin, along)
-        if self.EAR_INSIDE_ROOF < -0.5:                 # a note, not a warning: the shop's own PL1600 V2 bracket overhangs 52
-            self.notes.append('The %s ear plate reaches %.0f mm past the roof\'s back end (PL1600\'s V2 S60 bracket: 52, '
-                              'PL1800 S70: 9; no limit set).' % (self.coupler_name, -self.EAR_INSIDE_ROOF))
+        if self.EAR_INSIDE_ROOF < -0.5:                 # Filip round 26: ear plates never go past the roof
+            self.warnings.append('The %s ear plate reaches %.0f mm past the roof\'s back end. Ear plates never go past the '
+                                 'roof (Filip round 26): the bucket is too small for this coupler class.'
+                                 % (self.coupler_name, -self.EAR_INSIDE_ROOF))
 
     def _keps_frame_level(self):
         """Keps on plain (legless) ears, Filip round 14: no slots. V2's section turned so leg 1 lies level, its upper face

@@ -34,8 +34,8 @@ def build_teeth(G, tp):
             sysname = lib['by_class'][size]
         else:                                    # a class beyond the table (S80/S90): never silently the smallest system
             sysname = max(lib['systems'], key=lambda k: int(''.join(ch for ch in k if ch.isdigit()) or 0))
-            warnings.append('No tooth system for %s in library/teeth.json: %s (the largest there) used; choose one '
-                            '(teeth.system).' % (size or 'this coupler', sysname))
+            warnings.append('No tooth system for %s in library/teeth.json: %s (the largest there) used; choose one per '
+                            'order (teeth.system; Filip round 26).' % (size or 'this coupler', sysname))
     S = lib['systems'][sysname]
     A, T = S['adapter'], S['tip']
     t = G.T_SKAR

@@ -18,8 +18,8 @@
   "skar_w": 150
  },
  "mass_total": 147.1,
- "struck_l": 222.3,
- "heaped_l": 296.2,
+ "struck_l": 221.9,
+ "heaped_l": 295.8,
  "checks": {
   "clash": "OK",
   "cutfiles": "OK",
@@ -68,12 +68,12 @@
    ]
   },
   "05 Takförstärkning": {
-   "volume_cm3": 1702.7,
+   "volume_cm3": 1712.61,
    "mass": 13.4,
    "centroid": [
-    0.0,
-    503.03,
-    415.36
+    -0.0,
+    499.2,
+    413.37
    ]
   },
   "06 Sidoslit H": {
@@ -162,7 +162,7 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 518909.0,
+   "area": 518908.9,
    "perimeter": 3095.64,
    "ext": [
     1126.15,
@@ -204,15 +204,15 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 284695.5,
-   "perimeter": 2694.38,
+   "area": 284886.9,
+   "perimeter": 2695.84,
    "ext": [
-    1118.98,
+    1119.66,
     264.64
    ],
    "centroid": [
-    559.49,
-    130.75
+    559.83,
+    130.76
    ],
    "inner_area": 0.0
   },

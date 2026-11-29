@@ -306,9 +306,10 @@ class VAGeometry:
             raise ValueError('VA: coupler %r has no builder' % cp['type'])
         from ..s_ears import roof_support
         self.EAR_INSIDE_ROOF = roof_support(self.ear, self.tak, np.array([0.0, *self.Q0]), np.array([0.0, *(-d)]))
-        if self.EAR_INSIDE_ROOF < -0.5:                 # a note, not a warning: the shop's own PL1600 V2 bracket overhangs 52
-            self.notes.append('The %s ear plate reaches %.0f mm past the roof\'s back end (PL1600\'s V2 S60 bracket: 52, '
-                              'PL1800 S70: 9; no limit set).' % (self.coupler_name, -self.EAR_INSIDE_ROOF))
+        if self.EAR_INSIDE_ROOF < -0.5:                 # Filip round 26: ear plates never go past the roof
+            self.warnings.append('The %s ear plate reaches %.0f mm past the roof\'s back end. Ear plates never go past the '
+                                 'roof (Filip round 26): the bucket is too small for this coupler class.'
+                                 % (self.coupler_name, -self.EAR_INSIDE_ROOF))
         if getattr(self, '_teeth_pending', None):
             from .teeth import build_teeth
             self.teeth = build_teeth(self, self._teeth_pending)
@@ -367,29 +368,13 @@ class VAGeometry:
         L1, L2 = leg_mid(stf['leg_flange']), leg_mid(stf['leg_roof'])
         ub = -d
         P_ol = self.P3 + Tt * d                                       # the flange's outer lower corner
-        rot = lambda a: math.cos(a) * ub + math.sin(a) * nu
-
-        def place(th1):
-            s1, s2 = rot(th1), rot(th1 + th)
-            sg = 1.0 if s1[0] * s2[1] - s1[1] * s2[0] > 0 else -1.0
-            lft = lambda v: sg * np.array([-v[1], v[0]])               # towards the concave side (the box inside)
-            n1, n2 = lft(s1), lft(s2)
-            F = P_ol + max(0.0, T5 * float(ub @ n1)) * ub                # upper front corner on the flange's end face,
-            S = F - (T5 / 2) * n1                                        # the forward-most corner in the outer face
-            V = S + L1 * s1
-            E = V + L2 * s2
-            return s1, s2, n1, n2, S, V, E
-        f = lambda th1: float(nu @ (place(th1)[6] + (T5 / 2) * place(th1)[3] - self.roof_back))   # inner corner on the underside
-        lo, hi = math.radians(-85.0), math.radians(40.0)
-        if f(lo) * f(hi) > 0:
+        from ...geom.bend import contact_strip
+        cs = contact_strip(P_ol, ub, nu, Tt, T5, L1, L2, DEG, self.roof_back)
+        if cs is None:
             self.warnings.append('Roof stiffener: legs %g / %g at %g deg cannot reach the roof underside: not built.'
                                  % (stf['leg_flange'], stf['leg_roof'], DEG))
             return
-        th1 = brentq(f, lo, hi, xtol=1e-12)
-        s1, s2, n1, n2, S, V, E = place(th1)
-        if th1 > 0:
-            self.warnings.append('Roof stiffener: its short leg rises towards the back (%.1f deg), so it would run into the '
-                                 'flange\'s inner corner: check the legs.' % math.degrees(th1))
+        th1, s1, s2, S, V, E = cs['th1'], cs['s1'], cs['s2'], cs['S'], cs['V'], cs['E']
         segs, C5 = bent_strip(S, s1, L1, E, s2, T5, ri, ext_end=0.0)
         takf = common(self.yz_prism_segs(segs), self.between(0.0))
         for sh in [self.side, mirror_x(self.side), self.sidoskar, mirror_x(self.sidoskar)]:
@@ -397,12 +382,11 @@ class VAGeometry:
         over = volume(common(takf, self.tak))
         if over > 1.0:
             self.warnings.append('Roof stiffener overlaps the roof by %.0f mm3: check its placement.' % over)
-        a_roof = math.degrees(math.acos(float(np.clip(s2 @ ub, -1, 1))))
-        wedge = T5 * math.cos(math.radians(a_roof))
+        a_roof, wedge = cs['roof_angle'], cs['roof_wedge']
         self.takf = takf
         self.TAKF = dict(t=T5, deg=DEG, ri=ri, k=kf, L1=L1, L2=L2, th1=math.degrees(th1), Q1=S, Q2=V, Q3=E, s1=s1, s2=s2,
                          C5=C5, BA=BA, legs=(float(stf['leg_flange']), float(stf['leg_roof'])), bend=bd, t_end=L2,
-                         roof_angle=a_roof, roof_wedge=wedge, flange_gap=Tt * math.tan(abs(th1)), overlap_mm3=over)
+                         roof_angle=a_roof, roof_wedge=wedge, flange_gap=cs['flange_gap'], overlap_mm3=over)
         self.notes.append('Roof stiffener (05): legs %g / %g, bend %g deg (the PL Det 5 bend; Filip round 25: free to fit). '
                           'Square-cut and placed by contact: the flange rests on the short leg, its front flush with the '
                           'flange\'s outside (%.1f mm under the flange\'s inner corner); the long leg meets the roof at %.1f deg, '

@@ -126,6 +126,7 @@ The regression still builds from the templates. `test_pl_profile_inputs_reproduc
 - Sweep back trimmed to the roof underside.
 - 14 × 5.57° section bends, or rolled Ri 472.2.
 - Det. 5: the 156 leg edge-to-edge on the flange, the 140 leg to the roof underside, 30° bend.
+- **Det 5, round 26 (every PL):** the square-cut plate is placed by contact so it fits without the hand trimming done today (`geom.bend.contact_strip`): the flange rests on the short leg (on the flange's inner corner where the leg rises, as on PL1800), the long leg's end corner on the roof underside with a weld wedge outside. The flat (the template's legs) is unchanged; the part moves 7–10 mm.
 - Roof: the template's 650 + 150 kept as OML at t12.
 
 **S70**

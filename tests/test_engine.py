@@ -104,7 +104,7 @@ def test_regression_r2_r3(regression):
         assert r['summary']['checks']['fusion_mock'] == 'OK'
         assert r['summary']['checks']['clash'] == 'OK'
         assert r['summary']['checks']['plate_fit'] == 'OK'
-    assert regression['PL1600'][0]['summary']['mass_kg'] == 462.7          # r2
+    assert regression['PL1600'][0]['summary']['mass_kg'] == 462.9          # r2 462.7 + Det 5 as the full square-cut plate (round 26)
 
 
 def test_holes_are_single_circles_at_pin_centres(regression):
@@ -483,3 +483,35 @@ def test_x_right_finds_the_outer_edge_past_holes():
     holed = cut(box, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(40, -1, 25), gp_Dir(0, 1, 0)), 10.0, 52.0).Shape())   # hole x 30..50
     assert abs(x_right(holed, 25.0, 25.0, hi=300.0) - 100.0) < 1e-6
     assert x_right(holed, 25.0, 80.0, hi=300.0) is None
+
+
+def test_pl_det5_fits_as_cut_by_contact():
+    """Filip round 26: Det 5 is trimmed by hand today; the model places the square-cut plate so it seats without trimming:
+    touching the roof, no overlap, the flat equal to the 3D (the legs are the template's). PL1800's short leg rises
+    towards the back, so the flange rests on its inner corner there."""
+    import math
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    from shapely.geometry import Polygon
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.families.pl.flats import flat_takf
+    from bucketgen.geom.cad import volume, common
+    for pre, rising in (('PL1600_S60', False), ('PL1800_S70', True)):
+        fam, s = registry.resolve(preset=pre)
+        G = PLGeometry(s)
+        assert (G.th1 > 0) == rising
+        assert volume(common(G.takf, G.tak)) < 1e-3 and BRepExtrema_DistShapeShape(G.takf, G.tak).Value() < 1e-3
+        f = flat_takf(G, 'T', 'S355J2+N')
+        pred = G.T_TAKF * Polygon(f.loops[0]).area + math.radians(G.DET5_DEG) * G.T_TAKF ** 2 * (0.5 - G.KF) * f.bend_data[0]['length']
+        assert abs(pred / volume(G.takf) - 1) < 1e-4
+        assert [round(x) for x in f.report['legs']] == [round(x) for x in G.det5_legs]
+
+
+def test_ear_plate_past_the_roof_warns():
+    """Filip round 26: ear plates never go past the roof; if they do, the bucket is too small for the coupler class."""
+    from bucketgen.families.va.geometry import VAGeometry
+    fam, s = registry.resolve(preset='TAND5T_S40', overrides={'coupler.size': 'S45'})
+    G = VAGeometry(s)
+    assert G.EAR_INSIDE_ROOF < -50 and any('never go past the roof' in w for w in G.warnings)
+    fam, s = registry.resolve(preset='TAND5T_S40')
+    G = VAGeometry(s)
+    assert G.EAR_INSIDE_ROOF > 0 and not any('past the roof' in w for w in G.warnings)

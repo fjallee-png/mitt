@@ -160,14 +160,13 @@ def flat_tak(G, tag, mat):
 def flat_takf(G, tag, mat):
     RI, KF, T, TK, DEG = G.RI, G.KF, G.T_TAKF, G.T_TAK, G.DET5_DEG
     s1, s2, L1 = G.s1_, G.s2, G.L1
-    roof_bot_pt = G.RB_top - TK * G.nu
-    t_end = G.nu @ (roof_bot_pt - G.Q2) / (G.nu @ s2)
+    t_end = G.DET5_FIT['t_end']                                    # square-cut ends, placed by contact (round 26)
     SB = (RI + T / 2) * math.tan(math.radians(DEG / 2))
     BA = math.radians(DEG) * (RI + KF * T)
     hi = 0.5 * G.W_CUT + 300.0
     pts = []
     for t in np.linspace(0, L1 - SB, 110):
-        xr = x_right(G.takf, *(G.Q1 + t * s1), hi=hi)
+        xr = x_right(G.takf, *(G.Q1 + max(t, 1e-3) * s1), hi=hi)
         if xr is not None:
             pts.append((xr, t))
     sg5 = 1.0 if s1[0] * s2[1] - s1[1] * s2[0] > 0 else -1.0
@@ -180,7 +179,7 @@ def flat_takf(G, tag, mat):
         if xr is not None:
             pts.append((xr, (L1 - SB) + BA * k_ / 15))
     for t in np.linspace(SB, t_end, 210):
-        xr = x_right(G.takf, *(G.Q2 + t * s2), hi=hi)
+        xr = x_right(G.takf, *(G.Q2 + min(t, t_end - 1e-3) * s2), hi=hi)
         if xr is not None:
             pts.append((xr, (L1 - SB) + BA + (t - SB)))
     R_ = simplify(np.array(pts), 0.1)

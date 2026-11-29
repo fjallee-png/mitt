@@ -10,9 +10,9 @@
   "width": 1400,
   "keps.enabled": false
  },
- "mass_total": 214.8,
- "struck_l": 385.5,
- "heaped_l": 515.2,
+ "mass_total": 214.9,
+ "struck_l": 384.9,
+ "heaped_l": 514.5,
  "checks": {
   "clash": "OK",
   "cutfiles": "OK",
@@ -22,7 +22,7 @@
   "coupler": "OK",
   "fusion_mock": "OK"
  },
- "warnings": 0,
+ "warnings": 1,
  "parts": {
   "01 Svep": {
    "volume_cm3": 6940.68,
@@ -61,12 +61,12 @@
    ]
   },
   "05 Takförstärkning": {
-   "volume_cm3": 2387.33,
-   "mass": 18.7,
+   "volume_cm3": 2398.83,
+   "mass": 18.8,
    "centroid": [
     -0.0,
-    626.43,
-    507.1
+    622.62,
+    505.1
    ]
   },
   "06 Sidoslit H": {
@@ -188,14 +188,14 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 398940.8,
-   "perimeter": 3144.35,
+   "area": 399171.7,
+   "perimeter": 3145.8,
    "ext": [
-    1295.47,
+    1296.14,
     320.93
    ],
    "centroid": [
-    647.73,
+    648.07,
     158.47
    ],
    "inner_area": 0.0

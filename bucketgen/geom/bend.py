@@ -37,6 +37,45 @@ def _lines(pts, closed=True):
     return out
 
 
+def contact_strip(P_ol, ub, nu, Tt, T, L1, L2, deg, roof_pt, lo_deg=-85.0, hi_deg=40.0):
+    """A square-cut bent strip under a box roof's front flange, placed by contact so the plate fits as cut (Filip rounds
+    25-26: the tandskopa stiffener and PL Det 5). All 2D (Y, Z):
+      P_ol: the flange's outer lower corner; ub: unit along the roof towards the back; nu: roof normal, up; Tt: flange t;
+      T: strip t; L1, L2: mid-line legs to the virtual corner; deg: bend; roof_pt: a point on the roof's underside line.
+    The flange's lower end rests on the short leg's upper face: on the leg's front-top corner when the leg falls towards
+    the back, on the flange's inner corner when it rises; the leg's forward-most front corner lies in the flange's outer
+    face. The first leg's direction th1 is solved so the long leg's upper end corner touches the roof underside, a wedge
+    opening on the other face for the weld. Returns dict(th1, S, V, E, s1, s2, n1, n2, flange_gap, roof_angle, roof_wedge)
+    (S, E: the mid-line's ends; V: its virtual corner), or None if no direction in [lo_deg, hi_deg] reaches the roof."""
+    from scipy.optimize import brentq
+    P_ol, ub, nu, roof_pt = (np.asarray(v, float) for v in (P_ol, ub, nu, roof_pt))
+    th = math.radians(deg)
+    rot = lambda a: math.cos(a) * ub + math.sin(a) * nu
+
+    def place(th1):
+        s1, s2 = rot(th1), rot(th1 + th)
+        sg = 1.0 if s1[0] * s2[1] - s1[1] * s2[0] > 0 else -1.0
+        lft = lambda v: sg * np.array([-v[1], v[0]])                    # towards the concave side (the box inside)
+        n1, n2 = lft(s1), lft(s2)
+        fu = max(0.0, T * float(ub @ n1))                                # forward-most front corner in the outer face
+        fn = -(Tt - fu) * math.tan(th1) if th1 > 0 else 0.0              # the flange's end touches the upper face
+        F = P_ol + fu * ub + fn * nu                                     # the leg's front-top corner
+        S = F - (T / 2) * n1
+        V = S + L1 * s1
+        E = V + L2 * s2
+        Ec = E + (T / 2) * n2 * (1.0 if nu @ n2 > 0 else -1.0)           # the long leg's end corner nearer the roof
+        return s1, s2, n1, n2, S, V, E, Ec
+    f = lambda a: float(nu @ (place(a)[7] - roof_pt))
+    lo, hi = math.radians(lo_deg), math.radians(hi_deg)
+    if f(lo) * f(hi) > 0:
+        return None
+    th1 = brentq(f, lo, hi, xtol=1e-12)
+    s1, s2, n1, n2, S, V, E, Ec = place(th1)
+    a_roof = math.degrees(math.acos(float(np.clip(abs(s2 @ ub), -1, 1))))
+    return dict(th1=th1, S=S, V=V, E=E, s1=s1, s2=s2, n1=n1, n2=n2, flange_gap=Tt * math.tan(abs(th1)),
+                roof_angle=a_roof, roof_wedge=T * math.cos(math.radians(a_roof)))
+
+
 def bent_strip(Pa, sa_, L1, Pb_, sb_, t, ri, ext_end=20.0):
     """2D profile of a plate whose mid-line runs Pa -> corner (Pa + L1 sa) -> Pb with one bend of inner radius ri.
 

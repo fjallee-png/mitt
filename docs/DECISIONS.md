@@ -13,7 +13,7 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 | Front end | Fusion add-in dialog; the CLI and the Claude skill run the same engine. Changes = regenerate from parameters | 1 |
 | Det numbers | 01 Svep, 02 Tak, 03 Sida, 04 Halvmåne, 05 Takförstärkning, 06 Sidoslit, 07 Skär, 08 Öra, 09 Keps, 10 Stag, 11 Tandadapter (bought), 12 Sidoskär, 13 Slitlist, 14 Slitplåt, 15 Hörnskydd, 16+ såll | 1 |
 | Custom geometry | Every profile length and angle is an input; presets are input sets (`base:` inherits). A longer floor grows forward; roof and coupler stay | 9, 10, 12 |
-| Cutting | Net shape, holes true size on the plasma. Process routing is Filip's in OmniWin; the engine assigns none | 1, 4 |
+| Cutting | Net shape, holes true size on the plasma. Plasma or oxy-fuel; never waterjet for buckets. Routing is Filip's in OmniWin; the engine assigns none | 1, 4, 26 |
 | Quote basis | Geometry figures only; cutting time from OmniWin plan reports | 1 |
 | Welds | `welds.mode: guide` (riktvärde) by default; buckets are not welded to a strict procedure | 3 |
 | Regression | ±0.5 mm / ±0.5 % against r2/r3 (`tools/regression.py`) and against stored snapshots (`tools/snapshot.py`); both run on every push (GitHub Actions) | 1, filler |
@@ -49,8 +49,8 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 | Classes | Machine weight from the S-standard load table: S30 2, S40 6, S40/240 7, S45/S50 11, S60 18, S70 30, S80 40, S90 70 t | 12 |
 | Pins | c/c = Open-S nominal (S60 480.25, S70 600.25); S30/S40 by the 10 n + 0.25 rule; holes pin + 0.5 | 8, 11 |
 | Ear spacing | L1 + 0.5 (S60 342, S70 452) | 11, 12 |
-| Ear plates | Shop grindar plates. t: S30 12, S40 15, S45/S50 20, S60 25, S70 30. Slope runs down/back. S30/180 = S30 plate stretched (OK). S80/S90: drafted from the S-standard by the S70 plate's rules, t35/t45 (UTKAST) | 11, 12, 15, 25 |
-| Ear position | Front pin centred on the roof flange (legless ears); S60/S70 hook ears as drawn | 12, 14 |
+| Ear plates | Shop grindar plates. t: S30 12, S40 15, S45/S50 20, S60 25, S70 30. Slope runs down/back. S30/180 = S30 plate stretched (OK). S80/S90 (never made in the shop): from the S-standard, drawn by the S70 plate's rules, t35/t45; non-critical contours may be changed | 11, 12, 15, 25, 26 |
+| Ear position | Front pin centred on the roof flange (legless ears); S60/S70 hook ears as drawn. Ear plates never go past the roof's back end: if they do, the bucket is too small for that class (a warning) | 12, 14, 26 |
 | VA ears | Leg down the roof flange, flange − 15, tapering to a 15 tip with R5 corners | 16, 17 |
 | Keps | Optional, from S40 up. No slots on legless-ear buckets. S40 buckets: t6 S355 on R10/V80 (Ri 13, K 0.41, provisional), keeping leg 1's upper face; others t10. S60/S70: slotted V2 keps with stag | 14, 25 |
 | Stag | Inner pair in the ear planes; outer pair midway between ear and side mid-planes at every width, S60 and S70 (S60 at 1600: ±468.4, V2 ±467.5); the keps taper follows | 25 |
@@ -59,9 +59,10 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 
 | Topic | Rule | Round |
 |---|---|---|
-| Teeth | CAT J by class (S30/S40 J200 … S70 J350), two-strap adapters on a Hardox 500 cutter plate; outer teeth centred on the sidoslit, even spacing; cutter extended under the outer adapters | 19, 21, 25 |
+| Teeth | Large buckets (always made to order): the system per order. Otherwise CAT J by class (S30/S40 J200 … S70 J350), two-strap adapters on a Hardox 500 cutter plate; outer teeth centred on the sidoslit, even spacing; cutter extended under the outer adapters | 19, 21, 25 |
 | 5 t | `TAND5T_S40`: S40, J200, cutter t20, wear ribs t10, plates as drafted (confirmed), long HR profile with the sweeping side | 20–23, 25 |
-| Roof stiffener | PL Det 5 legs and 42° bend; the square-cut plate placed by contact so it fits as cut (flange on the short leg, front flush; long leg's inner corner on the roof, weld wedge outside); between the side planes | 24, 25 |
+| Roof stiffener (tandskopa) and PL Det 5 | The square-cut plate placed by contact so it fits as cut, no hand trimming: the flange rests on the short leg (on its front corner, or on the flange's inner corner where the leg rises), front flush with the flange; the long leg's end corner on the roof, weld wedge outside. The legs (the flat) are the shop's; between the side planes | 24, 25, 26 |
+| Strength | To the standards and industry norms; no design-load calculation (geometry checked against the S-standard) | 26 |
 | 2000 l | `TAND2000_S90`: one-off for a 60 t machine, so S90 by the load table (S80 ≤ 40 t, S90 ≤ 70 t) on a drafted plate; svep bought pre-bent. "2000 l" is a name; the computed volume stands | 25 |
 
 
@@ -691,6 +692,32 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
    - It reproduces round 21's S45-on-5 t overhang (64 mm).
 9. **Snapshots re-blessed** with these changes: tand5, tand750 and tand5 without teeth (stiffener), pl_s40_keps (t6 keps), tand2000 (S90, bought svep). The other seven cases are unchanged.
 
+## Round 26 (2026-11-29): Filip's answers to the round 25 questions
+
+| # | Answer | Done |
+|---|---|---|
+| 1 | S90 ear plates: never made in the shop (the 2000 l was delivered without). Use the standard; non-critical contours may be modified | The S80/S90 plates are from the S-standard (no longer marked UTKAST); the pins, seat and boss radii follow the standard, the rest may be changed |
+| 2 | Teeth on large buckets: case dependent; buckets that size are always made to order | The system is chosen per order (J350 on the 2000 l is a placeholder); a class beyond the table warns to choose one |
+| 3 | PL Det 5 is always trimmed by hand at assembly. "Edit it so that it works in the 3D file" | Built (below) |
+| 4 | Ear plates never go past the roof; if they do, the bucket is too small for that size (extreme fringe cases aside) | Now a warning. Finding below |
+| 5 | Waterjet is never used for buckets; plasma and oxy-fuel are more than capable | Recorded; no process hint |
+| 6 | OmniWin import not tried yet | Open |
+| 7 | Fusion test: at home | Open |
+| 8 | No design load: standards and industry norms | No strength calculation; filler 5 closed |
+
+**Built:**
+1. **PL Det 5 fits as cut** (shared `geom.bend.contact_strip`, also used by the tandskopa stiffener, whose result is unchanged):
+   - **PL1600:** the part moves 7.1 mm. The flange rests on the short leg's front corner (1.5 mm under its inner corner), and the long leg meets the roof at 33.4° with an 8.4 mm weld wedge.
+   - **PL1800:** the short leg rises 18.5° towards the back, so the flange rests on its inner corner (4.0 mm gap at the outer one). The part moves 10.4 mm, and the long leg meets the roof at 48.5° with an 8.0 mm wedge.
+   - **The flat:** the legs are the template's, unchanged, and the flat equals the 3D to 0.002 %. Its width grows 1.1 mm (PL1600) and 0.8 mm (PL1800), because the part sits a few mm lower between the tapered sides.
+   - **Mass:** PL1600 462.7 → 462.9 kg (the full plate, no longer trimmed).
+   - The regression explains it.
+2. **Ear plates past the roof** now warn (`ear_rear_inside_roof` in every report).
+   - **Finding:** the PL1600 and PL1800 reference models, carried over from r2, break the rule. At the ear's own plane, PL1600's roof ends 578 mm behind its front corner and the svep's back at 583 mm, but the V2 S60 ear plate reaches 630 mm: 52 mm past the roof. PL1800's S70 plate is 9 mm past. Both presets warn until Filip says which is wrong in the model (question 1).
+   - My scaled S45/S50 test buckets also warn (64 and 35 mm), as the rule intends: PL1600's profile × 0.8 is too small for the shop's S45 plate.
+   - The sweep makes it sharper: the shop's own "s60 grind pl1600 bockat tak" plate, drawn for the PL1600 bent roof, also reaches 32 mm past our PL1600 roof (the S70 grindar plate on PL1800: 15 mm). That points at the model's roof being about 30–50 mm short of the real one (inference).
+3. **Review page:** on Filip's Linux PC the models now show (badge: Software: the desktop app has no WebGL there). Tapping the badge where there is nothing to switch to now shows the reason.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -712,25 +739,14 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
 | 2026-11-28 | Self-review of the day's code | I read the round 25 and filler changes for bugs. Two latent ones, both fixed with tests and neither affecting today's presets: (1) a tandskopa on S80/S90 with no tooth system set fell back to J200 without a word (the class table stops at S70); it now takes the largest system in the library and warns to choose. (2) The keps' slot depth was measured over V2's t10 band even when `keps.t` is overridden on a slotted (S60/S70) keps; it now measures the keps' own plate. Checked and found sound: the stiffener's contact maths, the ray cache's lifetime, the drafted plates on VA, the bought-svep path, the cut-file check, the DXF dedupe, the PDF line collections. Regression 0 unexplained, snapshots 12/12 |
 | 2026-11-28 | Review page on the Linux PC | Filip: his Linux PC could not show the models (the phone could). The likely cause is no WebGL: desktop apps on Linux often run with the GPU disabled or blocklisted, and Chromium no longer falls back to software WebGL. This is an inference until his PC shows the reason. The page now: (1) when WebGL fails, shows the browser's own reason in the viewer and draws the same picture with a software depth buffer (about 30–40 ms a frame, coarse while turning); (2) shows a GPU / Software badge, which, where WebGL exists, switches renderer to compare. `tools/review_render_check.js` checks the software core without a browser (depth order, and a real bucket rendered to PNG); `tests/test_docs.py` runs its depth test |
 
-## Open questions for Filip (updated 2026-11-28, after round 25)
+## Open questions for Filip (updated 2026-11-29, after round 26)
 
-1. **S90 ear plate (2000 l):** drafted from the S-standard (960.25 × 265, t45), UTKAST. Is that the plate you'd use, or
-   is there a drawing (and is t45 right)?
-2. **Teeth on the 2000 l:** J350 is kept from the S70 draft. A 60 t machine usually runs a larger system (inference:
-   J460–J550 class). Which?
-3. **PL Det 5 ends:** PL's Det 5 (the r2 flats you cut) has the stiffener's old geometry. A square end at its length
-   would sit about 4 mm into the roof (PL1600 and PL1800). Is it trimmed at fit-up today? If so, should PL get the same
-   contact placement as the tandskopa (the flat stays, the part moves a few mm)?
-4. **Ear plates past the roof's back end:** your PL1600 V2 bracket overhangs 52 mm and PL1800's S70 9 mm (now in every
-   report). Is there a limit at which the rear boss needs support?
-5. **Cut-process hint (filler idea, not built):** round 1 says the engine assigns no cutting process. Would a
-   *suggestion* column help (waterjet where a hole is under the plate thickness or a web/slot is narrower than t), or
-   leave routing entirely to OmniWin?
-6. **DXF layers for OmniWin / Intelli-MAX:** the flats carry CUT, BEND (line + angle text) and TEXT (label). Do the
-   BEND and TEXT layers import as wanted (ignored, or marked/etched), or should they be named or split differently?
-7. **Fusion:** try the add-in on the work PC (round 25: waits for access).
-8. **Design load for a strength check (filler 5):** do you size the ears, pins or welds to a load, for example a breakout
-   force per machine class? If so, which figures? Without one the engine checks geometry against the S-standard only.
+1. **PL1600 / PL1800 ears past the roof:** the r2-based models put the ear's rear end 52 mm (PL1600, V2 S60 bracket) and
+   9 mm (PL1800, S70) past the roof's back end, and the shop's own S60 plate for the PL1600 bent roof reaches 32 mm
+   past it. Is the real roof longer than the template (by how much?), do the ears sit further forward, or are these
+   the fringe cases? Both presets warn until then.
+2. **OmniWin import:** do the flats' BEND (bend lines and angle text) and TEXT (label) layers import as wanted?
+3. **Fusion:** try the add-in on the work PC.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
-Lehnhoff, pin-on, tilt brackets; S80/S90 drawings); the 90 l S30 tandskopa DWG.
+Lehnhoff, pin-on, tilt brackets); the 90 l S30 tandskopa DWG.

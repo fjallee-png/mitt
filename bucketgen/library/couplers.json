@@ -270,7 +270,7 @@
   ]
  },
  "ear_classes": {
-  "_note": "Engine defaults per class for coupler type S_GRIND (shop ear plates, library/ears/<class>.json from HR › grindar). Thickness (Filip 2026-11-27): S30 12, S40 15, S45/S50 20, S60 25, S70 30. Holes: pin + 0.5 (V2 60.5, S70 standardert 70.5); Filip: holes cut true size on the Messer. S80 and S90 (Filip round 25, the 2000 l for a 60 t machine): no shop drawing; plates drafted from the S-standard (tools/make_ear_library.py --drafted, UTKAST), t by the classes' ratio to L5 (S45-S70: 0.50-0.56 x L5) rounded to stock: S80 35, S90 45. Keps (09) on S40 buckets: t6 S355 (Filip round 25), bent R10/V80 by class; other classes V2's t10.",
+  "_note": "Engine defaults per class for coupler type S_GRIND (shop ear plates, library/ears/<class>.json from HR › grindar). Thickness (Filip 2026-11-27): S30 12, S40 15, S45/S50 20, S60 25, S70 30. Holes: pin + 0.5 (V2 60.5, S70 standardert 70.5); Filip: holes cut true size on the Messer. S80 and S90 (Filip round 25, the 2000 l for a 60 t machine): no shop drawing; plates drafted from the S-standard (tools/make_ear_library.py --drafted; Filip round 26: the shop has never made them, use the standard, non-critical contours may be changed), t by the classes' ratio to L5 (S45-S70: 0.50-0.56 x L5) rounded to stock: S80 35, S90 45. Keps (09) on S40 buckets: t6 S355 (Filip round 25), bent R10/V80 by class; other classes V2's t10.",
   "S30": {
    "ear": "S30",
    "t": 12.0

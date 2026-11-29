@@ -1,7 +1,7 @@
 """Ear plates per S class from the shop's drawings (bucketgen/library/ears/src, from HR › grindar) -> library/ears/<S>.json.
 
     python -I tools/make_ear_library.py             # S30-S70 from the shop drawings
-    python -I tools/make_ear_library.py --drafted   # S80, S90 drafted from the S-standard (UTKAST)
+    python -I tools/make_ear_library.py --drafted   # S80, S90 drafted from the S-standard (Filip round 26)
 
 Each drawing holds one plate (S30, S70) or a plate and its mirror (S40-S60). The upright plate is the one whose holes
 are nearer its top. Its outline is rotated so the pin line is level and stored in the engine's ear frame: u along the ear
@@ -105,7 +105,8 @@ def build(size, fn):
 # Classes without a shop drawing (Filip round 25: the 2000 l is for a 60 t machine, S90 by the load table): the plate is
 # drafted from the S-standard 2011 row with the rules read off 's70 standardert' (redrafting S70 reproduces it, see
 # tests): a boss of radius M2 - 5 round each pin (less if the plate would exceed K_max: S70's plate is exactly K_max), the seat F_min + 5 below the pin line, vertical ends, and a waist at the
-# pin line over the middle third of the c/c, joined to the bosses by tangent lines. UTKAST until Filip has a drawing.
+# pin line over the middle third of the c/c, joined to the bosses by tangent lines. Filip round 26: the shop has never
+# made S80/S90 plates; use the standard, and the non-critical contours (outside the pins, seat and boss radii) may be changed.
 DRAFTED = ('S80', 'S90')
 
 
@@ -121,8 +122,8 @@ def draft(size, cc=None, step_deg=3.0):
     rear = [(cc - R * math.cos(math.radians(a)), -R * math.sin(math.radians(a))) for a in np.linspace(th, 180.0, n(th, 180.0))]
     out = [(cc + R, seat), (-R, seat)] + front + [(d, 0.0), (2 * d, 0.0)] + rear
     out = np.array(out)
-    return dict(size=size, source='UTKAST: drafted from the S-standard 2011 %s row (M1 %g, M2 %g, F_min %g, L3 %g, K_max %g) '
-                                  'with the shape rules of HR/grindar/s70 standardert' % (size, std['M1'], std['M2'], std['F_min'],
+    return dict(size=size, source='Drafted from the S-standard 2011 %s row (M1 %g, M2 %g, F_min %g, L3 %g, K_max %g) '
+                                  'with the shape rules of HR/grindar/s70 standardert (Filip round 26: use the standard)' % (size, std['M1'], std['M2'], std['F_min'],
                                                                                          std['L3'], std['K_max']),
                 drafted=True, outline=[[round(float(x), 4), round(float(y), 4)] for x, y in out],
                 hole_d=float(std['M1']) + 0.5, cc_drawn=round(cc, 4), pin_skew=0.0, seat_v=seat, u_front=-R, u_back=cc + R,

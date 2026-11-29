@@ -120,6 +120,7 @@ From the 2018–2022 tube-eye drawings (`tools/fit_tand2000.py`), built like VA5
 - **Width and tilt:** svep 1584 at its front edge and 1512 at its top, as on the shop flat (floor 0.944°, roof 0.611°).
   Developed 2217 against the shop's 2185: our arc is 90°, the drawing's 84.3° with a kinked back.
 - **Sheet:** `tand2000_sammanstallning-1.png` (assembly drawing, page 1).
+- **Filip round 26:** the S90 plate is the standard's (the shop has never made one; non-critical contours may be changed); the teeth are chosen per order (J350 is a placeholder).
 - **Filip round 25:** a one-off for a 60 t machine, delivered without coupler, so the coupler is the 60 t class: S90 by
   the S-standard load table (S80 ≤ 40 t, S90 ≤ 70 t). There is no shop drawing of an S90 plate: it is drafted from the
   standard's S90 row with the rules that reproduce 's70 standardert' to 0.03 mm (boss R = M2 − 5 = 105, capped by

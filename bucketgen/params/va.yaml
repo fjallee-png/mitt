@@ -27,8 +27,8 @@ params:
   - {key: coupler.size, label: S class, type: choice, tab: main, group: Coupler, nullable: true, when: {coupler.type: S_GRIND},
      choices: [{value: S30, label: "S30 (/150)"}, {value: S30/180, label: S30/180}, {value: S40, label: "S40 (/200)"},
                {value: S40/240, label: S40/240}, {value: S45, label: S45}, {value: S50, label: S50}, {value: S60, label: S60},
-               {value: S70, label: S70}, {value: S80, label: "S80 (drafted plate, UTKAST)"},
-               {value: S90, label: "S90 (drafted plate, UTKAST)"}],
+               {value: S70, label: S70}, {value: S80, label: "S80 (plate from the S-standard)"},
+               {value: S90, label: "S90 (plate from the S-standard)"}],
      help: "Pins, spacing and plate from library/couplers.json; ear plate from HR grindar (plain ears, Filip round 14)"}
   - {key: coupler.leg, label: "Ear leg down the roof flange", type: bool, tab: main, group: Coupler, nullable: true,
      when: {coupler.type: S_GRIND}, help: "Filip round 16: also on the small VA buckets"}

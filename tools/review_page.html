@@ -229,11 +229,16 @@ function useMode(m) {
   eng.textContent = mode === 'gl' ? 'GPU' : 'Software';
   eng.title = mode === 'gl' ? 'Drawn with WebGL on ' + glName + (gl ? '. Click to compare with the software renderer.' : '')
                             : 'Drawn in software' + (gl ? ' (click for WebGL on ' + glName + ')' : '; WebGL is not available here: ' + glWhy);
-  $('engine-why').textContent = mode === 'sw' && !gl ? 'No WebGL in this viewer (' + glWhy + '). Drawn in software instead.' : '';
-  $('engine-why').hidden = !(mode === 'sw' && !gl);
+  $('engine-why').textContent = '';
+  $('engine-why').hidden = true;                                                          // the badge tells; tap it for the reason
   dirty = true;
 }
-$('engine').addEventListener('click', () => { if (gl) useMode(mode === 'gl' ? 'sw' : 'gl'); });
+$('engine').addEventListener('click', () => {
+  if (gl) { useMode(mode === 'gl' ? 'sw' : 'gl'); return; }
+  const why = $('engine-why');                                                             // nothing to switch to: say why
+  why.textContent = 'No WebGL in this viewer (' + glWhy + '), so the model is drawn in software. Nothing to switch to.';
+  why.hidden = !why.hidden;
+});
 
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);

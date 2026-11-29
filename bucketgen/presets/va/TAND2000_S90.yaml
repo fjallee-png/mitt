@@ -5,7 +5,8 @@
 # Filip round 25: a one-off for a 60 t machine, delivered without coupler -> S90 by the S-standard load table (S80 <= 40 t,
 # S90 <= 70 t); the S90 plate is drafted from the standard (no shop drawing). The Hardox 15 svep is bought pre-bent (the
 # shop cannot form it). "2000 l" was a ballpark name; the computed volume stands.
-# NOT shop-verified: the S90 plate, side, sidoslit, sidoskär and roof thicknesses (VA900 stor's), the tooth system.
+# Round 26: the S90 plate from the S-standard (never made before); teeth per order (rarely sold complete at this size).
+# NOT shop-verified: side, sidoslit, sidoskär and roof thicknesses (VA900 stor's).
 family: va
 template: TAND2000
 tag: TAND2000_S90
@@ -50,7 +51,7 @@ roof: {flat_to_bend: null, length: null, flange: 140.0, flange_behind_face: 34.5
 sweep: {forming: bought, roll_notches: false, notch_step_deg: 5.0, valsmall: true}   # valsmall = check gauge for the delivered svep
 coupler: {type: S_GRIND, size: S90, leg: true, leg_short: 15.0}
 wear_ribs: {enabled: true, width: null, first_gap: 100.0, gap: 60.0}
-teeth: {enabled: true, system: J350, count: null, max_spacing: null}
+teeth: {enabled: true, system: J350, count: null, max_spacing: null}   # per order (Filip round 26); J350 as a placeholder
 checks: {clash_max_cm3: 0.25}
 accepted: {}
 welds: {mode: guide}
