@@ -256,9 +256,10 @@ def test_smaller_radius_keeps_a_sidoslit_band():
     presets' bands (35-40 mm) are untouched."""
     from bucketgen.families.va.geometry import VAGeometry
     from bucketgen.geom.cad import volume
-    fam, spec = registry.resolve(preset='TAND5T_S40', overrides={'profile.Ri': 301.85})
-    G = VAGeometry(spec)
-    assert volume(G.sidoslit) > 1e5 and any('inner arc' in n for n in G.notes)
+    for ov in ({'profile.Ri': 301.85}, {'profile.Ri': 332.43, 'thickness.svep': 12.0}):   # outside; a 12 mm band (fuzz 4)
+        fam, spec = registry.resolve(preset='TAND5T_S40', overrides=ov)
+        G = VAGeometry(spec)
+        assert volume(G.sidoslit) > 1e5 and any('inner arc' in n for n in G.notes)
     fam, spec = registry.resolve(preset='TAND5T_S40')
     assert not any('inner arc' in n for n in VAGeometry(spec).notes)
 

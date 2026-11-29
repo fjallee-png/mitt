@@ -212,7 +212,7 @@ def make_template(spec, base=None):
     # svep radius than the preset's (Ri 302 on the tandskopa 5 t, away fuzz) put the inner arc outside the outer one and the
     # sidoslit came out empty. Keep at least 10 % of Ro (the tandskopa has 38 of 380) and say so.
     off_c = float(np.hypot(*sl['inner_c']))
-    if Ro - (Rin + off_c) < 5.0:                                       # degenerate (the presets keep 35-40 mm)
+    if Ro - (Rin + off_c) < re:                     # too thin for the end round (12 mm failed, R21.6); the presets keep 35-40
         Rin_new = Ro - off_c - 0.1 * Ro
         tpl_notes.append('Sidoslit inner arc R%.1f does not fit inside the svep outside + proud (R%.1f): R%.1f used, a band of '
                          '10 %% of the radius (set sidoslit.inner_r).' % (Rin, Ro, Rin_new))
