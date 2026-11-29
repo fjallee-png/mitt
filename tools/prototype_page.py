@@ -293,7 +293,8 @@ def build_one(preset, out_root, overrides=None, light=False):
                 flats={k: dict(flat=v.get('flat'), qty=v.get('qty'), t=v.get('t'), material=v.get('material'))
                        for k, v in (rep.get('flats') or {}).items()},
                 checks=checks, status=summary.get('status'), warnings=rep.get('warnings') or [], notes=rep.get('notes') or [],
-                stycklista=_rows(sty[0]) if sty else [], spec=sp, classes=class_variants(preset))
+                stycklista=_rows(sty[0]) if sty else [], spec=sp, classes=class_variants(preset),
+                flatshapes=flat_shapes(os.path.join(out, 'flats'), B.tag))
     os.makedirs(os.path.join(out_root, 'data'), exist_ok=True)
     fn = os.path.join(out_root, 'data', data['hash'] + '.json')
     with open(fn, 'w', encoding='utf-8') as fh:
@@ -347,6 +348,38 @@ def class_variants(preset):
         out[size] = dict(parts=parts, ear_x=round(ear_x, 2), ear_inside_roof=meta.get('ear_rear_inside_roof'),
                          warnings=[w for w in G.warnings if 'ear' in w.lower() or 'öra' in w.lower() or 'keps' in w.lower()],
                          notes=[n for n in G.notes if ('ear' in n.lower() or 'keps' in n.lower())][:4])
+    return out
+
+
+def flat_shapes(flats_dir, tag):
+    """The build's cut files as the page draws them: per DXF the CUT loops (polylines flattened to 0.2 mm) and circles,
+    the BEND lines with their text, the det and the title as in the file name."""
+    import ezdxf
+    from ezdxf import path as ezpath
+    out = []
+    for fn in sorted(glob.glob(os.path.join(flats_dir, '*.dxf'))):
+        base = os.path.basename(fn)[len(tag) + 1:-4]                       # DD_Title_t.._material_xN
+        det, rest = base.split('_', 1)
+        title = rest.rsplit('_t', 1)[0] if '_t' in rest else rest
+        doc = ezdxf.readfile(fn)
+        msp = doc.modelspace()
+        loops, circles, bends, btxt = [], [], [], []
+        for e in msp:
+            lay, typ = e.dxf.layer, e.dxftype()
+            if lay == 'CUT' and typ == 'CIRCLE':
+                circles.append([round(e.dxf.center.x, 1), round(e.dxf.center.y, 1), round(e.dxf.radius, 2)])
+            elif lay == 'CUT' and typ in ('LWPOLYLINE', 'POLYLINE'):
+                pts = [(round(v.x, 1), round(v.y, 1)) for v in ezpath.make_path(e).flattening(0.2)]
+                loops.append([c for q in pts for c in q])
+            elif lay == 'BEND' and typ == 'LINE':
+                bends.append([round(e.dxf.start.x, 1), round(e.dxf.start.y, 1), round(e.dxf.end.x, 1), round(e.dxf.end.y, 1)])
+            elif lay == 'BEND' and typ in ('TEXT', 'MTEXT'):
+                btxt.append(e.plain_text() if typ == 'MTEXT' else e.dxf.text)
+        if loops:
+            xs = [v for L in loops for v in L[0::2]]
+            ys = [v for L in loops for v in L[1::2]]
+            out.append(dict(det=det, title=title, file=os.path.basename(fn), loops=loops, circles=circles, bends=bends,
+                            bend_text=btxt[:6], ext=[round(max(xs) - min(xs), 1), round(max(ys) - min(ys), 1)]))
     return out
 
 

@@ -124,6 +124,12 @@ pre.job { margin: 0; max-height: 280px; overflow: auto; background: var(--sunk);
 .wide { grid-column: 1 / -1; }
 .sizer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 .sizer label { font-size: 0.78rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+.flatwrap { background: var(--sunk); border: 1px solid var(--line); border-radius: 4px; padding: 8px; overflow: hidden; }
+#flatsvg { display: block; width: 100%; height: auto; max-height: 52vh; }
+#flatsvg .cut { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+#flatsvg .hole { fill: var(--sunk); stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+#flatsvg .bend { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+#flatsvg .dim { fill: var(--muted); font: 500 12px var(--font-data); }
 footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; max-width: 80ch; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
 </style>
@@ -199,8 +205,13 @@ footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; max-width: 80
     <pre class="job" id="job"></pre>
     <pre class="job" id="cli"></pre>
   </div>
+  <div class="box wide" id="flatbox" hidden>
+    <div class="label">Cut flat · <span id="flatname"></span></div>
+    <div class="flatwrap"><svg id="flatsvg" role="img" aria-label="Cut flat of the selected part"></svg></div>
+    <div class="msg" id="flatnote" style="font-size:0.8rem;color:var(--muted)"></div>
+  </div>
   <div class="wide">
-    <div class="label" style="margin-bottom:6px">Stycklista · tap a row to show the part</div>
+    <div class="label" style="margin-bottom:6px">Stycklista · tap a row to show the part and its cut flat</div>
     <div class="tablewrap">
       <table>
         <thead><tr><th>Det</th><th>Benämning</th><th>St</th><th>Material</th><th>t mm</th><th>Utbredning mm</th><th>kg/st</th><th>Preset kg/st</th></tr></thead>
@@ -695,7 +706,8 @@ function update() {
   document.querySelectorAll('#rows tr').forEach((tr) => {
     const act = () => { const names = tr.dataset.parts ? tr.dataset.parts.split('|') : []; const r = d.stycklista[+tr.dataset.i];
       const same = selected && names.length && names.every((n) => selected.has(n)) && selected.size === names.length;
-      select(same ? null : names, r.det + ' ' + r.name); if (!same) viewer.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }); };
+      select(same ? null : names, r.det + ' ' + r.name); showFlat(same ? null : r);
+      if (!same) viewer.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }); };
     tr.addEventListener('click', act); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
   });
   $('dtitle').textContent = (state.job.tag || d.tag) + ' · ' + (state.job.rev || 'r1') + ' · ' + (d.title || '');
@@ -708,6 +720,32 @@ function yzMapFor(m) { return C.yzMap(state.data.datums, m); }                  
 function partsFor(row, ps) {
   const exact = ps.filter((p) => p.name === row.det + ' ' + row.name || p.name.startsWith(row.det + ' ' + row.name + ' '));
   return (exact.length ? exact : ps.filter((p) => p.det === row.det)).map((p) => p.name);
+}
+
+// ================================================================ the cut flat of a stycklista row (the engine's DXF)
+const norm = (s) => String(s).replace(/[åä]/g, 'a').replace(/ö/g, 'o').replace(/[ÅÄ]/g, 'A').replace(/Ö/g, 'O').replace(/\s+/g, '_');
+function showFlat(row) {
+  const box = $('flatbox');
+  const fs = (state.data && state.data.flatshapes) || [];
+  const f = row && (fs.find((x) => x.det === row.det && x.title === norm(row.name)) || fs.find((x) => x.det === row.det));
+  if (!f) { box.hidden = true; return; }
+  const xs = [], ys = [];
+  f.loops.forEach((L) => { for (let i = 0; i < L.length; i += 2) { xs.push(L[i]); ys.push(L[i + 1]); } });
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pad = 0.06 * Math.max(x1 - x0, y1 - y0) + 30, W_ = x1 - x0 + 2 * pad, H_ = y1 - y0 + 2 * pad;
+  const P = (x, y) => (x - x0 + pad).toFixed(1) + ',' + (y1 - y + pad).toFixed(1);
+  let svg = '';
+  f.loops.forEach((L) => { let d = ''; for (let i = 0; i < L.length; i += 2) d += (i ? 'L' : 'M') + P(L[i], L[i + 1]); svg += '<path class="cut" d="' + d + 'Z"/>'; });
+  f.circles.forEach((c) => { svg += '<circle class="hole" cx="' + (c[0] - x0 + pad).toFixed(1) + '" cy="' + (y1 - c[1] + pad).toFixed(1) + '" r="' + c[2] + '"/>'; });
+  f.bends.forEach((b) => { svg += '<line class="bend" x1="' + (b[0] - x0 + pad).toFixed(1) + '" y1="' + (y1 - b[1] + pad).toFixed(1) + '" x2="' + (b[2] - x0 + pad).toFixed(1) + '" y2="' + (y1 - b[3] + pad).toFixed(1) + '"/>'; });
+  const fsz = Math.max(W_, H_) / 38;
+  svg += '<text class="dim" x="' + pad + '" y="' + (H_ - pad / 3) + '" style="font-size:' + fsz.toFixed(0) + 'px">' + fmt(f.ext[0], 1) + ' × ' + fmt(f.ext[1], 1) + ' mm</text>';
+  const sv = $('flatsvg'); sv.setAttribute('viewBox', '0 0 ' + W_.toFixed(1) + ' ' + H_.toFixed(1)); sv.innerHTML = svg;
+  $('flatname').textContent = row.det + ' ' + row.name + ' · t' + row.t + ' ' + row.material + ' · ' + row.qty + ' st';
+  const changed = state.res && (state.res.changed || changedKeys().length);
+  $('flatnote').textContent = (f.bend_text.length ? 'Bend / roll lines: ' + f.bend_text.join('; ') + '. ' : '') + 'File ' + f.file + ' (CUT / BEND / TEXT layers). ' +
+    (changed ? 'This is the preset\'s flat: the engine recuts it for the changed inputs on Build.' : 'Exactly as the engine wrote it for this preset.');
+  box.hidden = false;
 }
 
 // ================================================================ Build: what the add-in writes and runs
@@ -767,7 +805,7 @@ async function loadPreset(fam, name) {
   state.clsCache = { '': { data: d, pos0: state.pos0, edges: state.edges } }; state.curCls = '';
   const g = []; for (let j = 0; j < state.edges.idx.length; j++) { const i = state.edges.idx[j]; g.push(state.pos0[3 * i], state.pos0[3 * i + 1], state.pos0[3 * i + 2]); }
   state.ghost = new Float32Array(g); setGhost(true); ghostF = ghostOn ? state.ghost : null;
-  frame(state.pos0); selected = null; $('pick').hidden = true; $('v-clear').hidden = true;
+  frame(state.pos0); selected = null; $('pick').hidden = true; $('v-clear').hidden = true; $('flatbox').hidden = true;
   $('loading').hidden = true; view('iso');
   update();
   try { localStorage.setItem('bucketgen-proto-last', name); } catch (e) { /* convenience only */ }
