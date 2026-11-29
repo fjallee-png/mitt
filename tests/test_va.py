@@ -235,3 +235,16 @@ def test_sallskopa_bars(tmp_path):
     assert abs(s0 - 75.0) < 1e-6 and abs(G.bars[1][1] - G.bars[0][1] - 90.0) < 1e-6
     side = next(f for f in B.flats if f.det == '03')
     assert abs(side.ext[0] - 668.7) < 1.0                          # the shop's side plate: 668.7 x 557.1
+
+
+def test_double_bottom_plate(tmp_path):
+    """Away work (custom list point 6): wear_ribs.kind plate - one wear plate (14) over the ribs' span, rolled with the
+    svep where it goes round the radius, so the roll check sees it."""
+    from bucketgen.pipeline import run
+    fam, spec = registry.resolve(preset='VA500_S45', overrides={'wear_ribs.kind': 'plate', 'tag': 'VDB'})
+    summary, B = run(spec, str(tmp_path))
+    assert '14 Slitplåt botten' in B.parts and not any(n.startswith('13') for n in B.parts)
+    f = next(f for f in B.flats if f.det == '14')
+    assert f.bend_data and f.bend_data[0]['kind'] == 'rolled'
+    row = next(b for b in B.report['checks']['bends']['bends'] if b['part'].startswith('14'))
+    assert 'roll_index' in row and B.report['checks']['clash']['status'] == 'OK'

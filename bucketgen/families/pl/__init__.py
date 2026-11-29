@@ -10,8 +10,8 @@ FAMILY = 'pl'
 def _mat(spec, det):
     if det == '11':
         return spec['materials'].get('11', 'Köpdel')                  # bought teeth
-    if det == '13':
-        return spec['materials'].get('13', 'Hardox 500')               # wear ribs (the VA rule, Filip round 5)
+    if det in ('13', '14'):
+        return spec['materials'].get(det) or spec['materials'].get('13', 'Hardox 500')   # wear ribs / double bottom
     return spec['materials'][det]
 
 
@@ -105,9 +105,9 @@ def build(spec):
         parts['03 Sida H'] = side_fab
         parts['03 Sida V'] = mirror_x(side_fab)
     mats = {'01': m('01'), '02': m('02'), '03': m('03'), '04': m('03'), '05': m('05'), '06': m('06'), '07': m('07'), '08': m('08'),
-            '09': m('09'), '10': m('10'), '11': m('11'), '13': m('13')}
+            '09': m('09'), '10': m('10'), '11': m('11'), '13': m('13'), '14': m('14')}
     thick = {'01': T('svep'), '02': T('tak'), '03': T('sida'), '04': T('sida'), '05': T('takf'), '06': T('slit'), '07': T('skar'),
-             '08': G.ear_t, '09': getattr(G, 'KEPS_T', 10.0), '10': 10, '11': 0, '13': G.T_RIB}
+             '08': G.ear_t, '09': getattr(G, 'KEPS_T', 10.0), '10': 10, '11': 0, '13': G.T_RIB, '14': G.T_RIB}
     plate_like = {'06', '07', '08', '10', '04'}
     for name, sh in parts.items():
         det = name[:2]

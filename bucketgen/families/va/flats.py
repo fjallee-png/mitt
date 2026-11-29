@@ -129,10 +129,21 @@ def flat_ribs(G, tag, mat):
         poly = np.array([(-La / 2, 0.0), (La / 2, 0.0), (Lb / 2, w), (-Lb / 2, w)])
         Lfo = getattr(G, 'RIB_FLOOR', None) or (G.Yc - G.Y0)
         where = 'golvet' if sb <= Lfo else ('radien' if sa >= Lfo else 'golvet/radien')
-        nm = 'Slitlist %02d' % (i + 1)
-        label = [f'{tag} 13 {nm}  t={_fmt(t)}  {mat}  1 st',
-                 'Tvärs under svepet, %.0f-%.0f mm från svepets framkant (utsidan, utbredd); på %s' % (sa, sb, where)]
-        out.append(FlatDef(det='13', title=nm, qty=1, material=mat, thickness=t, loops=[poly], label=label,
+        plate = getattr(G, 'RIB_KIND', 'ribs') == 'plate'
+        nm, det = ('Slitplåt botten', '14') if plate else ('Slitlist %02d' % (i + 1), '13')
+        label = [f'{tag} {det} {nm}  t={_fmt(t)}  {mat}  1 st',
+                 ('Dubbelbotten under svepet, %.0f-%.0f mm från svepets framkant (utsidan, utbredd); valsas med svepets radie '
+                  'där den går runt radien' if plate else
+                  'Tvärs under svepet, %.0f-%.0f mm från svepets framkant (utsidan, utbredd); på %s') % ((sa, sb) if plate else (sa, sb, where))]
+        bd = []
+        Lfo_ = getattr(G, 'RIB_FLOOR', None) or (G.Yc - G.Y0)
+        if plate and sb > Lfo_ + 1.0:                         # the double bottom goes round the radius: rolled with the svep
+            R_sv = (G.R_out if hasattr(G, 'R_out') else G.Ri + G.T_SV)
+            deg = math.degrees((sb - max(sa, Lfo_)) / R_sv)
+            wroll = max(La, Lb)
+            bd = [dict(part='14 Slitplåt botten', angle=round(deg, 2), length=wroll, ri=R_sv, k=0.5, t=t, mat=mat, kind='rolled',
+                       plate_width=wroll)]
+        out.append(FlatDef(det=det, title=nm, qty=1, material=mat, thickness=t, loops=[poly], label=label, bend_data=bd,
                            note='%.0f mm från framkant' % sa, volume=volume(sol),
                            report=dict(s_from_front=round(sa, 1), length_front=round(La, 1), length_back=round(Lb, 1))))
     return out

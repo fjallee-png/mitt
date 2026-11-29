@@ -14,7 +14,8 @@ params:
                {value: clear_tips, label: "Clear width between the sidoslit inner faces at their bottom tips"},
                {value: clear_lip, label: "Inside width between the side plates at the lip"}],
      help: "All three are reported for every build"}
-  - {key: width, label: Width, type: float, unit: mm, min: 600, max: 3000, tab: main, group: Width}
+  - {key: width, label: Width, type: float, unit: mm, min: 150, max: 3000, tab: main, group: Width,
+     help: "Below 600 only with leaning (conical) sides: a profile bucket"}
   - {key: sizing.target_l, label: "Size to volume (litres)", type: float, unit: l, min: 10, max: 10000, tab: main,
      group: Sizing, nullable: true,
      help: "Empty = build as given. A value solves the parameter below so the bucket holds this ISO 7451 volume (about 3 s a step)"}
@@ -65,6 +66,9 @@ params:
      when: {keps.enabled: true}, help: "Empty: by class (S40 6 S355 on R10/V80, Filip round 25; the rest V2's 10)"}
   - {key: wear_ribs.enabled, label: "13 Wear ribs under the svep (UTKAST on a PL)", type: bool, tab: main, group: Construction, nullable: true,
      help: "The VA rule: Hardox 500 cross ribs, t = skär - svep (flush with the skär's underside)"}
+  - {key: wear_ribs.kind, label: "13/14 Under the svep", type: choice, tab: main, group: Construction, nullable: true,
+     when: {wear_ribs.enabled: true}, choices: [{value: ribs, label: "Cross wear ribs (13)"},
+     {value: plate, label: "Double bottom: one wear plate over the same span (14; UTKAST)"}], help: "Empty = ribs"}
   - {key: wear_ribs.width, label: "13 Wear rib width (empty = shop rule)", type: float, nullable: true, unit: mm, min: 10, max: 200,
      tab: main, group: Construction, when: {wear_ribs.enabled: true}, help: "Shop rule: t10/15/20 -> 80, t30 -> 100 (Filip)"}
   - {key: wear_ribs.first_gap, label: "13 First rib behind the lip", type: float, unit: mm, min: 0, max: 500, tab: main, nullable: true,

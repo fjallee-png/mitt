@@ -73,6 +73,7 @@ class VAGeometry:
         # svep front ahead of the side tip (tandskopa 5 tonni: 101; VA: 0) - the skär/cutter plate runs from the noses to it
         self.Y0 = -float((spec.get('profile') or {}).get('svep_ahead') or 0.0)
         self.SCREEN = (spec.get('sweep') or {}).get('kind') == 'bars'
+        self.RIB_KIND = (spec.get('wear_ribs') or {}).get('kind') or 'ribs'
         self._planes()
         self._profile()
         self._parts()
@@ -312,7 +313,10 @@ class VAGeometry:
             w, g0, g = float(w), float(wr['first_gap']), float(wr['gap'])
             Ro = Ri + T
             s_end = self.Yc - self.Y0 + Ro * math.pi / 2               # end of the radius on the svep's outside
-            s = g0
+            if self.RIB_KIND == 'plate':                               # double bottom: one plate over the same span
+                w = s_end - g0
+                self.rib_s.append((g0, s_end))
+            s = g0 if self.RIB_KIND != 'plate' else s_end + 1.0
             while s + w <= s_end + 1e-6:
                 self.rib_s.append((s, s + w))
                 s += w + g
@@ -383,7 +387,7 @@ class VAGeometry:
         P['08 Öra H'], P['08 Öra V'] = self.ear, mirror_x(self.ear)
         P['12 Sidoskär H'], P['12 Sidoskär V'] = self.sidoskar_both
         for i, r in enumerate(self.ribs):
-            P['13 Slitlist %02d' % (i + 1)] = r
+            P['14 Slitplåt botten' if self.RIB_KIND == 'plate' else '13 Slitlist %02d' % (i + 1)] = r
         for i, (b_, _, _) in enumerate(self.bars):
             P['16 Sållstång %02d' % (i + 1)] = b_
         if self.teeth:

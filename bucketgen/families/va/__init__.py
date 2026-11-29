@@ -13,6 +13,8 @@ FAMILY = 'va'
 def _mat(spec, det):
     if det == '16':
         return spec['materials'].get('16', 'S355J2+N')               # sållstänger: round bar stock (UTKAST grade)
+    if det == '14':
+        return spec['materials'].get('14') or spec['materials']['13']  # double bottom: the wear ribs' grade
     return spec['materials'][det]
 
 
@@ -39,7 +41,7 @@ def build(spec):
     # ------------------------------------------------------------ assembly in the final frame
     th = spec['thickness']
     thick = {'01': th['svep'], '02': th['tak'], '03': th['sida'], '06': th['sidoslit'], '07': th['skar'], '08': G.EAR_T,
-             '12': th['sidoskar'], '13': th['slitlist'], '11': 0, '16': getattr(G, 'BAR_D', 0),   # 13: ribs; 11: bought teeth; 16: bars
+             '12': th['sidoskar'], '13': th['slitlist'], '14': th['slitlist'], '11': 0, '16': getattr(G, 'BAR_D', 0),   # 13: ribs; 11: bought teeth; 16: bars
              '05': G.TAKF['t'] if G.takf is not None else th['tak']}
     plate_like = {'03', '06', '07', '08', '12'}
     for name, sh in G.parts_ga.items():

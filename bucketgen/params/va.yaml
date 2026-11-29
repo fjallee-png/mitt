@@ -56,6 +56,9 @@ params:
   - {key: coupler.ear_t, label: Ear plate t, type: float, unit: mm, min: 6, max: 60, tab: main, group: Coupler, nullable: true,
      help: "Filip: as every standard S70 (30). Empty with S_GRIND: the class default"}
   - {key: wear_ribs.enabled, label: "13 Wear ribs under the svep", type: bool, tab: main, group: Construction}
+  - {key: wear_ribs.kind, label: "13/14 Under the svep", type: choice, tab: main, group: Construction, nullable: true,
+     when: {wear_ribs.enabled: true}, choices: [{value: ribs, label: "Cross wear ribs (13)"},
+     {value: plate, label: "Double bottom: one wear plate over the same span (14; UTKAST)"}], help: "Empty = ribs"}
   - {key: wear_ribs.width, label: "13 Wear rib width (empty = shop rule)", type: float, nullable: true, unit: mm, min: 10, max: 200,
      tab: main, group: Construction, when: {wear_ribs.enabled: true}, help: "Shop rule: t10/15/20 -> 80, t30 -> 100 (Filip)"}
   - {key: wear_ribs.first_gap, label: "13 First rib behind the skär", type: float, unit: mm, min: 0, max: 500, tab: main,

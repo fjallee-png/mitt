@@ -103,6 +103,9 @@ class PLGeometry:
         self._halfmoon()
         self._roof_and_det5()
         self._cutter()
+        if self.W_CUT < 600.0 and self.LEAN <= 5.0:
+            self.warnings.append('A straight-sided PL %.0f wide is below the shop range (600+): check the ears and keps fit '
+                                 '(narrow buckets are profile buckets with leaning sides).' % self.W_CUT)
         self._coupler_and_keps()
         self._extras()
         self._assemble()
@@ -779,15 +782,18 @@ class PLGeometry:
         sp = self.spec
         wr = sp.get('wear_ribs') or {}
         self.ribs, self.rib_s, self.rib_w = [], [], None
+        self.RIB_KIND = wr.get('kind') or 'ribs'
         self.T_RIB = float(sp['thickness'].get('slitlist') or (self.T_SKAR - self.T_SWEEP))
         if wr.get('enabled'):
             if self.T_RIB <= 0:
                 self.warnings.append('Wear ribs need a skär thicker than the svep (rib = skär - svep): none built.')
             else:
                 w = float(wr.get('width') or _rib_width(self.T_RIB))
-                g0, g = float(wr.get('first_gap', 100.0)), float(wr.get('gap', 60.0))
+                g0, g = float(wr.get('first_gap') or 100.0), float(wr.get('gap') or 60.0)
                 s_end = self.Lf + self.R_out * math.radians(self.dth)
                 s_ = g0
+                if self.RIB_KIND == 'plate':                           # double bottom: one plate over the same span
+                    w = s_end - g0
                 while s_ + w <= s_end + 1e-6:
                     self.rib_s.append((s_, s_ + w))
                     s_ += w + g
@@ -889,7 +895,7 @@ class PLGeometry:
         for i, gs in enumerate(self.gussets):
             parts[f'10 {cn} stag {i + 1}'] = gs
         for i, r_ in enumerate(self.ribs):
-            parts['13 Slitlist %02d' % (i + 1)] = r_
+            parts['14 Slitplåt botten' if self.RIB_KIND == 'plate' else '13 Slitlist %02d' % (i + 1)] = r_
         if self.teeth:
             for i, (a_, t_) in enumerate(zip(self.teeth['adapters'], self.teeth['tips'])):
                 parts['11 Tandhållare %02d' % (i + 1)] = a_
