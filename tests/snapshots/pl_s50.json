@@ -10,7 +10,7 @@
   "width": 1400,
   "keps.enabled": false
  },
- "mass_total": 214.9,
+ "mass_total": 214.3,
  "struck_l": 384.9,
  "heaped_l": 514.5,
  "checks": {
@@ -22,7 +22,7 @@
   "coupler": "OK",
   "fusion_mock": "OK"
  },
- "warnings": 1,
+ "warnings": 0,
  "parts": {
   "01 Svep": {
    "volume_cm3": 6940.68,
@@ -97,21 +97,21 @@
    ]
   },
   "08 S50 öra H": {
-   "volume_cm3": 1071.59,
-   "mass": 8.4,
+   "volume_cm3": 1030.84,
+   "mass": 8.1,
    "centroid": [
     146.0,
-    737.06,
-    619.83
+    727.05,
+    623.06
    ]
   },
   "08 S50 öra V": {
-   "volume_cm3": 1071.59,
-   "mass": 8.4,
+   "volume_cm3": 1030.84,
+   "mass": 8.1,
    "centroid": [
     -146.0,
-    737.06,
-    619.83
+    727.05,
+    623.06
    ]
   }
  },
@@ -249,15 +249,15 @@
     25.25
    ],
    "inner_loops": 0,
-   "area": 57585.3,
-   "perimeter": 1338.96,
+   "area": 55547.9,
+   "perimeter": 1283.21,
    "ext": [
-    566.23,
-    145.79
+    523.35,
+    144.69
    ],
    "centroid": [
-    271.42,
-    84.91
+    261.68,
+    83.81
    ],
    "inner_area": 0.0
   },

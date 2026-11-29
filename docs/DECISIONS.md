@@ -50,7 +50,7 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 | Pins | c/c = Open-S nominal (S60 480.25, S70 600.25); S30/S40 by the 10 n + 0.25 rule; holes pin + 0.5 | 8, 11 |
 | Ear spacing | L1 + 0.5 (S60 342, S70 452) | 11, 12 |
 | Ear plates | Shop grindar plates. t: S30 12, S40 15, S45/S50 20, S60 25, S70 30. Slope runs down/back. S30/180 = S30 plate stretched (OK). S80/S90 (never made in the shop): from the S-standard, drawn by the S70 plate's rules, t35/t45; non-critical contours may be changed | 11, 12, 15, 25, 26 |
-| Ear position | Front pin centred on the roof flange (legless ears); S60/S70 hook ears as drawn. Ear plates never go past the roof's back end: if they do, the bucket is too small for that class (a warning) | 12, 14, 26 |
+| Ear position | Front pin centred on the roof flange (legless ears); S60/S70 hook ears as drawn. Ear plates end 10 mm before the roof's back end: a load-spreading tail past it is trimmed there; where the pin boss itself would be cut the build warns (the bucket is too small for that class) | 12, 14, 26, 27 |
 | VA ears | Leg down the roof flange, flange − 15, tapering to a 15 tip with R5 corners | 16, 17 |
 | Keps | Optional, from S40 up. No slots on legless-ear buckets. S40 buckets: t6 S355 on R10/V80 (Ri 13, K 0.41, provisional), keeping leg 1's upper face; others t10. S60/S70: slotted V2 keps with stag | 14, 25 |
 | Stag | Inner pair in the ear planes; outer pair midway between ear and side mid-planes at every width, S60 and S70 (S60 at 1600: ±468.4, V2 ±467.5); the keps taper follows | 25 |
@@ -718,6 +718,20 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
    - The sweep makes it sharper: the shop's own "s60 grind pl1600 bockat tak" plate, drawn for the PL1600 bent roof, also reaches 32 mm past our PL1600 roof (the S70 grindar plate on PL1800: 15 mm). That points at the model's roof being about 30–50 mm short of the real one (inference).
 3. **Review page:** on Filip's Linux PC the models now show (badge: Software: the desktop app has no WebGL there). Tapping the badge where there is nothing to switch to now shows the reason.
 
+## Round 27 (2026-11-29): the ears at the rear
+
+Filip had read question 1 as the rear pins overshooting. His answer: "The 1600 stays the same in this case, just trim
+the load spreading bar that protrudes off a bit before flush with the rear. The 1800 needs to be redimensioned so that the
+ears fit with 10 mm to spare before flush with the rear."
+
+**Built:**
+1. **Trim rule (PL):** an ear plate whose load-spreading tail passes the roof's back end is cut square, 10 mm before it. "A bit before flush" is read as the same 10 mm as PL1800. The cut is made only where the rear pin's boss stays clear (pin + the class's M2). Otherwise nothing is trimmed and the build warns.
+   - PL1600 (V2 S60): 62.8 mm off the tail, boss clear by 58 mm, both holes kept. With the shop's grindar S60 plate: 42 mm off, boss clear by 78.
+   - The scaled S50 test bucket is trimmed too. The S45 test bucket still warns: its boss would be cut.
+2. **PL1800:** the S70 plate's rear end is its pin boss, so there is nothing to trim. The preset is grown 19.158 mm instead: floor 584.587 → 603.745 and roof 660.842 → 680.0, so the front moves forward and every front relation stays. The ears end 10.5 mm before the rear.
+   - The r3 regression still builds the archive geometry.
+3. **Masses:** PL1600 462.5 kg (r2 462.7: +0.2 for Det 5 uncut, −0.4 for the ear tails). Picture: `docs/families/pl_ears_past_roof.png`.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -739,15 +753,10 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
 | 2026-11-28 | Self-review of the day's code | I read the round 25 and filler changes for bugs. Two latent ones, both fixed with tests and neither affecting today's presets: (1) a tandskopa on S80/S90 with no tooth system set fell back to J200 without a word (the class table stops at S70); it now takes the largest system in the library and warns to choose. (2) The keps' slot depth was measured over V2's t10 band even when `keps.t` is overridden on a slotted (S60/S70) keps; it now measures the keps' own plate. Checked and found sound: the stiffener's contact maths, the ray cache's lifetime, the drafted plates on VA, the bought-svep path, the cut-file check, the DXF dedupe, the PDF line collections. Regression 0 unexplained, snapshots 12/12 |
 | 2026-11-28 | Review page on the Linux PC | Filip: his Linux PC could not show the models (the phone could). The likely cause is no WebGL: desktop apps on Linux often run with the GPU disabled or blocklisted, and Chromium no longer falls back to software WebGL. This is an inference until his PC shows the reason. The page now: (1) when WebGL fails, shows the browser's own reason in the viewer and draws the same picture with a software depth buffer (about 30–40 ms a frame, coarse while turning); (2) shows a GPU / Software badge, which, where WebGL exists, switches renderer to compare. `tools/review_render_check.js` checks the software core without a browser (depth order, and a real bucket rendered to PNG); `tests/test_docs.py` runs its depth test |
 
-## Open questions for Filip (updated 2026-11-29, after round 26)
+## Open questions for Filip (updated 2026-11-29, after round 27)
 
-1. **PL1600 / PL1800 ears past the roof:** the r2-based models put the ear's rear end 52 mm (PL1600, V2 S60 bracket) and
-   9 mm (PL1800, S70) past the roof's back end, and the shop's own S60 plate for the PL1600 bent roof reaches 32 mm
-   past it. Is the real roof longer than the template (by how much?), do the ears sit further forward, or are these
-   the fringe cases? Both presets warn until then. Picture: `docs/families/pl_ears_past_roof.png`
-   (`tools/section_view.py ears`).
-2. **OmniWin import:** do the flats' BEND (bend lines and angle text) and TEXT (label) layers import as wanted?
-3. **Fusion:** try the add-in on the work PC.
+1. **OmniWin import:** do the flats' BEND (bend lines and angle text) and TEXT (label) layers import as wanted?
+2. **Fusion:** try the add-in on the work PC.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, pin-on, tilt brackets); the 90 l S30 tandskopa DWG.

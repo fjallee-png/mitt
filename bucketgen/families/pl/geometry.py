@@ -483,6 +483,7 @@ class PLGeometry:
             self._s_grind()
         else:
             raise ValueError('PL: coupler %r has no builder yet' % cp['type'])
+        self._trim_ear_tails(yz(*P0), np.array([0.0, *ub]))
         self._ear_on_roof(yz(*P0), np.array([0.0, *ub]))
         kp = self.spec['keps']
         self.TS_KEPS, self.keps_taper = TS, self.stag_outer_local
@@ -537,6 +538,43 @@ class PLGeometry:
                 self.notes.append('Keps t%g by the %s class (Filip round 25), bent %s/%s with Ri %g, K %g (%s).'
                                   % (self.KEPS_T, cls, self.KEPS_BEND['punch'], self.KEPS_BEND['die'], self.KEPS_BEND['ri'],
                                      self.KEPS_BEND['k'], self.KEPS_BEND.get('status', 'provisional')))
+
+    def _trim_ear_tails(self, origin, along, margin=10.0):
+        """Filip round 27: an ear plate never goes past the roof's back end. Where only its load-spreading tail does (behind
+        the rear pin's boss), the tail is cut `margin` before the rear, square across the plate. Where the rear pin's boss
+        itself would be cut, nothing is trimmed and the warning stands: the bucket must grow (PL1800, round 27)."""
+        from OCP.BRepAdaptor import BRepAdaptor_Surface
+        from OCP.GeomAbs import GeomAbs_Cylinder
+        from OCP.TopAbs import TopAbs_FACE
+        from OCP.TopExp import TopExp_Explorer
+        from OCP.TopoDS import TopoDS
+        from ...geom.cad import reach
+        from ...registry import _lib
+        limit = reach(self.tak, origin, along) - margin
+        right = self.ears[1]
+        if reach(right, origin, along) <= limit + 1e-6:
+            return
+        std = _lib('couplers.json')['sizes'].get(self.coupler_name, {})
+        hole_r = float(std.get('M1', 60.0)) / 2 + 0.25
+        boss = float(std.get('M2', 2 * hole_r))
+        pins = []                                                         # the pin holes' axes, along the roof
+        ex = TopExp_Explorer(right, TopAbs_FACE)
+        while ex.More():
+            srf = BRepAdaptor_Surface(TopoDS.Face(ex.Current()))
+            if srf.GetType() == GeomAbs_Cylinder and abs(srf.Cylinder().Radius() - hole_r) < 1.0:
+                c = srf.Cylinder().Location()
+                pins.append(float((np.array([c.X(), c.Y(), c.Z()]) - origin) @ along))
+            ex.Next()
+        if not pins or limit < max(pins) + boss:
+            return                                                        # the boss would be cut: _ear_on_roof warns
+        cutter = halfspace(origin + limit * along, along)
+        old = list(self.ears)
+        self.ears = [cut(e, cutter) for e in old]
+        self.ear_names = {k: self.ears[old.index(v)] if any(v is o for o in old) else v for k, v in self.ear_names.items()}
+        self.ear_flat_src = self.ears[1]
+        self.notes.append('The %s ear plates\' tail trimmed %.0f mm before the roof\'s back end (it reached %.0f mm past it; '
+                          'rear pin boss clear by %.0f mm; Filip round 27).'
+                          % (self.coupler_name, margin, reach(right, origin, along) - limit - margin, limit - max(pins) - boss))
 
     def _ear_on_roof(self, origin, along):
         """How far the ear plate's rear end stays inside the roof's back end (EAR_INSIDE_ROOF; negative = overhang, a

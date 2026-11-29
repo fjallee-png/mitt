@@ -139,13 +139,14 @@ def ears(out):
             ax.plot([q0[0], q1[0]], [q0[1], q1[1]], color=col, lw=1.0, ls='--', zorder=4)
         d0, d1 = a + 230 * n, b + 230 * n
         ax.annotate('', xy=d1, xytext=d0, arrowprops=dict(arrowstyle='<->', color=red, lw=1.3), zorder=5)
-        ax.text(*(d0 + d1) / 2 + 30 * n, '%.0f mm förbi taket' % (ear_end - roof_end), color=red, fontsize=12,
-                ha='center', va='bottom', weight='bold', zorder=5)
+        over = ear_end - roof_end
+        ax.text(*(d0 + d1) / 2 + 30 * n, ('%.0f mm förbi taket' % over) if over > 0.5 else ('%.1f mm före bakkanten' % -over),
+                color=red if over > 0.5 else '#2d7a4e', fontsize=12, ha='center', va='bottom', weight='bold', zorder=5)
         ax.set_title(title, loc='left', fontsize=11, color=ink)
         ax.text(0.0, -0.02, 'Snitt i örats mittplan (x = %.0f). Tak %.0f mm bakom framhörnet, örat når %.0f.'
                 % (xe, roof_end, ear_end), transform=ax.transAxes, fontsize=8.5, color=muted)
-    fig.suptitle('Fråga 1: örat når förbi takets bakkant i modellerna. Är det verkliga taket längre än mallen, sitter öronen längre fram, '
-                 'eller är det undantagsfall?', x=0.01, ha='left', fontsize=12, color=ink)
+    fig.suptitle('Runda 27: öronen slutar 10 mm före bakkanten. PL1600: lastspridarens svans kapad; PL1800: 19,2 mm djupare '
+                 '(tak 680)', x=0.01, ha='left', fontsize=12, color=ink)
     fig.savefig(out, dpi=110, bbox_inches='tight')
     print('wrote', out)
 

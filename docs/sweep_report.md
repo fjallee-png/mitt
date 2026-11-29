@@ -4,27 +4,27 @@ Every family built across S classes, widths and profile variants with all checks
 
 | Case | Preset + overrides | Result | Checks not OK | Mass | Struck / heaped | Warnings | s |
 |---|---|---|---|---|---|---|---|
-| pl_1600_s60 | PL1600_S60  | built | – | 463.0 | 607.1 / 816.0 | The S60 ear plate reaches 52 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 10 |
-| pl_1600_s60_w1400 | PL1600_S60 (width=1400) | built | – | 412.7 | 519.1 / 694.3 | The S60 ear plate reaches 52 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 9 |
-| pl_1600_s60_w2000 | PL1600_S60 (width=2000) | built | – | 562.9 | 783.0 / 1059.3 | The S60 ear plate reaches 52 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 10 |
-| pl_1800_s70 | PL1800_S70  | built | – | 671.0 | 897.5 / 1211.3 | The S70 ear plate reaches 9 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 11 |
-| pl_1800_s70_w1600 | PL1800_S70 (width=1600) | built | – | 609.2 | 782.9 / 1052.4 | The S70 ear plate reaches 9 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 11 |
-| pl_1800_s70_w2200 | PL1800_S70 (width=2200) | built | bends FAIL | 794.2 | 1126.7 / 1529.3 | The S70 ear plate reaches 9 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 11 |
-| pl_1800_nokeps | PL1800_S70 (keps.enabled=False) | built | – | 634.6 | 897.5 / 1211.3 | The S70 ear plate reaches 9 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 10 |
-| pl_1600_section_svep | PL1600_S60 (sweep.forming=section) | built | bends FAIL | 463.0 | 607.1 / 816.0 | The S60 ear plate reaches 52 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 10 |
-| pl_1600_welded_side | PL1600_S60 (side.construction=welded_halfmoon) | built | – | 463.6 | 600.3 / 809.2 | The S60 ear plate reaches 52 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 6 |
-| pl_1600_plain_side | PL1600_S60 (side.construction=plain) | built | – | 470.2 | 608.7 / 817.6 | The S60 ear plate reaches 52 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class.; Plain sides on a PL profile are a rule-based variant without a template: check th | 6 |
-| pl_1600_long_low | PL1600_S60 (profile.floor_len=695.09, profile.roof_h=120.0) | built | – | 476.7 | 599.0 / 881.1 | The S60 ear plate reaches 52 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 9 |
+| pl_1600_s60 | PL1600_S60  | built | – | 462.6 | 607.1 / 816.0 | – | 9 |
+| pl_1600_s60_w1400 | PL1600_S60 (width=1400) | built | – | 412.3 | 519.1 / 694.3 | – | 9 |
+| pl_1600_s60_w2000 | PL1600_S60 (width=2000) | built | – | 562.5 | 783.0 / 1059.3 | – | 9 |
+| pl_1800_s70 | PL1800_S70  | built | – | 676.9 | 920.3 / 1235.9 | – | 11 |
+| pl_1800_s70_w1600 | PL1800_S70 (width=1600) | built | – | 614.4 | 802.6 / 1073.5 | – | 11 |
+| pl_1800_s70_w2200 | PL1800_S70 (width=2200) | built | bends FAIL | 801.5 | 1155.8 / 1560.7 | – | 11 |
+| pl_1800_nokeps | PL1800_S70 (keps.enabled=False) | built | – | 640.5 | 920.3 / 1235.9 | – | 10 |
+| pl_1600_section_svep | PL1600_S60 (sweep.forming=section) | built | bends FAIL | 462.6 | 607.1 / 816.0 | – | 8 |
+| pl_1600_welded_side | PL1600_S60 (side.construction=welded_halfmoon) | built | – | 463.2 | 600.3 / 809.2 | – | 6 |
+| pl_1600_plain_side | PL1600_S60 (side.construction=plain) | built | – | 469.8 | 608.7 / 817.6 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 6 |
+| pl_1600_long_low | PL1600_S60 (profile.floor_len=695.09, profile.roof_h=120.0) | built | – | 476.3 | 599.0 / 881.1 | – | 9 |
 | pl_s30 | PL1200_S45 (coupler.type=S_GRIND, coupler.size=S30, profile.scale=0.5, width=800, keps.enabled=False, thickness.svep=4, thickness.sida=4, thickness.tak=4, thickness.takf=4, thickness.slit=10, thickness.skar=10, skar_w=150) | built | – | 47.1 | 77.1 / 104.5 | – | 8 |
 | pl_s30_180 | PL1200_S45 (coupler.type=S_GRIND, coupler.size=S30/180, profile.scale=0.55, width=1000, keps.enabled=False, thickness.svep=4, thickness.sida=4, thickness.tak=5, thickness.takf=5, thickness.slit=10, thickness.skar=12, skar_w=150) | built | – | 68.4 | 118.1 / 159.7 | – | 8 |
-| pl_s40 | PL1200_S45 (coupler.type=S_GRIND, coupler.size=S40, profile.scale=0.7, width=1200, keps.enabled=False, thickness.svep=6, thickness.sida=5, thickness.tak=6, thickness.takf=6, thickness.slit=12, thickness.skar=15, skar_w=150) | built | – | 131.9 | 221.9 / 295.8 | – | 9 |
+| pl_s40 | PL1200_S45 (coupler.type=S_GRIND, coupler.size=S40, profile.scale=0.7, width=1200, keps.enabled=False, thickness.svep=6, thickness.sida=5, thickness.tak=6, thickness.takf=6, thickness.slit=12, thickness.skar=15, skar_w=150) | built | – | 131.9 | 221.9 / 295.8 | – | 8 |
 | pl_s40_keps | PL1200_S45 (coupler.type=S_GRIND, coupler.size=S40, profile.scale=0.7, width=1200, keps.enabled=True, thickness.svep=6, thickness.sida=5, thickness.tak=6, thickness.takf=6, thickness.slit=12, thickness.skar=15, skar_w=150) | built | – | 147.1 | 221.9 / 295.8 | – | 9 |
-| pl_s40_240 | PL1200_S45 (coupler.type=S_GRIND, coupler.size=S40/240, profile.scale=0.75, width=1300, keps.enabled=False) | built | – | 173.3 | 283.0 / 382.0 | – | 9 |
+| pl_s40_240 | PL1200_S45 (coupler.type=S_GRIND, coupler.size=S40/240, profile.scale=0.75, width=1300, keps.enabled=False) | built | – | 173.3 | 283.0 / 382.0 | – | 8 |
 | pl_s45 | PL1200_S45  | built | – | 180.6 | 289.2 / 386.7 | The S45 ear plate reaches 64 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 8 |
 | pl_s45_keps | PL1200_S45 (keps.enabled=True) | built | – | 206.0 | 289.2 / 386.7 | The S45 ear plate reaches 64 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 9 |
-| pl_s50 | PL1200_S45 (coupler.type=S_GRIND, coupler.size=S50, profile.scale=0.85, width=1400, keps.enabled=False) | built | – | 214.9 | 384.9 / 514.5 | The S50 ear plate reaches 35 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 8 |
-| pl_s60_grind | PL1600_S60 (coupler.type=S_GRIND, coupler.size=S60, keps.enabled=False) | built | – | 430.5 | 607.1 / 816.0 | The S60 ear plate reaches 32 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 9 |
-| pl_s70_grind | PL1800_S70 (coupler.type=S_GRIND, coupler.size=S70, keps.enabled=False) | built | – | 625.6 | 897.5 / 1211.3 | The S70 ear plate reaches 15 mm past the roof's back end. Ear plates never go past the roof (Filip round 26): the bucket is too small for this coupler class. | 8 |
+| pl_s50 | PL1200_S45 (coupler.type=S_GRIND, coupler.size=S50, profile.scale=0.85, width=1400, keps.enabled=False) | built | – | 214.3 | 384.9 / 514.5 | – | 8 |
+| pl_s60_grind | PL1600_S60 (coupler.type=S_GRIND, coupler.size=S60, keps.enabled=False) | built | – | 430.1 | 607.1 / 816.0 | – | 9 |
+| pl_s70_grind | PL1800_S70 (coupler.type=S_GRIND, coupler.size=S70, keps.enabled=False) | built | – | 631.5 | 920.3 / 1235.9 | – | 8 |
 | pl_s30_keps_refused | PL1200_S45 (coupler.type=S_GRIND, coupler.size=S30, profile.scale=0.5, width=800, keps.enabled=True) | built | – | 78.5 | 79.0 / 110.1 | Keps is not offered below S40 (Filip round 14): built without it. | 8 |
 | va900 | VA900_stor  | built | – | 686.2 | 971.6 / 1186.0 | – | 15 |
 | va900_w700 | VA900_stor (width=700) | built | – | 590.2 | 731.2 / 863.0 | – | 15 |

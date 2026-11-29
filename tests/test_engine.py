@@ -104,7 +104,7 @@ def test_regression_r2_r3(regression):
         assert r['summary']['checks']['fusion_mock'] == 'OK'
         assert r['summary']['checks']['clash'] == 'OK'
         assert r['summary']['checks']['plate_fit'] == 'OK'
-    assert regression['PL1600'][0]['summary']['mass_kg'] == 462.9          # r2 462.7 + Det 5 as the full square-cut plate (round 26)
+    assert regression['PL1600'][0]['summary']['mass_kg'] == 462.5          # r2 462.7, +0.2 Det 5 uncut (round 26), -0.4 ear tails trimmed (round 27)
 
 
 def test_holes_are_single_circles_at_pin_centres(regression):
@@ -225,7 +225,9 @@ def test_pl_profile_inputs_reproduce_the_templates():
         rep, _ = compare(spec, G_old, params, ref)
         assert rep['front_edge_mm'] <= lim['front'] and rep['sidoslit_mm'] <= lim['slit'], rep
         assert rep['facet_angle_deg'] < 1e-4 and abs(rep['roof_main_mm']) < 0.02 and rep['tipB_mm'] < 0.02, rep
-        fam, s_new = registry.resolve(preset=pre)
+        # PL1800: the archive's own floor and roof (round 27 grew the preset 19.158 so the S70 ears end 10 mm before the rear)
+        ov = {'profile.floor_len': 584.587, 'roof.length': 660.842} if pre == 'PL1800_S70' else {}
+        fam, s_new = registry.resolve(preset=pre, overrides=ov)
         s_new.pop('preset')
         G_new = PLGeometry(s_new)                                    # the preset's own (rounded) inputs
         # (no boolean difference here: OCC's cut of near-coincident solids is unreliable; volume, centre of mass, extents)
@@ -515,3 +517,17 @@ def test_ear_plate_past_the_roof_warns():
     fam, s = registry.resolve(preset='TAND5T_S40')
     G = VAGeometry(s)
     assert G.EAR_INSIDE_ROOF > 0 and not any('past the roof' in w for w in G.warnings)
+
+
+def test_ear_plates_end_before_the_rear():
+    """Filip round 27: PL1600 keeps its roof and the ear plates' load-spreading tail is trimmed 10 mm before the rear,
+    both pin holes kept; PL1800 is grown so its S70 plates (whose rear end is the pin boss) end 10 mm before it."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.families.pl.__init__ import build
+    fam, s = registry.resolve(preset='PL1600_S60')
+    G = PLGeometry(s)
+    assert abs(G.EAR_INSIDE_ROOF - 10.0) < 0.05 and any('tail trimmed' in n for n in G.notes)
+    fam, s = registry.resolve(preset='PL1800_S70')
+    G = PLGeometry(s)
+    assert 10.0 <= G.EAR_INSIDE_ROOF < 11.0 and not any('past the roof' in w for w in G.warnings)
+    assert s['roof']['length'] == 680.0

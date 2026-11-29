@@ -32,7 +32,9 @@ TOL_MM, TOL_PCT = 0.5, 0.5
 EXPLAINED = {
     ('PL1600', '09 Keps'): 'r3 keps rule (V2 section extruded, slots by the ear rule 72.8 deep, notched at the sidoslit tops) '
                            'replaces r2\'s V2 STEP stretched by 1.0007 along its length; new keps flat (Filip 2026-11-26)',
-    ('PL1600', '08 S60 öra'): 'ear grade S355J2+N (Filip 2026-11-26) instead of "enl. STEP": file name/material only',
+    ('PL1600', '08 S60 öra'): 'tail trimmed 10 mm before the roof\'s back end (Filip round 27: ears never past the roof; '
+                              'V2\'s reached 52 mm past); grade S355J2+N (2026-11-26)',
+    ('PL1600', '08 S60 ora'): 'tail trimmed 10 mm before the roof\'s back end (Filip round 27): 62.8 mm shorter, both holes kept',
     ('PL1600', '10 S60 stag'): 'outer stag midway between the ear and side mid-planes (Filip round 25, the S70 rule): '
                                '+-469.2 here (V2 bracket 345 inside) against r2/V2 +-467.5; inner pair unchanged',
     ('PL1600', '05 Takförstärkning'): 'Det 5 placed by contact so it fits as cut (Filip round 26: trimmed by hand today; the model shows it where the '
