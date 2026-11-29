@@ -327,6 +327,17 @@ def sidoslit_outline(A, ss, fpieces, fcentres, fsegs, top_line, notes=None):
     P_up1 = Cf + _left(d_up[0]) * float(ss.get('up1_offset', rho))      # default: tangent to the band's arc
     tip = np.array([A[0] + float(ss['tip_len']), 0.0])
     K_tip = _hit(tip, np.array([0.0, 1.0]), P_low, d_low)
+    # a much shorter floor re-aims the front edge's first straight steeper, and the band's lower line can meet the tip's
+    # vertical below the floor (PL1800 at floor 456: -16 mm; the outline crossed itself, away fuzz). Move the tip back
+    # along the floor to where the band's line stands tip_r + 5 above it.
+    h_min = float(ss['tip_r']) + 5.0
+    if K_tip[1] < h_min and abs(d_low[1]) > 1e-9:
+        t_ = (h_min - P_low[1]) / d_low[1]
+        K_tip = P_low + t_ * d_low
+        if notes is not None:
+            notes.append('Sidoslit tip moved %.1f along the floor: the band\'s lower line met the tip below the floor '
+                         '(the front edge is steeper on this floor length).' % (K_tip[0] - tip[0]))
+        tip = np.array([K_tip[0], 0.0])
     K0 = _hit(P_low, d_low, P_up1, d_up[0])
     Ks = [K0]
     n_top = _left(top_line[1])

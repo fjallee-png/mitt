@@ -36,9 +36,18 @@ def build_teeth(G, tp):
             sysname = max(lib['systems'], key=lambda k: int(''.join(ch for ch in k if ch.isdigit()) or 0))
             warnings.append('No tooth system for %s in library/teeth.json: %s (the largest there) used; choose one per '
                             'order (teeth.system; Filip round 26).' % (size or 'this coupler', sysname))
+    t = G.T_SKAR
+    fits = lambda k: lib['systems'][k]['adapter']['lip_t'][0] - 1.0 <= t <= lib['systems'][k]['adapter']['lip_t'][1] + 1.0
+    if not tp.get('system') and not fits(sysname):
+        ok = [k for k in lib['systems'] if fits(k)]
+        if ok:                                          # the class's system does not take this cutter plate (as on the PL)
+            alt = max(ok, key=lambda k: int(''.join(ch for ch in k if ch.isdigit()) or 0))
+            notes.append('%s (the %s class system) takes a %g-%g mm lip; the cutter plate is t%g: %s used instead '
+                         '(set teeth.system to keep %s with a thicker plate).'
+                         % (sysname, size, *lib['systems'][sysname]['adapter']['lip_t'], t, alt, sysname))
+            sysname = alt
     S = lib['systems'][sysname]
     A, T = S['adapter'], S['tip']
-    t = G.T_SKAR
     lo, hi = A['lip_t']
     if not (lo - 1.0 <= t <= hi + 1.0):
         warnings.append('Cutter plate t%g is outside the %s adapter range %g-%g mm.' % (t, sysname, lo, hi))

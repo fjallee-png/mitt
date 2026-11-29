@@ -358,6 +358,12 @@ class VAGeometry:
             self.notes += self.teeth['notes']
             self.warnings += self.teeth['warnings']
             self.sidoskar = cut(self.sidoskar, self.teeth['notch'])
+            if self.square_edges:
+                # the notch is cut along X; on leaning sides that bevels its edges (VA500 with J300: Fusion mock 1.2 mm
+                # off, away fuzz): square-edge the plate again, as above
+                from ...geom.flats import square_edged
+                pl_ = lambda off: np.array([self.Xout(0, 0, off), 0, 0])
+                self.sidoskar = square_edged(self.sidoskar, pl_(-self.T_SIDE), pl_(-self.T_SIDE + self.T_SK), self.n_out)
             self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)]
             over = self.teeth['over_end']
             if over > 0.5 and self._teeth_pending.get('extend_lip', True):

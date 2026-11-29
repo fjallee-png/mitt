@@ -241,6 +241,13 @@ def keps_flat(length, taper_corner, slots, ri, k, notch_hulls=(), z_mid=V2['z_mi
         flat = flat.difference(Polygon([m1(q) for q in hull]).buffer(0))
     if flat.geom_type != 'Polygon':
         flat = max(flat.geoms, key=lambda g: g.area)
+    # a notch that ends at a corner can leave a sliver spike there (PL1600 at a 22 deg lean: 0.16 mm, a self-crossing CUT
+    # contour; away fuzz): open the outline by 0.2 mm (mitred, so straight edges and corners stay where they are)
+    opened = flat.buffer(-0.2, join_style=2).buffer(0.2, join_style=2)
+    if opened.geom_type != 'Polygon':
+        opened = max(opened.geoms, key=lambda g: g.area)
+    if abs(opened.area - flat.area) < 1e-3 * flat.area:
+        flat = opened
     yb = s1f + BA / 2
     return dict(poly=flat, bend=((z0, yb), (z1, yb)), BA=BA, y_bend=yb, width=s1f + BA + s2f, angle=math.degrees(th))
 

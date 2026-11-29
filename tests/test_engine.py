@@ -582,3 +582,19 @@ def test_steep_welded_halfmoon_is_square_edged(tmp_path):
     fam, spec = registry.resolve(preset='PROFIL600_S30', overrides={'side.construction': 'welded_halfmoon', 'tag': 'PHM'})
     summary, B = run(spec, str(tmp_path))
     assert B.report['checks']['fusion_mock']['status'] == 'OK' and B.report['checks']['clash']['status'] == 'OK'
+
+
+def test_fuzz_finds_pl(tmp_path):
+    """Away fuzz (tools/fuzz.py), PL: (1) PL1800 at floor 456: the steeper first front straight put the sidoslit band's
+    lower line below the floor at the tip - empty sidoslit, crash in the flats; the tip moves back along the floor.
+    (2) PL1600 at a 22 deg lean and floor 505: a notch at the keps' end left a 0.16 mm spike - a self-crossing CUT
+    contour; the keps outline is opened by 0.2 mm."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.geom.cad import volume
+    from bucketgen.pipeline import run
+    fam, spec = registry.resolve(preset='PL1800_S70', overrides={'profile.floor_len': 456.5})
+    G = PLGeometry(spec)
+    assert volume(G.sidoslit) > 3e6 and any('tip moved' in n for n in G.notes)
+    fam, spec = registry.resolve(preset='PL1600_S60', overrides={'lean_deg': 22.0, 'profile.floor_len': 504.91, 'tag': 'FZK'})
+    summary, B = run(spec, str(tmp_path))
+    assert B.report['checks']['cutfiles']['status'] == 'OK'

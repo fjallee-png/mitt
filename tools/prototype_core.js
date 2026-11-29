@@ -106,9 +106,10 @@ function yzMap(D, m) {
   // floor normal, the arc is offset radially (plates keep their thickness), and the back with everything above the arc's
   // end translates with the arc's end. The roof front rides with the back (PL, tandskopa: a roof of fixed length) or stays
   // on its own line, which moved with the back (VA500's roof to the face rule).
-  const C0 = D.C, Rb = Math.hypot(D.back0[0] - C0[0], D.back0[1] - C0[1]);
+  const C0 = D.C;
   let dB = [0, 0];
   if (m.dR) {
+    const Rb = Math.hypot(D.back0[0] - C0[0], D.back0[1] - C0[1]);
     const C1 = [C0[0] + m.dR * nf[0], C0[1] + m.dR * nf[1]];
     dB = [C1[0] + (D.back0[0] - C0[0]) * (Rb + m.dR) / Rb - D.back0[0], C1[1] + (D.back0[1] - C0[1]) * (Rb + m.dR) / Rb - D.back0[1]];
   }

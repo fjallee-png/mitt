@@ -261,3 +261,14 @@ def test_smaller_radius_keeps_a_sidoslit_band():
     assert volume(G.sidoslit) > 1e5 and any('inner arc' in n for n in G.notes)
     fam, spec = registry.resolve(preset='TAND5T_S40')
     assert not any('inner arc' in n for n in VAGeometry(spec).notes)
+
+
+def test_fuzz_finds_va(tmp_path):
+    """Away fuzz, VA: VA500 (15 deg sides) with teeth on S60. The tooth notch, cut along X, bevelled the leaning sidoskär
+    (Fusion mock 1.2 mm off): it is square-edged again. The class system J300 does not take the t25 cutter plate: J250 is
+    used, with a note (teeth.system keeps J300)."""
+    from bucketgen.pipeline import run
+    fam, spec = registry.resolve(preset='VA500_S45', overrides={'teeth.enabled': True, 'coupler.size': 'S60', 'tag': 'FZV'})
+    summary, B = run(spec, str(tmp_path))
+    assert B.report['checks']['fusion_mock']['status'] == 'OK'
+    assert B.geometry.teeth['system'] == 'J250' and any('J250 used instead' in n for n in B.notes)
