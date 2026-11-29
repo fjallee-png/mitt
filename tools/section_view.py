@@ -1,6 +1,7 @@
 """Section drawings cut from the built solids (not redrawn), for the docs.
 
     python tools/section_view.py stiffener [--preset TAND5T_S40] [--out docs/families/tand5_takforstarkning.png]
+    python tools/section_view.py ears [--out docs/families/pl_ears_past_roof.png]
 
 `stiffener`: the tandskopa's roof stiffener (05) at the centre plane. Left, the whole profile; right, the box under the
 roof front with the round 25 fit dimensioned: the legs to the bend line, the bend, the flange resting on the short leg
@@ -101,13 +102,64 @@ def stiffener(preset, out):
     print('wrote', out)
 
 
+def ears(out):
+    """PL1600 (V2 S60 bracket, and the shop's 's60 grind pl1600 bockat tak' plate) and PL1800 (S70) cut at the ear's
+    plane: how far the ear plate reaches past the roof's back end (Filip round 26: never)."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Polygon as MPoly
+    from bucketgen import registry
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.geom.cad import reach
+    cases = [('PL1600_S60', {}, 'PL1600 + V2 S60-fäste (som r2/V2 STEP)'),
+             ('PL1600_S60', {'coupler.type': 'S_GRIND', 'coupler.size': 'S60', 'coupler.pin_cc': None, 'coupler.ear_inside': None,
+                             'keps.enabled': False}, "PL1600 + verkstadens 's60 grind pl1600 bockat tak'"),
+             ('PL1800_S70', {}, 'PL1800 + S70 (som r3)')]
+    ink, muted, red = '#1a1f25', '#5b6570', '#b42318'
+    fig, axs = plt.subplots(1, 3, figsize=(18, 6.6), dpi=110)
+    for ax, (pre, ov, title) in zip(axs, cases):
+        fam, spec = registry.resolve(preset=pre, overrides=ov)
+        G = PLGeometry(spec)
+        xe = float(G.X_EAR_MID)
+        o, ub = np.array([0.0, *G.P0]), np.array([0.0, *G.ub])
+        roof_end, ear_end = reach(G.tak, o, ub), reach(G.ears[1], o, ub)
+        for name, sol, c in (('svep', G.svep, '#b9c0c8'), ('tak', G.tak, '#9fb4c8'), ('Det 5', G.takf, '#d9822b'),
+                             ('keps', G.keps, '#7d858e'), ('öra', G.ears[1], '#c8a24a')):
+            if sol is None:
+                continue
+            for P in section_polys(sol, x0=xe):
+                ax.add_patch(MPoly(np.array(P.exterior.coords), closed=True, fc=c, ec=ink, lw=0.7,
+                                   alpha=0.85 if name == 'öra' else 1.0, zorder=3 if name == 'öra' else 2))
+        ax.set_aspect('equal'); ax.axis('off'); ax.autoscale_view()
+        P0, u, n = np.asarray(G.P0), np.asarray(G.ub), np.asarray(G.nu)
+        a, b = P0 + roof_end * u, P0 + ear_end * u
+        for p_, txt, col in ((a, 'takets bakkant', ink), (b, 'örats bakkant', red)):
+            q0, q1 = p_ - 180 * n, p_ + 260 * n
+            ax.plot([q0[0], q1[0]], [q0[1], q1[1]], color=col, lw=1.0, ls='--', zorder=4)
+        d0, d1 = a + 230 * n, b + 230 * n
+        ax.annotate('', xy=d1, xytext=d0, arrowprops=dict(arrowstyle='<->', color=red, lw=1.3), zorder=5)
+        ax.text(*(d0 + d1) / 2 + 30 * n, '%.0f mm förbi taket' % (ear_end - roof_end), color=red, fontsize=12,
+                ha='center', va='bottom', weight='bold', zorder=5)
+        ax.set_title(title, loc='left', fontsize=11, color=ink)
+        ax.text(0.0, -0.02, 'Snitt i örats mittplan (x = %.0f). Tak %.0f mm bakom framhörnet, örat når %.0f.'
+                % (xe, roof_end, ear_end), transform=ax.transAxes, fontsize=8.5, color=muted)
+    fig.suptitle('Fråga 1: örat når förbi takets bakkant i modellerna. Är det verkliga taket längre än mallen, sitter öronen längre fram, '
+                 'eller är det undantagsfall?', x=0.01, ha='left', fontsize=12, color=ink)
+    fig.savefig(out, dpi=110, bbox_inches='tight')
+    print('wrote', out)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=['stiffener'])
+    ap.add_argument('what', choices=['stiffener', 'ears'])
     ap.add_argument('--preset', default='TAND5T_S40')
     ap.add_argument('--out', default=os.path.join(ROOT, 'docs', 'families', 'tand5_takforstarkning.png'))
     a = ap.parse_args()
-    stiffener(a.preset, a.out)
+    if a.what == 'ears':
+        ears(a.out if a.out != ap.get_default('out') else os.path.join(ROOT, 'docs', 'families', 'pl_ears_past_roof.png'))
+    else:
+        stiffener(a.preset, a.out)
 
 
 if __name__ == '__main__':

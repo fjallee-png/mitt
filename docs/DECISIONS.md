@@ -744,7 +744,8 @@ Filip round 24: the framreslit and the sidoslit stay one piece each (no övre/ne
 1. **PL1600 / PL1800 ears past the roof:** the r2-based models put the ear's rear end 52 mm (PL1600, V2 S60 bracket) and
    9 mm (PL1800, S70) past the roof's back end, and the shop's own S60 plate for the PL1600 bent roof reaches 32 mm
    past it. Is the real roof longer than the template (by how much?), do the ears sit further forward, or are these
-   the fringe cases? Both presets warn until then.
+   the fringe cases? Both presets warn until then. Picture: `docs/families/pl_ears_past_roof.png`
+   (`tools/section_view.py ears`).
 2. **OmniWin import:** do the flats' BEND (bend lines and angle text) and TEXT (label) layers import as wanted?
 3. **Fusion:** try the add-in on the work PC.
 
