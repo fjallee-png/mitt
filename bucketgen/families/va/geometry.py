@@ -23,7 +23,7 @@ import numpy as np
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
 from OCP.gp import gp_Ax2, gp_Pnt, gp_Dir, gp_Trsf, gp_Vec
 
-from ...geom.cad import face, prism, common, cut, halfspace, mirror_x, poly_segs, transform, volume
+from ...geom.cad import face, prism, common, cut, fuse, halfspace, mirror_x, poly_segs, transform, volume
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 _A = lambda p: np.asarray(p, float)
@@ -72,6 +72,7 @@ class VAGeometry:
                                  % (tpl['sidoslit_proud'], self.T_RIB))
         # svep front ahead of the side tip (tandskopa 5 tonni: 101; VA: 0) - the skär/cutter plate runs from the noses to it
         self.Y0 = -float((spec.get('profile') or {}).get('svep_ahead') or 0.0)
+        self.SCREEN = (spec.get('sweep') or {}).get('kind') == 'bars'
         self._planes()
         self._profile()
         self._parts()
@@ -168,6 +169,41 @@ class VAGeometry:
 
     def _arc_pts(self, R, ph0, ph1, n=60):
         return [self.C + R * np.array([math.sin(p), -math.cos(p)]) for p in np.linspace(ph0, ph1, n)]
+
+    def _screen_bars(self):
+        """Sållskopa (HR 's40 sållskopa VAmodell', Drive): round bars across the width instead of the svep plate, each in a
+        half-round notch in the side plates' svep edge (shop: R15.5 for Ø30, 90 mm pitch along the floor and round the
+        radius), the bar's centre on that edge, its ends flush with the sides' outer faces. The first bar `first` behind the
+        side's tip (default pitch - Ø/2: 75; the shop 76), the last one Ø/2 + 10 below the roof's underside. UTKAST: the bar
+        grade and the 450 l set's flat-bar construction (längor on edge) are questions for Filip."""
+        from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
+        from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
+        sc = self.spec.get('screen') or {}
+        d, p = float(sc.get('bar_d') or 30.0), float(sc.get('pitch') or 90.0)
+        clear = float(sc.get('notch_clear', 0.5))
+        s = -self.Y0 + float(sc.get('first') or (p - d / 2))          # from the side tip (the shop: 76)
+        L_end = self.Lf + self.La + (self.Z_top_in - self.Zc)
+        cyl = lambda c, r: BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(-1600.0, float(c[0]), float(c[1])), gp_Dir(1, 0, 0)), r, 3200.0).Shape()
+        roof_ok = lambda c: float((c - self.roof_back) @ self.nu) < -(d / 2 + 10.0) or float(c[1]) < self.Zc
+        notch = None
+        while s <= L_end:
+            c = self.inner_prof(s)
+            if not roof_ok(c):
+                break
+            bar = common(cyl(c, d / 2), self.between(0.0))
+            self.bars.append((bar, s, float(2 * self.Xout(c[0], c[1]))))
+            nc = cyl(c, d / 2 + clear)
+            notch = nc if notch is None else fuse(notch, nc)
+            s += p
+        if notch is not None:
+            self.side = cut(self.side, notch)
+            self.sidoskar = cut(self.sidoskar, notch)
+            self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)]
+            self.skar = cut(self.skar, notch)
+        self.BAR_D, self.BAR_P = d, p
+        self.notes.append('Sållskopa (UTKAST): %d round bars Ø%g at %g pitch along the svep line in R%g notches in the sides '
+                          '(the shop\'s S40 VA-model: Ø30, R15.5, 90), ends flush with the sides\' outer faces; gaps %g mm.'
+                          % (len(self.bars), d, p, d / 2 + clear, p - d))
 
     def _parts(self):
         T, Ri, C = self.T_SV, self.Ri, self.C
@@ -267,7 +303,9 @@ class VAGeometry:
         # `gap` between ribs, along the floor and round the radius until it ends ("until the sweep radius tangents out ish")
         wr = self.spec['wear_ribs']
         self.ribs, self.rib_s = [], []
-        if wr.get('enabled', True):
+        if wr.get('enabled', True) and self.SCREEN:
+            self.notes.append('Sållskopa: no wear ribs (there is no svep plate under the bars).')
+        if wr.get('enabled', True) and not self.SCREEN:
             w = wr.get('width')
             if w in (None, 0):
                 w = _rib_width(self.T_RIB)
@@ -325,18 +363,29 @@ class VAGeometry:
                 sk_pts = [(-self.L_NOSE, 0.0), (self.Y0, 0.0), (self.Y0, -self.T_SKAR), (-self.L_NOSE, -self.T_SKAR)]
                 self.skar = common(self.yz_prism(sk_pts), self.between(off))     # off: from the side's outer face
                 self.notes.append('Cutter plate %.1f longer at each end: it fills the outer adapters (round 21).' % over)
+        # 16 Sållstänger: a screen bucket (sållskopa) has round bars instead of the svep plate (away work 2026-11-29)
+        self.bars = []
+        if self.SCREEN:
+            self._screen_bars()
         # assembly (GA frame)
-        P['01 Svep'] = self.svep
+        if not self.SCREEN:
+            P['01 Svep'] = self.svep
         P['02 Tak'] = self.tak
         if self.takf is not None:
             P['05 Takförstärkning'] = self.takf
         P['03 Sida H'], P['03 Sida V'] = self.side, mirror_x(self.side)
-        P['06 Sidoslit H'], P['06 Sidoslit V'] = self.sidoslit, mirror_x(self.sidoslit)
+        self.HAS_SIDOSLIT = (self.spec.get('sidoslit') or {}).get('enabled', True) is not False
+        if self.HAS_SIDOSLIT:
+            P['06 Sidoslit H'], P['06 Sidoslit V'] = self.sidoslit, mirror_x(self.sidoslit)
+        else:
+            self.notes.append('No 06 sidoslit (sidoslit.enabled: false; the shop\'s S40 sållskopa has the front band only).')
         P['07 Skär'] = self.skar
         P['08 Öra H'], P['08 Öra V'] = self.ear, mirror_x(self.ear)
         P['12 Sidoskär H'], P['12 Sidoskär V'] = self.sidoskar_both
         for i, r in enumerate(self.ribs):
             P['13 Slitlist %02d' % (i + 1)] = r
+        for i, (b_, _, _) in enumerate(self.bars):
+            P['16 Sållstång %02d' % (i + 1)] = b_
         if self.teeth:
             for i, (a_, t_) in enumerate(zip(self.teeth['adapters'], self.teeth['tips'])):
                 P['11 Tandhållare %02d' % (i + 1)] = a_

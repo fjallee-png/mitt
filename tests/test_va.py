@@ -216,3 +216,22 @@ def test_tooth_system_beyond_the_class_table_is_never_silently_the_smallest():
     G = VAGeometry(s)
     assert G.teeth['system'] == 'J350'
     assert any('No tooth system for S90' in w for w in G.warnings)
+
+
+def test_sallskopa_bars(tmp_path):
+    """Away work (custom list point 1): SALL_S40, the shop's S40 VA-model sållskopa: round bars Ø30 at 90 in R15.5 notches
+    in the sides' svep edge instead of the svep plate; no svep flat, no valsmall, no ribs, no 06 sidoslit; the bars as a
+    cut list."""
+    from bucketgen.pipeline import run
+    fam, spec = registry.resolve(preset='SALL_S40')
+    summary, B = run(spec, str(tmp_path))
+    assert summary['status'] == 'OK'
+    G = B.geometry
+    assert G.SCREEN and len(G.bars) >= 10 and '01 Svep' not in B.parts and not any(n.startswith('06') for n in B.parts)
+    assert not any(f.det in ('01', 'VM', '13', '06') for f in B.flats)
+    rows = [r for r in B.extra_rows if r[0] == '16']
+    assert sum(r[2] for r in rows) == len(G.bars) and all(r[4] == 30.0 for r in rows)
+    s0 = G.bars[0][1] + G.Y0                                     # first bar centre from the side tip
+    assert abs(s0 - 75.0) < 1e-6 and abs(G.bars[1][1] - G.bars[0][1] - 90.0) < 1e-6
+    side = next(f for f in B.flats if f.det == '03')
+    assert abs(side.ext[0] - 668.7) < 1.0                          # the shop's side plate: 668.7 x 557.1

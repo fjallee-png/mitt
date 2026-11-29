@@ -1,0 +1,33 @@
+# Sållskopa + S40 (UTKAST, away work 2026-11-29). Construction from HR 's40 sållskopa VAmodell' (Drive): the VA model
+# with round bars Ø30 across instead of the svep, each in an R15.5 half-round notch in the sides' svep edge, 90 mm pitch
+# along the floor and round the radius; roof with Det 5 (takförst.). The shop files carry no thicknesses or width: the
+# tandskopa 5 t's plates and profile (same S40 VA construction: front edge 29 deg) with the svep line R320 and floor 349
+# measured on the shop's side plate, width 730 from its roof flat. No teeth, no wear ribs (no svep plate).
+base: TAND5T_S40
+tag: SALL_S40
+title: sållskopa, S40 (utkast)
+width: 730.0
+sweep: {kind: bars, forming: rolled, valsmall: false, roll_notches: false}
+screen: {bar_d: 30.0, pitch: 90.0}
+profile: {Ri: 320.0, floor_len: 349.0, svep_ahead: 0.0}   # the skär runs to the side tip (no svep ahead of it)
+teeth: {enabled: false}
+wear_ribs: {enabled: false}
+materials: {'16': S355J2+N}
+sidoslit: {enabled: false, inner_r: 291.07}   # the shop's S40 sållskopa has no wear plate under the sides (its 'sidoslit' is the front band)
+front:                        # the shop side (s40 sållskopa VAmodell sidor): 270.9 at 28.98 deg, R204.8 over 67 deg, 213 up at 88.38
+  segs:
+    - {deg: 81.1018, len: 14.0806, r: {r: 28.796, c: [26.294, -18.3688], ends: lf}}
+    - {deg: 28.98, len: 406.4, r: 204.8}
+    - {deg: 88.38}
+sidoskar:                     # the shop's front band (their file name: sidoslit), fitted to 's40 sållskopa VAmodell sidoslit'
+  nose_len: 277.3
+  bottom_z: 0.0
+  nose_h: 20.4
+  nose_r: 12.8
+  segs:
+    - {deg: 20.543, len: 606.9, r: 128.0}
+    - {deg: 99.279, r: 52.0}
+  face_ahead: 90.2
+  face_r: 10.0
+  top_above: 0.7
+  top_r: 0.0

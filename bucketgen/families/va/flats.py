@@ -149,9 +149,10 @@ def planar_parts(G, tag, m):
     out.append(planar_flat(G.sidoskar, '12', 'Sidoskär', 2, m('12'), G.T_SK,
                            lab('12 Sidoskär', G.T_SK, m('12'), 2, 'spegelvänd 1 av 2; insida i liv med sidan'),
                            'Spegelvänt par; i sidans plan, insida i liv', P_in, -n_out))
-    out.append(planar_flat(G.sidoslit, '06', 'Sidoslit', 2, m('06'), G.T_SL,
-                           lab('06 Sidoslit', G.T_SL, m('06'), 2, 'spegelvänd 1 av 2; %g under svepets utsida' % G.T_RIB),
-                           'Spegelvänt par; på sidans utsida', P_out, n_out))
+    if getattr(G, 'HAS_SIDOSLIT', True):
+        out.append(planar_flat(G.sidoslit, '06', 'Sidoslit', 2, m('06'), G.T_SL,
+                               lab('06 Sidoslit', G.T_SL, m('06'), 2, 'spegelvänd 1 av 2; %g under svepets utsida' % G.T_RIB),
+                               'Spegelvänt par; på sidans utsida', P_out, n_out))
     out.append(planar_flat(G.skar, '07', 'Skär', 1, m('07'), G.T_SKAR,
                            lab('07 Skär', G.T_SKAR, m('07'), 1, 'ovansida i liv med golvet, undersida i liv med slitlisterna'),
                            'Under sidoskärens nosar, %.0f djup' % (G.L_NOSE + G.Y0), np.array([0.0, -G.L_NOSE / 2, 0.0]), np.array([0, 0, 1.0])))

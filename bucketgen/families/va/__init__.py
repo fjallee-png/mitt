@@ -11,6 +11,8 @@ FAMILY = 'va'
 
 
 def _mat(spec, det):
+    if det == '16':
+        return spec['materials'].get('16', 'S355J2+N')               # sållstänger: round bar stock (UTKAST grade)
     return spec['materials'][det]
 
 
@@ -22,8 +24,9 @@ def build(spec):
     B.warnings += G.warnings
     m = lambda det: spec['materials'].get(det, 'Köpdel') if det == '11' else _mat(spec, det)
     # ------------------------------------------------------------ flats
-    B.flats.append(flat_svep(G, tag, m('01')))
-    if spec['sweep'].get('valsmall', True):
+    if not G.SCREEN:
+        B.flats.append(flat_svep(G, tag, m('01')))
+    if spec['sweep'].get('valsmall', True) and not G.SCREEN:
         vm = flat_valsmall(G, tag)
         B.flats.append(vm)
         if vm.report['overlap_mm2'] > 1.0:
@@ -36,7 +39,7 @@ def build(spec):
     # ------------------------------------------------------------ assembly in the final frame
     th = spec['thickness']
     thick = {'01': th['svep'], '02': th['tak'], '03': th['sida'], '06': th['sidoslit'], '07': th['skar'], '08': G.EAR_T,
-             '12': th['sidoskar'], '13': th['slitlist'], '11': 0,   # 13: cross ribs, Hardox 500; 11: bought teeth
+             '12': th['sidoskar'], '13': th['slitlist'], '11': 0, '16': getattr(G, 'BAR_D', 0),   # 13: ribs; 11: bought teeth; 16: bars
              '05': G.TAKF['t'] if G.takf is not None else th['tak']}
     plate_like = {'03', '06', '07', '08', '12'}
     for name, sh in G.parts_ga.items():
@@ -44,6 +47,13 @@ def build(spec):
         B.parts[name] = AsmPart(name=name, solid=G.final(sh), material=m(det), thickness=thick[det],
                                 kind='plate' if det in plate_like else 'step')
     B.parts_ga_fab = dict(G.parts_ga)
+    if G.bars:                                                # round bar stock: a cut list by length, no plasma flats
+        from collections import Counter
+        lens = Counter(round(L_) for _, _, L_ in G.bars)
+        for L_, n_ in sorted(lens.items()):
+            vol = np.pi * (G.BAR_D / 2) ** 2 * L_
+            B.extra_rows.append(['16', 'Sållstång rund Ø%g' % G.BAR_D, n_, m('16'), G.BAR_D, None, vol,
+                                 'Kapas %d mm; i halvrunda urtag i sidorna, c/c %g längs svepet' % (L_, G.BAR_P)])
     if G.teeth:
         T_ = G.teeth
         va = volume(T_['adapters'][0])
@@ -96,6 +106,10 @@ def joints(spec, G):
     if G.ribs:
         j.append(dict(joint='13 Slitlist – 01 Svep', kind='fillet', t=(rb, sv), sides=two,
                       type='Tvärs under svepet, %d st, mellanrum %g mm' % (len(G.ribs), spec['wear_ribs']['gap'])))
+    if getattr(G, 'SCREEN', False):
+        j = [x for x in j if '01 Svep' not in x['joint']]
+        j.append(dict(joint='16 Sållstång – 03 Sida', kind='fillet', t=(G.BAR_D, sd), sides=two,
+                      type='%d stänger Ø%g i halvrunda urtag i sidornas svepkant, ändarna i liv med sidornas utsida' % (len(G.bars), G.BAR_D)))
     return j
 
 
