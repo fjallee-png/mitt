@@ -53,6 +53,11 @@ VALIDATION = [
     ('VA500_S45', {'profile.back_len': 261.774}),
     ('TAND5T_S40', {'profile.floor_len': 452.054}),
     ('TAND2000_S90', {'width': 1800.0, 'profile.floor_len': 760.54}),
+    ('PL1200_S45', {'coupler.size': 'S40'}),
+    ('VA500_S45', {'coupler.size': 'S50', 'width': 600.0}),
+    ('TAND5T_S40', {'coupler.size': 'S45'}),
+    ('SALL_S40', {'width': 900.0}),
+    ('PROFIL600_S30', {'width': 800.0, 'coupler.size': 'S40'}),
 ]
 
 
@@ -279,7 +284,7 @@ def build_one(preset, out_root, overrides=None, light=False):
                 flats={k: dict(flat=v.get('flat'), qty=v.get('qty'), t=v.get('t'), material=v.get('material'))
                        for k, v in (rep.get('flats') or {}).items()},
                 checks=checks, status=summary.get('status'), warnings=rep.get('warnings') or [], notes=rep.get('notes') or [],
-                stycklista=_rows(sty[0]) if sty else [], spec=sp)
+                stycklista=_rows(sty[0]) if sty else [], spec=sp, classes=class_variants(preset))
     os.makedirs(os.path.join(out_root, 'data'), exist_ok=True)
     fn = os.path.join(out_root, 'data', data['hash'] + '.json')
     with open(fn, 'w', encoding='utf-8') as fh:
@@ -287,6 +292,53 @@ def build_one(preset, out_root, overrides=None, light=False):
     return dict(tag=B.tag, preset=preset, hash=data['hash'], title=B.title, family=B.family, status=summary.get('status'),
                 mass=rep.get('mass_total'), file='data/%s.json' % data['hash'], size=os.path.getsize(fn),
                 tris=sum(q['ntri'] for q in parts))
+
+
+def class_variants(preset):
+    """For a preset on the S-class ear plates (S_GRIND): the engine's ears (and keps / stag where the class has them) for
+    every class in the registry, meshed in the build frame, so the page swaps in the exact parts when the class changes."""
+    from bucketgen import registry
+    from bucketgen.model import DENSITY
+    fam, spec = registry.resolve(preset=preset)
+    if (spec.get('coupler') or {}).get('type') != 'S_GRIND':
+        return None
+    pdef = next(p for p in registry.params(fam)['params'] if p['key'] == 'coupler.size')
+    Gc = __import__('bucketgen.families.%s.geometry' % fam, fromlist=['x'])
+    Gcls = getattr(Gc, 'PLGeometry' if fam == 'pl' else 'VAGeometry')
+    out = {}
+    for ch in pdef['choices']:
+        size = ch['value']
+        try:
+            f_, sp = registry.resolve(preset=preset, overrides={'coupler.size': size})
+            G = Gcls(sp)
+        except Exception as e:                                  # a class the bucket cannot take: say why on the page
+            out[size] = dict(error=str(e)[:300])
+            continue
+        parts, ear_x = [], 0.0
+        for name, sh in G.parts_ga.items():
+            if name[:2] not in ('08', '09', '10'):
+                continue
+            T = mesh_oriented(G.final(sh))
+            if not len(T):
+                continue
+            if name[:2] == '08':
+                ear_x = max(ear_x, float(np.abs(T[:, :, 0]).max()))
+            V = T.reshape(-1, 3)
+            lo, hi = V.min(0), V.max(0)
+            span = np.where(hi - lo > 1e-9, hi - lo, 1.0)
+            Q = np.round((V - lo) / span * 65535).astype('<u2')
+            vol = signed_volume(T)
+            t_ = {'08': getattr(G, 'ear_t', None) or getattr(G, 'EAR_T', None), '09': getattr(G, 'KEPS_T', None), '10': 10.0}.get(name[:2])
+            parts.append(dict(name=name, det=name[:2], t=t_, q=base64.b64encode(Q.tobytes()).decode('ascii'), ntri=int(len(Q) // 3),
+                              lo=[round(float(x), 4) for x in lo], span=[round(float(x), 4) for x in span], vol=round(vol, 1),
+                              mass=round(vol * DENSITY, 2), cx=float(T[:, :, 0].mean())))
+        for q in parts:
+            q['role'] = role(q['name'], q.pop('cx'), ear_x)
+        meta = G.meta() if hasattr(G, 'meta') else {}
+        out[size] = dict(parts=parts, ear_x=round(ear_x, 2), ear_inside_roof=meta.get('ear_rear_inside_roof'),
+                         warnings=[w for w in G.warnings if 'ear' in w.lower() or 'öra' in w.lower() or 'keps' in w.lower()],
+                         notes=[n for n in G.notes if ('ear' in n.lower() or 'keps' in n.lower())][:4])
+    return out
 
 
 def _vol(s):

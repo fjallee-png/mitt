@@ -118,6 +118,9 @@ def _place(R, ear, plate_name, tag, P0, ub, nu, t_tak, leg_depth=None, leg_tip=1
     """Seat the ear plate `ear` (library frame) on the roof and cut its pin holes (shared by the S classes and pin-on)."""
     T_EAR, EAR_IN, size = R.T_EAR, R.EAR_IN, R.size
     R.V_SEAT = float(ear['seat_v'])
+    # the rear boss's radius round the rear pin: drafted and pin-on plates carry it; for the shop's S plates the
+    # S-standard's M2 holds (their outline reaches further behind the pin: that is the load-spreading tail, round 27)
+    R.EAR_BOSS = float(ear['boss_r']) if ear.get('boss_r') else None
     if float(ear.get('hook_depth') or 0.0) > 0:
         # a hook leg: its back face against the flange's front face, as drawn (the drawn pin is ahead of the flange)
         R.U_FACE = float(ear['u_front'])

@@ -577,9 +577,11 @@ class PLGeometry:
         right = self.ears[1]
         if reach(right, origin, along) <= limit + 1e-6:
             return
-        std = _lib('couplers.json')['sizes'].get(self.coupler_name, {})
-        hole_r = float(std.get('M1', 60.0)) / 2 + 0.25
-        boss = float(std.get('M2', 2 * hole_r))
+        # the ear's own hole and boss (the class table is keyed 'S30/180' where the ear is named 'S30-180'; pin-on ears
+        # have no class at all): the earlier lookup by name found no pins for those and never trimmed
+        std = _lib('couplers.json')['sizes'].get(self.coupler_name.replace('-', '/'), {})
+        hole_r = float(getattr(self, 'EAR_R', None) or (float(std.get('M1', 60.0)) / 2 + 0.25))
+        boss = float(getattr(self, 'EAR_BOSS', None) or std.get('M2') or 2 * hole_r)
         pins = []                                                         # the pin holes' axes, along the roof
         ex = TopExp_Explorer(right, TopAbs_FACE)
         while ex.More():
@@ -733,7 +735,7 @@ class PLGeometry:
         self.notes += R.notes
         self.warnings += R.warnings
         for k in ('T_EAR', 'EAR_IN', 'EAR_CC', 'EAR_R', 'V_SEAT', 'U_FACE', 'ear_pt', 'ears', 'ear_names', 'ear_flat_src',
-                  'PIN_FRONT', 'PIN_REAR', 'X_EAR_MID'):
+                  'PIN_FRONT', 'PIN_REAR', 'X_EAR_MID', 'EAR_BOSS'):
             setattr(self, k, getattr(R, k))
         self.ear_t = R.T_EAR
         self.gussets, self.gusset_flat_src, self.stag_outer_local = [], {}, None

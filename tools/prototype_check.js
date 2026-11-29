@@ -18,7 +18,8 @@ function positions(d) {
   let o = 0;
   for (const p of d.parts) {
     const b = Buffer.from(p.q, 'base64'), q = new Uint16Array(b.buffer, b.byteOffset, b.length / 2);
-    for (let i = 0; i < q.length; i += 3) for (let k = 0; k < 3; k++) pos[o * 9 + i + k] = d.lo[k] + q[i + k] / 65535 * d.span[k];
+    const lo = p.lo || d.lo, sp = p.span || d.span;
+    for (let i = 0; i < q.length; i += 3) for (let k = 0; k < 3; k++) pos[o * 9 + i + k] = lo[k] + q[i + k] / 65535 * sp[k];
     o += p.ntri;
   }
   return pos;
@@ -31,10 +32,12 @@ for (const c of val) {
   if (c.error) { rows.push({ case: c.preset + ' ' + JSON.stringify(c.overrides), error: c.error }); continue; }
   const f = path.join(dir, 'data', hash(c.preset) + '.json');
   if (!fs.existsSync(f)) continue;
-  const d = cache[c.preset] || (cache[c.preset] = JSON.parse(fs.readFileSync(f, 'utf8')));
-  const pos = cache[c.preset + '#pos'] || (cache[c.preset + '#pos'] = positions(d));
-  const job = JSON.parse(JSON.stringify(d.spec));
+  const d0 = cache[c.preset] || (cache[c.preset] = JSON.parse(fs.readFileSync(f, 'utf8')));
+  const job = JSON.parse(JSON.stringify(d0.spec));
   for (const [k, v] of Object.entries(c.overrides)) core.put(job, k, v);
+  const cd = core.classData(d0, job);
+  const d = cd.data, key = c.preset + '#' + (cd.cls || '');
+  const pos = cache[key] || (cache[key] = positions(d));
   const r = core.evaluate(d, pos, job);
   const e = (a, b) => 100 * (a - b) / b;
   const err = { mass: e(r.mass, c.mass), struck: e(r.struck, c.struck), heaped: e(r.heaped, c.heaped) };

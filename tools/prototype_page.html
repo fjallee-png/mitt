@@ -496,7 +496,7 @@ function decode(b64) { const s = atob(b64), u8 = new Uint8Array(s.length); for (
 function basePositions(d) {
   const n = d.parts.reduce((a, p) => a + p.ntri, 0), pos = new Float32Array(n * 9);
   let o = 0;
-  for (const p of d.parts) { const q = decode(p.q); for (let i = 0; i < q.length; i += 3) for (let k = 0; k < 3; k++) pos[o * 9 + i + k] = d.lo[k] + q[i + k] / 65535 * d.span[k]; o += p.ntri; }
+  for (const p of d.parts) { const q = decode(p.q), lo = p.lo || d.lo, sp = p.span || d.span; for (let i = 0; i < q.length; i += 3) for (let k = 0; k < 3; k++) pos[o * 9 + i + k] = lo[k] + q[i + k] / 65535 * sp[k]; o += p.ntri; }
   return pos;
 }
 function edgePairs(d, pos) {                                                                 // vertex index pairs of the sharp edges, once per bucket
@@ -562,7 +562,7 @@ function setGhost(on) {
 }
 
 // ================================================================ the dialog (as the Fusion add-in builds it from the registry)
-const state = { schema: null, family: null, preset: null, base: null, job: null, data: null, pos0: null, edges: null, res: null, ghost: null, cache: {} };
+const state = { schema: null, family: null, preset: null, base: null, job: null, data: null, pos0: null, edges: null, res: null, ghost: null, cache: {}, clsCache: {}, curCls: null };
 const TABS = [['main', 'Main'], ['profile', 'Profile'], ['advanced', 'Advanced']];
 let tab = 'main';
 const famDef = () => state.schema.families[state.family];
@@ -636,8 +636,17 @@ function changedKeys() {
 function update() {
   if (!state.data) return;
   const probs = markFields();
-  const d = state.data;
-  const res = C.evaluate(d, state.pos0, state.job);
+  const cd = C.classData(state.data, state.job);                                           // the coupler class's own ears
+  const ck = cd.cls || '';
+  if (state.curCls !== ck) {
+    if (!state.clsCache[ck]) { const p0 = basePositions(cd.data); state.clsCache[ck] = { data: cd.data, pos0: p0, edges: edgePairs(cd.data, p0) }; }
+    state.curCls = ck;
+  }
+  const cc = state.clsCache[ck];
+  state.edges = cc.edges;
+  const d = cc.data;
+  const res = C.evaluate(d, cc.pos0, state.job);
+  if (cd.error) res.notes.push('Coupler ' + cd.cls + ': ' + cd.error + ' (shown with the preset\'s ears)');
   state.res = res;
   upload(d, res.pos, (y, z) => yzMapFor(res.m)(y, z));
   const ch = changedKeys(), eng = ch.filter((p) => !C.live(state.family, p.key));
@@ -755,6 +764,7 @@ async function loadPreset(fam, name) {
   }
   if (state.preset !== name) return;
   state.data = d; state.pos0 = basePositions(d); state.edges = edgePairs(d, state.pos0);
+  state.clsCache = { '': { data: d, pos0: state.pos0, edges: state.edges } }; state.curCls = '';
   const g = []; for (let j = 0; j < state.edges.idx.length; j++) { const i = state.edges.idx[j]; g.push(state.pos0[3 * i], state.pos0[3 * i + 1], state.pos0[3 * i + 2]); }
   state.ghost = new Float32Array(g); setGhost(true); ghostF = ghostOn ? state.ghost : null;
   frame(state.pos0); selected = null; $('pick').hidden = true; $('v-clear').hidden = true;

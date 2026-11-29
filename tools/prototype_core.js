@@ -23,10 +23,10 @@ const THICK = {
         'coupler.ear_t': ['08'] },
 };
 const LIVE = {
-  pl: ['width', 'width_def', 'profile.floor_len', 'profile.roof_h', 'profile.scale', 'tag', 'rev', 'sizing.target_l',
+  pl: ['width', 'width_def', 'profile.floor_len', 'profile.roof_h', 'profile.scale', 'coupler.size', 'tag', 'rev', 'sizing.target_l',
        'sizing.basis', 'sizing.vary', 'materials.*', 'welds.mode', 'checks.clash_max_cm3', 'sweep.valsmall', 'sweep.roll_notches',
        'sweep.notch_step_deg'],
-  va: ['width', 'profile.floor_len', 'profile.back_len', 'tag', 'rev', 'sizing.target_l', 'sizing.basis', 'sizing.vary',
+  va: ['width', 'profile.floor_len', 'profile.back_len', 'coupler.size', 'tag', 'rev', 'sizing.target_l', 'sizing.basis', 'sizing.vary',
        'materials.*', 'welds.mode', 'checks.clash_max_cm3', 'sweep.valsmall', 'sweep.roll_notches', 'sweep.notch_step_deg'],
 };
 
@@ -252,6 +252,12 @@ function evaluate(data, pos, job) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (const I of S.info) for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], I.lo[c]); hi[c] = Math.max(hi[c], I.hi[c]); }
   const checks = recheck(data, job, m, S);
+  if (data.cls) {                                                              // a class swapped in: the engine's own ears
+    const w = data.clsWarnings || [];
+    checks.push({ key: 'coupler', label: 'Fäste mot S-standarden', status: w.length ? 'WARN' : 'OK', live: true,
+                  notes: [data.cls + ': the engine\'s ears for this class (pins, spacing and plate by the S-standard)'].concat(w) });
+    m.notes = m.notes.concat(w.map((x) => 'Coupler ' + data.cls + ': ' + x));
+  }
   const changed = m.dW !== 0 || m.dFloor !== 0 || m.dRoof !== 0 || m.scale !== 1 || Object.keys(m.tk).length > 0;
   return { m, pos: S.pos, info: S.info, partMass, mass, struck, heaped: struck + heap, heap, box: hi.map((h, c) => h - lo[c]),
            checks, changed, notes: m.notes };
@@ -357,6 +363,22 @@ function sizeWidth(data, pos, job, target, basis, lo, hi) {
   return { width: Math.round(x1 * 100) / 100, volume: v1, reached: Math.abs(v1 - target) <= 0.003 * target };
 }
 
+// ------------------------------------------------------------------ the coupler class: the engine's own ears for each class
+// data.classes[size] holds the ears (and keps / stag) the engine builds for that S class on this bucket; a job with another
+// class swaps them in (exact parts, then stretched like the preset's ears). Returns { data, cls, error }.
+function classData(data, job) {
+  const want = get(job, 'coupler.size'), have = get(data.spec, 'coupler.size');
+  if (!data.classes || want == null || want === have) return { data, cls: null };
+  const v = data.classes[want];
+  if (!v || v.error) return { data, cls: want, error: v ? v.error : 'no engine ears for ' + want + ' on this bucket' };
+  const COUPLER = ['08', '09', '10'];
+  const ref = data.parts.find((p) => p.det === '08') || {};
+  const keep = data.parts.filter((p) => !COUPLER.includes(p.det));
+  const extra = v.parts.map((p) => Object.assign({ color: ref.color || '#c8a24a', material: ref.material || 'S355J2+N', cap: [], seg: [] }, p));
+  return { data: Object.assign({}, data, { parts: keep.concat(extra), ear_x: v.ear_x, cls: want, clsWarnings: v.warnings || [],
+                                            clsNotes: v.notes || [] }), cls: want };
+}
+
 // ------------------------------------------------------------------ registry validation (bucketgen/registry.py validate)
 function active(p, job) {
   const w = p.when; if (!w) return true;
@@ -378,6 +400,6 @@ function validate(fam, job) {
   return probs;
 }
 
-const api = { get, put, live, deltas, yzMap, effectiveWidth, polyMoments, stretch, evaluate, recheck, sizeWidth, validate, active, polyArea, heapF, tetVol };
+const api = { get, put, live, deltas, classData, yzMap, effectiveWidth, polyMoments, stretch, evaluate, recheck, sizeWidth, validate, active, polyArea, heapF, tetVol };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BucketGenCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);
