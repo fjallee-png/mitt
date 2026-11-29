@@ -2,7 +2,7 @@
 # key: dotted path in the resolved spec. tab: main | advanced. type: float | int | choice | bool | str.
 family: pl
 title: PL grading bucket (utan rör)
-groups: [Job, Width, Construction, Coupler, Plates, Bending, Rules, Checks, Welds]
+groups: [Job, Width, Sizing, Construction, Coupler, Plates, Bending, Rules, Checks, Welds]
 params:
   - {key: tag, label: Tag (file prefix), type: str, tab: main, group: Job, help: "e.g. PL1800_S70; file names start with it"}
   - {key: rev, label: Revision, type: str, tab: main, group: Job, default: r1}
@@ -15,6 +15,14 @@ params:
                {value: clear_lip, label: "Inside width between the side plates at the lip"}],
      help: "All three are reported for every build"}
   - {key: width, label: Width, type: float, unit: mm, min: 600, max: 3000, tab: main, group: Width}
+  - {key: sizing.target_l, label: "Size to volume (litres)", type: float, unit: l, min: 10, max: 10000, tab: main,
+     group: Sizing, nullable: true,
+     help: "Empty = build as given. A value solves the parameter below so the bucket holds this ISO 7451 volume (about 3 s a step)"}
+  - {key: sizing.basis, label: "Volume basis", type: choice, tab: main, group: Sizing, default: heaped,
+     choices: [{value: heaped, label: "Heaped (1:1)"}, {value: struck, label: "Struck"}]}
+  - {key: sizing.vary, label: "Solve for", type: choice, tab: main, group: Sizing, default: width,
+     choices: [{value: width, label: "width"}, {value: profile.scale, label: "profile.scale"}, {value: profile.floor_len, label: "profile.floor_len"}, {value: profile.roof_h, label: "profile.roof_h"}],
+     help: "The width keeps the profile; a profile length keeps the width"}
   - {key: side.construction, label: Side construction, type: choice, tab: main, group: Construction,
      choices: [{value: bent_halfmoon, label: "Half-moon bent from the side plate (one piece)"},
                {value: welded_halfmoon, label: "Welded half-moon (separate Det 04)"},

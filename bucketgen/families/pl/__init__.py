@@ -162,6 +162,10 @@ def quick(spec):
     from .cavity import capacity as _cap
     from ...model import DENSITY
     G = PLGeometry(spec)
+    parts = dict(G.parts_ga)
+    if spec['side']['construction'] == 'bent_halfmoon':      # the side as fabricated, as build() measures it
+        side_fab = BentSide(G).solid
+        parts['03 Sida H'], parts['03 Sida V'] = side_fab, mirror_x(side_fab)
     mass = sum(volume(s) for s in G.parts_ga.values()) * DENSITY
-    return dict(meta={k: float(v) for k, v in G.meta().items()}, mass_kg=round(mass, 1), capacity=_cap(G, G.parts_ga),
+    return dict(meta={k: float(v) for k, v in G.meta().items()}, mass_kg=round(mass, 1), capacity=_cap(G, parts),
                 warnings=G.warnings, notes=G.notes)

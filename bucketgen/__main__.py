@@ -5,6 +5,9 @@
   python -m bucketgen resolve --preset PL1800_S70 --set width=1850
   python -m bucketgen build --preset PL1800_S70 --set width=1850 --set tag=PL1850_S70 --out ./PL1850_S70_r1
   python -m bucketgen build --params job.json --out DIR         (the Fusion add-in writes job.json)
+  python -m bucketgen size --preset PL1600_S60 --target 700 [--basis heaped|struck] [--vary width]
+                                                                solve one parameter for an ISO 7451 volume
+  (build with --set sizing.target_l=700 does the same, then builds the solved bucket)
 
 --set key=value uses the dotted keys of params/<family>.yaml (e.g. coupler.ear_inside=452, thickness.svep=12).
 Exit code 0 = build OK or WARN (read the warnings), 2 = a check failed, 1 = invalid input.
@@ -45,8 +48,12 @@ def main(argv=None):
     sub.add_parser('presets')
     s = sub.add_parser('schema')
     s.add_argument('--out')
-    for name in ('resolve', 'check', 'build'):
+    for name in ('resolve', 'check', 'build', 'size'):
         p = sub.add_parser(name)
+        if name == 'size':
+            p.add_argument('--target', type=float, required=True, help='litres')
+            p.add_argument('--basis', choices=['heaped', 'struck'])
+            p.add_argument('--vary', help='the parameter to solve (default width)')
         p.add_argument('--preset')
         p.add_argument('--params')
         p.add_argument('--set', action='append')
@@ -73,6 +80,12 @@ def main(argv=None):
         if a.cmd == 'resolve':
             print(json.dumps(spec, indent=1, ensure_ascii=False))
             return 0
+        if a.cmd == 'size':
+            from .sizing import size_to_volume
+            r = size_to_volume(spec, a.target, basis=a.basis or registry.get(spec, 'sizing.basis') or 'heaped',
+                               vary=a.vary or registry.get(spec, 'sizing.vary') or 'width', log=print)
+            print(json.dumps({k: r[k] for k in ('vary', 'value', 'basis', 'volume_l', 'converged', 'warnings')}, ensure_ascii=False))
+            return 0 if r['converged'] else 2
         if a.cmd == 'check':                    # geometry + capacity only (a few seconds): what the dialog's Check shows
             from .pipeline import family_module
             q = family_module(fam).quick(spec)

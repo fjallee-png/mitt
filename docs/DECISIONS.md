@@ -738,6 +738,19 @@ Filip imported the layer test pack (a coupon with every element type plus four r
 "Everything worked good! No input needed." The DXF conventions stay as they are: R2010, mm, net shape, CUT (closed
 polylines and circles), BEND (bend and roll lines with text), TEXT (label).
 
+## Away work (2026-11-29, Filip away; no decisions taken for him)
+
+Filip: "work on: 1. Point 1-6 on the custom list. 2. A virtual prototype generator artifact that should work like
+the finished product as close as possible. 3. Whatever new issue or filler that might surface." The custom list:
+(1) såll/profilskopor, (2) couplers beyond S, (3) edges and teeth, (4) PL extras, (5) size to volume, (6) shapes
+outside the input set. Defaults I stated before starting: search Drive myself; parametric pin-on if no OQ/Lehnhoff
+drawings; no invented bolt-on/Combi hole patterns; the prototype is a browser port of the engine's rules.
+
+| Item | Result |
+|---|---|
+| Archive search (Drive) | **Sållskopor:** found the 450 l set (sides 584.6 × 1004.8 with an R404.8 back arc, intermediate arc ribs R328–R404.8 (76.8 wide, 64°), roof 545 × 1400, side wear strips 111.6 × 645.2, every part with teardrop positioning holes) and an S40 VA-model set (sides with R15.5 half-round notches every 90 mm along the svep line: round bars Ø30 across the width; sidoslit, roof with 2 bends, Det 5 with 1 bend). No thickness or text in any of them. **Profilskopa traktorgrävare:** a dimensioned drawing in two sizes (svep rolled R500 / R400, developed 1190 / 952, t10 S355; sides t10; Hardox t10 and t20 edges; 224 kg): a trapezoid bucket whose svep flat is the rolled cylinder cut by the two inclined side planes. "DIKESSKOPA.dxf" is only a link plate. **Not found:** OilQuick, Lehnhoff, Combi adapter or bolt-on edge drawings (only "Låsöra niveleringskolv Combi", a lug) |
+| 5. Size to volume | `bucketgen/sizing.py`, `python -m bucketgen size`, and `sizing.target_l / basis / vary` in both registries (the dialog's Sizing group). It solves one parameter (width by default, or a profile length, or `profile.scale`) for a struck or heaped ISO 7451 volume by secant steps from a proportional guess. PL1600 S60 for 700 l heaped: width 1409.4 in 3 steps (16 s); VA500 for 400 l struck by floor length: 408.6 in 3 steps; an unreachable 50 m³ stops at width 2000 with a warning. **Found on the way:** the dialog's Check (quick) measured PL capacity with the unbent side, the build with the bent half-moon side, so Check showed 809.2 l where the sheet printed 816.0 for PL1600. Quick now measures the fabricated side as well (+1.5 s per Check). Tests: `tests/test_sizing.py` |
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |

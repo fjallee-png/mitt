@@ -40,6 +40,7 @@ def test_registry_presets_resolve_and_validate():
     for pre, ref in (('PL1600_S60', specs.pl1600()), ('PL1800_S70', specs.pl1800())):
         fam, s = registry.resolve(preset=pre)
         s.pop('preset')
+        assert s.pop('sizing') == dict(basis='heaped', vary='width')   # away work: size to volume, off unless target_l
         assert s['sweep']['forming'] == 'rolled'               # Filip: mostly rolled; the regression keeps r2's 'either'
         s['sweep']['forming'] = ref['sweep']['forming']
         # Filip 2026-11-27 (round 8): keps on R10/V160 with the rest of the bucket, pins at the Open-S nominal +0.25.

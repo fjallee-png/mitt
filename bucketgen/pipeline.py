@@ -47,9 +47,21 @@ def _clean(o):
 
 def run(spec, out_dir, do_checks=True, log=print):
     t0 = time.time()
+    sz = spec.get('sizing') or {}
+    if sz.get('target_l'):
+        from .sizing import size_to_volume
+        log(f"Sizing {spec['tag']}: {sz.get('vary') or 'width'} for {sz['target_l']:g} l {sz.get('basis') or 'heaped'}")
+        r = size_to_volume(spec, sz['target_l'], basis=sz.get('basis') or 'heaped', vary=sz.get('vary') or 'width', log=log)
+        spec = r['spec']
+        spec['_sizing_warnings'] = r['warnings']
     fam = family_module(spec['family'])
     log(f"Building {spec['tag']} ({spec['family']}/{spec['template']}, {spec['rev']}) -> {out_dir}")
     B = fam.build(spec)
+    sr = spec.get('sizing_result')
+    if sr:
+        B.notes.append('Sized to volume: %s = %g gives %.1f l %s (target %g l, %d quick builds)'
+                       % (sr['vary'], sr['value'], sr['volume_l'], sr['basis'], sr['target_l'], sr['steps']))
+        B.warnings += spec.pop('_sizing_warnings', [])
     tag, rev = B.tag, B.rev
     os.makedirs(out_dir, exist_ok=True)
     flats_dir = os.path.join(out_dir, 'flats')

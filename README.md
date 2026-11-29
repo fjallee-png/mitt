@@ -63,7 +63,15 @@ python -m bucketgen check --preset PL1800_S70 --set width=1900
 python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_S70 --out out/PL1900_S70_r1
 python -m bucketgen build --params job.json --out DIR      # job.json as written by the add-in
 python -m bucketgen schema                                 # parameter definitions + presets (drives the dialog)
+python -m bucketgen size --preset PL1600_S60 --target 700  # solve the width for 700 l heaped (ISO 7451)
+python -m bucketgen size --preset VA500_S45 --target 400 --basis struck --vary profile.floor_len
+python -m bucketgen build --preset PL1600_S60 --set sizing.target_l=700 --set tag=PL_700   # size, then build
 ```
+
+**Size to volume:** `sizing.target_l` (dialog: Sizing group on the main tab) solves one parameter, the width by
+default or any profile length or `profile.scale`, so that the built bucket holds the target struck or heaped volume.
+That is the volume the assembly sheet prints, within 0.3 %. Each step is one quick build of about 3 s, and 3–4 steps
+usually suffice. A target the parameter's range cannot reach stops at the bound with a warning.
 
 `--set` takes the dotted keys from `bucketgen/params/<family>.yaml`, for example `coupler.ear_inside=452`, `thickness.svep=12` or `side.construction=welded_halfmoon`.
 
