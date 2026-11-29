@@ -266,6 +266,18 @@ class VAGeometry:
                               % (ftb, back))
         if length is None:
             length = ftb + float(rf.get('flange') or 140.0)
+        if rf.get('length') is not None and 'roof_front' in self.__dict__ and self.tpl.get('face'):
+            # a fixed roof length (the shop's flat) on a longer floor leaves the flange behind the side's top-front corner,
+            # where it cuts through the side plates (tandskopa 5 t at floor 500: 5.3 cm3, away fuzz). Lengthen the roof's
+            # flat part so the flange's inner face stands T_SK ahead of that corner, and say so.
+            s_corner = float((self.roof_front - self.P_back) @ d)
+            s_flange_in = float(ftb) - self.BA / 2 + RI          # the flange's inner face along the roof, from the back end
+            need = s_corner + self.T_SK - s_flange_in
+            if need > 0.5:
+                ftb, length = float(ftb) + need, float(length) + need
+                self.warnings.append('Roof lengthened %.1f (flat to bend %.1f, length %.1f): at roof.length %.1f the flange '
+                                     'stood behind the side\'s front and cut through the side plates. Set roof.length and '
+                                     'roof.flat_to_bend for this floor.' % (need, ftb, length, float(rf['length'])))
         self.ROOF_FTB, self.ROOF_LEN = float(ftb), float(length)
         self.L1 = ftb - self.BA / 2                                    # straight part, inner face
         self.L2 = length - ftb - self.BA / 2                           # flange straight

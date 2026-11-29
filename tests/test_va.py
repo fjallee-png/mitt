@@ -272,3 +272,15 @@ def test_fuzz_finds_va(tmp_path):
     summary, B = run(spec, str(tmp_path))
     assert B.report['checks']['fusion_mock']['status'] == 'OK'
     assert B.geometry.teeth['system'] == 'J250' and any('J250 used instead' in n for n in B.notes)
+
+
+def test_fixed_roof_reaches_the_front_on_a_longer_floor():
+    """Away fuzz: the tandskopa's fixed roof (455 + 80) on a 108 longer floor left its flange behind the side's front, cutting
+    through the side plates (5.3 cm3). The roof is lengthened to clear, with a warning; the preset is untouched."""
+    from bucketgen.families.va.geometry import VAGeometry
+    from bucketgen.geom.cad import volume, common
+    fam, spec = registry.resolve(preset='TAND5T_S40', overrides={'profile.floor_len': 499.96})
+    G = VAGeometry(spec)
+    assert volume(common(G.tak, G.side)) < 100.0 and any('Roof lengthened' in w for w in G.warnings)
+    fam, spec = registry.resolve(preset='TAND5T_S40')
+    assert not any('Roof lengthened' in w for w in VAGeometry(spec).warnings)
