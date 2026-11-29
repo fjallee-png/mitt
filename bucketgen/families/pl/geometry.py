@@ -77,6 +77,17 @@ def xshift(s, dx):
 KEPS_NOT_OFFERED = ('S30',)          # Filip round 14: keps is not needed below S40
 
 
+def _no_empty_parts(parts):
+    """A plate that comes out empty (an outline that crossed itself for these inputs) would only crash later in the flats:
+    say which part and stop (away fuzz)."""
+    from ...geom.cad import volume
+    from ...registry import SpecError
+    empty = [n for n, sh in parts.items() if sh is not None and volume(sh) < 1.0]
+    if empty:
+        raise SpecError('%s come(s) out empty for these inputs: the outline does not close into a plate. Change the profile '
+                        'inputs (radius, floor, roof) or give the part its own dimensions.' % ', '.join(empty))
+
+
 class PLGeometry:
     """Builds every PL part from a resolved spec. Attributes mirror r2's module globals so the flat routines port 1:1."""
 
@@ -109,6 +120,7 @@ class PLGeometry:
         self._coupler_and_keps()
         self._extras()
         self._assemble()
+        _no_empty_parts(self.parts_ga)
 
     # ------------------------------------------------------------------ sweep profile (mid-surface)
     def _profile(self):

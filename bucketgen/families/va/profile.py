@@ -68,7 +68,7 @@ def _line_circle_hit(P, d, C, r, last):
     return P + s * d
 
 
-def corner_path(corners, dirs, radii):
+def corner_path(corners, dirs, radii, notes=None):
     """Polyline through the corner points (first and last are the ends) with a round at each inner corner: a number is
     a tangent fillet of that radius; {r, c: [dY, dZ]} is an arc of radius r centred at the corner + c, the lines running
     to where they cross it (a shop drawing's arc that is not tangent)."""
@@ -86,13 +86,26 @@ def corner_path(corners, dirs, radii):
             pieces += [('L', cur, T1), ('A', T1, _arc_mid(cen, r, T1, T2, turn), T2, cen, r)]
             cur = T2
             continue
-        f = fillet_corner(K, dirs[i - 1], dirs[i], float(rr or 0.0))
+        r_ = float(rr or 0.0)
+        if r_ > 0:
+            # the round's tangents must fit on both legs: a lower roof can leave the last leg shorter than a big round needs
+            # (the tandskopa 5 t's R550 at Ri 293: the side's front edge ran past the roof line; away fuzz). Shrink it to fit.
+            turn_ = abs(math.atan2(float(dirs[i - 1][0] * dirs[i][1] - dirs[i - 1][1] * dirs[i][0]), float(dirs[i - 1] @ dirs[i])))
+            tl = r_ * math.tan(turn_ / 2) if turn_ > 1e-9 else 0.0
+            room = min(float(np.linalg.norm(K - cur)), float(np.linalg.norm(np.asarray(corners[i + 1], float) - K)))
+            if tl > room - 1.0 and turn_ > 1e-9:
+                r_new = max(room - 1.0, 0.0) / math.tan(turn_ / 2)
+                if notes is not None:
+                    notes.append('Front edge round R%g reduced to R%.1f: the straight beside it is only %.0f long here.'
+                                 % (r_, r_new, room))
+                r_ = r_new
+        f = fillet_corner(K, dirs[i - 1], dirs[i], r_)
         if f is None:
             pieces.append(('L', cur, K))
             cur = K
             continue
         T1, mid, T2, cen, _ = f
-        pieces += [('L', cur, T1), ('A', T1, mid, T2, cen, float(rr))]
+        pieces += [('L', cur, T1), ('A', T1, mid, T2, cen, r_)]
         cur = T2
     pieces.append(('L', cur, np.asarray(corners[-1], float)))
     return [p for p in pieces if p[0] == 'A' or np.linalg.norm(np.asarray(p[2]) - np.asarray(p[1])) > 1e-7]
@@ -152,7 +165,7 @@ def make_template(spec, base=None):
     corners = [np.zeros(2)]
     for i, s in enumerate(fsegs):
         corners.append(_hit(corners[-1], dirs[i], *roof_line) if i == len(fsegs) - 1 else corners[-1] + dirs[i] * float(s['len']))
-    front = corner_path(corners, dirs, [s.get('r') for s in fsegs[:-1]])
+    front = corner_path(corners, dirs, [s.get('r') for s in fsegs[:-1]], notes=tpl_notes)
     roof_front = corners[-1]
     # side outline: roof front -> roof back -> back straight -> arc -> floor -> tip -> front edge
     q = math.pi / 4
@@ -161,43 +174,48 @@ def make_template(spec, base=None):
                    ('A', ap(Ri, math.pi / 2), ap(Ri, q), ap(Ri, 0.0), C, Ri), ('L', ap(Ri, 0.0), np.zeros(2))] + front
     side = _poly(side_pieces)[:-1]
     # ---- sidoskär: nose, front straights, face, top, back onto the side's last straight
+    def _sidoskar(len_scale):                         # len_scale: the first straight's length factor (1: as given)
+        up = np.array([0.0, 1.0])
+        K0 = np.array([-float(sk['nose_len']), float(sk.get('bottom_z') or 0.0)])
+        K = [K0, K0 + up * float(sk['nose_h'])]
+        D = [up]
+        for s in sk['segs'][:-1]:
+            D.append(_dir(s['deg']))
+            K.append(K[-1] + D[-1] * float(s['len']) * (len_scale if s is sk['segs'][0] else 1.0))
+        D.append(_dir(sk['segs'][-1]['deg']))
+        n_roof = _left(-d_back)                                           # roof normal, up (left of the backward direction)
+        if n_roof[1] < 0:
+            n_roof = -n_roof
+        if sk.get('face_ahead') is not None:
+            f_ahead = float(sk['face_ahead'])
+        else:
+            # face_depth: the last straight meets the face this far below the roof underside line (the roof flange's depth)
+            h = float(sk['face_depth'])
+            s_ = float((roof_front - n_roof * h - K[-1]) @ n_roof) / float(D[-1] @ n_roof)
+            f_ahead = float((K[-1] + s_ * D[-1] - roof_front) @ d_back)
+        face_pt = roof_front + d_back * f_ahead
+        face_dir = n_roof                                                 # up along the face
+        K.append(_hit(K[-1], D[-1], face_pt, face_dir))
+        D.append(face_dir)
+        top_pt = roof_front + n_roof * float(sk['top_above'])
+        K.append(_hit(K[-1], face_dir, top_pt, -d_back))
+        D.append(-d_back)
+        d_last = dirs[-1]                                                 # the side's last straight, upwards
+        K.append(_hit(K[-1], -d_back, roof_front, d_last))
+        D.append(-d_last)
+        K.append(roof_front)
+        radii = [sk['nose_r']] + [s.get('r') for s in sk['segs']] + [sk['face_r'], sk['top_r']]
+        sk_out = corner_path(K, D, radii, notes=tpl_notes)
+        # back down the side's front edge (reversed) to the tip, then the bottom to the nose
+        rev = []
+        for p in reversed(front):
+            rev.append(('L', p[2], p[1]) if p[0] == 'L' else ('A', p[3], p[2], p[1], p[4], p[5]))
+        skar_pieces = sk_out + rev + [('L', np.zeros(2), np.array([0.0, K0[1]])), ('L', np.array([0.0, K0[1]]), K0)]
+        sidoskar = _poly(skar_pieces)[:-1]
+        return sidoskar, face_pt, face_dir, f_ahead
+
+    sidoskar, face_pt, face_dir, f_ahead = _sidoskar(1.0)
     up = np.array([0.0, 1.0])
-    K0 = np.array([-float(sk['nose_len']), float(sk.get('bottom_z') or 0.0)])
-    K = [K0, K0 + up * float(sk['nose_h'])]
-    D = [up]
-    for s in sk['segs'][:-1]:
-        D.append(_dir(s['deg']))
-        K.append(K[-1] + D[-1] * float(s['len']))
-    D.append(_dir(sk['segs'][-1]['deg']))
-    n_roof = _left(-d_back)                                           # roof normal, up (left of the backward direction)
-    if n_roof[1] < 0:
-        n_roof = -n_roof
-    if sk.get('face_ahead') is not None:
-        f_ahead = float(sk['face_ahead'])
-    else:
-        # face_depth: the last straight meets the face this far below the roof underside line (the roof flange's depth)
-        h = float(sk['face_depth'])
-        s_ = float((roof_front - n_roof * h - K[-1]) @ n_roof) / float(D[-1] @ n_roof)
-        f_ahead = float((K[-1] + s_ * D[-1] - roof_front) @ d_back)
-    face_pt = roof_front + d_back * f_ahead
-    face_dir = n_roof                                                 # up along the face
-    K.append(_hit(K[-1], D[-1], face_pt, face_dir))
-    D.append(face_dir)
-    top_pt = roof_front + n_roof * float(sk['top_above'])
-    K.append(_hit(K[-1], face_dir, top_pt, -d_back))
-    D.append(-d_back)
-    d_last = dirs[-1]                                                 # the side's last straight, upwards
-    K.append(_hit(K[-1], -d_back, roof_front, d_last))
-    D.append(-d_last)
-    K.append(roof_front)
-    radii = [sk['nose_r']] + [s.get('r') for s in sk['segs']] + [sk['face_r'], sk['top_r']]
-    sk_out = corner_path(K, D, radii)
-    # back down the side's front edge (reversed) to the tip, then the bottom to the nose
-    rev = []
-    for p in reversed(front):
-        rev.append(('L', p[2], p[1]) if p[0] == 'L' else ('A', p[3], p[2], p[1], p[4], p[5]))
-    skar_pieces = sk_out + rev + [('L', np.zeros(2), np.array([0.0, K0[1]])), ('L', np.array([0.0, K0[1]]), K0)]
-    sidoskar = _poly(skar_pieces)[:-1]
     # ---- sidoslit
     proud = float(sl.get('proud') or spec['thickness']['slitlist'])          # flush with the wear ribs
     t_sv = float(spec['thickness']['svep'])

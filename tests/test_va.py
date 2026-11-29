@@ -285,3 +285,19 @@ def test_fixed_roof_reaches_the_front_on_a_longer_floor():
     assert volume(common(G.tak, G.side)) < 100.0 and any('Roof lengthened' in w for w in G.warnings)
     fam, spec = registry.resolve(preset='TAND5T_S40')
     assert not any('Roof lengthened' in w for w in VAGeometry(spec).warnings)
+
+
+def test_front_round_fits_a_lower_roof():
+    """Away fuzz 5: the tandskopa 5 t at Ri 293 lowered the roof until the side's front-edge round (R550) needed more
+    straight than the last leg had; the outline crossed itself and the sidoskär came out empty. The round shrinks to fit,
+    with a note; an empty plate is now a clear error naming the part, never a crash in the flats."""
+    from bucketgen.families.va.geometry import VAGeometry, _no_empty_parts
+    from bucketgen.geom.cad import volume
+    fam, spec = registry.resolve(preset='TAND5T_S40', overrides={'profile.Ri': 293.34})
+    G = VAGeometry(spec)
+    assert volume(G.sidoskar) > 1e6 and any('reduced to R' in n for n in G.notes)
+    fam, spec = registry.resolve(preset='TAND5T_S40')
+    assert not any('reduced to R' in n for n in VAGeometry(spec).notes)
+    from OCP.TopoDS import TopoDS_Shape
+    with pytest.raises(registry.SpecError, match='empty'):
+        _no_empty_parts({'06 Sidoslit H': TopoDS_Shape()})

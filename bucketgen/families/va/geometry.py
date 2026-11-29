@@ -49,6 +49,17 @@ def unit(v):
     return v / np.linalg.norm(v)
 
 
+def _no_empty_parts(parts):
+    """A plate that comes out empty (an outline that crossed itself for these inputs) would only crash later in the flats:
+    say which part and stop (away fuzz)."""
+    from ...geom.cad import volume
+    from ...registry import SpecError
+    empty = [n for n, sh in parts.items() if sh is not None and volume(sh) < 1.0]
+    if empty:
+        raise SpecError('%s come(s) out empty for these inputs: the outline does not close into a plate. Change the profile '
+                        'inputs (radius, floor, roof) or give the part its own dimensions.' % ', '.join(empty))
+
+
 class VAGeometry:
     def __init__(self, spec):
         self.spec = spec
@@ -413,6 +424,7 @@ class VAGeometry:
                 P['11 Tandhållare %02d' % (i + 1)] = a_
                 P['11 Tand %02d' % (i + 1)] = t_
         self.parts_ga = P
+        _no_empty_parts(P)
         # final frame: origin at the cutting edge's front-bottom centre
         self.FINAL = gp_Trsf()
         self.FINAL.SetTranslation(gp_Vec(0.0, self.L_NOSE, self.T_SKAR))
