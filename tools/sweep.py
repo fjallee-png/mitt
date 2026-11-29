@@ -80,6 +80,27 @@ CASES = [
     ('tand5_noribs', 'TAND5T_S40', {'wear_ribs.enabled': False}),
     ('tand2000', 'TAND2000_S90', {}),
     ('tand2000_s80', 'TAND2000_S90', {'coupler.size': 'S80'}),
+    # ---- away work 2026-11-29: the new variants across sizes
+    ('sall_s40', 'SALL_S40', {}),
+    ('sall_s40_w500', 'SALL_S40', {'width': 500}),
+    ('sall_s40_w1100', 'SALL_S40', {'width': 1100}),
+    ('sall_s40_d25p75', 'SALL_S40', {'screen.bar_d': 25, 'screen.pitch': 75}),
+    ('sall_s45', 'SALL_S40', {'coupler.size': 'S45'}),
+    ('va500_bars', 'VA500_S45', {'sweep.kind': 'bars', 'wear_ribs.enabled': False}),
+    ('profil600', 'PROFIL600_S30', {}),
+    ('profil183', 'PROFIL600_S30', {'width': 183.4}),
+    ('profil_w1000_s40', 'PROFIL600_S30', {'width': 1000, 'coupler.size': 'S40'}),
+    ('pl1200_lean15', 'PL1200_S45', {'lean_deg': 15}),
+    ('pl1600_teeth_ribs', 'PL1600_S60', {'wear_ribs.enabled': True, 'teeth.enabled': True}),
+    ('pl1800_teeth', 'PL1800_S70', {'teeth.enabled': True}),
+    ('pl1200_double_bottom', 'PL1200_S45', {'wear_ribs.enabled': True, 'wear_ribs.kind': 'plate'}),
+    ('va900_double_bottom', 'VA900_stor', {'wear_ribs.kind': 'plate'}),
+    ('pl1600_pin80', 'PL1600_S60', {'coupler.type': 'PIN_ON', 'coupler.pin_d': 80, 'coupler.pin_cc': 500, 'coupler.ear_inside': 400,
+                                    'coupler.ear_t': None}),
+    ('va500_pin60', 'VA500_S45', {'coupler.type': 'PIN_ON', 'coupler.pin_d': 60, 'coupler.pin_cc': 420, 'coupler.ear_inside': 300}),
+    ('tand5_pin50', 'TAND5T_S40', {'coupler.type': 'PIN_ON', 'coupler.pin_d': 50, 'coupler.pin_cc': 350, 'coupler.ear_inside': 250}),
+    ('pl1600_sized_700', 'PL1600_S60', {'sizing.target_l': 700}),
+    ('va500_sized_struck_400', 'VA500_S45', {'sizing.target_l': 400, 'sizing.basis': 'struck', 'sizing.vary': 'profile.floor_len'}),
 ]
 
 

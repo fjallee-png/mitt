@@ -190,3 +190,20 @@ The regression still builds from the templates. `test_pl_profile_inputs_reproduc
 - **Placing loose template parts:** use shared features (a common arc centre, a split line), not estimated offsets.
 - **Stretch, don't scale:** extrude the constant section and re-cut features at their own datums.
 - **Fusion:** never place parts by moving occurrences in a parametric design; use Move features (v4).
+
+## Away work 2026-11-29: new options (UTKAST until Filip confirms them on a PL)
+
+- **Conical sides / profile buckets.** `lean_deg` leans the walls (template 3°, up to 30°). Beyond 5°, the skär and the
+  svep cut the sidoslit square through the plate (`geom/cad.square_cut`, `square_cut_swept`): a plain cut would leave a
+  bevel a flat plasma cut cannot make (Fusion mock 1.3 mm off at 15°; a 2.2 mm svep overlap at 25°). Width down to 150 for
+  these; a straight-sided PL under 600 warns. Preset PROFIL600_S30 (27°, plain sides, svep R500, S30). The shop's
+  'profilskopa traktorgrävare' has an hourglass svep flat (685 / 183 / 688), a different construction: a question for Filip.
+- **Teeth** (`teeth.*`): CAT J two-strap adapters on the skär, as on the tandskopor. The outermost adapter sits 5 mm inside
+  the side plates over its whole footprint, because the sidoslit reaches onto the skär and the sides converge. The system
+  is the class's unless its lip range cannot take the skär (PL1600 t25: J250, not J300).
+- **Wear ribs / double bottom** (`wear_ribs.*`): the VA rule. t = skär − svep, the first 100 behind the lip, 60 apart, to
+  the end of the radius, between the side plates' outer planes. `kind: plate` makes one wear plate over the span, rolled
+  with the svep and roll-checked.
+- **Pin-on ears** (`coupler.type: PIN_ON`): drafted from the machine's pin by the shop S plates' proportions (boss R the
+  larger of the pin and pin/2 + 25, pin line 1.75 × pin above the roof, t 0.45 × pin), no keps; the coupler check
+  verifies the spacing, c/c and ligament.

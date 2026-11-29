@@ -242,3 +242,17 @@ Source: `VA 500-vinklad-V2 2018-03-01.dxf` (HR, same folder as the DWG; Filip ro
 Round 8 answered the roof tooling (R10/V160) and the pin centres (600.25).
 
 Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.
+
+## Away work 2026-11-29: sållskopa, double bottom, pin-on (UTKAST)
+
+- **Sållskopa** (`sweep.kind: bars`; preset SALL_S40). The shop's 's40 sållskopa VAmodell': round bars Ø30 across, 90 mm
+  pitch along the svep line (floor and radius), each in an R15.5 half-round notch in the sides' svep edge with its centre
+  on the edge, ends flush with the sides' outer faces. The first bar is 75 behind the side tip (shop 76); the skär runs to
+  the tip; no svep plate, valsmall, ribs or 06 sidoslit (`sidoslit.enabled: false`; the shop's 'sidoslit' file is the
+  front band, the engine's 12). The bars are a cut list by length in the stycklista. The fitted side flat measures
+  669.1 × 568.0 against the shop's 668.7 × 557.1; the band was fitted to their band file (nose 277.3, 20.54° / R128 /
+  99.28° / R52, the face square to the roof). Not built: the 450 l set's flat bars on edge (R328–R404.8, 76.8 high)
+  spaced across the width.
+- **Double bottom** (`wear_ribs.kind: plate`): one wear plate (14) over the ribs' span, rolled with the svep, roll-checked
+  (t15 Hardox 500 is beyond the rolls' rating plate: WARN, so buy it pre-bent).
+- **Pin-on ears** (`coupler.type: PIN_ON`), as on the PL (`families/s_ears.py`); the VA leg down the flange is kept.

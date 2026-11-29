@@ -32,7 +32,14 @@ Never hand-model a bucket outside the engine.
 python -m bucketgen presets
 python -m bucketgen check --preset PL1800_S70 --set width=1900            # widths, mass, capacity in ~5 s
 python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_S70 --out out/PL1900_S70_r1
+python -m bucketgen size --preset PL1600_S60 --target 700                  # width for 700 l heaped (ISO 7451)
+python -m bucketgen build --preset PL1600_S60 --set sizing.target_l=700    # size, then build
 ```
+
+Customer variants that need no new code: a direct pin-on bucket (`coupler.type=PIN_ON`, `coupler.pin_d`, `coupler.pin_cc`,
+`coupler.ear_inside`), conical / profile sides on a PL (`lean_deg`, up to 30; preset PROFIL600_S30), a sållskopa
+(`sweep.kind=bars` on the VA engine; preset SALL_S40), teeth or wear ribs on a PL (`teeth.enabled`, `wear_ribs.enabled`),
+a double bottom (`wear_ribs.kind=plate`). All are UTKAST until Filip confirms them: say so in the summary.
 
 1. **Settle the inputs:**
    - Family and preset.
@@ -66,9 +73,11 @@ python -m bucketgen build --preset PL1800_S70 --set width=1900 --set tag=PL1900_
 - **VA/smal (working, v1):** preset `VA900_stor`. Rule book and open points: `docs/families/va.md`.
   - After a change, run `python tools/compare_va.py`. It must end with `VA COMPARISON: OK (0 unexplained)`. It compares outlines and holes.
   - Template: `python -I tools/make_va_templates.py` rebuilds `families/va/data/VA900_stor.json` from `tests/goldens/va900_stor`.
-- **Next, in order:**
-  1. tandskopor (tandskopa 5tonni)
-  2. såll/profil (sållskopa 450l s45)
+- **Tandskopor (presets, UTKAST):** TAND5T_S40, TAND750_S40, TAND2000_S90 on the VA engine (`docs/families/tand.md`).
+- **Såll/profil (presets, UTKAST):** SALL_S40 (VA engine, bars), PROFIL600_S30 (PL engine, conical sides). Open: the
+  450 l flat-bar sållskopa and the shop's hourglass-svep profilskopa (questions in `docs/DECISIONS.md`).
+- **The prototype page** (`tools/prototype_page.py`, `tools/prototype_core.js`): after an engine change run
+  `python tools/prototype_page.py` and `node tools/prototype_check.js out/prototype` (the preview against engine builds).
 
   Reference files are in Drive › Arbete/Skopor/HR and HR delar.
 
