@@ -267,7 +267,8 @@ def make_template(spec):
     top_off = t_tak + float(ss['top_above_roof'])
     top_pt = D_uv + _left(roof_dir) * top_off * (1 if _left(roof_dir)[1] > 0 else -1)
     ss_eff = dict(ss, low_deg=float(ss['low_deg']) + dlow)          # the band follows the re-aimed first straight
-    slit_pieces, tipB, top_front_u = sidoslit_outline(A, ss_eff, fpieces, fcentres, segs, (top_pt, -roof_dir))
+    tpl_notes = []
+    slit_pieces, tipB, top_front_u = sidoslit_outline(A, ss_eff, fpieces, fcentres, segs, (top_pt, -roof_dir), notes=tpl_notes)
     tpl['sidoslit'] = dict(kind='segs', segs=[_seg_out(p) for p in slit_pieces], tipB=_det3(tipB),
                            note='rule: band along the front edge (Filip profile)')
     # --- half-moon plane (facet)
@@ -296,6 +297,7 @@ def make_template(spec):
     if rf.get('flange') is not None:
         tpl['roof']['flange'] = float(rf['flange'])
     tpl['profile_rule'] = dict(roof_dir_uv=roof_dir.tolist(), top_front_u=float(top_front_u))
+    tpl['notes'] = tpl_notes
     return tpl
 
 
@@ -309,7 +311,7 @@ def _seg_out(p):
     return [p[0]] + [_det3(q) for q in p[1:]]
 
 
-def sidoslit_outline(A, ss, fpieces, fcentres, fsegs, top_line):
+def sidoslit_outline(A, ss, fpieces, fcentres, fsegs, top_line, notes=None):
     """Sidoslit in the side plane: bottom on the floor line, tip, band along the front edge's first straight and fillet,
     upper straights, top edge parallel to the roof, compound rounding onto the front edge's last straight, and back
     down along the front edge to A."""
@@ -361,6 +363,15 @@ def sidoslit_outline(A, ss, fpieces, fcentres, fsegs, top_line):
         if K is K_top:
             top_front_u = (f[0] if f is not None else K)[0]
     ra, rb, sb = (float(x) for x in ss['back_r'])
+    # the compound rounding lands sb down the front edge's last straight; a lower roof (a smaller radius, a lower roof_h)
+    # can leave that straight shorter than sb, and the outline would run past its start and cross itself (PL1800 at
+    # radius 450: 7.5 mm left for sb 30). Scale the rounding to what is there, 1 mm short of the fillet.
+    avail = float(np.linalg.norm(K_back - Lp[1]))
+    if sb > avail - 1.0:
+        f_ = max(avail - 1.0, 1.0) / sb
+        ra, rb, sb = ra * f_, rb * f_, sb * f_
+        (notes if notes is not None else []).append('Sidoslit back rounding scaled to %.0f %% (R%.1f / R%.1f over %.1f): the side\'s last front '
+                              'straight is only %.1f long under this roof.' % (100 * f_, ra, rb, sb, avail))
     arcs, _ = compound_corner(K_back, d_top, -d_fe, ra, rb, sb)
     pieces.append(('L', cur, arcs[0][0]))
     pieces += [('A', *arcs[0]), ('A', *arcs[1])]

@@ -559,3 +559,17 @@ def test_pl_wear_ribs_and_teeth(tmp_path):
     assert G.teeth['system'] == 'J250' and G.teeth['n'] == 7          # J300 takes 30-40 mm; the PL1600 skär is t25
     assert sum(1 for f in B.flats if f.det == '13') == 7
     assert any(r[0] == '11' for r in B.extra_rows)
+
+
+def test_pl_smaller_radius_keeps_the_sidoslit(tmp_path):
+    """Away work: PL1800 with a smaller svep radius lowers the roof until the side's last front straight is shorter than
+    the sidoslit's compound back rounding (sb 30); the outline crossed itself and the sidoslit came out empty (the build
+    crashed in the flats). The rounding now scales to the straight that is there, with a note."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.geom.cad import volume
+    fam, spec = registry.resolve(preset='PL1800_S70', overrides={'profile.radius': 422.2})
+    G = PLGeometry(spec)
+    assert volume(G.sidoslit) > 3e6
+    assert any('back rounding scaled' in n for n in G.notes)
+    fam, spec = registry.resolve(preset='PL1800_S70')
+    assert not any('back rounding scaled' in n for n in PLGeometry(spec).notes)     # the preset itself is untouched

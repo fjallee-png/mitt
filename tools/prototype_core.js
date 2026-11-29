@@ -23,10 +23,10 @@ const THICK = {
         'coupler.ear_t': ['08'] },
 };
 const LIVE = {
-  pl: ['width', 'width_def', 'profile.floor_len', 'profile.roof_h', 'profile.scale', 'coupler.size', 'tag', 'rev', 'sizing.target_l',
+  pl: ['width', 'width_def', 'profile.floor_len', 'profile.roof_h', 'profile.scale', 'profile.radius', 'coupler.size', 'tag', 'rev', 'sizing.target_l',
        'sizing.basis', 'sizing.vary', 'materials.*', 'welds.mode', 'checks.clash_max_cm3', 'sweep.valsmall', 'sweep.roll_notches',
        'sweep.notch_step_deg'],
-  va: ['width', 'profile.floor_len', 'profile.back_len', 'coupler.size', 'tag', 'rev', 'sizing.target_l', 'sizing.basis', 'sizing.vary',
+  va: ['width', 'profile.floor_len', 'profile.back_len', 'profile.Ri', 'coupler.size', 'tag', 'rev', 'sizing.target_l', 'sizing.basis', 'sizing.vary',
        'materials.*', 'welds.mode', 'checks.clash_max_cm3', 'sweep.valsmall', 'sweep.roll_notches', 'sweep.notch_step_deg'],
 };
 
@@ -64,7 +64,11 @@ function deltas(data, job) {
     dW = +job.width - (ref != null ? ref : +sp.width);
   }
   const num = (k) => { const a = get(job, k), b = get(sp, k); return (a == null || b == null) ? null : +a - +b; };
-  let dFloor = 0, dRoof = 0, scale = 1;
+  let dFloor = 0, dRoof = 0, scale = 1, dR = 0;
+  const rk_ = fam === 'pl' ? 'profile.radius' : 'profile.Ri';
+  const dr_ = num(rk_);
+  if (dr_ != null) dR = dr_;
+  else if (get(job, rk_) != null && get(sp, rk_) == null) notes.push('This preset builds its profile from the shop template: ' + rk_ + ' is not previewed');
   const f = num('profile.floor_len');
   if (f != null) dFloor = f;
   else if (get(job, 'profile.floor_len') != null && get(sp, 'profile.floor_len') == null)
@@ -82,7 +86,7 @@ function deltas(data, job) {
     const a = get(job, k), b = get(sp, k);
     if (a != null && b != null && Math.abs(+a - +b) > 1e-9) for (const d of dets) tk[d] = +a / +b;
   }
-  return { dW, dFloor, dRoof, scale, tk, notes };
+  return { dW, dFloor, dRoof, scale, dR, tk, notes };
 }
 
 // ------------------------------------------------------------------ the stretch of one point in the side view (Y, Z)
@@ -98,7 +102,42 @@ function yzMap(D, m) {
     return up * ((y - B[0]) * nx + (z - B[1]) * ny) > -15;
   };
   const roofStays = D.floor_rule === 'shift' && D.roof_follows === 'back';
+  // the radius: the floor and the front stay (the frame's origin is the cutter), the arc's centre rises dR along the
+  // floor normal, the arc is offset radially (plates keep their thickness), and the back with everything above the arc's
+  // end translates with the arc's end. The roof front rides with the back (PL, tandskopa: a roof of fixed length) or stays
+  // on its own line, which moved with the back (VA500's roof to the face rule).
+  const C0 = D.C, Rb = Math.hypot(D.back0[0] - C0[0], D.back0[1] - C0[1]);
+  let dB = [0, 0];
+  if (m.dR) {
+    const C1 = [C0[0] + m.dR * nf[0], C0[1] + m.dR * nf[1]];
+    dB = [C1[0] + (D.back0[0] - C0[0]) * (Rb + m.dR) / Rb - D.back0[0], C1[1] + (D.back0[1] - C0[1]) * (Rb + m.dR) / Rb - D.back0[1]];
+  }
+  const roofFront = (D.floor_rule === 'shift' && D.roof_follows === 'front');
+  const radius = (y, z, roof) => {
+    const s = (y - a0[0]) * uf[0] + (z - a0[1]) * uf[1];
+    const q = (y - b0[0]) * ub[0] + (z - b0[1]) * ub[1];
+    const isRoof = roof == null ? nearRoof(y, z) : roof;
+    if (isRoof) {
+      if (!roofFront) return [y + dB[0], z + dB[1]];
+      const lam = Math.min(1, Math.max(0, (y - B[0]) / ((b0[0] - B[0]) || 1)));       // 0 at the roof front, 1 at the back
+      const k = D.roof_slope || 0;
+      return [y + dB[0] * lam, z + dB[1] + k * dB[0] * (1 - lam)];
+    }
+    if (q > 0.5) return [y + dB[0], z + dB[1]];                                        // the back, above the arc
+    if (s >= -0.5) {                                                                   // the arc: radial offset
+      const r = Math.hypot(y - C0[0], z - C0[1]) || 1;
+      const C1 = [C0[0] + m.dR * nf[0], C0[1] + m.dR * nf[1]];
+      return [C1[0] + (y - C0[0]) * (r + m.dR) / r, C1[1] + (z - C0[1]) * (r + m.dR) / r];
+    }
+    // ahead of the arc: the front stays; its top (the side's upper front edge, under the roof) follows the roof front
+    const h = (y - a0[0]) * nf[0] + (z - a0[1]) * nf[1];
+    const h0 = D.floor_rule === 'shift' ? D.h_corner : (D.h_shear || 0);
+    const u = Math.min(1, Math.max(0, (h - h0) / Math.max(1, D.h_top - h0)));
+    if (!roofFront) return [y + dB[0] * u, z + dB[1] * u];
+    return [y, z + u * (dB[1] + (D.roof_slope || 0) * dB[0])];
+  };
   return function (y, z, roof) {
+    if (m.dR) { const q = radius(y, z, roof); y = q[0]; z = q[1]; }
     if (m.dFloor) {
       const s = (y - a0[0]) * uf[0] + (z - a0[1]) * uf[1];
       const isRoof = roof == null ? nearRoof(y, z) : roof;
@@ -231,6 +270,19 @@ function evaluate(data, pos, job) {
     partMass[p.name] = (p.mass != null ? +p.mass : p.vol * DENS) * r;
     mass += partMass[p.name];
   });
+  // wear ribs: the engine fills a longer floor / radius with whole ribs at their pitch; the stretch only spaces the
+  // existing ones out, so the page adds the expected number of ribs (an estimate within half a rib)
+  const ribs = data.parts.filter((p) => p.det === '13');
+  if (ribs.length && D.rib_pitch) {
+    const span = m.dFloor + m.dR * (D.arc_rad || Math.PI / 2);
+    const n = span / D.rib_pitch;
+    if (Math.abs(n) > 0.05) {
+      const mean = ribs.reduce((a, p) => a + partMass[p.name], 0) / ribs.length;
+      mass += n * mean;
+      m.notes = m.notes.concat(['About ' + (n > 0 ? '+' : '') + n.toFixed(1) + ' wear ribs (' + (n * mean).toFixed(1) +
+                                ' kg) for the ' + (span > 0 ? 'longer' : 'shorter') + ' svep: the engine places whole ribs']);
+    }
+  }
   // ISO 7451: the cavity's section at the centre plane, stretched, times the local inside width 2 (x0 + b y + c z) of the
   // sloping sides (x0 calibrated so the preset's section gives the engine's struck volume); the 1:1 heap over the
   // stretched opening (the engine's heap scaled by the formula a^2 b / 4 - a^3 / 12)
@@ -258,7 +310,7 @@ function evaluate(data, pos, job) {
                   notes: [data.cls + ': the engine\'s ears for this class (pins, spacing and plate by the S-standard)'].concat(w) });
     m.notes = m.notes.concat(w.map((x) => 'Coupler ' + data.cls + ': ' + x));
   }
-  const changed = m.dW !== 0 || m.dFloor !== 0 || m.dRoof !== 0 || m.scale !== 1 || Object.keys(m.tk).length > 0;
+  const changed = m.dW !== 0 || m.dFloor !== 0 || m.dRoof !== 0 || m.scale !== 1 || m.dR !== 0 || Object.keys(m.tk).length > 0;
   return { m, pos: S.pos, info: S.info, partMass, mass, struck, heaped: struck + heap, heap, box: hi.map((h, c) => h - lo[c]),
            checks, changed, notes: m.notes };
 }

@@ -58,6 +58,10 @@ VALIDATION = [
     ('TAND5T_S40', {'coupler.size': 'S45'}),
     ('SALL_S40', {'width': 900.0}),
     ('PROFIL600_S30', {'width': 800.0, 'coupler.size': 'S40'}),
+    ('PL1600_S60', {'profile.radius': 532.5}),
+    ('PL1800_S70', {'profile.radius': 422.2}),
+    ('VA500_S45', {'profile.Ri': 550.0}),
+    ('TAND5T_S40', {'profile.Ri': 400.0}),
 ]
 
 
@@ -192,13 +196,18 @@ def datums(B):
     smp = [(0.0, 0.0), (1000.0, 0.0), (0.0, 1000.0), (500.0, 500.0)]
     rows = [(1.0, *fin(np.array(q))) for q in smp]
     side_plane = np.linalg.lstsq(np.array(rows), np.array([xf(*q) for q in smp]), rcond=None)[0]
+    # wear ribs: the engine places whole ribs at a fixed pitch over the floor and the radius; the page estimates the count
+    ribs = getattr(G, 'ribs', None) or []
+    rib_pitch = (float(G.rib_w) + float((B.spec.get('wear_ribs') or {}).get('gap') or 60.0)) if ribs and getattr(G, 'rib_w', None) \
+        and getattr(G, 'RIB_KIND', 'ribs') != 'plate' else None
+    arc_rad = math.radians(float(G.dth)) if fam == 'pl' else math.pi / 2
     h_top = float((Bp - arc0) @ nf)                                    # the floor stretch fades out at the roof's front
     return dict(lip=_yz(lip), uf=_yz(uf), nf=_yz(nf), arc0=_yz(arc0), back0=_yz(back0), ub=_yz(ub), C=_yz(C), A=_yz(A),
                 B=_yz(Bp), scale_o=_yz(scale_o), h_top=round(h_top, 3), floor_rule=floor_rule,
                 h_shear=round(h_shear, 3) if h_shear else None, wref=_yz(wref),
                 side_plane=[round(float(x), 6) for x in side_plane],
                 roof_slope=round(roof_slope, 6), h_corner=round(h_corner, 3), roof_follows=roof_follows,
-                roof_dir=_yz(rot(G.d)), width_in=round(width_in, 3),
+                roof_dir=_yz(rot(G.d)), rib_pitch=rib_pitch, arc_rad=round(arc_rad, 6), width_in=round(width_in, 3),
                 width_def=width_def, width=float(B.spec['width']), width_ref={k: round(float(v), 3) for k, v in ref.items()})
 
 

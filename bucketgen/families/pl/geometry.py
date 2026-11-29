@@ -93,7 +93,7 @@ class PLGeometry:
         self.W_SKAR = spec['skar_w']
         self.T_MONE = self.T_SIDE
         self.LEDGE = spec['ledge']
-        self.notes, self.warnings = [], []
+        self.notes, self.warnings = list(self.tpl.get('notes') or []), []
         self._profile()
         self._side_template()
         self._walls()
