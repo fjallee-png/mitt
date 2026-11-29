@@ -13,7 +13,7 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 | Front end | Fusion add-in dialog; the CLI and the Claude skill run the same engine. Changes = regenerate from parameters | 1 |
 | Det numbers | 01 Svep, 02 Tak, 03 Sida, 04 Halvmåne, 05 Takförstärkning, 06 Sidoslit, 07 Skär, 08 Öra, 09 Keps, 10 Stag, 11 Tandadapter (bought), 12 Sidoskär, 13 Slitlist, 14 Slitplåt, 15 Hörnskydd, 16+ såll | 1 |
 | Custom geometry | Every profile length and angle is an input; presets are input sets (`base:` inherits). A longer floor grows forward; roof and coupler stay | 9, 10, 12 |
-| Cutting | Net shape, holes true size on the plasma. Plasma or oxy-fuel; never waterjet for buckets. Routing is Filip's in OmniWin; the engine assigns none | 1, 4, 26 |
+| Cutting | Net shape, holes true size on the plasma. DXF layers CUT / BEND / TEXT import into OmniWin as wanted (tested by Filip, round 28). Plasma or oxy-fuel; never waterjet for buckets. Routing is Filip's in OmniWin; the engine assigns none | 1, 4, 26, 28 |
 | Quote basis | Geometry figures only; cutting time from OmniWin plan reports | 1 |
 | Welds | `welds.mode: guide` (riktvärde) by default; buckets are not welded to a strict procedure | 3 |
 | Regression | ±0.5 mm / ±0.5 % against r2/r3 (`tools/regression.py`) and against stored snapshots (`tools/snapshot.py`); both run on every push (GitHub Actions) | 1, filler |
@@ -732,6 +732,12 @@ ears fit with 10 mm to spare before flush with the rear."
    - The r3 regression still builds the archive geometry.
 3. **Masses:** PL1600 462.5 kg (r2 462.7: +0.2 for Det 5 uncut, −0.4 for the ear tails). Picture: `docs/families/pl_ears_past_roof.png`.
 
+## Round 28 (2026-11-29): OmniWin import
+
+Filip imported the layer test pack (a coupon with every element type plus four real tandskopa flats) into OmniWin:
+"Everything worked good! No input needed." The DXF conventions stay as they are: R2010, mm, net shape, CUT (closed
+polylines and circles), BEND (bend and roll lines with text), TEXT (label).
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -753,10 +759,9 @@ ears fit with 10 mm to spare before flush with the rear."
 | 2026-11-28 | Self-review of the day's code | I read the round 25 and filler changes for bugs. Two latent ones, both fixed with tests and neither affecting today's presets: (1) a tandskopa on S80/S90 with no tooth system set fell back to J200 without a word (the class table stops at S70); it now takes the largest system in the library and warns to choose. (2) The keps' slot depth was measured over V2's t10 band even when `keps.t` is overridden on a slotted (S60/S70) keps; it now measures the keps' own plate. Checked and found sound: the stiffener's contact maths, the ray cache's lifetime, the drafted plates on VA, the bought-svep path, the cut-file check, the DXF dedupe, the PDF line collections. Regression 0 unexplained, snapshots 12/12 |
 | 2026-11-28 | Review page on the Linux PC | Filip: his Linux PC could not show the models (the phone could). The likely cause is no WebGL: desktop apps on Linux often run with the GPU disabled or blocklisted, and Chromium no longer falls back to software WebGL. This is an inference until his PC shows the reason. The page now: (1) when WebGL fails, shows the browser's own reason in the viewer and draws the same picture with a software depth buffer (about 30–40 ms a frame, coarse while turning); (2) shows a GPU / Software badge, which, where WebGL exists, switches renderer to compare. `tools/review_render_check.js` checks the software core without a browser (depth order, and a real bucket rendered to PNG); `tests/test_docs.py` runs its depth test |
 
-## Open questions for Filip (updated 2026-11-29, after round 27)
+## Open questions for Filip (updated 2026-11-29, after round 28)
 
-1. **OmniWin import:** do the flats' BEND (bend lines and angle text) and TEXT (label) layers import as wanted?
-2. **Fusion:** try the add-in on the work PC.
+1. **Fusion:** try the add-in on the work PC.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, pin-on, tilt brackets); the 90 l S30 tandskopa DWG.

@@ -19,6 +19,7 @@ A build of tag `TAG` and revision `r1` writes one folder:
 | `TAG_r1_quote.json` | Cut length, pierces, net and rectangle area and mass, per part and per material and thickness | Quotes (geometry only; cutting time comes from OmniWin) |
 
 **DXF conventions** (every flat):
+- Tested in OmniWin by Filip (2026-11-29): imports as wanted.
 - R2010, millimetres, net shape. OmniWin applies the kerf; holes are true size (Filip round 4).
 - Layers: `CUT` (closed polylines, holes as circles), `BEND` (bend and roll lines with their angle text), `TEXT` (the label under the part).
 - File name: `TAG_Det_Benämning_t<thickness>_<material>_x<quantity>.dxf`. A mirrored pair is drawn once with quantity 2: cut one of them mirrored (the label says so).
