@@ -258,12 +258,54 @@ def bends(build):
     return dict(status=status, press=dict(tonnage_t=press_t, length_mm=press_l, die_length_mm=die_l), bends=rows)
 
 
+def _pin_on_check(build, cp_):
+    """A direct pin-on bucket: the ears' inside spacing and pin centres as ordered, the boss ligament (UTKAST rule: at
+    least half the pin, as the shop's S plates), and the ear plate within the 2000 x 4000 plate (plate fit covers that)."""
+    notes, status = [], 'OK'
+    res = dict(size='PIN', pin_d=cp_.get('pin_d'))
+    ears = [p for n, p in build.parts.items() if n.startswith('08')]
+    if len(ears) >= 2:
+        bbs = [bbox(e.solid) for e in ears]
+        right = min((bb for bb in bbs if bb[0][0] > 0), key=lambda bb: bb[0][0], default=None)
+        left = max((bb for bb in bbs if bb[1][0] < 0), key=lambda bb: bb[1][0], default=None)
+        if right is not None and left is not None:
+            inside = float(right[0][0] - left[1][0])
+            res['inside'] = round(inside, 2)
+            if abs(inside - float(cp_['ear_inside'])) > 0.5:
+                notes.append('ears %.2f apart inside, ordered %.2f' % (inside, float(cp_['ear_inside'])))
+                status = 'FAIL'
+    ear_flats = [f for f in build.flats if f.det == '08' and len(f.circles) >= 2]
+    if not ear_flats:
+        notes.append('the ear flat has fewer than 2 full pin holes')
+        status = 'FAIL'
+    else:
+        f = ear_flats[0]
+        cs = np.array([c[:2] for c in f.circles])
+        cc = float(max(np.linalg.norm(a - b) for a, b in itertools.combinations(cs, 2)))
+        res['pin_cc'] = round(cc, 3)
+        if abs(cc - float(cp_['pin_cc'])) > 0.25:
+            notes.append('pin c/c %.3f, ordered %.2f +-0.25' % (cc, float(cp_['pin_cc'])))
+            status = 'FAIL'
+        r_hole = max(c[2] for c in f.circles)
+        from shapely.geometry import Point, Polygon
+        outline = Polygon(f.loops[0])
+        lig = min(outline.exterior.distance(Point(*c[:2])) for c in f.circles) - r_hole
+        res['ligament'] = round(lig, 1)
+        if lig < 0.5 * float(cp_['pin_d']) - 0.5:
+            notes.append('boss ligament %.1f < half the pin (%.1f)' % (lig, 0.5 * float(cp_['pin_d'])))
+            status = 'WARN'
+    notes.append('pin-on ears drafted from the pin size (UTKAST): check against the machine\'s stick and link drawing')
+    return dict(status=status, notes=notes, **res)
+
+
 def coupler(build):
     """Ear spacing, pin centres, shaft holes and plate thickness against the Open-S standard (library/couplers.json)."""
     import re
     lib = _lib('couplers.json')
     cp_ = build.spec.get('coupler') or {}
     ctype = cp_.get('type', '')
+    if ctype == 'PIN_ON':
+        return _pin_on_check(build, cp_)
     m_ = re.match(r'S(\d+)', ctype)
     size = cp_.get('size') if ctype == 'S_GRIND' else ('S' + m_.group(1) if m_ else None)
     if not size or size not in lib['sizes']:

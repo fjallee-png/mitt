@@ -284,7 +284,7 @@ class VAGeometry:
         # 08 Ears (S70 for the bent roof): the front leg against the flange's outer face, the base on the roof's top
         cp = self.spec['coupler']
         self.Q0 = self.P_back + Tt * nu + (self.L1 + RI + Tt) * d     # roof top face line meets the flange outer face
-        if cp['type'] == 'S_GRIND':
+        if cp['type'] in ('S_GRIND', 'PIN_ON'):
             # plain S-class ears (families/s_ears.py, Filip rounds 11-14): seat on the roof top, front pin centred on the
             # roof's front flange
             from ..s_ears import s_grind_ears

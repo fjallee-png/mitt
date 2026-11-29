@@ -93,6 +93,8 @@ def run(spec, out_dir, do_checks=True, log=print):
         if cp_.get('type') == 'S_GRIND':                    # the S class sets the ear pins, whatever the preset said
             from .registry import _lib
             hole_cc['08'] = float(getattr(B.geometry, 'EAR_CC', None) or _lib('couplers.json')['sizes'][cp_['size']]['L3'])
+        elif cp_.get('type') == 'PIN_ON':
+            hole_cc['08'] = float(cp_['pin_cc'])
         chk['holes'] = C.holes(B, hole_cc or None)
         chk['bends'] = C.bends(B)
         chk['coupler'] = C.coupler(B)

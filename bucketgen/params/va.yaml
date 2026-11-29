@@ -31,7 +31,12 @@ params:
      help: "Edge angle of the roof flat (VA900 stor 1.813)"}
   - {key: coupler.type, label: Coupler, type: choice, tab: main, group: Coupler,
      choices: [{value: S70_VA_BENT_ROOF, label: "S70 ('s70 VA-planer stor bockat tak' ears, holes 70.3, c/c 600)"},
-               {value: S_GRIND, label: "S30-S70 shop ear plates (HR grindar), by class"}]}
+               {value: S_GRIND, label: "S30-S70 shop ear plates (HR grindar), by class"},
+               {value: PIN_ON, label: "Direct pin-on (ears from the machine's pin, c/c and stick width; UTKAST)"}]}
+  - {key: coupler.pin_d, label: "Pin diameter (machine)", type: float, unit: mm, min: 20, max: 160, tab: main, group: Coupler,
+     nullable: true, when: {coupler.type: PIN_ON}, help: "The stick and link pin; the holes are 0.5 over"}
+  - {key: coupler.pin_height, label: "Pin line above the roof", type: float, unit: mm, min: 20, max: 400, tab: advanced,
+     group: Coupler, nullable: true, when: {coupler.type: PIN_ON}, help: "Empty: 1.75 x the pin (the shop's S plates: 1.66-2.0)"}
   - {key: coupler.size, label: S class, type: choice, tab: main, group: Coupler, nullable: true, when: {coupler.type: S_GRIND},
      choices: [{value: S30, label: "S30 (/150)"}, {value: S30/180, label: S30/180}, {value: S40, label: "S40 (/200)"},
                {value: S40/240, label: S40/240}, {value: S45, label: S45}, {value: S50, label: S50}, {value: S60, label: S60},

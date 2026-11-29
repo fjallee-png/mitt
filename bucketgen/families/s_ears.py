@@ -38,6 +38,8 @@ def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0)
     the flange minus 15); its back face on the flange, its front edge tapering from the plate's front corner to `leg_tip`
     wide at the bottom (round 17: not blocky), corners rounded `leg_r`. Returns a namespace with the ear solids (left, right), names, flat source and the class data, plus notes and
     warnings."""
+    if cp.get('type') == 'PIN_ON':
+        return _place(*_pin_on(cp), P0, ub, nu, t_tak, leg_depth, leg_tip, leg_r)
     lib = _lib('couplers.json')
     size = cp['size']
     std = lib['sizes'][size]
@@ -59,6 +61,62 @@ def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0)
         cc_in = None
     R.EAR_CC = float(cc_in if cc_in is not None else std['L3'])
     R.EAR_R = float(cp.get('hole_d') or (std['M1'] + 0.5)) / 2
+    return _place(R, ear, dflt['ear'], size.replace('/', '-'), P0, ub, nu, t_tak, leg_depth, leg_tip, leg_r)
+
+
+PLATES = (10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60)
+
+
+def pin_on_ear(pin_d, cc, pin_height=None, step_deg=3.0):
+    """A direct pin-on ear plate drafted from the pin size (UTKAST: no machine drawing; rules taken from the shop's own
+    S-class ear plates, library/ears/S40-S90): boss radius = the larger of the pin diameter and pin/2 + 25 (shop plates
+    1.0-1.5 x the pin), the pin line `pin_height` above the roof's top (default 1.75 x the pin, shop 1.66-2.0), a waist
+    between the pins as the drafted S80/S90 plates. Returns the ear dict in the library's frame."""
+    import math
+    d, cc = float(pin_d), float(cc)
+    R = max(d, d / 2 + 25.0)
+    seat = float(pin_height) if pin_height else round(1.75 * d, 1)
+    if seat < R + 5:
+        seat = R + 5.0                                             # the boss must clear the roof
+    w = cc / 3.0
+    th = math.degrees(math.acos(min(1.0, R / w))) if w > R else 0.0
+    n = lambda a, b: max(2, int(math.ceil(abs(b - a) / step_deg)) + 1)
+    front = [(R * math.cos(math.radians(a)), -R * math.sin(math.radians(a))) for a in np.linspace(180.0, th, n(180.0, th))]
+    rear = [(cc - R * math.cos(math.radians(a)), -R * math.sin(math.radians(a))) for a in np.linspace(th, 180.0, n(th, 180.0))]
+    waist = [(w, 0.0), (2 * w, 0.0)] if w > R else []
+    out = np.array([(cc + R, seat), (-R, seat)] + front + waist + rear)
+    return dict(size='PIN', source='Drafted for a direct pin-on bucket: pin %g, c/c %g (UTKAST; shape rules from the shop\'s '
+                                   'S-class ear plates)' % (d, cc),
+                drafted=True, outline=[[round(float(x), 4), round(float(y), 4)] for x, y in out], hole_d=d + 0.5,
+                cc_drawn=round(cc, 4), pin_skew=0.0, seat_v=seat, u_front=-R, u_back=cc + R, hook_depth=0.0,
+                length=round(cc + 2 * R, 3), height=round(R + seat, 3), turned_end_for_end=False, boss_r=R)
+
+
+def _pin_on(cp):
+    """PIN_ON: ears for a direct pin-on bucket from the machine's pin diameter, pin centres and stick width."""
+    for k in ('pin_d', 'pin_cc', 'ear_inside'):
+        if cp.get(k) is None:
+            raise ValueError('coupler PIN_ON needs coupler.%s (the machine\'s %s)' % (k, {'pin_d': 'pin diameter',
+                             'pin_cc': 'pin centres', 'ear_inside': 'stick width plus clearance, between the ears'}[k]))
+    d = float(cp['pin_d'])
+    ear = pin_on_ear(d, float(cp['pin_cc']), cp.get('pin_height'))
+    R = SimpleNamespace(notes=[], warnings=[], size='PIN', std=None)
+    t_in = cp.get('ear_t')
+    R.T_EAR = float(t_in) if t_in is not None else float(min(PLATES, key=lambda t: abs(t - 0.45 * d)))
+    R.EAR_IN = float(cp['ear_inside'])
+    R.EAR_CC = float(cp['pin_cc'])
+    R.EAR_R = float(cp.get('hole_d') or ear['hole_d']) / 2
+    R.notes.append('Pin-on ears (UTKAST): pin %g, c/c %g, %g between the ears, t%g; boss R%g (%.2f x the pin), pin line %g '
+                   'above the roof. Drafted by the shop\'s S-plate proportions; no machine drawing (away work 2026-11-29).'
+                   % (d, R.EAR_CC, R.EAR_IN, R.T_EAR, ear['boss_r'], ear['boss_r'] / d, ear['seat_v']))
+    if t_in is None:
+        R.notes.append('Ear plate t%g = 0.45 x the pin, the shop\'s S-plate ratio (S60 25/60, S70 30/70, S90 45/90).' % R.T_EAR)
+    return R, ear, 'drafted', 'pin%g' % d                  # file names stay ASCII (DXF names transliterate only å ä ö)
+
+
+def _place(R, ear, plate_name, tag, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0):
+    """Seat the ear plate `ear` (library frame) on the roof and cut its pin holes (shared by the S classes and pin-on)."""
+    T_EAR, EAR_IN, size = R.T_EAR, R.EAR_IN, R.size
     R.V_SEAT = float(ear['seat_v'])
     if float(ear.get('hook_depth') or 0.0) > 0:
         # a hook leg: its back face against the flange's front face, as drawn (the drawn pin is ahead of the flange)
@@ -79,7 +137,7 @@ def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0)
         EO = EO.copy()
         EO[EO[:, 0] > float(ear['cc_drawn']) / 2, 0] += stretch
         R.notes.append('%s ear: no drawing of its own; the %s plate stretched %.2f between the pins (Filip round 25: OK).'
-                       % (size, dflt['ear'], stretch))
+                       % (size, plate_name, stretch))
     R.leg_depth = None
     if leg_depth and float(ear.get('hook_depth') or 0.0) == 0.0:
         from shapely.geometry import Polygon
@@ -114,7 +172,7 @@ def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0)
         return sol
     ear_R = _unify(ear_solid(EAR_IN / 2))
     ear_L = mirror_x(ear_R)
-    R.tag = tag = size.replace('/', '-')
+    R.tag = tag
     R.ears = [ear_L, ear_R]
     R.ear_names = {'08 %s öra H' % tag: ear_R, '08 %s öra V' % tag: ear_L}
     R.ear_flat_src = ear_R

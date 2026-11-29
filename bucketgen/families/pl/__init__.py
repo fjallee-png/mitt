@@ -68,9 +68,10 @@ def build(spec):
     if G.coupler == 'S60_V2':
         note, row = 'hål c/c %.1f' % G.EAR_CC, 'Hål c/c %.1f' % G.EAR_CC
         yt_row, in_row = 'x = ±%.1f' % G.X_GUSSET_OUT, 'i öronens mittplan, x = ±%.1f' % G.X_EAR_MID
-    elif G.coupler == 'S_GRIND':
+    elif G.coupler in ('S_GRIND', 'PIN_ON'):
         note = 'hål c/c %.2f, Ø%.1f' % (G.EAR_CC, 2 * G.EAR_R)
-        row = 'Hål c/c %.2f, Ø%.1f (HR grindar, %s); invändigt %.1f' % (G.EAR_CC, 2 * G.EAR_R, cn, G.EAR_IN)
+        row = 'Hål c/c %.2f, Ø%.1f (%s); invändigt %.1f' % (G.EAR_CC, 2 * G.EAR_R, 'direktmontage, UTKAST' if G.coupler == 'PIN_ON'
+                                                              else 'HR grindar, ' + cn, G.EAR_IN)
         yt_row = in_row = ''
     else:
         note = 'hål c/c %.1f, Ø%.1f' % (G.EAR_CC, 2 * G.EAR_R)
@@ -142,7 +143,8 @@ def joints(spec, G):
           dict(joint='05 Takförstärkning – 03 Sida', kind='fillet', t=(tf, sd), sides=closed, type='Mellan sidornas insidor'),
           dict(joint='08 Öra – 02 Tak', kind='fillet', t=(G.ear_t, tk), sides=two,
                type={'S70_P1800': 'Öronen på taket, kroken mot flänsens framsida',
-                     'S_GRIND': 'Öronen står på taket, framkanten vid takets framhörn'}.get(G.coupler, 'Enligt V2'))]
+                     'S_GRIND': 'Öronen står på taket, framkanten vid takets framhörn',
+                     'PIN_ON': 'Öronen står på taket, framkanten vid takets framhörn'}.get(G.coupler, 'Enligt V2'))]
     if G.keps is not None:
         j.append(dict(joint='09 Keps – 02 Tak / 08 Öra', kind='fillet', t=(10.0, min(tk, G.ear_t)), sides=two,
                       type='Keps vid takets framhörn; urtag runt öronen'))

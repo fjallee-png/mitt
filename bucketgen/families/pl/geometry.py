@@ -479,7 +479,7 @@ class PLGeometry:
             self._s60_v2(K, TS)
         elif cp['type'] == 'S70_P1800':
             self._s70_p1800(K, TS)
-        elif cp['type'] == 'S_GRIND':
+        elif cp['type'] in ('S_GRIND', 'PIN_ON'):
             self._s_grind()
         else:
             raise ValueError('PL: coupler %r has no builder yet' % cp['type'])
@@ -488,6 +488,9 @@ class PLGeometry:
         kp = self.spec['keps']
         self.TS_KEPS, self.keps_taper = TS, self.stag_outer_local
         on = kp.get('enabled', True)
+        if on and cp['type'] == 'PIN_ON':
+            self.notes.append('Pin-on bucket: no keps (it belongs to the S coupler).')
+            on = False
         if on and cp['type'] == 'S_GRIND':
             if self.coupler_std['size'].split('/')[0] in KEPS_NOT_OFFERED:
                 self.warnings.append('Keps is not offered below S40 (Filip round 14): built without it.')
@@ -779,7 +782,7 @@ class PLGeometry:
             m.update(
                      pin_front_above_roof=float((self.PIN_FRONT - self.P0) @ self.nu),
                      pin_front_ahead_of_face=float(-(self.PIN_FRONT - self.P0) @ self.ub))
-        if self.coupler == 'S_GRIND':
+        if self.coupler in ('S_GRIND', 'PIN_ON'):
             m.update(ear_inside=self.EAR_IN, ear_mid_x=self.X_EAR_MID, ear_cc=self.EAR_CC, ear_t=self.T_EAR,
                      pin_front_above_roof=float((self.PIN_FRONT - self.P0) @ self.nu),
                      pin_front_behind_roof_front=float((self.PIN_FRONT - self.P0) @ self.ub),
