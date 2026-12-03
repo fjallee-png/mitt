@@ -65,9 +65,10 @@ On `PL1600_S60`:
 - Main › Coupler: Coupler = **Direct pin-on**, pin diameter **80**; Advanced › Pin centres **500**; Ear inside width **400**.
 
 **Expect:**
-- two warnings: "ear plate reaches 7 mm past the roof's back end" and "No tooth system for PIN … J350 used; choose one
-  per order" (a pin-on has no S class to pick the teeth by);
-- 7 J350 teeth, 7 ribs, ears with Ø80.5 holes at c/c 500.
+- one warning: "No tooth system for PIN … J350 used; choose one per order" (a pin-on has no S class to pick the teeth by);
+- the ears were 7 mm too long for the roof: a build note says they sit just enough ahead of the roof front to fit
+  (round 35), no warning;
+- 7 J350 teeth, 7 ribs, ears with Ø80.5 holes at c/c 500; ≈ 568.1 kg.
 
 ## 5. Two refusals (they must not crash)
 
