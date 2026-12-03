@@ -769,6 +769,9 @@ Filip installed BucketGen on the work PC (Windows PowerShell 5.1, a user folder 
 turned Ö into a division sign; fixed the same day (`bucketgen/textsafe.py`, current rules: Swedish characters). With the
 new package: "It worked. I also successfully generated a PL1600 in fusion via the Add In utility (BucketGen: New Bucket)."
 The installer's step 2 now says it downloads about 150 MB and shows pip's progress (it looked stuck while quiet).
+Test sheet step 1 (PL1600_S60): all five points pass: Check about 462.6 kg and 607 / 816 l; 15 bodies named 01 Svep …
+10 S60 stag 4; *Placement check: all 15 parts within 1.0 mm*; the output folder with STEP, flats, Fusion package, both PDFs
+and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 under way.
 
 ## Filler log (no-input work between rounds)
 
@@ -793,7 +796,7 @@ The installer's step 2 now says it downloads about 150 MB and shows pip's progre
 
 ## Open questions for Filip (updated 2026-11-29, after the away work)
 
-1. **Fusion:** installed and a PL1600 built on the work PC (2026-12-03, round 29); the rest of `docs/FUSION_TEST.md` to go.
+1. **Fusion:** installed, and step 1 of `docs/FUSION_TEST.md` passes on the work PC (2026-12-03, round 29); steps 2–6 under way.
 2. **Sållskopa:** which construction do you build today? (a) The S40 VA model: round bars across in half-round notches
    in the sides (built: SALL_S40). (b) The 450 l set: flat bars on edge following the svep (R328–R404.8, 76.8 high)
    spaced across the width, with teardrop holes, perhaps for tie rods. What grade are the bars (S355 assumed) and
