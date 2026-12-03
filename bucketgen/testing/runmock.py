@@ -9,7 +9,7 @@ spec = importlib.util.spec_from_file_location('B', builder); B = importlib.util.
 B.run(None)
 from adsk.core import CALLS
 print(dict(collections.Counter(c[0] for c in CALLS)))
-data = json.load(open(pkg)); occs = [c[1] for c in CALLS if c[0] == 'occ']
+data = json.load(open(pkg, encoding='utf-8')); occs = [c[1] for c in CALLS if c[0] == 'occ']
 bad = 0
 for part, occ in zip(data['parts'], occs):
     ref = part.get('_check_centroid')

@@ -6,8 +6,36 @@ from OCP.TopoDS import TopoDS
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.BRep import BRep_Tool
 from OCP.TopLoc import TopLoc_Location
+import contextlib, os, shutil
+
+
+@contextlib.contextmanager
+def occ_path(fn, write):
+    """An ASCII path OpenCascade can open for `fn` (bucketgen/textsafe.py): OCCT takes a narrow string, so a folder with
+    å ä ö (a Swedish Windows profile) is entered as the working directory and the file named in ASCII there."""
+    fn = os.path.abspath(fn)
+    if fn.isascii():
+        yield fn
+        return
+    d, base = os.path.split(fn)
+    tmp = '_bg_occ_%d%s' % (os.getpid(), os.path.splitext(base)[1])
+    cwd = os.getcwd()
+    os.chdir(d)
+    try:
+        if not write:
+            shutil.copyfile(base, tmp)
+        yield tmp
+        if write:
+            os.replace(tmp, base)
+    finally:
+        if os.path.exists(os.path.join(d, tmp)):
+            os.remove(os.path.join(d, tmp))
+        os.chdir(cwd)
+
+
 def read_step(p):
-    r=STEPControl_Reader(); r.ReadFile(p); r.TransferRoots(); return r.OneShape()
+    with occ_path(p, write=False) as q:
+        r=STEPControl_Reader(); r.ReadFile(q); r.TransferRoots(); return r.OneShape()
 def solids(s):
     out=[]; ex=TopExp_Explorer(s,TopAbs_SOLID)
     while ex.More(): out.append(TopoDS.Solid(ex.Current())); ex.Next()

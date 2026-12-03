@@ -43,6 +43,11 @@ def _spec(a):
 
 
 def main(argv=None):
+    for st in (sys.stdout, sys.stderr):              # a Swedish console (cp850/cp1252) cannot show every character we print
+        try:
+            st.reconfigure(errors='replace')
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(prog='bucketgen', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
     sub.add_parser('presets')

@@ -357,8 +357,9 @@ def coupler(build):
 
 def fusion_mock(package_json, builder_py):
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8')   # part names carry å ä ö (Swedish Windows: cp1252)
     r = subprocess.run([sys.executable, os.path.join(here, 'testing', 'runmock.py'), package_json, builder_py],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
     lines = [l for l in r.stdout.splitlines() if l.startswith(('MOCK_RESULT', '  OFF', 'Placement'))]
     ok = any(l.startswith('MOCK_RESULT: 0 of') for l in lines)
     return dict(status='OK' if ok else 'FAIL', lines=lines, stderr=r.stderr[-2000:] if not ok else '')

@@ -24,6 +24,7 @@ def write_package(build, fusion_dir):
     for f_ in os.listdir(fusion_dir):
         if f_.endswith('.step'):
             os.remove(os.path.join(fusion_dir, f_))
+    from ..textsafe import ascii_name
     tag = build.tag
     params = {k: round(float(v), 3) for k, v in build.meta.items()}
     pack = {'title': f'{tag} {build.title} ({build.rev})', 'units': 'mm',
@@ -51,7 +52,7 @@ def write_package(build, fusion_dir):
                          ez=np.round(n_, 6).tolist())
             entry['extrude'] = round(float(t_), 3)
         else:
-            fn = f'{tag}_{nm.translate(TR)}.step'
+            fn = f'{ascii_name(tag)}_{ascii_name(nm)}.step'
             write_body(os.path.join(fusion_dir, fn), sh)
             entry.update(kind='step', file=fn)
         entry['_check_centroid'] = np.round(centroid(sh), 2).tolist()
@@ -60,7 +61,7 @@ def write_package(build, fusion_dir):
         if ap.placeholder:
             entry['placeholder'] = True
         pack['parts'].append(entry)
-    with open(os.path.join(fusion_dir, f'{tag}_parts.json'), 'w', encoding='utf-8') as fh:
+    with open(os.path.join(fusion_dir, f'{ascii_name(tag)}_parts.json'), 'w', encoding='utf-8') as fh:
         json.dump(pack, fh, indent=1, ensure_ascii=False, default=_json_default)
     dst = os.path.join(fusion_dir, 'PL_bucket_builder')
     shutil.copytree(BUILDER, dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))

@@ -127,7 +127,7 @@ class _Execute(adsk.core.CommandEventHandler):
                 prog.progressValue = min(60, 10 * steps['n'])
             summary = engine.build(s, job_path, out_dir, on_progress, adsk.doEvents, lambda: prog.wasCancelled)
             prog.message = 'Importing into Fusion ...'
-            pkg = os.path.join(summary['out'], 'fusion', '%s_parts.json' % summary['tag'])
+            pkg = os.path.join(summary['out'], 'fusion', '%s_parts.json' % summary.get('file_tag', summary['tag']))
 
             def on_part(i, n, name):
                 prog.progressValue = 60 + int(40 * i / n)

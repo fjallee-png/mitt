@@ -15,9 +15,10 @@ def _fmt(x):
 
 
 def file_name(tag, flat):
-    nm = f'{flat.det} {flat.title}'.translate(TR)
-    mat = flat.material.replace(' ', '').replace('.', '')
-    return f'{flat.subdir}{tag}_{nm}_t{_fmt(flat.thickness)}_{mat}_x{flat.qty}.dxf'
+    from ..textsafe import ascii_name
+    nm = ascii_name(f'{flat.det} {flat.title}')
+    mat = ascii_name(flat.material.replace(' ', '').replace('.', '')).replace('-', '+')   # 'S355J2+N' stays
+    return f'{flat.subdir}{ascii_name(tag)}_{nm}_t{_fmt(flat.thickness)}_{mat}_x{flat.qty}.dxf'
 
 
 def _dedupe(q, tol=0.01):

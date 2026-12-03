@@ -14,6 +14,7 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 | Det numbers | 01 Svep, 02 Tak, 03 Sida, 04 Halvmåne, 05 Takförstärkning, 06 Sidoslit, 07 Skär, 08 Öra, 09 Keps, 10 Stag, 11 Tandadapter (bought), 12 Sidoskär, 13 Slitlist, 14 Slitplåt, 15 Hörnskydd, 16+ såll | 1 |
 | Custom geometry | Every profile length and angle is an input; presets are input sets (`base:` inherits). A longer floor grows forward; roof and coupler stay | 9, 10, 12 |
 | Cutting | Net shape, holes true size on the plasma. DXF layers CUT / BEND / TEXT import into OmniWin as wanted (tested by Filip, round 28). Plasma or oxy-fuel; never waterjet for buckets. Routing is Filip's in OmniWin; the engine assigns none | 1, 4, 26, 28 |
+| Swedish characters | Paths, tags and names may hold å ä ö (Å Ä Ö) on Swedish Windows: written file names are ASCII (å ä → a, ö → o; labels and documents keep å ä ö), OpenCascade gets only ASCII paths, every text file is UTF-8 (settings and jobs also read with a BOM), the installer is ASCII-only and runs the console and Python in UTF-8. `bucketgen/textsafe.py`, `tests/test_swedish_paths.py` | 2026-12-03 |
 | Quote basis | Geometry figures only; cutting time from OmniWin plan reports | 1 |
 | Welds | `welds.mode: guide` (riktvärde) by default; buckets are not welded to a strict procedure | 3 |
 | Regression | ±0.5 mm / ±0.5 % against r2/r3 (`tools/regression.py`) and against stored snapshots (`tools/snapshot.py`); both run on every push (GitHub Actions) | 1, filler |

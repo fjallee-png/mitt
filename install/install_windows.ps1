@@ -19,6 +19,15 @@ param(
     [string]$Python = ""
 )
 $ErrorActionPreference = 'Stop'
+# Paths on a Swedish PC hold the letters a-ring, a-umlaut and o-umlaut (a user folder, a drawings folder ...). Windows
+# PowerShell 5 reads a program's output in the console code page (850) while Python writes in 1252, so o-umlaut came back
+# as a division sign and the Python path was wrong. Make both sides UTF-8 for this session; files below are written as UTF-8 without a BOM.
+# (Keep this script ASCII-only: Windows PowerShell 5 reads a .ps1 without a BOM in the ANSI code page.)
+$Utf8 = New-Object System.Text.UTF8Encoding $false
+[Console]::OutputEncoding = $Utf8
+$OutputEncoding = $Utf8
+$env:PYTHONUTF8 = '1'
+$env:PYTHONIOENCODING = 'utf-8'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 if (-not (Test-Path (Join-Path $Root 'bucketgen\__main__.py'))) { throw "Run this script from the BucketGen folder (bucketgen\ not found in $Root)" }
 $Home_ = Join-Path $env:LOCALAPPDATA 'BucketGen'
@@ -27,7 +36,10 @@ New-Item -ItemType Directory -Force -Path $Home_ | Out-Null
 
 function Find-Python312 {
     if ($Python -and (Test-Path $Python)) { return $Python }
-    try { $p = & py -3.12 -c "import sys; print(sys.executable)" 2>$null; if ($LASTEXITCODE -eq 0 -and $p) { return $p.Trim() } } catch {}
+    try {
+        $p = & py -3.12 -c "import sys; print(sys.executable)" 2>$null
+        if ($LASTEXITCODE -eq 0 -and $p -and (Test-Path -LiteralPath $p.Trim())) { return $p.Trim() }
+    } catch {}
     foreach ($c in @("$env:LOCALAPPDATA\Programs\Python\Python312\python.exe", "C:\Program Files\Python312\python.exe")) {
         if (Test-Path $c) { return $c }
     }
@@ -69,7 +81,7 @@ Write-Host "== 4/5 settings.json"
 New-Item -ItemType Directory -Force -Path $OutRoot | Out-Null
 $settings = [ordered]@{ python = $vpy; engine_root = $Root; out_root = (Resolve-Path $OutRoot).Path; open_folder_after_build = $true }
 $json = $settings | ConvertTo-Json
-foreach ($d in @($Src, $Dst)) { if (Test-Path $d) { Set-Content -Encoding UTF8 -Path (Join-Path $d 'settings.json') -Value $json } }
+foreach ($d in @($Src, $Dst)) { if (Test-Path -LiteralPath $d) { [IO.File]::WriteAllText((Join-Path $d 'settings.json'), $json, $Utf8) } }
 Write-Host "   builds go to $($settings.out_root)"
 
 Write-Host "== 5/5 engine check"

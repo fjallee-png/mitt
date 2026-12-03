@@ -9,6 +9,7 @@ from OCP.XCAFDoc import XCAFDoc_DocumentTool, XCAFDoc_ColorType
 from OCP.TDataStd import TDataStd_Name
 from OCP.STEPCAFControl import STEPCAFControl_Writer
 from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer
+from ..geom.occ_util import occ_path
 from OCP.Quantity import Quantity_Color, Quantity_TypeOfColor
 from OCP.Interface import Interface_Static
 from OCP.TopLoc import TopLoc_Location
@@ -59,7 +60,8 @@ def write_assembly(fn, named):
         w.SetNameMode(True)
         w.SetColorMode(True)
         w.Transfer(doc, STEPControl_AsIs)
-        w.Write(fn)
+        with occ_path(fn, write=True) as q:
+            w.Write(q)
 
 
 def write_body(fn, shape):
@@ -67,4 +69,5 @@ def write_body(fn, shape):
         w = STEPControl_Writer()
         Interface_Static.SetCVal_s("write.step.unit", "MM")
         w.Transfer(shape, STEPControl_AsIs)
-        w.Write(fn)
+        with occ_path(fn, write=True) as q:
+            w.Write(q)

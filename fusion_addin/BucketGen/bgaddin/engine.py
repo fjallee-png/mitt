@@ -24,7 +24,7 @@ def settings():
     if not os.path.exists(SETTINGS):
         raise EngineError('settings.json is missing next to the add-in. Run install\\install_windows.ps1 from the BucketGen '
                           'repository (it creates the Python environment and this file), or copy settings.example.json.')
-    with open(SETTINGS, encoding='utf-8') as fh:
+    with open(SETTINGS, encoding='utf-8-sig') as fh:      # Windows PowerShell 5 and Notepad may write a BOM
         s = json.load(fh)
     for k in ('python', 'engine_root', 'out_root'):
         if not s.get(k):
@@ -38,6 +38,7 @@ def _env(s):
     env = dict(os.environ)
     env['PYTHONPATH'] = s['engine_root'] + os.pathsep + env.get('PYTHONPATH', '')
     env['PYTHONIOENCODING'] = 'utf-8'
+    env['PYTHONUTF8'] = '1'                       # every file the engine opens is UTF-8, whatever the Windows code page
     for k in ('PYTHONHOME',):                     # Fusion's own Python must not leak into the engine's
         env.pop(k, None)
     return env

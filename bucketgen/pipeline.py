@@ -63,22 +63,24 @@ def run(spec, out_dir, do_checks=True, log=print):
                        % (sr['vary'], sr['value'], sr['volume_l'], sr['basis'], sr['target_l'], sr['steps']))
         B.warnings += spec.pop('_sizing_warnings', [])
     tag, rev = B.tag, B.rev
+    from .textsafe import ascii_name
+    ftag, frev = ascii_name(tag), ascii_name(rev)          # file names: ASCII (bucketgen/textsafe.py)
     os.makedirs(out_dir, exist_ok=True)
     flats_dir = os.path.join(out_dir, 'flats')
     if os.path.isdir(flats_dir):
         shutil.rmtree(flats_dir)
     os.makedirs(flats_dir)
     write_flats(B, flats_dir)
-    write_stycklista(B, os.path.join(flats_dir, f'{tag}_{rev}_stycklista.csv'))
-    write_assembly(os.path.join(out_dir, f'{tag}_{rev}.step'), {n: p.solid for n, p in B.parts.items() if not p.placeholder})
+    write_stycklista(B, os.path.join(flats_dir, f'{ftag}_{frev}_stycklista.csv'))
+    write_assembly(os.path.join(out_dir, f'{ftag}_{frev}.step'), {n: p.solid for n, p in B.parts.items() if not p.placeholder})
     fz = os.path.join(out_dir, 'fusion')
     pack = write_package(B, fz)
-    quote = write_quote(B, os.path.join(out_dir, f'{tag}_{rev}_quote.json'), os.path.join(flats_dir, f'{tag}_{rev}_underlag_offert.csv'))
+    quote = write_quote(B, os.path.join(out_dir, f'{ftag}_{frev}_quote.json'), os.path.join(flats_dir, f'{ftag}_{frev}_underlag_offert.csv'))
     cap = fam.capacity(B) if hasattr(fam, 'capacity') else None
     B.report = dict(capacity=cap)
     from .export.pdf import bend_sheets, assembly_drawing
-    bend_sheets(B, os.path.join(out_dir, f'{tag}_{rev}_bockunderlag.pdf'))
-    assembly_drawing(B, os.path.join(out_dir, f'{tag}_{rev}_sammanstallning.pdf'))
+    bend_sheets(B, os.path.join(out_dir, f'{ftag}_{frev}_bockunderlag.pdf'))
+    assembly_drawing(B, os.path.join(out_dir, f'{ftag}_{frev}_sammanstallning.pdf'))
     log('  geometry + exports %.1f s' % (time.time() - t0))
     chk = {}
     if do_checks:
@@ -98,10 +100,10 @@ def run(spec, out_dir, do_checks=True, log=print):
         chk['holes'] = C.holes(B, hole_cc or None)
         chk['bends'] = C.bends(B)
         chk['coupler'] = C.coupler(B)
-        chk['fusion_mock'] = C.fusion_mock(os.path.join(fz, f'{tag}_parts.json'), os.path.join(BUILDER, 'PL_bucket_builder.py'))
+        chk['fusion_mock'] = C.fusion_mock(os.path.join(fz, f'{ftag}_parts.json'), os.path.join(BUILDER, 'PL_bucket_builder.py'))
         log('  checks %.1f s' % (time.time() - t1))
-    _zipdir(flats_dir, os.path.join(out_dir, f'{tag}_{rev}_flats.zip'))
-    _zipdir(fz, os.path.join(out_dir, f'{tag}_{rev}_fusion.zip'))
+    _zipdir(flats_dir, os.path.join(out_dir, f'{ftag}_{frev}_flats.zip'))
+    _zipdir(fz, os.path.join(out_dir, f'{ftag}_{frev}_fusion.zip'))
     mass = round(sum(e['mass_kg'] for e in pack['parts']), 1)
     flats = {}
     for f in B.flats:
@@ -112,7 +114,7 @@ def run(spec, out_dir, do_checks=True, log=print):
                   meta={k: round(float(v), 3) for k, v in B.meta.items()}, flats=flats, capacity=cap,
                   quote_per_thickness=quote['per_thickness'], checks=chk, warnings=B.warnings, notes=B.notes, spec=spec)
     report = _clean(report)
-    with open(os.path.join(out_dir, f'{tag}_{rev}_report.json'), 'w', encoding='utf-8') as fh:
+    with open(os.path.join(out_dir, f'{ftag}_{frev}_report.json'), 'w', encoding='utf-8') as fh:
         json.dump(report, fh, indent=1, ensure_ascii=False)
     status = 'OK'
     for c in chk.values():
@@ -120,16 +122,16 @@ def run(spec, out_dir, do_checks=True, log=print):
             status = 'FAIL'
         elif c['status'] == 'WARN' and status == 'OK':
             status = 'WARN'
-    summary = dict(tag=tag, rev=rev, status=status, mass_kg=mass, width=B.meta.get('W_cut'), clear_tips=B.meta.get('clear_tips'),
+    summary = dict(tag=tag, rev=rev, file_tag=ftag, status=status, mass_kg=mass, width=B.meta.get('W_cut'), clear_tips=B.meta.get('clear_tips'),
                    capacity=cap, checks={k: v['status'] for k, v in chk.items()},
                    clash=chk.get('clash', {}).get('pairs'), mock=chk.get('fusion_mock', {}).get('lines'),
                    warnings=B.warnings,
-                   deliverables=[f'{tag}_{rev}.step', f'{tag}_{rev}_flats.zip', f'{tag}_{rev}_fusion.zip', f'{tag}_{rev}_report.json',
-                                 f'flats/{tag}_{rev}_stycklista.csv', f'flats/{tag}_{rev}_underlag_offert.csv',
-                                 f'{tag}_{rev}_bockunderlag.pdf', f'{tag}_{rev}_sammanstallning.pdf'],
+                   deliverables=[f'{ftag}_{frev}.step', f'{ftag}_{frev}_flats.zip', f'{ftag}_{frev}_fusion.zip', f'{ftag}_{frev}_report.json',
+                                 f'flats/{ftag}_{frev}_stycklista.csv', f'flats/{ftag}_{frev}_underlag_offert.csv',
+                                 f'{ftag}_{frev}_bockunderlag.pdf', f'{ftag}_{frev}_sammanstallning.pdf'],
                    seconds=round(time.time() - t0, 1))
     summary = _clean(summary)
-    with open(os.path.join(out_dir, f'{tag}_{rev}_summary.json'), 'w', encoding='utf-8') as fh:
+    with open(os.path.join(out_dir, f'{ftag}_{frev}_summary.json'), 'w', encoding='utf-8') as fh:
         json.dump(summary, fh, indent=1, ensure_ascii=False)
     B.report = report
     return summary, B

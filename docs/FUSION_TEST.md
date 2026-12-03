@@ -1,5 +1,8 @@
 # Fusion test (work PC)
 
+Package of 2026-12-03: folders and tags with å ä ö work (the first package's installer turned Ö into a division
+sign). Unzip the new package over the old folder or into a new one and run the installer again.
+
 About 30–45 minutes. Note anything that differs from **Expect** (a screenshot is enough) and send it back.
 
 ## 0. Install (once)
