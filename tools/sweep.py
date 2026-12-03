@@ -92,6 +92,7 @@ CASES = [
     ('galler_s45_w1600', 'GALLER_S45', {'width': 1600}),
     ('galler_s45_nobanana', 'GALLER_S45', {'screen.banana.enabled': False}),
     ('va500_bars', 'VA500_S45', {'sweep.kind': 'bars', 'wear_ribs.enabled': False}),
+    ('va500_bars_round', 'VA500_S45', {'sweep.kind': 'bars', 'wear_ribs.enabled': False, 'screen.bar': 'round'}),
     ('profil600', 'PROFIL600_S30', {}),
     ('profil183', 'PROFIL600_S30', {'width': 183.4}),
     ('profil_w1000_s40', 'PROFIL600_S30', {'width': 1000, 'coupler.size': 'S40'}),

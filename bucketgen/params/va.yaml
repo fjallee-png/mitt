@@ -98,12 +98,12 @@ params:
   - {key: roof.bend.die, label: "Roof bend die", type: die, tab: advanced, group: Bending}
   - {key: sweep.kind, label: "Bottom", type: choice, tab: main, group: Construction, nullable: true,
      choices: [{value: plate, label: "Svep plate (every bucket so far)"},
-               {value: bars, label: "Round bars across (sållskopa, HR 's40 sållskopa VAmodell'; UTKAST)"}],
+               {value: bars, label: "Bars across (gallerskopa / sållskopa; UTKAST)"}],
      help: "Empty = svep plate"}
   - {key: screen.bar, label: "16 Bar", type: choice, tab: main, group: Construction, nullable: true, when: {sweep.kind: bars},
      choices: [{value: kamprofil, label: "Kamprofil (teardrop) through slots, welded outside (Filip round 31)"},
                {value: round, label: "Round bars in half-round notches (the old S40 model file)"}],
-     help: "Empty = round"}
+     help: "Empty = kamprofil, the shop's construction (Filip round 30-31)"}
   - {key: screen.gap, label: "16 Gap between bars", type: float, unit: mm, min: 10, max: 300, tab: main, group: Construction,
      nullable: true, when: {screen.bar: kamprofil}, help: "Clear gap at the bars' wide base. SB Gallerskopa S45: 60, S60: 75"}
   - {key: screen.bar_h, label: "16 Kamprofil height", type: float, unit: mm, min: 20, max: 120, tab: advanced, group: Gallerskopa,

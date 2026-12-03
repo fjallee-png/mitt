@@ -191,7 +191,7 @@ class VAGeometry:
         from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
         from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
         sc = self.spec.get('screen') or {}
-        self.BAR_KIND = sc.get('bar') or 'round'
+        self.BAR_KIND = sc.get('bar') or 'kamprofil'   # the shop's construction (Filip round 30-31)
         if self.BAR_KIND == 'kamprofil':
             return self._screen_kamprofil(sc)
         d, p = float(sc.get('bar_d') or 30.0), float(sc.get('pitch') or 90.0)
@@ -509,6 +509,16 @@ class VAGeometry:
         self.bars, self.banana = [], None
         if self.SCREEN:
             self._screen_bars()
+            if self.square_edges and self.BAR_KIND == 'kamprofil':
+                # the slots and the band are cut along X; on leaning sides (VA500: 14.8 deg) that bevels them (Fusion mock
+                # 1.0 mm off, round 31 sweep): square-edge the side again, as above. A slot then takes the union of its
+                # outlines on both faces, which a square-cut slot needs to pass the bar along X. Not on the round bars'
+                # edge notches: the boolean of the two face prisms comes out empty there (elliptic notch edges), and they
+                # keep the bevel they have had since the away work (2.6 mm on VA500; the mock stays within 1 mm)
+                from ...geom.flats import square_edged
+                from ..s_ears import _unify
+                pl_ = lambda off: np.array([self.Xout(0, 0, off), 0, 0])
+                self.side = _unify(square_edged(_unify(self.side), pl_(-self.T_SIDE), pl_(0.0), self.n_out))
         # assembly (GA frame)
         if not self.SCREEN:
             P['01 Svep'] = self.svep

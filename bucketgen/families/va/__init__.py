@@ -12,7 +12,7 @@ FAMILY = 'va'
 
 def _mat(spec, det):
     if det == '16':                                                  # sållstänger: kamprofil 500 HBW (Filip round 31); round bar S355 (UTKAST)
-        kp = ((spec.get('screen') or {}).get('bar') or 'round') == 'kamprofil'
+        kp = ((spec.get('screen') or {}).get('bar') or 'kamprofil') == 'kamprofil'
         return spec['materials'].get('16') or ('Hardox 500' if kp else 'S355J2+N')   # 500 HBW: preheat as Hardox 500
     if det == '17':
         return spec['materials'].get('17') or spec['materials']['03']  # banana plate: the sides' grade (UTKAST)
