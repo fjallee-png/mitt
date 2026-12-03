@@ -34,7 +34,8 @@ KNOBS = {
            ('coupler.size', ['S30', 'S40', 'S45', 'S50', 'S60', 'S70']), ('thickness.svep', [8.0, 10.0, 12.0]),
            ('teeth.enabled', [True, False]), ('wear_ribs.kind', ['ribs', 'plate']), ('sweep.kind', ['plate', 'bars']),
            ('wear_ribs.enabled', [True, False]), ('roof.stiffener.enabled', [True, False]), ('coupler.type', ['PIN_ON']),
-           ('screen.bar', ['kamprofil', 'round']), ('screen.gap', [45.0, 60.0, 75.0]), ('screen.banana.enabled', [True, False])],
+           ('screen.bar', ['kamprofil', 'round']), ('screen.gap', [45.0, 60.0, 75.0]), ('screen.banana.enabled', [True, False]),
+           ('screen.bar_dome', ['in', 'out'])],
 }
 
 

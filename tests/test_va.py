@@ -242,6 +242,7 @@ def test_gallerskopa_kamprofil(tmp_path):
     S45); the side carries a band below the bar line; a banana plate (17) on the centre line from an inner width of 900."""
     from bucketgen.pipeline import run
     from bucketgen.geom.cad import volume, common
+    from bucketgen.families.va.geometry import VAGeometry
     fam, spec = registry.resolve(preset='SALL_S40')
     summary, B = run(spec, str(tmp_path / 's40'))
     assert summary['status'] == 'OK'
@@ -249,12 +250,19 @@ def test_gallerskopa_kamprofil(tmp_path):
     assert G.BAR_KIND == 'kamprofil' and len(G.bars) == 11 and G.banana is None
     assert abs(G.BAR_P - 87.0) < 1e-9 and abs(G.BAR_GAP - 60.0) < 1e-9
     assert abs(G.bars[0][1] + G.Y0 - 73.5) < 1e-6                 # first bar: pitch - W/2 behind the tip
-    assert abs(G.BAR_AREA * 7.85e-6 * 1000 - 7.96) < 0.05          # 8.0 kg/m, profile 92 stock
+    # Borox profile 92 (H 50, W 27, W1 7, W2 21, R10): 1054 mm2 = 8.28 kg/m (Entrack's stock list: 24.0 kg / 3 m = 8.0)
+    assert abs(G.BAR_AREA - 1054.3) < 2.0 and abs(G.BAR_R - 10.55) < 0.05 and G.BAR_DOME == 'in'
+    vs = [v for u, v in G.BAR_SECTION]
+    assert abs(min(vs)) < 1e-9 and abs(max(vs) - 50.0) < 1e-9        # rounded top's apex on the svep line, foot 50 out
     side = next(f for f in B.flats if f.det == '03')
     assert len(side.loops) == 1 + len(G.bars)                      # outer contour + one closed slot per bar
     assert all(volume(common(b[0], G.side)) < 1.0 for b in G.bars)
     rows = [r for r in B.extra_rows if r[0] == '16']
     assert sum(r[2] for r in rows) == 11 and all(r[3] == 'Hardox 500' and r[4] == 27.0 for r in rows)
+    fam, spec = registry.resolve(preset='SALL_S40', overrides={'screen.bar_dome': 'out'})
+    G2 = VAGeometry(spec)                                             # turned over: foot on the svep line
+    assert G2.BAR_DOME == 'out' and abs(G2.BAR_AREA - G.BAR_AREA) < 1e-6
+    assert all(volume(common(b[0], G2.side)) < 1.0 for b in G2.bars)
     fam, spec = registry.resolve(preset='GALLER_S45')
     summary, B = run(spec, str(tmp_path / 's45'))
     assert summary['status'] == 'OK' and not summary['warnings']

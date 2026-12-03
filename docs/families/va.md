@@ -247,14 +247,16 @@ Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.
 
 - **Gallerskopa** (`sweep.kind: bars`, `screen.bar: kamprofil`, the default bar; presets SALL_S40, GALLER_S45; UTKAST).
   Filip: kamprofil 50 × 27 500 HBW, SB Gallerskopa S45 as the reference (1200, 350 l, 195 kg, gap 60). Profile 92 is
-  modelled as base 27, flanks to 18, taper to 6 at 50 (1014 mm², the stock's 8.0 kg/m; the flank height is inferred).
-  - Placement: the base on the svep line, narrow end outwards; pitch = gap + 27.
+  Borox's drawing: H 50, W 27 at the shoulder, foot W1 7 with 45° chamfers, W2 21 under the rounded top (R10; the
+  tangent arc gives 10.55). 1054 mm², 8.28 kg/m (Entrack's stock list: 8.0).
+  - Placement (`screen.bar_dome`): the rounded top inwards with its apex on the svep line, the chamfered foot outwards (as
+    Borox's grid bucket); pitch = gap + 27, the gap between the shoulders.
   - Slots: each bar through a closed slot (1.0 clearance) in both sides, welded from outside. The sides carry a band
     below the bar line (bar + 20), rising from the skär's underside at the tip.
   - 17 Mittplåt (banana plate): on the centre line along the bar line, 15 inside it to 20 outside the bars, t = sides,
     from an inner width of 900. The bars run through it.
   - Cut list: the bars by length (area × length), Hardox 500.
-  - Results: SALL_S40 188.2 kg, 232 / 294 l, 11 bars. GALLER_S45 325.0 kg, 473 / 623 l, 14 bars and the banana plate.
+  - Results: SALL_S40 190.6 kg, 232 / 294 l, 11 bars. GALLER_S45 329.6 kg, 473 / 623 l, 13 bars and the banana plate.
     GALLER_S45 is deeper than SB's because the S45 ears must sit on the roof: see DECISIONS round 31.
 - **Det 5 on every VA** (Filip: "Yes", also under the bent box roof). Legs not given by a shop flat come from the draft
   rule short = flange + 10, long = 2 × flange (VA500 130 / 240, VA900 stor 150 / 280; UTKAST).

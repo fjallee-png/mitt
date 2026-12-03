@@ -247,27 +247,62 @@ class VAGeometry:
             out.append(p1 + t_[0] * e1)
         return out
 
+    @staticmethod
+    def _kamprofil_section(H, W, W1, W2, hc, n=24):
+        """Kamprofil section as Borox draws it (profiles 46-110): a flat foot W1, chamfers out to the full width W at the
+        shoulder hc above the foot, flanks narrowing to W2, and a rounded top. Returned with the top's apex at v = 0 and the
+        foot at v = H, CCW in (u, v), plus the top radius R and its height a. The top is the arc through the apex that is
+        tangent to the flanks where they are W2 apart (profile 92: R 10.5 against the table's R10, which cannot span 21)."""
+        h2, d = W2 / 2.0, (W - W2) / 2.0
+        if d < -1e-9:
+            raise ValueError('kamprofil: W2 (%g) wider than W (%g) is not a profile this engine draws' % (W2, W))
+        vs = H - hc                                                     # shoulder, from the apex
+        R_of = lambda a: (a * a + h2 * h2) / (2.0 * a)
+        f = lambda a: h2 * d + (a - R_of(a)) * (vs - a)                 # radius at the tangent point _|_ the flank
+        lo, hi = 1e-6, h2
+        if f(hi) < 0:
+            raise ValueError('kamprofil: no rounded top fits W2 %g on flanks from W %g' % (W2, W))
+        for _ in range(200):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (mid, hi) if f(mid) < 0 else (lo, mid)
+        a = 0.5 * (lo + hi)
+        R = R_of(a)
+        phi = math.asin(min(h2 / R, 1.0))
+        arc = [(R * math.sin(t), R - R * math.cos(t)) for t in np.linspace(-phi, phi, n + 1)]
+        return [(-W1 / 2, H), (-W / 2, vs)] + arc + [(W / 2, vs), (W1 / 2, H)], R, a
+
     def _screen_kamprofil(self, sc):
-        """Gallerskopa (Filip round 30-31): teardrop 'kamprofil' bars (profile 92, 50 x 27, 500 HBW; SB Gallerskopa S45 as
-        the reference) through slots in the side plates, welded from the outside; the thick flat base on the svep line (the
-        floor surface), the narrow end outwards, so the gaps open outwards and stones do not wedge. The sides get a band
-        below the bar line (bar height + `edge`) to carry the closed slots, rising from the skär's underside at the tip.
-        Wide buckets get a banana plate (17 Mittplåt) on the centre line, along the bar line, the bars through it too.
-        Section: base W, parallel flanks to `flank`, straight taper to `top` at H (matches the stock's 8.0 kg/m for 92)."""
+        """Gallerskopa (Filip rounds 30-31): kamprofil bars (profile 92, 50 x 27, 500 HBW; SB Gallerskopa S45 as the
+        reference) through slots in the side plates, welded from the outside. The section is Borox's drawing (H 50, W 27 at
+        the shoulder, foot W1 7 with 45 deg chamfers, W2 21 under the rounded top, R10). Default as in Borox's grid bucket:
+        the rounded top inwards, its apex on the svep line (the floor surface), the chamfered foot outwards; the narrowest
+        gap is at the shoulders, 40 out from the svep line (screen.bar_dome: out turns it over). The sides get a band below
+        the bar line (bar height + `edge`) to carry the closed slots, rising from the skär's underside at the tip. Wide
+        buckets get a banana plate (17 Mittplåt) on the centre line, along the bar line, the bars through it too."""
         H, W = float(sc.get('bar_h') or 50.0), float(sc.get('bar_w') or 27.0)
-        top, flank = float(sc.get('bar_top') or 6.0), float(sc.get('bar_flank') or 18.0)
+        W1, W2 = float(sc.get('bar_w1') or 7.0), float(sc.get('bar_w2') or 21.0)
+        hc = float(sc.get('bar_chamfer_h') or (W - W1) / 2.0)            # 45 deg chamfers as drawn
+        dome_in = (sc.get('bar_dome') or 'in') != 'out'
         gap = float(sc.get('gap') or 60.0)
         p = float(sc.get('pitch') or (gap + W))
         gap = p - W
         clear, edge = float(sc.get('slot_clear', 1.0)), float(sc.get('edge') or 20.0)
-        sec = [(-W / 2, 0.0), (W / 2, 0.0), (W / 2, flank), (top / 2, H), (-top / 2, H), (-W / 2, flank)]
+        sec, R_top, a_top = self._kamprofil_section(H, W, W1, W2, hc)
+        if not dome_in:                                                  # foot on the svep line, the top outwards
+            sec = [(u, H - v) for u, v in reversed(sec)]
         slot_sec = self._offset_convex(sec, clear)
-        self.BAR_SECTION, self.BAR_AREA = sec, (W * flank + (W + top) / 2 * (H - flank))
+        n_ = len(sec)
+        self.BAR_SECTION = sec
+        self.BAR_AREA = abs(sum(sec[i][0] * sec[(i + 1) % n_][1] - sec[(i + 1) % n_][0] * sec[i][1] for i in range(n_))) / 2
+        self.BAR_DOME, self.BAR_R, self.BAR_W1, self.BAR_W2 = ('in' if dome_in else 'out'), R_top, W1, W2
         to_yz = lambda s, pts: [self._bar_frame(s)[0] + u * self._bar_frame(s)[1] + v * self._bar_frame(s)[2] for u, v in pts]
         s = -self.Y0 + float(sc.get('first') or (p - W / 2))
         L_end = self.Lf + self.La + (self.Z_top_in - self.Zc)
+        # the last bar: its inner part (the svep-line side, as before round 31's section) 10 below the roof's underside;
+        # the outer part runs behind the back, where the roof line's extension has no plate (the clash check guards it)
+        inner_pts = [q for q in slot_sec if q[1] <= 0.4 * H]
         roof_ok = lambda s_: all(float((q - self.roof_back) @ self.nu) < -10.0 or float(q[1]) < self.Zc
-                                 for q in to_yz(s_, [(-W / 2 - clear, 0.0), (W / 2 + clear, 0.0), (W / 2, flank)]))
+                                 for q in to_yz(s_, inner_pts))
         slots, ss = None, []
         while s <= L_end and roof_ok(s):
             bar = common(self.yz_prism(to_yz(s, sec)), self.between(0.0))
@@ -319,10 +354,13 @@ class VAGeometry:
             ban = self.yz_prism(inner + outer[::-1], -tb / 2, tb / 2)
             self.banana = cut(ban, slots)
             self.BANANA = dict(t=tb, inner=b_in, outer=e_full, s0=float(a0), s1=float(a1))
-        self.notes.append('Gallerskopa (UTKAST): %d kamprofil bars %gx%g (base on the svep line, narrow end out) at %.0f pitch '
-                          'along the svep line, gaps %.0f; through slots (%.1f clearance) in the sides, which carry a %.0f band '
-                          'below the bar line; ends flush with the sides\' outer faces, welded from outside%s.'
-                          % (len(self.bars), H, W, p, gap, clear, e_full,
+        self.notes.append('Gallerskopa (UTKAST): %d kamprofil bars %gx%g (Borox profile: foot %g, top %g, R %.1f; %s) at %.0f '
+                          'pitch along the svep line, gaps %.0f at the shoulders; %.0f mm2 = %.2f kg/m; through slots (%.1f '
+                          'clearance) in the sides, which carry a %.0f band below the bar line; ends flush with the sides\' '
+                          'outer faces, welded from outside%s.'
+                          % (len(self.bars), H, W, W1, W2, R_top,
+                             'rounded top inwards, chamfered foot outwards' if dome_in else 'foot on the svep line, top outwards',
+                             p, gap, self.BAR_AREA, self.BAR_AREA * 7.85e-3, clear, e_full,
                              '; banana plate t%g on the centre line, %g inside the bar line to the sides\' edge'
                              % (self.BANANA['t'], self.BANANA['inner']) if self.banana is not None else ''))
 

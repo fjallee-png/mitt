@@ -797,20 +797,27 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
 **Gallerskopa (`screen.bar: kamprofil`; presets SALL_S40, GALLER_S45; UTKAST).**
 - SB Gallerskopa S45 (manufacturer listing): 1200 wide, 350 l, 195 kg, kamprofil gap 60, kamprofil and skär 500 HB,
   side cutters 400 HB. SB S60: 1600, 890 l, 670 kg, gap 75.
-- Kamprofil 92: 50 high × 27 wide, 6 at the narrow end, 8.0 kg/m (supplier stock list; no section drawing). Modelled as
-  base 27, parallel flanks to 18, straight taper to 6 at 50: 1014 mm², which is the stock's 8.0 kg/m. The flank height is
-  inferred from the mass.
-- The bars lie across with the wide base on the svep line and the narrow end outwards, so the gaps open outwards and stones
-  do not wedge. Pitch = gap + 27 (87 at gap 60). They run from the tip round the radius to below the roof.
+- Kamprofil 92, from Borox's dimensioned drawing and table (borox.com, grouser bars, part 3592300 / 3592610, BOROX 500HB,
+  3000 / 6100 long): H 50; W 27 at the shoulder; a 7 flat at the foot (W1) with 45° chamfers out to the shoulder, 10 above
+  the foot; flanks narrowing to 21 (W2) where the rounded top starts; top R10. Entrack lists 24.0 kg per 3 m. Modelled
+  exactly so, the top as the arc tangent to the flanks through W2 and the apex (R 10.55: an R10 cannot span 21): 1054 mm²,
+  8.28 kg/m, 3.5 % over Entrack's 8.0 (rolled corners and tolerance). The first model (flat 27 base, taper to 6) is gone.
+- Orientation (`screen.bar_dome`): Borox's grid-bucket photo shows the bar ends through the side plate with the rounded
+  top inwards and the chamfered foot outwards (inference from one photo, about 70 %). Built so: the apex on the svep line,
+  the foot 50 out. The narrowest gap is between the shoulders, 40 out, so a stone that enters the 66 gap at the top can
+  meet the 60 gap; `out` turns the bars over. Pitch = gap + 27 (87 at gap 60), the gap measured at the shoulders. The bars
+  run from the tip round the radius until their inner part is 10 below the roof's underside. Borox's photo also shows the
+  bar ends standing out of the side plates, welded round; ours end flush.
 - Each bar goes through a closed slot (1.0 clearance) in each side and is welded from outside. The side gets a band below
   the bar line (bar height + 20, UTKAST) to carry the slots, rising from the skär's underside at the tip.
 - 17 Mittplåt (the banana plate): on the centre line, along the bar line, 15 inside it to 20 outside the bars (UTKAST),
   the sides' thickness, the bars through it. On by default from an inner width of 900 (UTKAST).
-- Results: SALL_S40 (730 wide) 188.2 kg, 232 / 294 l, 11 bars, no banana plate. GALLER_S45 (1200, S45) 325.0 kg,
-  473 / 623 l, 14 bars 1142–1176 long, banana plate 860 × 521 t8. All checks OK.
+- Results: SALL_S40 (730 wide) 190.6 kg, 232 / 294 l, 11 bars, no banana plate. GALLER_S45 (1200, S45) 329.6 kg,
+  473 / 623 l, 13 bars, banana plate t8. All checks OK.
 - GALLER_S45 needs floor 510 and roof 520 / 600 to seat the S45 ears (they may not pass the roof, round 26). That makes
-  it deeper than SB's 350 l. SB's 195 kg is also hard to square with full-length 50 × 27 bars at a 60 gap: 14 bars of
-  about 1.16 m are 130 kg on their own. Inference: SB's bars cover less of the profile, or their bucket is shallower
+  it deeper than SB's 350 l. SB's 195 kg is also hard to square with full-length 50 × 27 bars at a 60 gap: 13 bars of
+  about 1.16 m are 125 kg on their own. SB's page could not be read: it sits behind a browser check (Vercel security
+  checkpoint) that no fetch passes. Inference: SB's bars cover less of the profile, or their bucket is shallower
   with a smaller bracket. To confirm against a drawing or a measured bucket.
 - The round bars in notches (the shop's 's40 sållskopa VAmodell') remain as `screen.bar: round`.
 
@@ -859,11 +866,11 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
 2. **Det 5 legs on VA500 and VA900 stor:** drafted by the rule short = flange + 10, long = 2 × flange (130 / 240 and
    150 / 280). Right, or what do you use? Same grade as the roof (S355)?
 3. **Gallerskopa:**
-   - (a) the kamprofil 92 section: is the parallel flank 18 high (inferred from 8.0 kg/m), or do you have the supplier's
-     drawing?
+   - (a) the bars' rounded top: inwards (as built, as Borox's grid bucket) or outwards? And the bar ends: flush with the
+     sides (as built) or standing out, welded round (as Borox's photo)?
    - (b) the side band below the bars: 20 outside the slots; and the banana plate: 15 inside the bar line, t = sides,
      one plate from an inner width of 900. What do you use?
-   - (c) SB's S45 is 350 l / 195 kg, ours 473 l / 325 kg with the S45 ears seated. Do your gallerskopor run the bars
+   - (c) SB's S45 is 350 l / 195 kg, ours 473 l / 330 kg with the S45 ears seated. Do your gallerskopor run the bars
      over the whole floor and radius, as built?
 4. **Profilskopa:**
    - (a) plates: t8 Hardox 450 for svep and sides on the S45 (236 kg against Steelwrist's 290)?
