@@ -5,6 +5,10 @@ sign). Unzip the new package over the old folder or into a new one and run the i
 
 About 30–45 minutes. Note anything that differs from **Expect** (a screenshot is enough) and send it back.
 
+Figures updated for round 31 (2026-12-03): PL wear ribs are on by default from S40 (PL1600_S60 now 539.6 kg with 7 ribs,
+not the 462.6 kg of step 1 in round 29), Det 5 is on every VA, the sållskopa has kamprofil bars, and two presets are new
+(GALLER_S45, PROFIL_S45). Take a fresh package for steps 2–6.
+
 ## 0. Install (once)
 
 1. Unzip `bucketgen_fusion_test.zip` somewhere permanent, for example `C:\BucketGen\mitt`. Do not unzip into Downloads:
@@ -16,7 +20,7 @@ About 30–45 minutes. Note anything that differs from **Expect** (a screenshot 
    ```
 
    **Expect:** 5 steps (`== 1/5 Python 3.12` … `== 5/5 engine check`). Step 5 lists the presets (PL1200_S45 …
-   VA900_stor, 10 of them) and the script ends with *Done. In Fusion: …*. If Python 3.12 is missing, the script installs it with winget for your user (no admin). The first run
+   VA900_stor, 12 of them) and the script ends with *Done. In Fusion: …*. If Python 3.12 is missing, the script installs it with winget for your user (no admin). The first run
    downloads about 150 MB of packages.
 3. Start Fusion. Go to **Utilities › Add-Ins › Scripts and Add-Ins › Add-Ins**, select **BucketGen**, click **Run** and tick
    **Run on Startup**.
@@ -26,10 +30,10 @@ About 30–45 minutes. Note anything that differs from **Expect** (a screenshot 
 
 1. Run **BucketGen: New bucket**. Family `pl`, preset `PL1600_S60`.
 2. Tick **Check** on the Main tab.
-   **Expect** (about 5 s): cutting width 1600, **mass ≈ 462.6 kg, ISO 7451 607 l struck / 816 l heaped**.
+   **Expect** (about 5 s): cutting width 1600, **mass ≈ 539.6 kg, ISO 7451 607 l struck / 816 l heaped**.
 3. Press **Build**.
    **Expect** (about 30 s):
-   - a new design with 15 bodies, named in Swedish (01 Svep … 10 S60 stag 4);
+   - a new design with 22 bodies, named in Swedish (01 Svep … 10 S60 stag 4, 13 Slitlist 01 … 07);
    - a final message that says *Placement check: all … parts within 1.0 mm*;
    - the output folder opens: STEP, `_flats.zip`, `_fusion.zip`, `_sammanstallning.pdf`, `_bockunderlag.pdf`,
      `_report.json`.
@@ -39,28 +43,31 @@ About 30–45 minutes. Note anything that differs from **Expect** (a screenshot 
 ## 2. A change: width and profile
 
 1. **BucketGen: Edit bucket** on the design from step 1. The dialog should open with PL1600_S60's values.
-2. Set Width to **1800** and press **Build**. **Expect: ≈ 512.6 kg, 695 / 938 l**. The ears stay 342 apart.
+2. Set Width to **1800** and press **Build**. **Expect: ≈ 602.8 kg, 695 / 938 l**. The ears stay 342 apart.
 3. Edit again. On the Profile tab, set *1 Floor length* to **595.09** and *4 Roof height* to **93.2579** (your custom check
-   from before). Set Width back to 1600 and press **Build**. **Expect: ≈ 460.1 kg, 543.7 / 780.8 l**.
+   from before). Set Width back to 1600 and press **Build**. **Expect: ≈ 547.5 kg, 543.7 / 780.8 l** (23 bodies: one rib more on the longer floor).
 
 ## 3. The other families (one build each, new designs)
 
 | Family / preset | Expect | Look at |
 |---|---|---|
-| `va` / `VA900_stor` | 686.2 kg, 972 / 1186 l, 23 bodies | bent box roof, cross wear ribs, S70 ears |
+| `va` / `VA900_stor` | 714.6 kg, 935 / 1149 l, 24 bodies | bent box roof with Det 5 under it (round 31; the closed box is not volume: 37 l less), cross wear ribs, S70 ears |
 | `va` / `TAND5T_S40` | 211.6 kg, 224 / 280 l, 27 bodies | 4 J200 teeth, Det 5 under the roof front |
-| `va` / `SALL_S40` (new, UTKAST) | 158.5 kg, 230 / 291 l, 19 bodies | 11 round bars in notches in the sides, no svep |
-| `pl` / `PROFIL600_S30` (new, UTKAST) | 144.5 kg, 230 / 299 l, 10 bodies | sides leaning 27° |
+| `va` / `SALL_S40` (UTKAST) | 188.2 kg, 232 / 294 l, 20 bodies | 11 kamprofil bars 50 × 27 through slots in the sides, narrow end out, no svep |
+| `va` / `GALLER_S45` (new, UTKAST) | 325.0 kg, 473 / 623 l, 23 bodies | 14 kamprofil bars, 17 Mittplåt (banana plate) on the centre line, the bars through it |
+| `pl` / `PROFIL600_S30` (UTKAST) | 144.5 kg, 230 / 299 l, 10 bodies | sides leaning 27° (GA frame) |
+| `pl` / `PROFIL_S45` (new, UTKAST) | 236.0 kg, 349 / 423 l, 17 bodies | sides 45° from the floor: seen along the floor, one straight line from 300 at the skär to 1699 at the top |
 
 ## 4. New options (one build)
 
 On `PL1600_S60`:
-- Main › Construction: tick **11 Teeth** and **13 Wear ribs**.
+- Main › Construction: tick **11 Teeth** (**13 Wear ribs** is already ticked: on by default from S40).
 - Main › Coupler: Coupler = **Direct pin-on**, pin diameter **80**; Advanced › Pin centres **500**; Ear inside width **400**.
 
 **Expect:**
-- the status is WARN only for "ear plate reaches 7 mm past the roof's back end";
-- 7 J250 teeth, 7 ribs, ears with Ø80.5 holes at c/c 500.
+- two warnings: "ear plate reaches 7 mm past the roof's back end" and "No tooth system for PIN … J350 used; choose one
+  per order" (a pin-on has no S class to pick the teeth by);
+- 7 J350 teeth, 7 ribs, ears with Ø80.5 holes at c/c 500.
 
 ## 5. Two refusals (they must not crash)
 

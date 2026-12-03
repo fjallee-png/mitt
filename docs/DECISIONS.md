@@ -1,6 +1,6 @@
 # Decisions and findings
 
-## Current rules (read this first; as of 2026-11-29)
+## Current rules (read this first; as of 2026-12-03, round 31)
 
 This summary states what holds today. The rounds below it are the history, oldest first, and say why. Where they
 disagree, this summary and the latest round win. "Pending" means answered by Filip but not yet built.
@@ -9,9 +9,9 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 
 | Topic | Rule | Round |
 |---|---|---|
-| Families | PL, VA/smal, tandskopor (on the VA engine); sållskopa (bars, VA engine) and profilskopa (conical PL) as UTKAST presets from the away work | 1, 19, away |
+| Families | PL, VA/smal, tandskopor (on the VA engine); gallerskopa / sållskopa (kamprofil 50 × 27 through slots, banana plate; VA engine) and profilskopa (45° sides measured from the floor; PL engine) as UTKAST presets | 1, 19, away, 31 |
 | Front end | Fusion add-in dialog; the CLI and the Claude skill run the same engine. Changes = regenerate from parameters | 1 |
-| Det numbers | 01 Svep, 02 Tak, 03 Sida, 04 Halvmåne, 05 Takförstärkning, 06 Sidoslit, 07 Skär, 08 Öra, 09 Keps, 10 Stag, 11 Tandadapter (bought), 12 Sidoskär, 13 Slitlist, 14 Slitplåt, 15 Hörnskydd, 16+ såll | 1 |
+| Det numbers | 01 Svep, 02 Tak, 03 Sida, 04 Halvmåne, 05 Takförstärkning, 06 Sidoslit, 07 Skär, 08 Öra, 09 Keps, 10 Stag, 11 Tandadapter (bought), 12 Sidoskär, 13 Slitlist, 14 Slitplåt, 15 Hörnskydd, 16 Sållstång, 17 Mittplåt | 1, 31 |
 | Custom geometry | Every profile length and angle is an input; presets are input sets (`base:` inherits). A longer floor grows forward; roof and coupler stay | 9, 10, 12 |
 | Cutting | Net shape, holes true size on the plasma. DXF layers CUT / BEND / TEXT import into OmniWin as wanted (tested by Filip, round 28). Plasma or oxy-fuel; never waterjet for buckets. Routing is Filip's in OmniWin; the engine assigns none | 1, 4, 26, 28 |
 | Swedish characters | Paths, tags and names may hold å ä ö (Å Ä Ö) on Swedish Windows: written file names are ASCII (å ä → a, ö → o; labels and documents keep å ä ö), OpenCascade gets only ASCII paths, every text file is UTF-8 (settings and jobs also read with a BOM), the installer is ASCII-only and runs the console and Python in UTF-8. `bucketgen/textsafe.py`, `tests/test_swedish_paths.py` | 2026-12-03 |
@@ -26,7 +26,7 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 | Grades | Skär and wear ribs Hardox 500; every other Hardox part Hardox 450; roof S355; ears, keps, stag S355J2+N | 2, 5, 6 |
 | Plates per class | S30–S50 from the SRF fit (table in round 13), confirmed (round 25); S60/S70 are the PL1600/PL1800 presets | 13, 25 |
 | VA skär | Thickness = svep + wear rib, flush with the floor and the ribs | 5 |
-| Wear ribs | Cross ribs: first 100 behind the skär, then 60 gaps (spacer jig). Width t10–t20 → 80, t30 → 100 | 6, 7 |
+| Wear ribs | Cross ribs: first 100 behind the skär, then 60 gaps (spacer jig). Width t10–t20 → 80, t30 → 100. t = skär − svep (flush with the skär). On a PL by default from class S40; on a VA as the preset sets them | 6, 7, 30, 31 |
 | Plate size | 2000 × 4000, 10 margin | 1 |
 
 **Forming**
@@ -62,7 +62,7 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 |---|---|---|
 | Teeth | Large buckets (always made to order): the system per order. Otherwise CAT J by class (S30/S40 J200 … S70 J350), two-strap adapters on a Hardox 500 cutter plate; outer teeth centred on the sidoslit, even spacing; cutter extended under the outer adapters | 19, 21, 25 |
 | 5 t | `TAND5T_S40`: S40, J200, cutter t20, wear ribs t10, plates as drafted (confirmed), long HR profile with the sweeping side | 20–23, 25 |
-| Roof stiffener (tandskopa) and PL Det 5 | The square-cut plate placed by contact so it fits as cut, no hand trimming: the flange rests on the short leg (on its front corner, or on the flange's inner corner where the leg rises), front flush with the flange; the long leg's end corner on the roof, weld wedge outside. The legs (the flat) are the shop's; between the side planes | 24, 25, 26 |
+| Roof stiffener (Det 5, every VA) and PL Det 5 | The square-cut plate placed by contact so it fits as cut, no hand trimming: the flange rests on the short leg (on its front corner, or on the flange's inner corner where the leg rises), front flush with the flange; the long leg's end corner on the roof, weld wedge outside. The legs (the flat) are the shop's; where no shop flat exists, short = flange + 10, long = 2 × flange (UTKAST). Between the side planes. Every VA closes the box with it, bent box roof included | 24, 25, 26, 31 |
 | Strength | To the standards and industry norms; no design-load calculation (geometry checked against the S-standard) | 26 |
 | 2000 l | `TAND2000_S90`: one-off for a 60 t machine, so S90 by the load table (S80 ≤ 40 t, S90 ≤ 70 t) on a drafted plate; svep bought pre-bent. "2000 l" is a name; the computed volume stands | 25 |
 
@@ -786,6 +786,50 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
 | 8 | Roof stiffener on other VA | "Roof stiffeners are always used to make the box shape. Otherwise the buckets would buckle immediately under load." | Every VA bucket has a closed box at the roof. VA500 and VA900 stor close it with the bent box roof (round 4); the tandskopor and SALL_S40 with the roof and Det 5. Asked whether a separate Det 5 also goes under a bent box roof |
 | 9 | OPERATOR.md options section | "Provide this md here" | Sent in the chat; still UTKAST until confirmed |
 
+## Round 31 (2026-12-03): Filip's answers to the round 30 questions
+
+| # | Question | Filip | Consequence |
+|---|---|---|---|
+| 2 | Det 5 under a bent box roof | "Yes." | Det 5 (05 Takförstärkning) on every VA, VA500 and VA900 stor included (`860671c`). The shop files give its legs only for the tandskopa 5 t (90 / 161 on an 80 flange), so legs not given come from a draft rule: short = flange + 10, long = 2 × flange (UTKAST). VA500: 130 / 240, VA900 stor: 150 / 280. Grade: `materials.05`, else the roof's. VA500 375.4 kg, VA900 stor 714.6 kg (was 686.2). Det 5 closes a box with the roof and its flange, and the closed box is not bucket volume (ISO 7451 counts the cavity material can reach): VA900 stor 935 / 1149 l (was 972 / 1186) |
+| 3 | Sållskopa bars | "Galler i 50x27mm kamprofilstål 500HBW. From SB Gallerskopa S45. Use that as reference and extrapolate/interpolate information from that type." | Built (`f11de7d`), see below |
+| 4 | PL wear ribs by default | "S40 and up." | Cross ribs on by default from class S40 (`89be046`): S-plates by their size, pin-on by the pin Ø, OQ/Lehnhoff by the number in the type. The presets PL1200_S45, PL1600_S60 and PL1800_S70 have them; the r2/r3 regression builds without them. PL1600_S60 539.6 kg (was 462.6), PL1800_S70 807.0 kg. PROFIL600_S30 (S30) had inherited PL1200_S45's explicit "on"; it now follows the rule (off) |
+
+**Gallerskopa (`screen.bar: kamprofil`; presets SALL_S40, GALLER_S45; UTKAST).**
+- SB Gallerskopa S45 (manufacturer listing): 1200 wide, 350 l, 195 kg, kamprofil gap 60, kamprofil and skär 500 HB,
+  side cutters 400 HB. SB S60: 1600, 890 l, 670 kg, gap 75.
+- Kamprofil 92: 50 high × 27 wide, 6 at the narrow end, 8.0 kg/m (supplier stock list; no section drawing). Modelled as
+  base 27, parallel flanks to 18, straight taper to 6 at 50: 1014 mm², which is the stock's 8.0 kg/m. The flank height is
+  inferred from the mass.
+- The bars lie across with the wide base on the svep line and the narrow end outwards, so the gaps open outwards and stones
+  do not wedge. Pitch = gap + 27 (87 at gap 60). They run from the tip round the radius to below the roof.
+- Each bar goes through a closed slot (1.0 clearance) in each side and is welded from outside. The side gets a band below
+  the bar line (bar height + 20, UTKAST) to carry the slots, rising from the skär's underside at the tip.
+- 17 Mittplåt (the banana plate): on the centre line, along the bar line, 15 inside it to 20 outside the bars (UTKAST),
+  the sides' thickness, the bars through it. On by default from an inner width of 900 (UTKAST).
+- Results: SALL_S40 (730 wide) 188.2 kg, 232 / 294 l, 11 bars, no banana plate. GALLER_S45 (1200, S45) 325.0 kg,
+  473 / 623 l, 14 bars 1142–1176 long, banana plate 860 × 521 t8. All checks OK.
+- GALLER_S45 needs floor 510 and roof 520 / 600 to seat the S45 ears (they may not pass the roof, round 26). That makes
+  it deeper than SB's 350 l. SB's 195 kg is also hard to square with full-length 50 × 27 bars at a 60 gap: 14 bars of
+  about 1.16 m are 130 kg on their own. Inference: SB's bars cover less of the profile, or their bucket is shallower
+  with a smaller bracket. To confirm against a drawing or a measured bucket.
+- The round bars in notches (the shop's 's40 sållskopa VAmodell') remain as `screen.bar: round`.
+
+**Profilskopa S45 (round 30 #3; preset PROFIL_S45; UTKAST).**
+- Reference: Steelwrist VB8-S45 1700 / 300, 45°, 400 l, 290 kg; the other S45 listings span 184–305 kg and 200–450 l.
+- The engine's wall angles were measured in the GA frame (back vertical, floor rising 12°), but the bucket stands on its
+  floor in the output. 45° with plan 0 in GA came out 44.4° from the floor with an 11.7° plan, and the slope it cut
+  changed along the edge. New `wall_ref: floor` (Rules, Advanced): lean and plan are taken from the floor. Plan 0 then
+  puts the floor direction in the side plane, so the whole front edge cuts one 45° slope; that is GA plan 11.74° /
+  lean 44.36° at a 12° floor. The default stays GA: the templates and every other preset are unchanged (regression
+  0 unexplained, snapshots 12 / 12). The lean limit is now 50°.
+- Sized on the cutting edges, which make the ditch: 300 cutting width over the skär, 1699 over the sidoslits at the top
+  (profile × 0.945; 1594 over the side plates).
+- Svep and sides t8 Hardox 450: the 45° sides cut the slope and wear as the bottom does (t6 is about 20 kg less). Ribs by
+  the S40+ rule, t = 20 − 8 = 12, width 80.
+- Result: 236.0 kg, 349 l struck / 423 l heaped (ISO 7451), all checks OK. Steelwrist does not state its volume basis.
+  Their 290 kg is 54 kg more: thicker edges or side cutters, or heavier plates, are likely, but their listing does not say.
+- PROFIL600_S30 keeps its GA angles (27° with the PL plan 10.5°): asked below.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -806,15 +850,24 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
 | 2026-11-28 | Review page: section view, finer mesh | A Section button cuts every model at the centre plane and turns it to the side view: the cut faces are filled per part and outlined. The sections are cut from the solids at build time, as for the stiffener drawing. The mesh is finer for smoother curves (0.3 mm / 7°; 5,500–9,300 triangles, 0.14–0.24 MB per bucket) |
 | 2026-11-28 | Self-review of the day's code | I read the round 25 and filler changes for bugs. Two latent ones, both fixed with tests and neither affecting today's presets: (1) a tandskopa on S80/S90 with no tooth system set fell back to J200 without a word (the class table stops at S70); it now takes the largest system in the library and warns to choose. (2) The keps' slot depth was measured over V2's t10 band even when `keps.t` is overridden on a slotted (S60/S70) keps; it now measures the keps' own plate. Checked and found sound: the stiffener's contact maths, the ray cache's lifetime, the drafted plates on VA, the bought-svep path, the cut-file check, the DXF dedupe, the PDF line collections. Regression 0 unexplained, snapshots 12/12 |
 | 2026-11-28 | Review page on the Linux PC | Filip: his Linux PC could not show the models (the phone could). The likely cause is no WebGL: desktop apps on Linux often run with the GPU disabled or blocklisted, and Chromium no longer falls back to software WebGL. This is an inference until his PC shows the reason. The page now: (1) when WebGL fails, shows the browser's own reason in the viewer and draws the same picture with a software depth buffer (about 30–40 ms a frame, coarse while turning); (2) shows a GPU / Software badge, which, where WebGL exists, switches renderer to compare. `tools/review_render_check.js` checks the software core without a browser (depth order, and a real bucket rendered to PNG); `tests/test_docs.py` runs its depth test |
+| 2026-12-03 | Round 31 fuzz (24 cases, seed 31, 6 full) and sweep | New knobs: lean 30 and 45°, `wall_ref`, kamprofil or round bars, gap 45/60/75, banana plate on/off; any bar knob turns the bottom to bars. 23 OK, one refusal: PROFIL_S45 with a welded half-moon and ribs. The half-moon facets leave the ribs on the radius no room at a steep lean, and the message blamed the profile inputs; it now names the ribs and says use plain sides or leave the ribs off (test). The sweep found VA500 with a kamprofil bottom 1.0 mm off in the placement check: its 14.8° sides were bevelled by the X-cut slots and band; the side is square-edged again after the bar cuts (flat = 3D). Noted, not changed: ribs ticked on a bar bucket are ignored (no svep to carry them); the round bars' edge notches keep their 2.6 mm bevel on VA500 (the old construction; squaring them fails in OpenCascade) |
 
-## Open questions for Filip (updated 2026-12-03, round 30)
+## Open questions for Filip (updated 2026-12-03, round 31)
 
-1. **Fusion:** installed, and step 1 of `docs/FUSION_TEST.md` passes on the work PC (2026-12-03, round 29); steps 2–6 under way.
-2. **Roof stiffener under a bent box roof:** VA500 and VA900 stor close the box with the roof's own bent flange (round 4).
-   Does a separate Det 5 stiffener also go under that, or is the bent flange the box?
-3. **Sållskopa:** bar section (the 450 l files' slots are about 32 × 17 with an R6 end), bar pitch, plate thicknesses
-   (sides, banana plate) and the usual widths. One banana plate, or more on the widest?
-4. **PL wear ribs:** from which width (or class) should a PL preset have the cross ribs on by default?
+1. **Fusion:** installed, and step 1 of `docs/FUSION_TEST.md` passes on the work PC (round 29). Steps 2–6 under way. The
+   sheet's expected figures are updated for round 31 (ribs from S40, Det 5 on every VA, kamprofil).
+2. **Det 5 legs on VA500 and VA900 stor:** drafted by the rule short = flange + 10, long = 2 × flange (130 / 240 and
+   150 / 280). Right, or what do you use? Same grade as the roof (S355)?
+3. **Gallerskopa:**
+   - (a) the kamprofil 92 section: is the parallel flank 18 high (inferred from 8.0 kg/m), or do you have the supplier's
+     drawing?
+   - (b) the side band below the bars: 20 outside the slots; and the banana plate: 15 inside the bar line, t = sides,
+     one plate from an inner width of 900. What do you use?
+   - (c) SB's S45 is 350 l / 195 kg, ours 473 l / 325 kg with the S45 ears seated. Do your gallerskopor run the bars
+     over the whole floor and radius, as built?
+4. **Profilskopa:**
+   - (a) plates: t8 Hardox 450 for svep and sides on the S45 (236 kg against Steelwrist's 290)?
+   - (b) should PROFIL600_S30 take the same floor-referenced angles (27° from the floor, plan 0)?
 5. **OPERATOR.md options section:** UTKAST until you have read it.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,

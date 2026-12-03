@@ -243,6 +243,22 @@ Round 8 answered the roof tooling (R10/V160) and the pin centres (600.25).
 
 Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.
 
+## Round 31 (2026-12-03): gallerskopa, Det 5 on every VA
+
+- **Gallerskopa** (`sweep.kind: bars`, `screen.bar: kamprofil`, the default bar; presets SALL_S40, GALLER_S45; UTKAST).
+  Filip: kamprofil 50 × 27 500 HBW, SB Gallerskopa S45 as the reference (1200, 350 l, 195 kg, gap 60). Profile 92 is
+  modelled as base 27, flanks to 18, taper to 6 at 50 (1014 mm², the stock's 8.0 kg/m; the flank height is inferred).
+  - Placement: the base on the svep line, narrow end outwards; pitch = gap + 27.
+  - Slots: each bar through a closed slot (1.0 clearance) in both sides, welded from outside. The sides carry a band
+    below the bar line (bar + 20), rising from the skär's underside at the tip.
+  - 17 Mittplåt (banana plate): on the centre line along the bar line, 15 inside it to 20 outside the bars, t = sides,
+    from an inner width of 900. The bars run through it.
+  - Cut list: the bars by length (area × length), Hardox 500.
+  - Results: SALL_S40 188.2 kg, 232 / 294 l, 11 bars. GALLER_S45 325.0 kg, 473 / 623 l, 14 bars and the banana plate.
+    GALLER_S45 is deeper than SB's because the S45 ears must sit on the roof: see DECISIONS round 31.
+- **Det 5 on every VA** (Filip: "Yes", also under the bent box roof). Legs not given by a shop flat come from the draft
+  rule short = flange + 10, long = 2 × flange (VA500 130 / 240, VA900 stor 150 / 280; UTKAST).
+
 ## Away work 2026-11-29: sållskopa, double bottom, pin-on (UTKAST)
 
 - **Sållskopa** (`sweep.kind: bars`; preset SALL_S40). The shop's 's40 sållskopa VAmodell': round bars Ø30 across, 90 mm

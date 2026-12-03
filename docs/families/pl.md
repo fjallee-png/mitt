@@ -191,9 +191,23 @@ The regression still builds from the templates. `test_pl_profile_inputs_reproduc
 - **Stretch, don't scale:** extrude the constant section and re-cut features at their own datums.
 - **Fusion:** never place parts by moving occurrences in a parametric design; use Move features (v4).
 
+## Round 31 (2026-12-03): ribs from S40, profilskopa S45
+
+- **Wear ribs on by default from class S40** (Filip). `wear_ribs.enabled` empty = the class rule: S-plates by their
+  size, pin-on by the pin Ø, OQ/Lehnhoff by the number in the type. The r2/r3 regression builds without ribs.
+- **Wall angles from the floor** (`wall_ref: floor`). The templates' walls are fitted in the GA frame (back vertical, floor
+  rising 12°). The bucket stands on its floor in the output, so a profile bucket's "45°" means 45° from the floor.
+  - With `wall_ref: floor`, `lean_deg` is the lean in the section square to the floor and `plan_deg` the plan seen square
+    to the floor. They are converted to GA by `wall_angles_ga`: b = bf cos φ − cf sin φ, c = bf sin φ + cf cos φ.
+  - Plan 0 puts the floor direction in the side plane, so every point of the front edge cuts the same slope.
+  - The default stays GA, so every template and preset is unchanged.
+- **PROFIL_S45** (UTKAST): 45° from the floor, plan 0, 300 cutting width, 1699 over the sidoslits at the top
+  (profile × 0.945), svep and sides t8 Hardox 450, ribs t12. 236.0 kg, 349 / 423 l. Reference Steelwrist VB8-S45:
+  1700 / 300, 400 l, 290 kg.
+
 ## Away work 2026-11-29: new options (UTKAST until Filip confirms them on a PL)
 
-- **Conical sides / profile buckets.** `lean_deg` leans the walls (template 3°, up to 30°). Beyond 5°, the skär and the
+- **Conical sides / profile buckets.** `lean_deg` leans the walls (template 3°, up to 50° since round 31). Beyond 5°, the skär and the
   svep cut the sidoslit square through the plate (`geom/cad.square_cut`, `square_cut_swept`): a plain cut would leave a
   bevel a flat plasma cut cannot make (Fusion mock 1.3 mm off at 15°; a 2.2 mm svep overlap at 25°). Width down to 150 for
   these; a straight-sided PL under 600 warns. Preset PROFIL600_S30 (27°, plain sides, svep R500, S30). The shop's
