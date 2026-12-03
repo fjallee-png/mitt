@@ -820,6 +820,12 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
   checkpoint) that no fetch passes. Inference: SB's bars cover less of the profile, or their bucket is shallower
   with a smaller bracket. To confirm against a drawing or a measured bucket.
 - The round bars in notches (the shop's 's40 sållskopa VAmodell') remain as `screen.bar: round`.
+- SB Gallerskopa S45 450 l 1300 mm (art. 1339848; screenshot from Filip, 2026-12-03): sortering 70 mm, kamprofiler and
+  skär 500 HB, sidoskär 400 HB; no mass stated. The photo shows the bars across the floor and up the radius, the upper
+  back closed by plate under the roof, and two curved centre plates (three bays) on the 1300, where Filip's shop uses one
+  centred plate. GALLER_S45 at 1300 with a 70 gap: 513.8 l struck / 680.5 l heaped, 329.2 kg; SB's 450 l (basis not
+  stated) is 12 % under our struck. Their 1200 is 350 l, ours 473: the gap between the two sizes is 100 l for SB and
+  41 l for us, which points to SB's 1200 being a shallower body, not only a narrower one (inference).
 
 **Profilskopa S45 (round 30 #3; preset PROFIL_S45; UTKAST).**
 - Reference: Steelwrist VB8-S45 1700 / 300, 45°, 400 l, 290 kg; the other S45 listings span 184–305 kg and 200–450 l.
