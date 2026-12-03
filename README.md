@@ -53,7 +53,8 @@ Regression against Filip's toolkit r2/r3 (`python tools/regression.py`) passes w
    2. Press **Check** for widths, mass and capacity (about 5 s).
    3. Press **Build** (about 30 s).
 
-   **BucketGen: Edit bucket** reopens the parameters stored in a BucketGen design so you can change them and regenerate.
+   **BucketGen: Edit bucket** reopens the parameters stored in a BucketGen design so you can change them; its Build regenerates that design in place
+   (BucketGen's parts replaced, components you added kept).
 
 What a build gives you, how to read its checks and what UTKAST / riktvärde mean: `docs/OPERATOR.md`.
 

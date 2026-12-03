@@ -43,9 +43,12 @@ not the 462.6 kg of step 1 in round 29), Det 5 is on every VA, the sållskopa ha
 ## 2. A change: width and profile
 
 1. **BucketGen: Edit bucket** on the design from step 1. The dialog should open with PL1600_S60's values.
+   **Build** in this dialog regenerates *this* design: no new document; the message starts "Regenerated in the open
+   design: 23 old parts replaced by …" (round 39). A component you added yourself stays.
 2. Set Width to **1800** and press **Build**. **Expect: ≈ 602.8 kg, 695 / 938 l**. The ears stay 342 apart.
 3. Edit again. On the Profile tab, set *1 Floor length* to **595.09** and *4 Roof height* to **93.2579** (your custom check
-   from before). Set Width back to 1600 and press **Build**. **Expect: ≈ 547.5 kg, 543.7 / 780.8 l** (23 bodies: one rib more on the longer floor).
+   from before). Set Width back to 1600 and press **Build**. **Expect: ≈ 551.6 kg, 543.7 / 780.8 l** (23 bodies: one rib more on the longer floor). At the roof front the
+   sidoslit's top stands about 35 ahead of the roof, no gap down to Det 5 (fixed in round 39; a build note says it moved).
 
 ## 3. The other families (one build each, new designs)
 

@@ -119,7 +119,9 @@ class PLGeometry:
         self.W_SKAR = spec['skar_w']
         self.T_MONE = self.T_SIDE
         self.LEDGE = spec['ledge']
-        self.notes, self.warnings = list(self.tpl.get('notes') or []), []
+        tn = list(self.tpl.get('notes') or [])
+        self.notes = [n for n in tn if not n.startswith('WARNING: ')]
+        self.warnings = [n[len('WARNING: '):] for n in tn if n.startswith('WARNING: ')]
         self._profile()
         self._side_template()
         self._walls()

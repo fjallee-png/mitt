@@ -2,7 +2,8 @@
 
 Commands (Utilities > Add-ins, promoted):
   * BucketGen: New bucket   - dialog generated from the engine's parameter registry, starting from a preset
-  * BucketGen: Edit bucket  - reopens the parameters stored in the active BucketGen design and regenerates
+  * BucketGen: Edit bucket  - reopens the parameters stored in the active BucketGen design; Build regenerates
+                              that design in place (its BucketGen parts replaced, other components kept)
 The engine runs in its own Python (settings.json: python, engine_root, out_root); see install\\install_windows.ps1.
 Every build also writes STEP, cut-ready DXF flats, stycklista, quote basis and the workshop PDFs to out_root.
 """
@@ -49,6 +50,7 @@ class _Created(adsk.core.CommandCreatedEventHandler):
             cmd = adsk.core.CommandCreatedEventArgs.cast(args).command
             schema = _schema()
             job = None
+            _state['edit_design'] = None
             if self.edit:
                 design = adsk.fusion.Design.cast(_app.activeProduct)
                 at = design.attributes.itemByName('BucketGen', 'job') if design else None
@@ -56,6 +58,7 @@ class _Created(adsk.core.CommandCreatedEventHandler):
                     _msg('The active design was not made by BucketGen (no stored parameters). Use "New bucket".')
                     return
                 job = json.loads(at.value)
+                _state['edit_design'] = design          # Build regenerates this design in place
             d = dlg.Dialog(schema, family=(job or {}).get('family'), preset=(job or {}).get('preset'), job=job)
             d.create(cmd)
             _state['dialog'] = d
@@ -133,7 +136,7 @@ class _Execute(adsk.core.CommandEventHandler):
                 prog.progressValue = 60 + int(40 * i / n)
                 prog.message = 'Importing %s' % name
             imp = importer.Importer(_app, _ui)
-            msg, _design = imp.import_package(pkg, job=job, progress=on_part)
+            msg, _design = imp.import_package(pkg, job=job, progress=on_part, design=_state.get('edit_design'))
             prog.hide()
             prog = None
             cap = summary.get('capacity') or {}
@@ -161,6 +164,7 @@ class _Execute(adsk.core.CommandEventHandler):
 class _Destroy(adsk.core.CommandEventHandler):
     def notify(self, args):
         _state.pop('dialog', None)
+        _state.pop('edit_design', None)
 
 
 def _add_command(cmd_id, name, tip, edit):

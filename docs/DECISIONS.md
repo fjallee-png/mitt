@@ -906,6 +906,14 @@ All checks OK; a test checks all three joints.
 Filip read `docs/OPERATOR.md`: "Utkast confirmed and OK". The options section (size to volume, pin-on, teeth on a PL,
 wear ribs / double bottom, profilskopa, gallerskopa) is confirmed; its UTKAST heading is dropped.
 
+## Round 39 (2026-12-03): the Fusion test on the work PC
+
+| Step | Filip | Consequence |
+|---|---|---|
+| 1 New PL1600_S60 | "Worked fine, numbers correct!" | — |
+| 2.2 Edit, width 1800 | Numbers correct; Build in the Edit dialog made a new bucket in a new design | Edit bucket's Build now regenerates the design it was opened on: the parts BucketGen put there (tagged; by name in a design built before the tag) are removed and rebuilt, the stored job and the `pkg_` parameters updated; components the user added stay. A drawing of the design follows the new parts |
+| 2.3 floor 595.09, roof height 93.2579 | "A large open gap on the lower roof" (image) | With the roof length fixed (round 12), the sidoslit's top front ended 14 behind the roof's front instead of 34.9 ahead, open down to Det 5. Its two upper straights now slide forward, both angles kept, until it stands `roof.front_behind_slit` ahead of the roof's front, as fitted; a build note says by how much (here 45.4). The presets are untouched (regression 0 unexplained). 551.6 kg (was 547.5: the longer sidoslits), 543.7 / 780.8 l |
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |

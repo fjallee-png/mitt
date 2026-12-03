@@ -63,6 +63,28 @@ def test_addin_new_check_build_edit(tmp_path):
         ui.commandDefinitions['BucketGen_Edit'].commandCreated.fire(addin_mock._Input('a', 'a', command=cmd2))
         assert cmd2.commandInputs.itemById('bg_width').value == 1900.0
         assert cmd2.commandInputs.itemById('bg_tag').value == 'PL1900_S70'
+        # ---- Edit -> Build regenerates the open design in place (Filip's Fusion test, step 2): no new document, the
+        # old parts replaced, a component the user added kept, the stored job and the pkg_ parameters updated
+        app = core.Application.get()
+        design = app.activeProduct
+        n_docs = len(app.documents_added)
+        root = design.rootComponent.occurrences
+        assert root.count == 23
+        w_cut0 = design.userParameters.itemByName('pkg_W_cut').expression
+        mine = root.addNewComponent(core.Matrix3D.create())
+        mine.component.name = 'Filip: lifting eye'
+        app.activeProduct = core._E()                        # another document active meanwhile: Build must still use the edited one
+        w2 = cmd2.commandInputs.itemById('bg_width')
+        w2.value = 1850.0
+        cmd2.inputChanged.fire(addin_mock._Input('e', 'e', input=w2, inputs=cmd2.commandInputs))
+        cmd2.execute.fire(addin_mock._Input('e', 'e', command=cmd2))
+        msg = core.MSG[-1]
+        assert 'Regenerated in the open design: 23 old parts replaced by 23' in msg and 'Placement check: all 23 parts' in msg, msg
+        assert len(app.documents_added) == n_docs and app.activeProduct is design
+        assert root.count == 24 and mine in list(root)
+        assert json.loads(design.attributes.itemByName('BucketGen', 'job').value)['width'] == 1850.0
+        w_cut1 = design.userParameters.itemByName('pkg_W_cut').expression
+        assert abs(float(w_cut0.split()[0]) - float(w_cut1.split()[0]) - 50.0) < 0.5, (w_cut0, w_cut1)
         BG.stop(None)
     finally:
         os.remove(os.path.join(ADDIN, 'settings.json'))

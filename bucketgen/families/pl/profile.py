@@ -293,11 +293,56 @@ def make_template(spec):
     tpl['roof'] = dict(style['roof'])
     if rf.get('length') is not None:            # Filip round 12: the roof stays where it is unless specified
         tpl['roof']['main'] = _roof_main_len(spec, float(rf['length']))
-    else:
-        tpl['roof']['main'] = _roof_main(spec, F, R0, rd, t_tak, top_front_u - float(rf['front_behind_slit']))
+        # Filip round 39 (Fusion test 2.3: floor +200, roof -100): with the roof fixed, the sidoslit's top front - its
+        # last upper straight, drawn from a corner that follows the roof line - no longer met the flange (a 10 mm open
+        # gap down to Det 5). Slide the upper straights so its top front stands front_behind_slit ahead of the roof's
+        # front, as the preset was fitted
+        if rf.get('front_behind_slit') is not None and len(ss_eff['upper']) > 1 and ss_eff['upper'][-2].get('below_top') is not None:
+            bd_ = (lambda ri_, k_, t_: 2 * (ri_ + t_) - math.pi / 2 * (ri_ + k_ * t_))(
+                spec['bend']['roof']['ri'], spec['bend']['roof']['k'], style['roof']['t_template'])
+            L_main = tpl['roof']['main'] + bd_ / 2
+            Yb_out = F.Yb_in + spec['thickness']['svep']
+            nu_ = np.array([rd[1], -rd[0]]) if rd[0] < 0 else np.array([-rd[1], rd[0]])
+            nu_ = nu_ if nu_[1] > 0 else -nu_
+            RB_top = R0 + rd * ((Yb_out - R0[0]) / rd[0]) + t_tak * nu_
+            u_front = F.uv(*(RB_top + rd * L_main))[0]
+            want = u_front + float(rf['front_behind_slit'])
+            tpl['_roof_front_u'] = float(u_front)
+            if top_front_u < u_front - 0.5:                         # a gap: the band ends behind the roof's front
+                # slide the upper straights forward, both angles kept (the top one parallel to the flange as fitted), by
+                # moving the lower one sideways; the corner between them stays at its height below the roof (below Det 5),
+                # so the band stays against the flange down to Det 5 (Filip round 39, Fusion test 2.3)
+                rho0 = float(ss_eff.get('up1_offset')) if ss_eff.get('up1_offset') is not None else None
+                Cf_, Rf_ = fcentres[0]
+                rho0 = rho0 if rho0 is not None else Rf_ - float(ss_eff['width'])
+                def tf(off):
+                    return sidoslit_outline(A, dict(ss_eff, up1_offset=off), fpieces, fcentres, segs, (top_pt, -roof_dir))
+                lo_, hi_ = rho0 - 300.0, rho0 + 300.0
+                f_lo = tf(lo_)[2] - want
+                for _ in range(60):
+                    mid_ = 0.5 * (lo_ + hi_)
+                    f_mid = tf(mid_)[2] - want
+                    if (f_mid > 0) == (f_lo > 0):
+                        lo_, f_lo = mid_, f_mid
+                    else:
+                        hi_ = mid_
+                off1 = 0.5 * (lo_ + hi_)
+                pcs1, tip1, tfu1 = tf(off1)
+                if abs(tfu1 - want) < 0.5:
+                    slit_pieces, tipB, top_front_u = pcs1, tip1, tfu1
+                    tpl['sidoslit'] = dict(kind='segs', segs=[_seg_out(p) for p in slit_pieces], tipB=_det3(tipB),
+                                           note='rule: band along the front edge (Filip profile)')
+                    tpl_notes.append('Sidoslit\'s upper straights moved %.1f forward (angles kept) so its top front stands '
+                                     '%.1f ahead of the fixed roof\'s front, as fitted - it had ended behind it (round 39).'
+                                     % (abs(off1 - rho0), float(rf['front_behind_slit'])))
+                else:
+                    tpl_notes.append('WARNING: the sidoslit\'s top front ends %.1f behind the fixed roof\'s front and could not be '
+                                     'brought forward (round 39): check the profile at the roof front.' % (u_front - top_front_u))
     if rf.get('flange') is not None:
         tpl['roof']['flange'] = float(rf['flange'])
     tpl['profile_rule'] = dict(roof_dir_uv=roof_dir.tolist(), top_front_u=float(top_front_u))
+    if '_roof_front_u' in tpl:
+        tpl['profile_rule']['roof_front_u'] = tpl.pop('_roof_front_u')
     tpl['notes'] = tpl_notes
     return tpl
 

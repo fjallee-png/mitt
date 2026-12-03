@@ -14,7 +14,7 @@ A build of tag `TAG` and revision `r1` writes one folder:
 | `TAG_r1_sammanstallning.pdf` | Assembly sheet: four views, main dimensions, ISO 7451 volume, stycklista; page 2 the weld list (ISO 2553, riktvärden, SSAB preheat) | The shop floor, the customer |
 | `TAG_r1_bockunderlag.pdf` | One page per bent or rolled part: flat, bend lines, angle, Ri/K, tooling, position, force | The press brake and the rolls |
 | `TAG_r1.step` | The assembly, one solid per part | Fusion, or any CAD |
-| `TAG_r1_fusion.zip` | The Fusion package: parts placed, plates as sketches | The add-in builds it into a new design (BucketGen: New bucket / Edit bucket) |
+| `TAG_r1_fusion.zip` | The Fusion package: parts placed, plates as sketches | The add-in builds it into a new design (BucketGen: New bucket), or regenerates the open one in place (Edit bucket) |
 | `TAG_r1_report.json` | Everything: the spec, every check with its details, meta figures, warnings, notes | Claude, the review page, comparisons |
 | `TAG_r1_quote.json` | Cut length, pierces, net and rectangle area and mass, per part and per material and thickness | Quotes (geometry only; cutting time comes from OmniWin) |
 

@@ -699,3 +699,20 @@ def test_pl_wear_ribs_by_class():
     assert PLGeometry(spec).ribs
     fam, spec = registry.resolve(preset='PL1600_S60', overrides={'wear_ribs.enabled': False})
     assert not PLGeometry(spec).ribs
+
+
+def test_pl_fixed_roof_longer_floor_has_no_gap_at_the_roof_front():
+    """Filip's Fusion test 2.3 (round 39): PL1600_S60 with floor 595.09 / roof height 93.2579 keeps the fixed roof; the
+    sidoslit's top front had ended 14 behind the roof's front, an open gap down to Det 5. Its upper straights now slide
+    forward so it stands 34.9 ahead, as on the fitted preset (and on the preset itself nothing moves)."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    from bucketgen.families.pl.profile import make_template
+    fam, spec = registry.resolve(preset='PL1600_S60')
+    G0 = PLGeometry(spec)
+    assert not any('round 39' in n for n in G0.notes + G0.warnings)
+    fam, spec = registry.resolve(preset='PL1600_S60', overrides={'profile.floor_len': 595.09, 'profile.roof_h': 93.2579})
+    G = PLGeometry(spec)
+    assert any('upper straights moved' in n for n in G.notes), G.notes
+    assert not any('round 39' in w for w in G.warnings)
+    pr = G.tpl['profile_rule']
+    assert abs(pr['top_front_u'] - pr['roof_front_u'] - 34.8843) < 0.5, pr

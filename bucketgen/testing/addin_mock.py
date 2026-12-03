@@ -198,6 +198,16 @@ def install():
     ui.createProgressDialog = lambda: _Prog()
     msgs = core.MSG
     ui.messageBox = lambda m, title='': (msgs.append(m), print('MESSAGEBOX [%s]:\n%s' % (title, m)))[0]
-    d = core.Application.get().activeProduct
-    d.attributes = _Attrs()
+    app = core.Application.get()
+    app.activeProduct.attributes = _Attrs()
+    app.documents_added = []
+
+    def add_doc(t):                     # like Fusion: a new document with an empty design becomes the active one
+        d = fusion._Design()
+        d.attributes = _Attrs()
+        d.parentDocument = core._E(activate=lambda d=d: setattr(app, 'activeProduct', d), name='')
+        app.activeProduct = d
+        app.documents_added.append(d)
+        return d.parentDocument
+    app.documents = core._E(add=add_doc)
     return ui

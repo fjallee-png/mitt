@@ -124,10 +124,19 @@ class Importer:
             mi = mfs.createInput(coll, m)
         return mfs.add(mi)
 
-    def build_plate(self, design, root, part, log):
+    @staticmethod
+    def _new_occ(root, part):
         occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        occ.component.name = part['name']
+        try:
+            occ.attributes.add('BucketGen', 'part', part['name'])     # so Edit bucket knows what to replace
+        except Exception:
+            pass
+        return occ
+
+    def build_plate(self, design, root, part, log):
+        occ = self._new_occ(root, part)
         comp = occ.component
-        comp.name = part['name']
         sk = comp.sketches.add(comp.xYConstructionPlane)
         sk.name = 'Flat ' + part['name']
         sk.isComputeDeferred = True
@@ -172,9 +181,8 @@ class Importer:
         return occ
 
     def import_step(self, design, root, part, folder, log):
-        occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        occ = self._new_occ(root, part)
         comp = occ.component
-        comp.name = part['name']
         path = os.path.join(folder, part['file'])
         if not os.path.exists(path):
             log.append('%s: STEP file missing (%s)' % (part['name'], part['file']))
@@ -226,39 +234,94 @@ class Importer:
 
     @staticmethod
     def add_parameters(design, params, log):
+        """Adds the package values as pkg_* user parameters; on a regenerate, existing ones get the new value."""
         for k, v in params.items():
             if not isinstance(v, (int, float)):
                 continue
             name = re.sub(r'[^A-Za-z0-9_]', '_', 'pkg_' + k)
+            unit = 'deg' if (k in ('plan', 'lean', 'det5_th1', 'bend_deg') or k.endswith('_deg')) else 'mm'
+            expr = '%s %s' % (v, unit)
             try:
-                if design.userParameters.itemByName(name):
+                p = design.userParameters.itemByName(name)
+                if p:
+                    if p.expression != expr:
+                        p.expression = expr
                     continue
-                unit = 'deg' if (k in ('plan', 'lean', 'det5_th1', 'bend_deg') or k.endswith('_deg')) else 'mm'
-                design.userParameters.add(name, adsk.core.ValueInput.createByString('%s %s' % (v, unit)), unit,
+                design.userParameters.add(name, adsk.core.ValueInput.createByString(expr), unit,
                                           'BucketGen package value (documentation only; regenerate to change)')
             except Exception as e:
                 log.append('parameter %s: %s' % (k, e))
 
-    def import_package(self, path, job=None, new_document=True, progress=None):
-        """Builds the package at `path` into a new design. Returns (message lines, design)."""
+    @staticmethod
+    def _package_names(path):
+        try:
+            with open(path, encoding='utf-8') as f:
+                return {p['name'] for p in json.load(f).get('parts', [])}
+        except Exception:
+            return set()
+
+    def clear_design(self, design, new_names, log):
+        """Removes the parts an earlier BucketGen build put in `design`, before it is rebuilt in place (Edit bucket).
+        A part is recognised by its BucketGen tag, or, in a design built before the tag existed, by its name being a
+        part of the old or the new package. Components the user added under other names stay."""
+        names = set(new_names)
+        at = design.attributes.itemByName('BucketGen', 'package')
+        if at:
+            names |= self._package_names(at.value)
+        occs = design.rootComponent.occurrences
+        old = []
+        for i in range(occs.count):
+            o = occs.item(i)
+            tagged = False
+            try:
+                tagged = o.attributes.itemByName('BucketGen', 'part') is not None
+            except Exception:
+                pass
+            if tagged or o.component.name in names:
+                old.append(o)
+        n = 0
+        for o in old:
+            try:
+                o.deleteMe()
+                n += 1
+            except Exception as e:
+                log.append('could not remove the old %s: %s' % (o.component.name, e))
+        return n
+
+    def import_package(self, path, job=None, new_document=True, progress=None, design=None):
+        """Builds the package at `path` into a new design, or, given `design` (Edit bucket), replaces the BucketGen
+        parts of that design in place. Returns (message lines, design)."""
         folder = os.path.dirname(path)
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
-        if new_document:
+        removed = None
+        log0 = []
+        if design is not None:
+            try:
+                design.parentDocument.activate()
+            except Exception:
+                pass
+            removed = self.clear_design(design, [p['name'] for p in data['parts']], log0)
+        elif new_document:
             doc = self.app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
             try:
                 doc.name = data.get('title', 'bucket')
             except Exception:
                 pass
-        design = adsk.fusion.Design.cast(self.app.activeProduct)
+        if design is None:
+            design = adsk.fusion.Design.cast(self.app.activeProduct)
         design.designType = adsk.fusion.DesignTypes.ParametricDesignType
         root = design.rootComponent
-        log, built = [], []
+        log, built = log0, []
         self.add_parameters(design, data.get('parameters', {}), log)
         if job is not None:
             try:
-                design.attributes.add('BucketGen', 'job', json.dumps(job, ensure_ascii=False))
-                design.attributes.add('BucketGen', 'package', path)
+                for n_, v_ in (('job', json.dumps(job, ensure_ascii=False)), ('package', path)):
+                    old_ = design.attributes.itemByName('BucketGen', n_)
+                    if old_:
+                        old_.value = v_
+                    else:
+                        design.attributes.add('BucketGen', n_, v_)
             except Exception as e:
                 log.append('could not store the job in the design: %s' % e)
         parts = data['parts']
@@ -287,6 +350,8 @@ class Importer:
         except Exception:
             pass
         msg = ['Built %d parts from %s.' % (len(parts), os.path.basename(path))]
+        if removed is not None:
+            msg[0] = 'Regenerated in the open design: %d old parts replaced by %d from %s.' % (removed, len(parts), os.path.basename(path))
         msg += self.check_placement(built)
         if log:
             msg += ['', 'Notes:'] + log

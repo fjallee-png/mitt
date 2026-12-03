@@ -54,9 +54,14 @@ class _Comp:
         def add_sk(pl): k = _Sketch(); s._sk.append(k); return k
         s.sketches = _E(add=add_sk); s.features = _E(extrudeFeatures=_Ext(s), moveFeatures=_Moves())
     allOccurrences = _Coll(); bRepBodies = _Coll()
+class _Attrs0(dict):
+    def add(s, g, n, v): s[(g, n)] = _E(name=n, value=v); return s[(g, n)]
+    def itemByName(s, g, n): return s.get((g, n))
 class _Occ:
-    def __init__(s, m):
-        s.component = _Comp(); s._M = m
+    def __init__(s, m, parent=None):
+        s.component = _Comp(); s._M = m; s._parent = parent; s.attributes = _Attrs0()
+    def deleteMe(s):
+        s._parent.remove(s); CALLS.append(('occ_delete', s.component.name)); return True
     @property
     def transform2(s): return s._M
     @transform2.setter
@@ -76,10 +81,14 @@ class _Occ:
         w = s._M.apply(b.M.apply(loc))
         return _E(centerOfMass=Point3D(*w))
 import math
-class _Occs:
-    def addNewComponent(s, m): o = _Occ(m); CALLS.append(('occ', o)); return o
+class _Occs(_Coll):
+    def addNewComponent(s, m): o = _Occ(m, s); s.append(o); CALLS.append(('occ', o)); return o
+class _Param:
+    def __init__(s, coll, n, expr, u): s._coll = coll; s.name = n; s.expression = expr; s.unit = u
+    def deleteMe(s): s._coll.remove(s); return True
 class _Params(_Coll):
-    def add(s, n, v, u, c): CALLS.append(('param', n, v.string, u)); return True
+    def add(s, n, v, u, c): CALLS.append(('param', n, v.string, u)); p = _Param(s, n, v.string, u); s.append(p); return p
+    def itemByName(s, n): return next((p for p in s if p.name == n), None)
 class _Design:
     def __init__(s):
         s.rootComponent = _E(occurrences=_Occs(), name=''); s.userParameters = _Params(); s.appearances = _Coll(); s.designType = None
