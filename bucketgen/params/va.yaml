@@ -2,7 +2,7 @@
 # key: dotted path in the resolved spec. tab: main | advanced.
 family: va
 title: VA / smal trench bucket
-groups: [Job, Width, Sizing, Construction, Coupler, Plates, Bending, Rolling, Rules, Checks, Welds, Svep, Roof, Side front edge, Sidoskär, Sidoslit]
+groups: [Job, Width, Sizing, Construction, Coupler, Plates, Bending, Rolling, Rules, Gallerskopa, Checks, Welds, Svep, Roof, Side front edge, Sidoskär, Sidoslit]
 params:
   - {key: tag, label: Tag (file prefix), type: str, tab: main, group: Job, help: "e.g. VA900_S70; file names start with it"}
   - {key: rev, label: Revision, type: str, tab: main, group: Job, default: r1}
@@ -100,8 +100,32 @@ params:
      choices: [{value: plate, label: "Svep plate (every bucket so far)"},
                {value: bars, label: "Round bars across (sållskopa, HR 's40 sållskopa VAmodell'; UTKAST)"}],
      help: "Empty = svep plate"}
+  - {key: screen.bar, label: "16 Bar", type: choice, tab: main, group: Construction, nullable: true, when: {sweep.kind: bars},
+     choices: [{value: kamprofil, label: "Kamprofil (teardrop) through slots, welded outside (Filip round 31)"},
+               {value: round, label: "Round bars in half-round notches (the old S40 model file)"}],
+     help: "Empty = round"}
+  - {key: screen.gap, label: "16 Gap between bars", type: float, unit: mm, min: 10, max: 300, tab: main, group: Construction,
+     nullable: true, when: {screen.bar: kamprofil}, help: "Clear gap at the bars' wide base. SB Gallerskopa S45: 60, S60: 75"}
+  - {key: screen.bar_h, label: "16 Kamprofil height", type: float, unit: mm, min: 20, max: 120, tab: advanced, group: Gallerskopa,
+     nullable: true, when: {screen.bar: kamprofil}, help: "Profile 92: 50"}
+  - {key: screen.bar_w, label: "16 Kamprofil width (base)", type: float, unit: mm, min: 10, max: 80, tab: advanced, group: Gallerskopa,
+     nullable: true, when: {screen.bar: kamprofil}, help: "Profile 92: 27"}
+  - {key: screen.bar_top, label: "16 Kamprofil narrow end", type: float, unit: mm, min: 2, max: 40, tab: advanced, group: Gallerskopa,
+     nullable: true, when: {screen.bar: kamprofil}, help: "Profile 92: 6"}
+  - {key: screen.bar_flank, label: "16 Kamprofil parallel flank", type: float, unit: mm, min: 0, max: 80, tab: advanced, group: Gallerskopa,
+     nullable: true, when: {screen.bar: kamprofil}, help: "18: matches profile 92's 8.0 kg/m (no supplier drawing yet)"}
+  - {key: screen.slot_clear, label: "16 Slot clearance", type: float, unit: mm, min: 0, max: 5, tab: advanced, group: Gallerskopa,
+     nullable: true, when: {screen.bar: kamprofil}}
+  - {key: screen.edge, label: "16 Side material outside the slots", type: float, unit: mm, min: 5, max: 100, tab: advanced,
+     group: Gallerskopa, nullable: true, when: {screen.bar: kamprofil}, help: "UTKAST 20 (the 450 l set: about 19)"}
+  - {key: screen.banana.enabled, label: "17 Banana plate (mittplåt)", type: bool, tab: main, group: Construction, nullable: true,
+     when: {screen.bar: kamprofil}, help: "Empty: from an inner width of 900 (UTKAST). Centred, along the bar line, the bars through it"}
+  - {key: screen.banana.t, label: "17 Banana plate t", type: float, unit: mm, min: 4, max: 40, tab: main, group: Plates, nullable: true,
+     when: {screen.banana.enabled: true}, help: "Empty: the sides' thickness"}
+  - {key: screen.banana.inner, label: "17 Banana plate inside the bar line", type: float, unit: mm, min: 0, max: 100, tab: advanced,
+     group: Gallerskopa, nullable: true, when: {screen.banana.enabled: true}, help: "UTKAST 15 (the 450 l set's band: about 26)"}
   - {key: screen.bar_d, label: "16 Bar diameter", type: float, unit: mm, min: 10, max: 80, tab: main, group: Construction,
-     nullable: true, when: {sweep.kind: bars}, help: "Shop S40 model: 30 (notch R15.5)"}
+     nullable: true, when: {screen.bar: round}, help: "Shop S40 model: 30 (notch R15.5)"}
   - {key: screen.pitch, label: "16 Bar pitch along the svep", type: float, unit: mm, min: 30, max: 300, tab: main,
      group: Construction, nullable: true, when: {sweep.kind: bars}, help: "Shop S40 model: 90 (60 mm gaps)"}
   - {key: sweep.forming, label: Svep forming, type: choice, tab: main, group: Construction,

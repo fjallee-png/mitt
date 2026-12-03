@@ -11,8 +11,11 @@ FAMILY = 'va'
 
 
 def _mat(spec, det):
-    if det == '16':
-        return spec['materials'].get('16', 'S355J2+N')               # sållstänger: round bar stock (UTKAST grade)
+    if det == '16':                                                  # sållstänger: kamprofil 500 HBW (Filip round 31); round bar S355 (UTKAST)
+        kp = ((spec.get('screen') or {}).get('bar') or 'round') == 'kamprofil'
+        return spec['materials'].get('16') or ('Hardox 500' if kp else 'S355J2+N')   # 500 HBW: preheat as Hardox 500
+    if det == '17':
+        return spec['materials'].get('17') or spec['materials']['03']  # banana plate: the sides' grade (UTKAST)
     if det == '05':
         return spec['materials'].get('05') or spec['materials']['02']  # roof stiffener: the roof's grade (S355, Filip)
     if det == '14':
@@ -44,14 +47,22 @@ def build(spec):
     th = spec['thickness']
     thick = {'01': th['svep'], '02': th['tak'], '03': th['sida'], '06': th['sidoslit'], '07': th['skar'], '08': G.EAR_T,
              '12': th['sidoskar'], '13': th['slitlist'], '14': th['slitlist'], '11': 0, '16': getattr(G, 'BAR_D', 0),   # 13: ribs; 11: bought teeth; 16: bars
+             '17': (getattr(G, 'BANANA', None) or {}).get('t', th['sida']),
              '05': G.TAKF['t'] if G.takf is not None else th['tak']}
-    plate_like = {'03', '06', '07', '08', '12'}
+    plate_like = {'03', '06', '07', '08', '12', '17'}
     for name, sh in G.parts_ga.items():
         det = name[:2]
         B.parts[name] = AsmPart(name=name, solid=G.final(sh), material=m(det), thickness=thick[det],
                                 kind='plate' if det in plate_like else 'step')
     B.parts_ga_fab = dict(G.parts_ga)
-    if G.bars:                                                # round bar stock: a cut list by length, no plasma flats
+    if G.bars and getattr(G, 'BAR_KIND', 'round') == 'kamprofil':   # profile stock: a cut list by length
+        from collections import Counter
+        lens = Counter(round(L_) for _, _, L_ in G.bars)
+        for L_, n_ in sorted(lens.items()):
+            B.extra_rows.append(['16', 'Sållstång kamprofil %gx%g' % (G.BAR_H, G.BAR_W), n_, m('16'), G.BAR_W, None, G.BAR_AREA * L_,
+                                 'Kapas %d mm; genom spår i sidorna%s, smalände utåt, svetsas utifrån; c/c %.0f, spalt %.0f'
+                                 % (L_, ' och mittplåten' if G.banana is not None else '', G.BAR_P, G.BAR_GAP)])
+    elif G.bars:                                              # round bar stock: a cut list by length, no plasma flats
         from collections import Counter
         lens = Counter(round(L_) for _, _, L_ in G.bars)
         for L_, n_ in sorted(lens.items()):
@@ -112,8 +123,16 @@ def joints(spec, G):
                       type='Tvärs under svepet, %d st, mellanrum %g mm' % (len(G.ribs), spec['wear_ribs']['gap'])))
     if getattr(G, 'SCREEN', False):
         j = [x for x in j if '01 Svep' not in x['joint']]
-        j.append(dict(joint='16 Sållstång – 03 Sida', kind='fillet', t=(G.BAR_D, sd), sides=two,
-                      type='%d stänger Ø%g i halvrunda urtag i sidornas svepkant, ändarna i liv med sidornas utsida' % (len(G.bars), G.BAR_D)))
+        if getattr(G, 'BAR_KIND', 'round') == 'kamprofil':
+            j.append(dict(joint='16 Sållstång – 03 Sida', kind='fillet', t=(min(G.BAR_W, sd), sd), sides='utifrån runt om',
+                          type='%d kamprofil %gx%g genom spår i sidorna, ändarna i liv med sidornas utsida, svetsas utifrån'
+                               % (len(G.bars), G.BAR_H, G.BAR_W)))
+            if G.banana is not None:
+                j.append(dict(joint='16 Sållstång – 17 Mittplåt', kind='fillet', t=(min(G.BAR_W, G.BANANA['t']), G.BANANA['t']),
+                              sides=two, type='Stängerna genom spår i mittplåten (centrerad mellan sidorna)'))
+        else:
+            j.append(dict(joint='16 Sållstång – 03 Sida', kind='fillet', t=(G.BAR_D, sd), sides=two,
+                          type='%d stänger Ø%g i halvrunda urtag i sidornas svepkant, ändarna i liv med sidornas utsida' % (len(G.bars), G.BAR_D)))
     return j
 
 

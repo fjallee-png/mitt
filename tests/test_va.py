@@ -218,12 +218,12 @@ def test_tooth_system_beyond_the_class_table_is_never_silently_the_smallest():
     assert any('No tooth system for S90' in w for w in G.warnings)
 
 
-def test_sallskopa_bars(tmp_path):
-    """Away work (custom list point 1): SALL_S40, the shop's S40 VA-model sållskopa: round bars Ø30 at 90 in R15.5 notches
-    in the sides' svep edge instead of the svep plate; no svep flat, no valsmall, no ribs, no 06 sidoslit; the bars as a
-    cut list."""
+def test_sallskopa_round_bars(tmp_path):
+    """Away work (custom list point 1): the old S40 VA-model file's construction, kept as screen.bar = round: round bars
+    Ø30 at 90 in R15.5 notches in the sides' svep edge instead of the svep plate; no svep flat, no valsmall, no ribs, no
+    06 sidoslit; the bars as a cut list."""
     from bucketgen.pipeline import run
-    fam, spec = registry.resolve(preset='SALL_S40')
+    fam, spec = registry.resolve(preset='SALL_S40', overrides={'screen.bar': 'round', 'screen.pitch': 90.0, 'screen.gap': None})
     summary, B = run(spec, str(tmp_path))
     assert summary['status'] == 'OK'
     G = B.geometry
@@ -235,6 +235,34 @@ def test_sallskopa_bars(tmp_path):
     assert abs(s0 - 75.0) < 1e-6 and abs(G.bars[1][1] - G.bars[0][1] - 90.0) < 1e-6
     side = next(f for f in B.flats if f.det == '03')
     assert abs(side.ext[0] - 668.7) < 1.0                          # the shop's side plate: 668.7 x 557.1
+
+
+def test_gallerskopa_kamprofil(tmp_path):
+    """Filip round 31: kamprofil 50 x 27 (500 HBW) through slots in the sides, welded from outside, gap 60 (SB Gallerskopa
+    S45); the side carries a band below the bar line; a banana plate (17) on the centre line from an inner width of 900."""
+    from bucketgen.pipeline import run
+    from bucketgen.geom.cad import volume, common
+    fam, spec = registry.resolve(preset='SALL_S40')
+    summary, B = run(spec, str(tmp_path / 's40'))
+    assert summary['status'] == 'OK'
+    G = B.geometry
+    assert G.BAR_KIND == 'kamprofil' and len(G.bars) == 11 and G.banana is None
+    assert abs(G.BAR_P - 87.0) < 1e-9 and abs(G.BAR_GAP - 60.0) < 1e-9
+    assert abs(G.bars[0][1] + G.Y0 - 73.5) < 1e-6                 # first bar: pitch - W/2 behind the tip
+    assert abs(G.BAR_AREA * 7.85e-6 * 1000 - 7.96) < 0.05          # 8.0 kg/m, profile 92 stock
+    side = next(f for f in B.flats if f.det == '03')
+    assert len(side.loops) == 1 + len(G.bars)                      # outer contour + one closed slot per bar
+    assert all(volume(common(b[0], G.side)) < 1.0 for b in G.bars)
+    rows = [r for r in B.extra_rows if r[0] == '16']
+    assert sum(r[2] for r in rows) == 11 and all(r[3] == 'Hardox 500' and r[4] == 27.0 for r in rows)
+    fam, spec = registry.resolve(preset='GALLER_S45')
+    summary, B = run(spec, str(tmp_path / 's45'))
+    assert summary['status'] == 'OK' and not summary['warnings']
+    G = B.geometry
+    assert G.banana is not None and '17 Mittplåt' in B.parts
+    ban = next(f for f in B.flats if f.det == '17')
+    assert len(ban.loops) == 1 + len(G.bars)
+    assert all(volume(common(b[0], G.banana)) < 1.0 for b in G.bars)
 
 
 def test_double_bottom_plate(tmp_path):

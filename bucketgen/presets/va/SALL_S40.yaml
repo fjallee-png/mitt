@@ -8,11 +8,11 @@ tag: SALL_S40
 title: sållskopa, S40 (utkast)
 width: 730.0
 sweep: {kind: bars, forming: rolled, valsmall: false, roll_notches: false}
-screen: {bar_d: 30.0, pitch: 90.0}
+screen: {bar: kamprofil, gap: 60.0}   # Filip round 31: kamprofil 50x27 500 HBW through slots, welded outside; gap 60 as SB Gallerskopa S45
 profile: {Ri: 320.0, floor_len: 349.0, svep_ahead: 0.0}   # the skär runs to the side tip (no svep ahead of it)
 teeth: {enabled: false}
 wear_ribs: {enabled: false}
-materials: {'16': S355J2+N}
+materials: {'16': Hardox 500}   # kamprofil 500 HBW (Filip round 31)
 sidoslit: {enabled: false, inner_r: 291.07}   # the shop's S40 sållskopa has no wear plate under the sides (its 'sidoslit' is the front band)
 front:                        # the shop side (s40 sållskopa VAmodell sidor): 270.9 at 28.98 deg, R204.8 over 67 deg, 213 up at 88.38
   segs:

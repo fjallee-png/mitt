@@ -191,6 +191,9 @@ class VAGeometry:
         from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
         from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
         sc = self.spec.get('screen') or {}
+        self.BAR_KIND = sc.get('bar') or 'round'
+        if self.BAR_KIND == 'kamprofil':
+            return self._screen_kamprofil(sc)
         d, p = float(sc.get('bar_d') or 30.0), float(sc.get('pitch') or 90.0)
         clear = float(sc.get('notch_clear', 0.5))
         s = -self.Y0 + float(sc.get('first') or (p - d / 2))          # from the side tip (the shop: 76)
@@ -216,6 +219,112 @@ class VAGeometry:
         self.notes.append('Sållskopa (UTKAST): %d round bars Ø%g at %g pitch along the svep line in R%g notches in the sides '
                           '(the shop\'s S40 VA-model: Ø30, R15.5, 90), ends flush with the sides\' outer faces; gaps %g mm.'
                           % (len(self.bars), d, p, d / 2 + clear, p - d))
+
+    def _bar_frame(self, s):
+        """Bar line point (on the svep's inner line), unit tangent and unit outward normal at developed length s."""
+        c = self.inner_prof(s)
+        _, t = self.prof(s)
+        return c, t, np.array([t[1], -t[0]])
+
+    @staticmethod
+    def _offset_convex(poly, d):
+        """Offset a convex polygon (CCW or CW) outward by d, mitred corners (a plasma slot round a bar section)."""
+        P = [np.array(p, float) for p in poly]
+        n = len(P)
+        area = sum(P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1] for i in range(n)) / 2
+        sgn = 1.0 if area > 0 else -1.0
+        lines = []
+        for i in range(n):
+            a, b = P[i], P[(i + 1) % n]
+            e = (b - a) / np.linalg.norm(b - a)
+            nrm = sgn * np.array([e[1], -e[0]])                        # outward for either orientation
+            lines.append((a + d * nrm, e))
+        out = []
+        for i in range(n):
+            (p1, e1), (p2, e2) = lines[i - 1], lines[i]
+            A = np.array([[e1[0], -e2[0]], [e1[1], -e2[1]]])
+            t_ = np.linalg.solve(A, p2 - p1)
+            out.append(p1 + t_[0] * e1)
+        return out
+
+    def _screen_kamprofil(self, sc):
+        """Gallerskopa (Filip round 30-31): teardrop 'kamprofil' bars (profile 92, 50 x 27, 500 HBW; SB Gallerskopa S45 as
+        the reference) through slots in the side plates, welded from the outside; the thick flat base on the svep line (the
+        floor surface), the narrow end outwards, so the gaps open outwards and stones do not wedge. The sides get a band
+        below the bar line (bar height + `edge`) to carry the closed slots, rising from the skär's underside at the tip.
+        Wide buckets get a banana plate (17 Mittplåt) on the centre line, along the bar line, the bars through it too.
+        Section: base W, parallel flanks to `flank`, straight taper to `top` at H (matches the stock's 8.0 kg/m for 92)."""
+        H, W = float(sc.get('bar_h') or 50.0), float(sc.get('bar_w') or 27.0)
+        top, flank = float(sc.get('bar_top') or 6.0), float(sc.get('bar_flank') or 18.0)
+        gap = float(sc.get('gap') or 60.0)
+        p = float(sc.get('pitch') or (gap + W))
+        gap = p - W
+        clear, edge = float(sc.get('slot_clear', 1.0)), float(sc.get('edge') or 20.0)
+        sec = [(-W / 2, 0.0), (W / 2, 0.0), (W / 2, flank), (top / 2, H), (-top / 2, H), (-W / 2, flank)]
+        slot_sec = self._offset_convex(sec, clear)
+        self.BAR_SECTION, self.BAR_AREA = sec, (W * flank + (W + top) / 2 * (H - flank))
+        to_yz = lambda s, pts: [self._bar_frame(s)[0] + u * self._bar_frame(s)[1] + v * self._bar_frame(s)[2] for u, v in pts]
+        s = -self.Y0 + float(sc.get('first') or (p - W / 2))
+        L_end = self.Lf + self.La + (self.Z_top_in - self.Zc)
+        roof_ok = lambda s_: all(float((q - self.roof_back) @ self.nu) < -10.0 or float(q[1]) < self.Zc
+                                 for q in to_yz(s_, [(-W / 2 - clear, 0.0), (W / 2 + clear, 0.0), (W / 2, flank)]))
+        slots, ss = None, []
+        while s <= L_end and roof_ok(s):
+            bar = common(self.yz_prism(to_yz(s, sec)), self.between(0.0))
+            c = self._bar_frame(s)[0]
+            self.bars.append((bar, s, float(2 * self.Xout(c[0], c[1]))))
+            sl = self.yz_prism(to_yz(s, slot_sec))
+            slots = sl if slots is None else fuse(slots, sl)
+            ss.append(s)
+            s += p
+        if not ss:
+            raise ValueError('Gallerskopa: no bar fits below the roof')
+        # side band: from the tip (skär underside) to the last bar + edge, then back to the bar line at 45 deg
+        e_full = H + edge
+        s0f = max(ss[0] - W / 2 - edge, 1.0)
+        s1 = ss[-1] + W / 2 + edge
+        sN = min(s1 + e_full, L_end)
+        def depth(s_):
+            if s_ <= s0f:
+                return self.T_SKAR + (e_full - self.T_SKAR) * s_ / s0f
+            if s_ <= s1:
+                return e_full
+            return max(e_full * (1 - (s_ - s1) / max(sN - s1, 1e-6)), 0.0)
+        sv = sorted(set(np.r_[np.linspace(0.0, sN, 160), [s0f, s1, self.Lf, self.Lf + self.La]].tolist()))
+        sv = [x for x in sv if x <= sN]
+        # overlap the side by 3 mm so the fuse merges (its svep edge is a polyline, the floor may rise a few hundredths);
+        # ramped in from the tip so nothing stands ahead of the side's front edge
+        lap = lambda x: 3.0 * min(x / 8.0, 1.0)
+        inner = [self._bar_frame(x)[0] - lap(x) * self._bar_frame(x)[2] for x in sv]
+        outer = [self._bar_frame(x)[0] + depth(x) * self._bar_frame(x)[2] for x in sv]
+        band = common(self.yz_prism(inner + outer[::-1], 0.0, 1600.0), self.slab(-self.T_SIDE, 0.0))
+        from ..s_ears import _unify
+        self.side = _unify(cut(fuse(self.side, band), slots))      # one face per side of the plate (the flat is its outline)
+        self.BAR_P, self.BAR_GAP, self.BAR_H, self.BAR_W, self.BAR_D = p, gap, H, W, W
+        self.SLOT_CLEAR, self.SLOT_EDGE = clear, edge
+        # 17 Mittplåt (banana): auto from an inner width of 900 (UTKAST)
+        bn = sc.get('banana') or {}
+        w_in = 2 * self.Xout(0.0, 0.0, -self.T_SIDE)
+        on = bn.get('enabled')
+        if on is None:
+            on = w_in > float(bn.get('auto_from') or 900.0)
+        self.banana = None
+        if on:
+            tb = float(bn.get('t') or self.T_SIDE)
+            b_in = float(bn.get('inner') if bn.get('inner') is not None else 15.0)
+            a0, a1 = ss[0] - W / 2 - edge, ss[-1] + W / 2 + edge
+            sv = np.linspace(max(a0, 0.0), a1, 120)
+            inner = [self._bar_frame(x)[0] - b_in * self._bar_frame(x)[2] for x in sv]
+            outer = [self._bar_frame(x)[0] + e_full * self._bar_frame(x)[2] for x in sv]
+            ban = self.yz_prism(inner + outer[::-1], -tb / 2, tb / 2)
+            self.banana = cut(ban, slots)
+            self.BANANA = dict(t=tb, inner=b_in, outer=e_full, s0=float(a0), s1=float(a1))
+        self.notes.append('Gallerskopa (UTKAST): %d kamprofil bars %gx%g (base on the svep line, narrow end out) at %.0f pitch '
+                          'along the svep line, gaps %.0f; through slots (%.1f clearance) in the sides, which carry a %.0f band '
+                          'below the bar line; ends flush with the sides\' outer faces, welded from outside%s.'
+                          % (len(self.bars), H, W, p, gap, clear, e_full,
+                             '; banana plate t%g on the centre line, %g inside the bar line to the sides\' edge'
+                             % (self.BANANA['t'], self.BANANA['inner']) if self.banana is not None else ''))
 
     def _parts(self):
         T, Ri, C = self.T_SV, self.Ri, self.C
@@ -397,7 +506,7 @@ class VAGeometry:
                 self.skar = common(self.yz_prism(sk_pts), self.between(off))     # off: from the side's outer face
                 self.notes.append('Cutter plate %.1f longer at each end: it fills the outer adapters (round 21).' % over)
         # 16 Sållstänger: a screen bucket (sållskopa) has round bars instead of the svep plate (away work 2026-11-29)
-        self.bars = []
+        self.bars, self.banana = [], None
         if self.SCREEN:
             self._screen_bars()
         # assembly (GA frame)
@@ -419,6 +528,8 @@ class VAGeometry:
             P['14 Slitplåt botten' if self.RIB_KIND == 'plate' else '13 Slitlist %02d' % (i + 1)] = r
         for i, (b_, _, _) in enumerate(self.bars):
             P['16 Sållstång %02d' % (i + 1)] = b_
+        if getattr(self, 'banana', None) is not None:
+            P['17 Mittplåt'] = self.banana
         if self.teeth:
             for i, (a_, t_) in enumerate(zip(self.teeth['adapters'], self.teeth['tips'])):
                 P['11 Tandhållare %02d' % (i + 1)] = a_
