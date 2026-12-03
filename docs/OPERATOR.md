@@ -53,6 +53,24 @@ The two failures you will see in the size sweep are real shop limits, not bugs:
 - **Accepted by Filip**: a condition outside a rule that Filip has accepted for a part on a die, for example the keps'
   short tapered ends on V160. It is listed, but the build stays OK.
 
+## Options beyond the presets (UTKAST until Filip confirms them)
+
+| You want | Set (dialog group) | What happens |
+|---|---|---|
+| A given volume | Sizing › Size to volume (litres), basis, solve for | The width (or a profile length) is solved for the ISO 7451 volume within 0.3 %, about 3 s a step; the build note says what was solved |
+| A direct pin-on bucket | Coupler › Coupler = Direct pin-on, pin diameter, pin centres (Advanced), ear inside width | Ears drafted from the pin by the shop's S-plate proportions; no keps; the coupler check verifies spacing, c/c and ligament |
+| Teeth on a PL | Construction › 11 Teeth | CAT J two-strap adapters on the skär, the outermost 5 mm inside the sides; a system whose lip takes the skär's thickness |
+| Wear ribs or a double bottom | Construction › 13 Wear ribs; Under the svep = ribs or plate | The VA rule: t = skär − svep, the first 100 behind the skär, 60 apart; the plate is rolled with the svep and roll-checked |
+| Conical sides (profile bucket) | Rules › Wall outward lean (Advanced) | Sides lean out; plates meeting them at an angle are cut square; narrow bottoms from 150 (preset PROFIL600_S30) |
+| A sållskopa | Construction › Bottom = Round bars (VA family) | Round bars in notches in the sides instead of the svep (preset SALL_S40); the bars come as a cut list in the stycklista |
+
+When inputs do not make a bucket, the build stops with a message saying which part and what to change (for example a
+roof brought down onto the side's front round). When the engine adjusts something to make it fit, it says so as a warning
+or a build note: a fixed roof lengthened to reach the front, a round reduced, a tooth system changed.
+
+Paths, tags and names may contain å ä ö. The files the engine writes get plain-letter names (`PL_ÖREBRO` →
+`PL_OREBRO_r1.step`); the text inside them keeps the letters.
+
 ## Reviewing a build on the phone
 
 The review page (`python tools/review_page.py`, published as a private artifact) shows every preset as a 3D model:
