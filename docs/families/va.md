@@ -269,7 +269,7 @@ Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.
     symmetrical standard ear, then the coupler ahead of the front by the rest (at most 2 × the pin), the leg kept as a
     gusset. GALLER_S45's S45 plate: tail 50, then 24 ahead.
 - **Det 5 on every VA** (Filip: "Yes", also under the bent box roof). Legs not given by a shop flat come from the draft
-  rule short = flange + 10, long = 2 × flange (VA500 130 / 240, VA900 stor 150 / 280; UTKAST).
+  rule short = flange + 10, long = 2 × flange (VA500 130 / 240, VA900 stor 150 / 280), S355; confirmed (round 37).
 
 ## Away work 2026-11-29: sållskopa, double bottom, pin-on (UTKAST)
 
