@@ -11,3 +11,4 @@ lean_deg: 27.0
 side: {construction: plain}
 profile: {radius: 500.0}
 coupler: {type: S_GRIND, size: S30}
+wear_ribs: {enabled: null}   # by the class rule (Filip round 31: S40 and up), not PL1200_S45's explicit on: S30 -> off

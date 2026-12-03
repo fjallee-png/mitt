@@ -103,7 +103,10 @@ params:
   - {key: ledge, label: Ledge (sweep edge outside the side plates), type: float, unit: mm, min: 0, max: 40, tab: advanced, group: Rules}
   - {key: plan_deg, label: Wall plan taper, type: float, unit: deg, min: 0, max: 25, tab: advanced, group: Rules,
      help: "Changing it from the template fit rotates the walls about the virtual floor corner (no re-fit)"}
-  - {key: lean_deg, label: Wall outward lean, type: float, unit: deg, min: -5, max: 30, tab: advanced, group: Rules}
+  - {key: lean_deg, label: Wall outward lean, type: float, unit: deg, min: -5, max: 50, tab: advanced, group: Rules}
+  - {key: wall_ref, label: Wall angles measured from, type: choice, tab: advanced, group: Rules, nullable: true,
+     choices: [{value: ga, label: "GA (back vertical; the templates)"}, {value: floor, label: "The floor (profile buckets)"}],
+     help: "Floor: lean in the section square to the floor, plan seen square to it; plan 0 cuts one ditch slope along the whole edge"}
   - {key: det5_deg, label: "Det 5 bend angle", type: float, unit: deg, min: 10, max: 90, tab: advanced, group: Rules}
   - {key: keps.len_clearance, label: Keps shorter than the side outer planes by, type: float, unit: mm, min: 0, max: 40, tab: advanced, group: Rules}
   - {key: keps.slot_clear, label: Keps slot clearance per side, type: float, unit: mm, min: 0, max: 10, tab: advanced, group: Rules}

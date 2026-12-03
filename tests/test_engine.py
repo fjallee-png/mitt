@@ -586,6 +586,43 @@ def test_steep_welded_halfmoon_is_square_edged(tmp_path):
     assert B.report['checks']['fusion_mock']['status'] == 'OK' and B.report['checks']['clash']['status'] == 'OK'
 
 
+def test_profilskopa_s45_45deg(tmp_path):
+    """Filip round 30-31: profilskopa from market S45 references (Steelwrist VB8-S45: 1700/300, 45 deg, 400 l, 290 kg).
+    wall_ref floor: the angles are taken from the floor, which stands level in the output (the skär's faces are
+    horizontal); plan 0 puts the floor direction in the side plane (normal without a Y part), so the whole front edge
+    cuts one 45 deg slope. Sized on the cutting edges: 300 over the skär, about 1700 over the sidoslits at the top."""
+    from bucketgen.pipeline import run
+    from bucketgen.geom.cad import bbox
+    from bucketgen.geom.occ_util import tris
+    from bucketgen.families.pl.geometry import wall_angles_ga
+    assert wall_angles_ga({'plan_deg': 10.5, 'lean_deg': 3.0}, 12.0) == (10.5, 3.0)          # GA (templates) untouched
+    p, l = wall_angles_ga({'plan_deg': 0.0, 'lean_deg': 45.0, 'wall_ref': 'floor'}, 12.0)
+    assert abs(math.tan(math.radians(p)) - math.sin(math.radians(12.0))) < 1e-12
+    assert abs(math.tan(math.radians(l)) - math.cos(math.radians(12.0))) < 1e-12
+    fam, spec = registry.resolve(preset='PROFIL_S45')
+    summary, B = run(spec, str(tmp_path))
+    assert summary['status'] == 'OK'
+    G = B.geometry
+    assert abs(G.W_CUT - 300.0) < 1e-6
+
+    def big_normal(name):
+        part = next(q for n, q in B.parts.items() if q is not None and n.startswith(name))
+        T = tris(getattr(part, 'solid', part), 2.0)
+        nrm = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+        u, a = np.round(nrm / np.linalg.norm(nrm, axis=1)[:, None], 4), np.linalg.norm(nrm, axis=1)
+        keys = {}
+        for k, ar in zip(map(tuple, u), a):
+            keys[k] = keys.get(k, 0.0) + ar
+        return np.array(max(keys, key=keys.get))
+    assert abs(abs(big_normal('07')[2]) - 1.0) < 1e-4                         # the floor (skär) stands level
+    n = big_normal('03')
+    assert abs(n[1]) < 1e-3 and abs(abs(n[0]) - abs(n[2])) < 1e-3              # 45 deg from the floor, no plan angle
+    xs = [bbox(getattr(q, 'solid', q)) for q in B.parts.values() if q is not None]
+    assert 1690.0 < max(hi[0] for lo, hi in xs) - min(lo[0] for lo, hi in xs) < 1710.0
+    assert 335.0 < B.report['capacity']['struck_l'] < 365.0 and 225.0 < B.report['mass_total'] < 250.0
+    assert G.RIBS_ON and any(f.det == '13' and abs(f.thickness - 12.0) < 1e-9 for f in B.flats)
+
+
 def test_fuzz_finds_pl(tmp_path):
     """Away fuzz (tools/fuzz.py), PL: (1) PL1800 at floor 456: the steeper first front straight put the sidoslit band's
     lower line below the floor at the tip - empty sidoslit, crash in the flats; the tip moves back along the floor.

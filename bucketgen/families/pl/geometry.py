@@ -32,6 +32,22 @@ from ...geom.bend import bent_strip, din6935_k
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 
 
+def wall_angles_ga(spec, a_floor_deg):
+    """(plan, lean) in degrees in the GA frame, where the side plane is x = X0 + b*(Y - Yv) + c*(Z - Zv), b = -tan(plan),
+    c = tan(lean). wall_ref 'ga' (default; the templates' fit): the spec's angles are those. wall_ref 'floor' (profile
+    buckets, round 31): the spec's angles are taken from the floor, as the shop sees the bucket standing on it - lean in
+    the section square to the floor, plan seen square to the floor - so plan 0 puts the floor direction in the side plane
+    and the whole front edge cuts the same ditch slope."""
+    p, l = float(spec['plan_deg']), float(spec['lean_deg'])
+    if (spec.get('wall_ref') or 'ga') != 'floor':
+        return p, l
+    phi = math.radians(a_floor_deg)
+    bf, cf = -math.tan(math.radians(p)), math.tan(math.radians(l))
+    b = bf * math.cos(phi) - cf * math.sin(phi)          # floor frame (along / square to the floor) -> GA
+    c = bf * math.sin(phi) + cf * math.cos(phi)
+    return math.degrees(math.atan(-b)), math.degrees(math.atan(c))
+
+
 def load_template(model):
     with open(os.path.join(DATA, f'{model}.json'), encoding='utf-8') as fh:
         return json.load(fh)
@@ -217,7 +233,10 @@ class PLGeometry:
     # ------------------------------------------------------------------ walls + width rule
     def _walls(self):
         s, w = self.spec, self.tpl['wall']
-        self.PLAN, self.LEAN = s['plan_deg'], s['lean_deg']
+        self.PLAN, self.LEAN = wall_angles_ga(s, self.tpl['profile']['a_floor_deg'])
+        if (s.get('wall_ref') or 'ga') == 'floor':
+            self.notes.append('Walls from the floor: plan %.2f° / lean %.2f° as given, GA plan %.2f° / lean %.2f°.'
+                              % (s['plan_deg'], s['lean_deg'], self.PLAN, self.LEAN))
         self.b, self.c = -math.tan(math.radians(self.PLAN)), math.tan(math.radians(self.LEAN))
         self.X0_REF = w['X0']
         if abs(self.PLAN - w['plan_deg']) > 1e-9 or abs(self.LEAN - w['lean_deg']) > 1e-9:

@@ -1,0 +1,23 @@
+# Profilskopa 45 grader + S45 (UTKAST, Filip round 30: "use market S45 profile buckets as reference"). Market S45
+# profile buckets: 45 deg V sides, top/bottom 1400-1700 / 200-300, 200-450 l, 184-305 kg; Steelwrist VB8-S45 1700/300,
+# 400 l, 290 kg (manufacturer listing; volume basis not stated). Same plain-side PL construction as PROFIL600_S30.
+#  - wall_ref floor, plan 0, lean 45: the angles are taken from the floor (the bucket standing on it, as the shop and the
+#    market drawings show it), so the floor direction lies in the side plane and every point of the front edge cuts the
+#    same 45 deg ditch slope (GA: plan 11.74 / lean 44.36 at the 12 deg floor)
+#  - sized on the cutting edges, which give the ditch: 300 cutting width over the skär, 1699 over the sidoslits at the
+#    top (profile x 0.945; 1594 over the side plates)
+#  - svep and sides t8 Hardox 450: the 45 deg sides cut the slope and wear as the bottom does (t6: about 20 kg less)
+#  - ribs on by the S40+ class rule: t = skär 20 - svep 8 = 12, width 80 (Filip's shop rule for t10-20)
+# Result: 349 l struck / 423 l heaped (ISO 7451), 236 kg.
+base: PROFIL600_S30
+tag: PROFIL_S45
+title: profilskopa 45 grader + S45 (utkast)
+width_def: cutting
+width: 300.0
+lean_deg: 45.0
+plan_deg: 0.0
+wall_ref: floor
+coupler: {type: S_GRIND, size: S45}
+profile: {scale: 0.945}
+thickness: {svep: 8.0, sida: 8.0}
+wear_ribs: {width: 80.0}

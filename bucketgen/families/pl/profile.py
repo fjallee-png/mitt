@@ -15,7 +15,7 @@ import math
 
 import numpy as np
 
-from .geometry import load_template
+from .geometry import load_template, wall_angles_ga
 
 TOL = 1e-9
 
@@ -226,14 +226,15 @@ def make_template(spec):
         return C_new - nf_ * Rm - uf_ * L + d_tpl
     lip_mid = lip_for(Lf)
     X0 = float(style['wall']['X0'])
-    F = SideFrame(lip_mid, a_deg, Lf, Rm, t_sv, t_si, spec['plan_deg'], spec['lean_deg'], X0, C=C_new)
+    plan_ga, lean_ga = wall_angles_ga(spec, a_deg)
+    F = SideFrame(lip_mid, a_deg, Lf, Rm, t_sv, t_si, plan_ga, lean_ga, X0, C=C_new)
     back_rule = prof.get('back_rule', 'roof_underside')
     tpl['profile'] = dict(lip_mid=list(map(float, lip_mid)), a_floor_deg=a_deg, Lf=Lf, C=C_new.tolist(), Rm=Rm,
                           th0_deg=270.0 + a_deg, dth_deg=90.0 - a_deg,
                           Lb=(float(prof['roof_h']) - float(prof['back_gap']) if prof.get('back_gap') is not None
                               else float(prof.get('back_len', prof['roof_h']))) if back_rule == 'template' else float(prof['roof_h']),
                           back_rule=back_rule)
-    tpl['wall'] = dict(style['wall'], plan_deg=spec['plan_deg'], lean_deg=spec['lean_deg'])
+    tpl['wall'] = dict(style['wall'], plan_deg=plan_ga, lean_deg=lean_ga)
     # --- side plane: floor line v = 0, back line through the origin, roof line
     lip_uv = F.uv(*F.lip_in)
     Bk_uv = F.uv(F.Yb_in, F.C[1])
@@ -248,7 +249,7 @@ def make_template(spec):
     L_ref = float(fr.get('floor_ref') or Lf)
     dlow = 0.0
     if abs(L_ref - Lf) > 1e-9:
-        F_ref = SideFrame(lip_for(L_ref), a_deg, L_ref, Rm, t_sv, t_si, spec['plan_deg'], spec['lean_deg'], X0, C=C_new)
+        F_ref = SideFrame(lip_for(L_ref), a_deg, L_ref, Rm, t_sv, t_si, plan_ga, lean_ga, X0, C=C_new)
         A_ref = np.array([F_ref.uv(*F_ref.lip_in)[0] + float(fr['start']), 0.0])
         # the two frames share their origin (the virtual floor/back corner): the back and the floor line stay
         _, corners_ref, _ = chain(A_ref, segs, roof_line)
