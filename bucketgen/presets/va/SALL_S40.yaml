@@ -19,6 +19,7 @@ front:                        # the shop side (s40 sållskopa VAmodell sidor): 2
     - {deg: 28.98, len: 406.4, r: 204.8}
     - {deg: 88.38}
 sidoskar:                     # the shop's front band (their file name: sidoslit), fitted to 's40 sållskopa VAmodell sidoslit'
+  enabled: false              # Filip round 35: not needed on a sållskopa - the sides alone (Hardox 450) take this outline
   nose_len: 277.3
   bottom_z: 0.0
   nose_h: 20.4

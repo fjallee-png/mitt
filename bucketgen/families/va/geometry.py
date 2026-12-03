@@ -112,8 +112,11 @@ class VAGeometry:
         if s['width_def'] != 'over_sidoskar_front':
             raise ValueError('VA width_def: only over_sidoskar_front so far')
         self.W = float(s['width'])
-        # outer face half-width at Y = Z = 0; the width is measured over the sidoskär at the svep's front edge (Y0, Z 0)
-        self.X0 = self.W / 2 - (self.T_SK - self.T_SIDE) * self.kn - self.b * self.Y0
+        # Filip round 35: a sållskopa has no sidoskär band - the sides alone (Hardox 450) carry its outline to the front
+        self.HAS_SIDOSKAR = (s.get('sidoskar') or {}).get('enabled', True) is not False
+        # outer face half-width at Y = Z = 0; the width is measured over the sidoskär (without one: over the sides) at the
+        # svep's front edge (Y0, Z 0)
+        self.X0 = self.W / 2 - ((self.T_SK - self.T_SIDE) if self.HAS_SIDOSKAR else 0.0) * self.kn - self.b * self.Y0
 
     def Xout(self, Y, Z, off=0.0):
         """X of the +X side's outer face (off > 0 outwards, perpendicular mm) at (Y, Z)."""
@@ -212,8 +215,9 @@ class VAGeometry:
             s += p
         if notch is not None:
             self.side = cut(self.side, notch)
-            self.sidoskar = cut(self.sidoskar, notch)
-            self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)]
+            if self.sidoskar is not None:
+                self.sidoskar = cut(self.sidoskar, notch)
+                self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)]
             self.skar = cut(self.skar, notch)
         self.BAR_D, self.BAR_P = d, p
         self.notes.append('Sållskopa (UTKAST): %d round bars Ø%g at %g pitch along the svep line in R%g notches in the sides '
@@ -246,6 +250,17 @@ class VAGeometry:
             t_ = np.linalg.solve(A, p2 - p1)
             out.append(p1 + t_[0] * e1)
         return out
+
+    def _next_bar_s(self, s, p, v_sh):
+        """The next bar along the svep line, placed so the shoulders (v_sh off the svep line) are p apart straight across:
+        the gap at the shoulders stays the same on the radius when the bars sit off the svep line (round 35)."""
+        sh = lambda x: self._bar_frame(x)[0] + v_sh * self._bar_frame(x)[2]
+        a = sh(s)
+        lo, hi = 0.2 * p, 3.0 * p
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (mid, hi) if np.linalg.norm(sh(s + mid) - a) < p else (lo, mid)
+        return s + 0.5 * (lo + hi)
 
     @staticmethod
     def _kamprofil_section(H, W, W1, W2, hc, n=24):
@@ -291,7 +306,15 @@ class VAGeometry:
         sec, R_top, a_top = self._kamprofil_section(H, W, W1, W2, hc)
         if not dome_in:                                                  # foot on the svep line, the top outwards
             sec = [(u, H - v) for u, v in reversed(sec)]
+        seat = sc.get('bar_seat') or 'flush'
+        if seat == 'flush':
+            # Filip round 35, "more flush with the cutter": the sides' lower edge on the cutter's underside plane, the bars
+            # inside it with `edge` of side below their slots - nothing hangs below the cutter
+            shift = (self.T_SKAR - edge - clear) - max(v for u, v in sec)
+            sec = [(u, v + shift) for u, v in sec]
         slot_sec = self._offset_convex(sec, clear)
+        v_min = min(v for u, v in slot_sec)
+        v_sh = float(np.mean([v for u, v in sec if abs(abs(u) - W / 2) < 1e-6]))   # the shoulders: the narrowest gap
         n_ = len(sec)
         self.BAR_SECTION = sec
         self.BAR_AREA = abs(sum(sec[i][0] * sec[(i + 1) % n_][1] - sec[(i + 1) % n_][0] * sec[i][1] for i in range(n_))) / 2
@@ -301,7 +324,7 @@ class VAGeometry:
         L_end = self.Lf + self.La + (self.Z_top_in - self.Zc)
         # the last bar: its inner part (the svep-line side, as before round 31's section) 10 below the roof's underside;
         # the outer part runs behind the back, where the roof line's extension has no plate (the clash check guards it)
-        inner_pts = [q for q in slot_sec if q[1] <= 0.4 * H]
+        inner_pts = [q for q in slot_sec if q[1] <= v_min + 0.4 * H]
         roof_ok = lambda s_: all(float((q - self.roof_back) @ self.nu) < -10.0 or float(q[1]) < self.Zc
                                  for q in to_yz(s_, inner_pts))
         slots, ss = None, []
@@ -314,11 +337,11 @@ class VAGeometry:
             sl = self.yz_prism(to_yz(s, slot_sec))
             slots = sl if slots is None else fuse(slots, sl)
             ss.append(s)
-            s += p
+            s = self._next_bar_s(s, p, v_sh)
         if not ss:
             raise ValueError('Gallerskopa: no bar fits below the roof')
         # side band: from the tip (skär underside) to the last bar + edge, then back to the bar line at 45 deg
-        e_full = H + edge
+        e_full = max(v for u, v in slot_sec) + edge                     # the band's outer edge (flush: the cutter's underside)
         s0f = max(ss[0] - W / 2 - edge, 1.0)
         s1 = ss[-1] + W / 2 + edge
         sN = min(s1 + e_full, L_end)
@@ -337,9 +360,20 @@ class VAGeometry:
         outer = [self._bar_frame(x)[0] + depth(x) * self._bar_frame(x)[2] for x in sv]
         band = common(self.yz_prism(inner + outer[::-1], 0.0, 1600.0), self.slab(-self.T_SIDE, 0.0))
         from ..s_ears import _unify
+        for sh in (self.tak, self.takf):                            # the band stops at the roof (bars seated inside, round 35)
+            if sh is not None:
+                band = cut(band, sh)
         self.side = _unify(cut(fuse(self.side, band), slots))      # one face per side of the plate (the flat is its outline)
         self.BAR_P, self.BAR_GAP, self.BAR_H, self.BAR_W, self.BAR_D = p, gap, H, W, W
         self.SLOT_CLEAR, self.SLOT_EDGE, self.BAR_STICK = clear, edge, stick
+        self.BAR_SEAT, self.BAR_INSET, self.BAR_V_SH = seat, max(-v_min, 0.0), v_sh
+        # the deck under the bars' inner faces is not bucket volume (ISO 7451 to the bars, where the load rests)
+        self.SCREEN_DECK = None
+        if v_min < -1.0:
+            sv_ = np.linspace(0.0, ss[-1] + W / 2, 160)
+            d_in = [self._bar_frame(x)[0] + v_min * self._bar_frame(x)[2] for x in sv_]
+            d_out = [self._bar_frame(x)[0] + 2.0 * self._bar_frame(x)[2] for x in sv_]
+            self.SCREEN_DECK = common(self.yz_prism(d_in + d_out[::-1]), self.between(-self.T_SIDE))
         # 17 Mittplåt (banana): auto from an inner width of 900 (UTKAST)
         bn = sc.get('banana') or {}
         w_in = 2 * self.Xout(0.0, 0.0, -self.T_SIDE)
@@ -352,28 +386,47 @@ class VAGeometry:
             b_in = float(bn.get('inner') if bn.get('inner') is not None else 15.0)
             a0, a1 = ss[0] - W / 2 - edge, ss[-1] + W / 2 + edge
             sv = np.linspace(max(a0, 0.0), a1, 120)
-            inner = [self._bar_frame(x)[0] - b_in * self._bar_frame(x)[2] for x in sv]
+            inner = [self._bar_frame(x)[0] + (v_min - b_in) * self._bar_frame(x)[2] for x in sv]
             outer = [self._bar_frame(x)[0] + e_full * self._bar_frame(x)[2] for x in sv]
             ban = self.yz_prism(inner + outer[::-1], -tb / 2, tb / 2)
+            for sh in (self.tak, self.takf):                        # it stops at the roof and Det 5
+                if sh is not None:
+                    ban = cut(ban, sh)
             self.banana = cut(ban, slots)
             self.BANANA = dict(t=tb, inner=b_in, outer=e_full, s0=float(a0), s1=float(a1))
+        seat_txt = ('seated flush with the cutter (the sides\' lower edge on its underside, the bars %.0f inside the svep '
+                    'line)' % self.BAR_INSET) if seat == 'flush' else 'on the svep line'
+        ban_txt = ('; banana plate t%g on the centre line, %g inside the bars to the sides\' lower edge'
+                   % (self.BANANA['t'], self.BANANA['inner'])) if self.banana is not None else ''
         self.notes.append('Gallerskopa (UTKAST): %d kamprofil bars %gx%g (Borox profile: foot %g, top %g, R %.1f; %s) at %.0f '
-                          'pitch along the svep line, gaps %.0f at the shoulders; %.0f mm2 = %.2f kg/m; through slots (%.1f '
-                          'clearance) in the sides, which carry a %.0f band below the bar line; square-cut ends %g out of the '
-                          'sides\' outer faces, welded round from outside (Filip round 34)%s.'
+                          'pitch, gaps %.0f at the shoulders; %.0f mm2 = %.2f kg/m; %s; through slots (%.1f clearance) in the '
+                          'sides, %.0f of side below the slots; square-cut ends %g out of the sides\' outer faces, welded round '
+                          'from outside (Filip round 34)%s.'
                           % (len(self.bars), H, W, W1, W2, R_top,
-                             'rounded top inwards, chamfered foot outwards' if dome_in else 'chamfered foot on the svep line, rounded top outwards',
-                             p, gap, self.BAR_AREA, self.BAR_AREA * 7.85e-3, clear, e_full, stick,
-                             '; banana plate t%g on the centre line, %g inside the bar line to the sides\' edge'
-                             % (self.BANANA['t'], self.BANANA['inner']) if self.banana is not None else ''))
+                             'rounded top inwards, chamfered foot outwards' if dome_in else 'chamfered foot inwards, rounded top outwards',
+                             p, gap, self.BAR_AREA, self.BAR_AREA * 7.85e-3, seat_txt, clear, edge, stick, ban_txt))
 
     def _parts(self):
         T, Ri, C = self.T_SV, self.Ri, self.C
         tpl = self.tpl
         P = {}
         # 03 Sida, 12 Sidoskär, 06 Sidoslit (+X side; mirrored at the end)
-        self.side = common(self.yz_prism(tpl['side'], 0.0, 1600.0), self.slab(-self.T_SIDE, 0.0))
-        self.sidoskar = common(self.yz_prism(tpl['sidoskar'], 0.0, 1600.0), self.slab(-self.T_SIDE, -self.T_SIDE + self.T_SK))
+        if self.HAS_SIDOSKAR:
+            self.side = common(self.yz_prism(tpl['side'], 0.0, 1600.0), self.slab(-self.T_SIDE, 0.0))
+            self.sidoskar = common(self.yz_prism(tpl['sidoskar'], 0.0, 1600.0), self.slab(-self.T_SIDE, -self.T_SIDE + self.T_SK))
+        else:
+            # one side plate over the band's outline as well (Filip round 35), its own thickness, flush with the cutter
+            from shapely.geometry import Polygon
+            u_ = Polygon(tpl['side']).buffer(0.05, join_style=2).union(Polygon(tpl['sidoskar']).buffer(0.05, join_style=2))
+            u_ = u_.buffer(-0.05, join_style=2)
+            if u_.geom_type != 'Polygon':
+                u_ = max(u_.geoms, key=lambda g: g.area)
+            self.SIDE_OUTLINE = [list(q) for q in list(u_.exterior.coords)[:-1]]
+            self.side = common(self.yz_prism(self.SIDE_OUTLINE, 0.0, 1600.0), self.slab(-self.T_SIDE, 0.0))
+            self.sidoskar = None
+            self.notes.append('No 12 sidoskär (Filip round 35: not on a sållskopa): the side plate takes the band\'s outline to '
+                              'the front, t%g %s; the cutter ends flush with the sides\' outer faces.'
+                              % (self.T_SIDE, self.spec['materials'].get('03', '')))
         self.sidoslit = common(self.yz_prism(tpl['sidoslit'], 0.0, 1600.0), self.slab(0.0, self.T_SL))
         # The outlines are side views, so the plate edges come out cut along X: bevelled by the side tilt against the plate.
         # A plasma cut is square. When the bevel over the side's thickness exceeds 0.5 mm (VA500's ~15 deg sides: 2.6;
@@ -385,7 +438,8 @@ class VAGeometry:
             from ...geom.flats import square_edged
             pl = lambda off: np.array([self.Xout(0, 0, off), 0, 0])
             self.side = square_edged(self.side, pl(-self.T_SIDE), pl(0.0), self.n_out)
-            self.sidoskar = square_edged(self.sidoskar, pl(-self.T_SIDE), pl(-self.T_SIDE + self.T_SK), self.n_out)
+            if self.sidoskar is not None:
+                self.sidoskar = square_edged(self.sidoskar, pl(-self.T_SIDE), pl(-self.T_SIDE + self.T_SK), self.n_out)
             self.sidoslit = square_edged(self.sidoslit, pl(0.0), pl(self.T_SL), self.n_out)
             self.notes.append('Sides lean %.1f deg: the side, sidoskär and sidoslit are square-edged plates inside their mating '
                               'geometry; wedge gaps up to %.1f mm (t%g) at their edges are welded.'
@@ -453,8 +507,8 @@ class VAGeometry:
                 ('L', P1 + Tt * nu, self.P_back + Tt * nu), ('L', self.P_back + Tt * nu, self.P_back)]
         tak = common(self.yz_prism_segs(segs), self.between(0.0))
         clear = float(rf.get('notch_clear', 0.0))
-        self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)]
-        for sk in self.sidoskar_both:
+        self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)] if self.sidoskar is not None else []
+        for sk in (self.sidoskar_both or [self.side, mirror_x(self.side)]):   # no sidoskär: the side's band region
             tak = cut(tak, sk)
         self.tak = tak
         if clear:
@@ -465,9 +519,10 @@ class VAGeometry:
         stf = rf.get('stiffener') or {}
         if stf.get('enabled') is not False:                            # Filip round 31: always, it closes the box (empty = on)
             self._roof_stiffener(stf)
-        # 07 Skär: under the sidoskär noses, top flush with the floor, flush with the sidoskär outsides
+        # 07 Skär: under the sidoskär noses, top flush with the floor, flush with the sidoskär outsides (without a sidoskär:
+        # with the sides' outsides, Filip round 35)
         sk_pts = [(-self.L_NOSE, 0.0), (self.Y0, 0.0), (self.Y0, -self.T_SKAR), (-self.L_NOSE, -self.T_SKAR)]
-        self.skar = common(self.yz_prism(sk_pts), self.between(-self.T_SIDE + self.T_SK))
+        self.skar = common(self.yz_prism(sk_pts), self.between((-self.T_SIDE + self.T_SK) if self.HAS_SIDOSKAR else 0.0))
         # 11 Teeth on the cutter plate (tandskopa, Filip round 19)
         self.teeth = None
         tp = self.spec.get('teeth') or {}
@@ -508,20 +563,11 @@ class VAGeometry:
                 # Filip round 16: a leg down the flange's front face, the flange minus `leg_short` (15): the flange's outer
                 # face reaches Tt + RI + L2 below the roof's top face
                 leg = Tt + RI + self.L2 - float(cp.get('leg_short', 15.0))
-            R = s_grind_ears(cp, self.Q0, -d, nu, Tt, leg_depth=leg, leg_tip=float(cp.get('leg_tip', 15.0)), allow_ahead=True)
-            if cp.get('ahead_pins') is None and not R.hook:
-                # Filip round 34: the coupler goes ahead of the front only when the plate does not fit on the roof - then
-                # just far enough that it ends 10 inside the roof's back end (round 26), at most 2 x the pin (SB's, round 32)
-                from ..s_ears import roof_support
-                inside = roof_support(R.ears[1], self.tak, np.array([0.0, *self.Q0]), np.array([0.0, *(-d)]))
-                if inside < -0.5:
-                    pin_d = 2 * R.EAR_R - 0.5
-                    u_face = min(R.U_FACE + (10.0 - inside), 2.0 * pin_d)
-                    R = s_grind_ears(dict(cp, ahead_pins=u_face / pin_d), self.Q0, -d, nu, Tt, leg_depth=leg,
-                                     leg_tip=float(cp.get('leg_tip', 15.0)), allow_ahead=True)
-                    R.notes.append('%s ear plate: centred on the roof flange it reached %.1f past the roof\'s back end, so the '
-                                   'coupler sits ahead of the front by what it needs (Filip round 34: only when it does not fit; '
-                                   'at most 2 x the pin).' % (R.size, -inside))
+            # Filip rounds 26-27, 34-35: centred on the flange; if the plate does not fit on the roof, its tail is trimmed
+            # (down to a symmetrical standard ear), then the coupler moves ahead of the front (at most 2 x the pin)
+            from ..s_ears import fit_ears
+            R = fit_ears(cp, self.Q0, -d, nu, Tt, self.tak, leg_depth=leg, leg_tip=float(cp.get('leg_tip', 15.0)))
+            self.EAR_FIT = R.FIT                                   # (tail trimmed, moved ahead) mm
             self.notes += R.notes
             self.warnings += R.warnings
             self.ear, self.EAR_IN, self.EAR_T, self.EAR_CC = R.ears[1], R.EAR_IN, R.T_EAR, R.EAR_CC
@@ -543,14 +589,17 @@ class VAGeometry:
             self.teeth = build_teeth(self, self._teeth_pending)
             self.notes += self.teeth['notes']
             self.warnings += self.teeth['warnings']
-            self.sidoskar = cut(self.sidoskar, self.teeth['notch'])
-            if self.square_edges:
+            if self.sidoskar is None:                                  # no sidoskär: the notch comes out of the side
+                self.side = cut(self.side, self.teeth['notch'])
+            else:
+                self.sidoskar = cut(self.sidoskar, self.teeth['notch'])
+            if self.square_edges and self.sidoskar is not None:
                 # the notch is cut along X; on leaning sides that bevels its edges (VA500 with J300: Fusion mock 1.2 mm
                 # off, away fuzz): square-edge the plate again, as above
                 from ...geom.flats import square_edged
                 pl_ = lambda off: np.array([self.Xout(0, 0, off), 0, 0])
                 self.sidoskar = square_edged(self.sidoskar, pl_(-self.T_SIDE), pl_(-self.T_SIDE + self.T_SK), self.n_out)
-            self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)]
+            self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)] if self.sidoskar is not None else []
             over = self.teeth['over_end']
             if over > 0.5 and self._teeth_pending.get('extend_lip', True):
                 # Filip round 21: the outer teeth stay centred on the sidoslit; the cutter plate grows at each end so it
@@ -593,7 +642,8 @@ class VAGeometry:
             self.notes.append('No 06 sidoslit (sidoslit.enabled: false; the shop\'s S40 sållskopa has the front band only).')
         P['07 Skär'] = self.skar
         P['08 Öra H'], P['08 Öra V'] = self.ear, mirror_x(self.ear)
-        P['12 Sidoskär H'], P['12 Sidoskär V'] = self.sidoskar_both
+        if self.sidoskar_both:
+            P['12 Sidoskär H'], P['12 Sidoskär V'] = self.sidoskar_both
         for i, r in enumerate(self.ribs):
             P['14 Slitplåt botten' if self.RIB_KIND == 'plate' else '13 Slitlist %02d' % (i + 1)] = r
         for i, (b_, _, _) in enumerate(self.bars):
@@ -650,7 +700,7 @@ class VAGeometry:
         th1, s1, s2, S, V, E = cs['th1'], cs['s1'], cs['s2'], cs['S'], cs['V'], cs['E']
         segs, C5 = bent_strip(S, s1, L1, E, s2, T5, ri, ext_end=0.0)
         takf = common(self.yz_prism_segs(segs), self.between(0.0))
-        for sh in [self.side, mirror_x(self.side), self.sidoskar, mirror_x(self.sidoskar)]:
+        for sh in [self.side, mirror_x(self.side)] + list(self.sidoskar_both):
             takf = cut(takf, sh)
         over = volume(common(takf, self.tak))
         if over > 1.0:
@@ -734,7 +784,7 @@ class VAGeometry:
     # ------------------------------------------------------------------ report
     def widths(self):
         x_in = lambda Y, Z: self.Xout(Y, Z, -self.T_SIDE)
-        sk_out = lambda Y, Z: self.Xout(Y, Z, -self.T_SIDE + self.T_SK)
+        sk_out = lambda Y, Z: self.Xout(Y, Z, (-self.T_SIDE + self.T_SK) if self.HAS_SIDOSKAR else 0.0)
         Y0 = self.Y0
         return dict(over_sidoskar_front=2 * sk_out(Y0, 0), over_sidoskar_nose=2 * sk_out(-self.L_NOSE, 0),
                     inner_front=2 * x_in(Y0, 0), inner_nose=2 * x_in(-self.L_NOSE, 0),

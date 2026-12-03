@@ -25,13 +25,61 @@ def roof_support(ear, roof, origin, along):
     return reach(roof, origin, along) - reach(ear, origin, along)
 
 
+def fit_ears(cp, P0, ub, nu, t_tak, roof, margin=10.0, max_ahead_pins=2.0, **kw):
+    """Seat S-class (or pin-on) ear plates so they end `margin` inside the roof's back end (Filip rounds 26-27), in the
+    order Filip gave (round 35): placed centred on the roof flange (round 12); if the plate does not fit, its tail is
+    trimmed - down to a symmetrical standard ear at most, its rear end the mirror of its front end; only if that still
+    does not fit, the coupler moves ahead of the front by the rest, at most `max_ahead_pins` x the pin (round 34, as SB's
+    gallerskopa). Hook ears are trimmed but never moved. An explicit cp['ahead_pins'] places it as given. Returns the
+    s_grind_ears namespace with FIT = (tail trimmed, moved ahead) in mm."""
+    origin, along = np.array([0.0, *np.asarray(P0, float)]), np.array([0.0, *np.asarray(ub, float)])
+    R = s_grind_ears(cp, P0, ub, nu, t_tak, allow_ahead=True, **kw)
+    R.FIT = (0.0, 0.0)
+    if cp.get('ahead_pins') is not None:
+        return R
+    inside = roof_support(R.ears[1], roof, origin, along)
+    if inside >= margin - 1e-6:
+        return R
+    u_lim = R.U_REAR_FULL + inside - margin                       # the plate's rear end allowed, in its own frame
+    if u_lim >= R.U_REAR_SYM - 1e-6:
+        R = s_grind_ears(cp, P0, ub, nu, t_tak, allow_ahead=True, tail_u=u_lim, **kw)
+        R.FIT = (R.TAIL_TRIM, 0.0)
+        R.notes.append('%s ear plates: the tail trimmed %.0f mm so they end %g inside the roof\'s back end (Filip rounds 27 '
+                       'and 35; down to a symmetrical standard ear at most).' % (R.size, R.TAIL_TRIM, margin))
+        return R
+    short = R.U_REAR_SYM - u_lim                                    # still too long as a symmetrical ear
+    if R.hook:
+        R = s_grind_ears(cp, P0, ub, nu, t_tak, allow_ahead=True, tail_u=R.U_REAR_SYM, **kw)
+        R.FIT = (R.TAIL_TRIM, 0.0)
+        R.notes.append('%s hook ear plates trimmed to a symmetrical ear (tail %.0f mm); a hook ear is not moved ahead.'
+                       % (R.size, R.TAIL_TRIM))
+        return R
+    pin_d = 2 * R.EAR_R - 0.5
+    if R.U_FACE + short > max_ahead_pins * pin_d + 1e-6:
+        # even the farthest ahead would not make it fit: the bucket is too small for the class - the plate stays centred
+        # (trimmed to symmetrical) and the build warns, rather than hanging far over the front for nothing
+        R = s_grind_ears(cp, P0, ub, nu, t_tak, allow_ahead=True, tail_u=R.U_REAR_SYM, **kw)
+        R.FIT = (R.TAIL_TRIM, 0.0)
+        R.notes.append('%s ear plates trimmed to a symmetrical standard ear (tail %.0f mm); they would need %.0f mm ahead of '
+                       'the front, more than %g x the pin: not moved.' % (R.size, R.TAIL_TRIM, short, max_ahead_pins))
+        return R
+    u_face = R.U_FACE + short
+    moved = short
+    R = s_grind_ears(dict(cp, ahead_pins=u_face / pin_d), P0, ub, nu, t_tak, allow_ahead=True, tail_u=R.U_REAR_SYM, **kw)
+    R.FIT = (R.TAIL_TRIM, moved)
+    R.notes.append('%s ear plates trimmed to a symmetrical standard ear (tail %.0f mm) and the coupler moved %.0f mm ahead '
+                   'of the front, as far as they need to end %g inside the roof\'s back end (Filip round 35: trim first, '
+                   'then ahead; at most %g x the pin).' % (R.size, R.TAIL_TRIM, moved, margin, max_ahead_pins))
+    return R
+
+
 def _unify(s_):
     u_ = ShapeUpgrade_UnifySameDomain(s_, True, True, False)
     u_.Build()
     return u_.Shape()
 
 
-def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0, allow_ahead=False):
+def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0, allow_ahead=False, tail_u=None):
     """cp: the spec's coupler dict (size, ear_t, ear_inside, pin_cc, hole_d). P0: the roof's front-top corner (Y, Z) - the
     outer face of the front flange meets the roof's top face; ub: unit along the roof towards the back; nu: roof normal,
     up. leg_depth: a leg down the front face of the roof flange, this deep below the roof's top face (Filip round 16, VA:
@@ -40,7 +88,7 @@ def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0,
     warnings."""
     ahead = cp.get('ahead_pins') if allow_ahead else None
     if cp.get('type') == 'PIN_ON':
-        return _place(*_pin_on(cp), P0, ub, nu, t_tak, leg_depth, leg_tip, leg_r, ahead)
+        return _place(*_pin_on(cp), P0, ub, nu, t_tak, leg_depth, leg_tip, leg_r, ahead, tail_u)
     lib = _lib('couplers.json')
     size = cp['size']
     std = lib['sizes'][size]
@@ -62,7 +110,7 @@ def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0,
         cc_in = None
     R.EAR_CC = float(cc_in if cc_in is not None else std['L3'])
     R.EAR_R = float(cp.get('hole_d') or (std['M1'] + 0.5)) / 2
-    return _place(R, ear, dflt['ear'], size.replace('/', '-'), P0, ub, nu, t_tak, leg_depth, leg_tip, leg_r, ahead)
+    return _place(R, ear, dflt['ear'], size.replace('/', '-'), P0, ub, nu, t_tak, leg_depth, leg_tip, leg_r, ahead, tail_u)
 
 
 PLATES = (10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60)
@@ -115,7 +163,7 @@ def _pin_on(cp):
     return R, ear, 'drafted', 'pin%g' % d                  # file names stay ASCII (DXF names transliterate only å ä ö)
 
 
-def _place(R, ear, plate_name, tag, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0, ahead_pins=None):
+def _place(R, ear, plate_name, tag, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0, ahead_pins=None, tail_u=None):
     """Seat the ear plate `ear` (library frame) on the roof and cut its pin holes (shared by the S classes and pin-on)."""
     T_EAR, EAR_IN, size = R.T_EAR, R.EAR_IN, R.size
     R.V_SEAT = float(ear['seat_v'])
@@ -149,6 +197,23 @@ def _place(R, ear, plate_name, tag, P0, ub, nu, t_tak, leg_depth=None, leg_tip=1
         EO[EO[:, 0] > float(ear['cc_drawn']) / 2, 0] += stretch
         R.notes.append('%s ear: no drawing of its own; the %s plate stretched %.2f between the pins (Filip round 25: OK).'
                        % (size, plate_name, stretch))
+    # the symmetrical standard ear (Filip round 35): the plate's front end mirrored about the midpoint of the drawn pins,
+    # its rear boss on the rear pin; a tail is trimmed down to it at most (the front end's reach behind the rear pin)
+    from shapely.geometry import Polygon, box
+    from shapely import affinity
+    mid = (float(ear['cc_drawn']) + max(stretch, 0.0)) / 2.0
+    P_full = Polygon(EO).buffer(0)
+    front = P_full.intersection(box(-1e4, -1e4, mid, 1e4))
+    R.SYM = front.union(affinity.scale(front, xfact=-1.0, yfact=1.0, origin=(mid, 0.0))).buffer(0)
+    R.U_REAR_FULL, R.U_REAR_SYM = float(EO[:, 0].max()), float(R.SYM.bounds[2])
+    R.TAIL_TRIM = 0.0
+    if tail_u is not None and float(tail_u) < R.U_REAR_FULL - 1e-6:
+        keep = box(-1e4, -1e4, max(float(tail_u), R.U_REAR_SYM - 1e-6), 1e4).union(R.SYM)
+        Pt = P_full.intersection(keep)
+        if Pt.geom_type != 'Polygon':
+            Pt = max(Pt.geoms, key=lambda g: g.area)
+        EO = np.array(Pt.exterior.coords)[:-1]
+        R.TAIL_TRIM = R.U_REAR_FULL - float(EO[:, 0].max())
     R.leg_depth = None
     if leg_depth and float(ear.get('hook_depth') or 0.0) == 0.0:
         from shapely.geometry import Polygon

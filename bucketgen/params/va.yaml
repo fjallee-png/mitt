@@ -166,6 +166,12 @@ params:
      group: Side front edge, nullable: true}
   - {key: front.segs.2.deg, label: "5 Upper straight angle", type: float, unit: deg, min: 45, max: 135, tab: profile,
      group: Side front edge, nullable: true, help: "Runs to the roof. VA900 stor 90.31, VA500 94.86"}
+  - {key: sidoskar.enabled, label: "12 Sidoskär (front band)", type: bool, tab: main, group: Construction, nullable: true,
+     help: "Empty = on. Off (Filip round 35, a sållskopa): the side plate takes the band's outline, the cutter flush with the sides"}
+  - {key: screen.bar_seat, label: "16 Bars seated", type: choice, tab: advanced, group: Gallerskopa, nullable: true,
+     when: {screen.bar: kamprofil}, choices: [{value: flush, label: "Flush with the cutter: the sides' lower edge on its underside, the bars inside"},
+                                             {value: svep, label: "On the svep line, the sides' band below them"}],
+     help: "Empty = flush (Filip round 35)"}
   - {key: sidoskar.nose_len, label: "6 Sidoskär noses ahead of the side tip", type: float, unit: mm, min: 0, max: 800, tab: profile,
      group: Sidoskär, nullable: true, help: "VA900 stor 357, VA500 280"}
   - {key: sidoskar.face_depth, label: "6 Sidoskär face depth below the roof", type: float, unit: mm, min: 0, max: 400, tab: profile,

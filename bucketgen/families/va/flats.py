@@ -157,9 +157,10 @@ def planar_parts(G, tag, m):
     out = []
     out.append(planar_flat(G.side, '03', 'Sida', 2, m('03'), G.T_SIDE, lab('03 Sida', G.T_SIDE, m('03'), 2, 'spegelvänd 1 av 2'),
                            'Spegelvänt par; står på svepet, i liv med dess kant', P_out, n_out))
-    out.append(planar_flat(G.sidoskar, '12', 'Sidoskär', 2, m('12'), G.T_SK,
-                           lab('12 Sidoskär', G.T_SK, m('12'), 2, 'spegelvänd 1 av 2; insida i liv med sidan'),
-                           'Spegelvänt par; i sidans plan, insida i liv', P_in, -n_out))
+    if G.sidoskar is not None:                                   # Filip round 35: a sållskopa has none
+        out.append(planar_flat(G.sidoskar, '12', 'Sidoskär', 2, m('12'), G.T_SK,
+                               lab('12 Sidoskär', G.T_SK, m('12'), 2, 'spegelvänd 1 av 2; insida i liv med sidan'),
+                               'Spegelvänt par; i sidans plan, insida i liv', P_in, -n_out))
     if getattr(G, 'HAS_SIDOSLIT', True):
         out.append(planar_flat(G.sidoslit, '06', 'Sidoslit', 2, m('06'), G.T_SL,
                                lab('06 Sidoslit', G.T_SL, m('06'), 2, 'spegelvänd 1 av 2; %g under svepets utsida' % G.T_RIB),

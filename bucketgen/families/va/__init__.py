@@ -123,12 +123,16 @@ def joints(spec, G):
     if G.ribs:
         j.append(dict(joint='13 Slitlist – 01 Svep', kind='fillet', t=(rb, sv), sides=two,
                       type='Tvärs under svepet, %d st, mellanrum %g mm' % (len(G.ribs), spec['wear_ribs']['gap'])))
+    if G.sidoskar is None:                                       # Filip round 35: no sidoskär, the side is the front edge
+        j = [x for x in j if '12 Sidoskär' not in x['joint']]
+        j.append(dict(joint='03 Sida – 07 Skär', kind='fillet', t=(sd, ska), sides=two,
+                      type='Sidans nos står på skäret, skärets ändar i liv med sidornas utsida'))
     if getattr(G, 'SCREEN', False):
         j = [x for x in j if '01 Svep' not in x['joint']]
         if getattr(G, 'BAR_KIND', 'round') == 'kamprofil':
             j.append(dict(joint='16 Sållstång – 03 Sida', kind='fillet', t=(min(G.BAR_W, sd), sd), sides='utifrån runt om',
-                          type='%d kamprofil %gx%g genom spår i sidorna, ändarna i liv med sidornas utsida, svetsas utifrån'
-                               % (len(G.bars), G.BAR_H, G.BAR_W)))
+                          type='%d kamprofil %gx%g genom spår i sidorna, ändarna %g utanför sidornas utsida, svetsas runt utifrån'
+                               % (len(G.bars), G.BAR_H, G.BAR_W, G.BAR_STICK)))
             if G.banana is not None:
                 j.append(dict(joint='16 Sållstång – 17 Mittplåt', kind='fillet', t=(min(G.BAR_W, G.BANANA['t']), G.BANANA['t']),
                               sides=two, type='Stängerna genom spår i mittplåten (centrerad mellan sidorna)'))
@@ -153,6 +157,8 @@ def _capacity(G, parts_ga):
     void = region
     for sh in parts_ga.values():
         void = cut(void, sh)
+    if getattr(G, 'SCREEN_DECK', None) is not None:                  # a bar bottom seated inside the svep line (round 35)
+        void = cut(void, G.SCREEN_DECK)
     pieces = sorted(solids(void), key=volume, reverse=True)
     struck = volume(pieces[0]) if pieces else 0.0
     G._cavity_void = pieces[0] if pieces else None

@@ -51,7 +51,7 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 | Pins | c/c = Open-S nominal (S60 480.25, S70 600.25); S30/S40 by the 10 n + 0.25 rule; holes pin + 0.5 | 8, 11 |
 | Ear spacing | L1 + 0.5 (S60 342, S70 452) | 11, 12 |
 | Ear plates | Shop grindar plates. t: S30 12, S40 15, S45/S50 20, S60 25, S70 30. Slope runs down/back. S30/180 = S30 plate stretched (OK). S80/S90 (never made in the shop): from the S-standard, drawn by the S70 plate's rules, t35/t45; non-critical contours may be changed | 11, 12, 15, 25, 26 |
-| Ear position | Front pin centred on the roof flange (legless ears); S60/S70 hook ears as drawn. Ear plates end 10 mm before the roof's back end: a load-spreading tail past it is trimmed there; where the pin boss itself would be cut the build warns (the bucket is too small for that class). VA: when the plate does not fit on the roof, the coupler goes ahead of the front just far enough to end 10 inside the roof's back end, at most 2 × the pin, the leg down the flange kept (round 34) | 12, 14, 26, 27, 34 |
+| Ear position | Front pin centred on the roof flange (legless ears); S60/S70 hook ears as drawn. An S plate (or pin-on) must end 10 mm inside the roof's back end. If it does not: first its tail is trimmed, never past a symmetrical standard ear (its rear end the mirror of its front end); only then the coupler moves ahead of the front by the rest, at most 2 × the pin, the VA leg down the flange kept; hook ears are trimmed but never moved; beyond that the build warns (the bucket is too small for that class). VA and PL. The PL templates' ears (S60 V2, S70 P1800) keep the round 27 tail cut | 12, 14, 26, 27, 34, 35 |
 | VA ears | Leg down the roof flange, flange − 15, tapering to a 15 tip with R5 corners | 16, 17 |
 | Keps | Optional, from S40 up. No slots on legless-ear buckets. S40 buckets: t6 S355 on R10/V80 (Ri 13, K 0.41, provisional), keeping leg 1's upper face; others t10. S60/S70: slotted V2 keps with stag | 14, 25 |
 | Stag | Inner pair in the ear planes; outer pair midway between ear and side mid-planes at every width, S60 and S70 (S60 at 1600: ±468.4, V2 ±467.5); the keps taper follows | 25 |
@@ -868,6 +868,14 @@ or their bucket differs; Filip's practice governs.
 | "Keep the leg. This is only needed if the coupler won't fit without being moved forward to hang over the front as this case." | The leg down the flange stays, a tapered gusset from the overhanging plate when the coupler sits ahead |
 | "Ahead only if it won't fit the roof." | `coupler.ahead_pins` empty: the front pin centred on the flange (round 12); only when the plate would pass the roof's back end, the coupler moves ahead just far enough that the plate ends 10 inside it (the round 26 margin), at most 2 × the pin (SB's); beyond that the "too small for this class" warning stays. GALLER_S45 no longer fixes 2: its S45 plate (64 past centred) moves 74 ahead, front pin 70 ahead of the flange face (1.56 × the pin). SALL_S40 on S45 now fits too. Every other preset fits centred and is unchanged (snapshots 12 / 12, regression 0 unexplained). VA only: the PL keeps its round 26–27 rule (tail trimmed, warning when the boss would be cut) |
 
+## Round 35 (2026-12-03): ear tail before ahead, no sidoskär on a sållskopa, flush with the cutter
+
+| Filip | Consequence |
+|---|---|
+| "Trim the ear tail until it get to the point of looking like a symmetrical standard ear, then move it ahead if needed." | One rule for the VA and the PL S plates and pin-on ears (`families/s_ears.fit_ears`). Centred on the flange; if the plate does not end 10 inside the roof's back end, the tail is trimmed, never inside the symmetrical silhouette: the plate's front end mirrored about the midpoint of its pins, so the rear end gets the front end's contour. The shop's S45 and S50 plates have a 93 tail behind the rear pin against 43 ahead of the front one; S30, S40 and S70–S90 are already symmetrical. Only then the coupler moves ahead by the rest (at most 2 × the pin), the VA leg kept. Hook ears are trimmed but never moved. GALLER_S45 and TAND5T on S45: tail 50, then 24 ahead (round 34 moved it 74). PL1200_S45 reached 64 past its roof with only a warning (the old PL rule stopped at the pin boss): now tail 50 and 24 ahead, it fits; snapshot pl_s45 re-blessed (only the ear plates changed, one warning fewer). The PL template ears (PL1600 S60 V2, PL1800 S70 P1800) are unchanged (regression 0 unexplained) |
+| "The sidoslit are not needed on the sållskopa, only sides in hardox 450." | The shop's front band (their file name 'sidoslit', the engine's 12 Sidoskär) is gone from the sållskopa: `sidoskar.enabled: false` on SALL_S40, GALLER_S45 inherits it. The side plate (Hardox 450, t8) takes the band's outline to the nose; the cutter's ends are flush with the sides' outer faces; the 1200 is measured over the sides; the roof is notched by the side where the band reached 0.7 above its underside. (The 06 sidoslit was already off.) |
+| "Make the design more flush with the cutter." | Taken as: nothing hangs below the cutter. `screen.bar_seat: flush` (default): the sides' lower edge, and the centre plate's, on the cutter's underside plane; the bars inside it with 20 of side below their slots - their rounded top 21 inside the cutter's underside, their foot 51 inside the svep line. Before, the bars hung 30 below the cutter and the side band 50. The bars are now spaced shoulder to shoulder, so the 60 gap holds on the radius too (spaced along the svep line it would close to about 49 there); the volume is measured to the bars' inner faces. GALLER_S45: 343.6 / 470.4 l (SB 350 l), 265.9 kg, 10 bars; SALL_S40: 206.6 / 270.7 l, 170.4 kg, 10 bars; all checks OK. The other reading, the bars' inner faces flush with the cutter's top and the bars below it, is `bar_seat: svep` |
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -897,12 +905,13 @@ or their bucket differs; Filip's practice governs.
 2. **Det 5 legs on VA500 and VA900 stor:** drafted by the rule short = flange + 10, long = 2 × flange (130 / 240 and
    150 / 280). Right, or what do you use? Same grade as the roof (S355)?
 3. **Gallerskopa:**
-   - (b) the side band below the bars: 20 outside the slots; and the banana plate: 15 inside the bar line, t = sides,
-     one plate from an inner width of 900. What do you use?
-   - (c) GALLER_S45 is 391 l / 294 kg at 1200 (SB 350 l / 195 kg). Do your gallerskopor run the bars over the whole
+   - (b) 20 of side below the slots; the centre plate 15 inside the bars, t = sides, one plate from an inner width of
+     900. What do you use?
+   - (c) GALLER_S45 is 344 l / 266 kg at 1200 (SB 350 l / 195 kg). Do your gallerskopor run the bars over the whole
      floor and radius, as built?
-   - (d) PL: when an S plate would pass the roof's back end, should the PL also move the coupler ahead (round 34's VA
-     rule) instead of warning that the bucket is too small for the class?
+   - (d) round 35, "flush with the cutter": built with the sides' lower edge on the cutter's underside and the bars
+     inside, so the bars' inner faces stand 51 above the cutter's top. Is that your build, or should the bars' inner
+     faces be flush with the cutter's top (the bars then 30 below the cutter's underside)?
 4. **Profilskopa:**
    - (a) plates: t8 Hardox 450 for svep and sides on the S45 (236 kg against Steelwrist's 290)?
    - (b) should PROFIL600_S30 take the same floor-referenced angles (27° from the floor, plan 0)?

@@ -550,7 +550,8 @@ class PLGeometry:
             self._s_grind()
         else:
             raise ValueError('PL: coupler %r has no builder yet' % cp['type'])
-        self._trim_ear_tails(yz(*P0), np.array([0.0, *ub]))
+        if cp['type'] not in ('S_GRIND', 'PIN_ON'):                  # the S plates were fitted in _s_grind (round 35)
+            self._trim_ear_tails(yz(*P0), np.array([0.0, *ub]))
         self._ear_on_roof(yz(*P0), np.array([0.0, *ub]))
         kp = self.spec['keps']
         self.TS_KEPS, self.keps_taper = TS, self.stag_outer_local
@@ -777,8 +778,11 @@ class PLGeometry:
 
     def _s_grind(self):
         """Plain S-class ear plates (families/s_ears.py). No stag: they belong to the keps option."""
-        from ..s_ears import s_grind_ears
-        R = s_grind_ears(self.spec['coupler'], self.P0, self.ub, self.nu, self.T_TAK)
+        from ..s_ears import fit_ears
+        # Filip round 35: centred on the flange; a plate that does not fit on the roof gets its tail trimmed (down to a
+        # symmetrical standard ear), then the coupler moves ahead of the front (at most 2 x the pin)
+        R = fit_ears(self.spec['coupler'], self.P0, self.ub, self.nu, self.T_TAK, self.tak)
+        self.EAR_FIT = R.FIT                                        # (tail trimmed, moved ahead) mm
         self.notes += R.notes
         self.warnings += R.warnings
         for k in ('T_EAR', 'EAR_IN', 'EAR_CC', 'EAR_R', 'V_SEAT', 'U_FACE', 'ear_pt', 'ears', 'ear_names', 'ear_flat_src',

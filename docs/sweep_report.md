@@ -51,17 +51,17 @@ Every family built across S classes, widths and profile variants with all checks
 | tand5_noribs | TAND5T_S40 (wear_ribs.enabled=False) | built | – | 185.1 | 224.3 / 280.2 | – | 9 |
 | tand2000 | TAND2000_S90  | built | – | 1647.1 | 2443.2 / 3114.1 | – | 11 |
 | tand2000_s80 | TAND2000_S90 (coupler.size=S80) | built | – | 1587.1 | 2443.2 / 3114.1 | – | 10 |
-| sall_s40 | SALL_S40  | built | – | 192.5 | 232.2 / 293.6 | – | 14 |
-| sall_s40_w500 | SALL_S40 (width=500) | built | – | 150.1 | 154.4 / 186.5 | – | 13 |
-| sall_s40_w1100 | SALL_S40 (width=1100) | built | – | 265.2 | 357.3 / 468.1 | – | 17 |
-| sall_s40_d25p75 | SALL_S40 (screen.bar=round, screen.gap=None, screen.bar_d=25, screen.pitch=75) | built | – | 154.5 | 230.1 / 291.5 | – | 10 |
-| sall_s45 | SALL_S40 (coupler.size=S45) | built | – | 202.7 | 232.2 / 293.6 | – | 14 |
-| galler_s45 | GALLER_S45  | built | – | 293.6 | 391.1 / 515.3 | – | 17 |
-| galler_s45_gap75 | GALLER_S45 (screen.gap=75) | built | – | 273.9 | 391.1 / 515.3 | – | 15 |
-| galler_s45_w1600 | GALLER_S45 (width=1600) | built | – | 367.2 | 526.4 / 704.0 | – | 16 |
-| galler_s45_nobanana | GALLER_S45 (screen.banana.enabled=False) | built | – | 289.2 | 391.2 / 515.4 | – | 14 |
-| va500_bars | VA500_S45 (sweep.kind=bars, wear_ribs.enabled=False) | built | – | 344.0 | 480.3 / 580.9 | – | 33 |
-| va500_bars_round | VA500_S45 (sweep.kind=bars, wear_ribs.enabled=False, screen.bar=round) | built | – | 315.6 | 477.6 / 578.1 | – | 15 |
+| sall_s40 | SALL_S40  | built | – | 170.4 | 206.6 / 270.7 | – | 19 |
+| sall_s40_w500 | SALL_S40 (width=500) | built | – | 129.9 | 139.5 / 174.0 | – | 20 |
+| sall_s40_w1100 | SALL_S40 (width=1100) | built | – | 239.6 | 314.4 / 427.9 | – | 24 |
+| sall_s40_d25p75 | SALL_S40 (screen.bar=round, screen.gap=None, screen.bar_d=25, screen.pitch=75) | built | – | 143.9 | 236.8 / 300.9 | – | 10 |
+| sall_s45 | SALL_S40 (coupler.size=S45) | built | – | 179.2 | 206.6 / 270.7 | – | 19 |
+| galler_s45 | GALLER_S45  | built | – | 265.9 | 343.6 / 470.4 | – | 22 |
+| galler_s45_gap75 | GALLER_S45 (screen.gap=75) | built | – | 256.3 | 340.7 / 467.5 | – | 24 |
+| galler_s45_w1600 | GALLER_S45 (width=1600) | built | – | 336.2 | 460.3 / 640.5 | – | 23 |
+| galler_s45_nobanana | GALLER_S45 (screen.banana.enabled=False) | built | – | 261.8 | 343.7 / 470.6 | – | 19 |
+| va500_bars | VA500_S45 (sweep.kind=bars, wear_ribs.enabled=False) | built | – | 336.7 | 444.3 / 544.9 | – | 42 |
+| va500_bars_round | VA500_S45 (sweep.kind=bars, wear_ribs.enabled=False, screen.bar=round) | built | – | 315.6 | 477.6 / 578.1 | – | 17 |
 | profil600 | PROFIL600_S30  | built | – | 144.5 | 229.7 / 298.9 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 7 |
 | profil183 | PROFIL600_S30 (width=183.4) | built | – | 94.6 | 108.9 / 132.8 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 7 |
 | profil_w1000_s40 | PROFIL600_S30 (width=1000, coupler.size=S40) | built | – | 241.3 | 345.8 / 459.9 | Wear ribs t14: no shop width for that thickness; the t15 width 80 used (give wear_ribs.width).; Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 7 |

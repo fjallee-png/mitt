@@ -291,8 +291,10 @@ def test_s_class_ears_on_the_box_roof(size):
     G = PLGeometry(s)
     assert abs(G.EAR_CC - std['L3']) < 1e-9 and abs(G.EAR_IN - (std['L1'] + 0.5)) < 1e-9
     assert abs(float((G.PIN_FRONT - G.PIN_REAR) @ G.nu)) < 1e-6                     # pins level with the roof
-    if size != 'S60':                                     # Filip round 12: the front pin centred on the roof flange
-        assert abs(float((G.PIN_FRONT - G.P0) @ G.ub) - G.T_TAK / 2) < 1e-6
+    if size != 'S60':                                     # Filip round 12: the front pin centred on the roof flange,
+        # unless the plate did not fit and the coupler went ahead (round 35: S45 at this scale, after its tail trim)
+        assert abs(float((G.PIN_FRONT - G.P0) @ G.ub) - (G.T_TAK / 2 - G.EAR_FIT[1])) < 1e-6
+        assert (G.EAR_FIT[1] > 0) == (size == 'S45')
     f = planar_flat(G.ear_flat_src, '08', 'öra', 2, 'S355J2+N', G.ear_t, [''], '')
     cs = np.array([c[:2] for c in f.circles])
     assert len(cs) == 2 and abs(np.linalg.norm(cs[0] - cs[1]) - std['L3']) < 1e-3
@@ -512,24 +514,35 @@ def test_pl_det5_fits_as_cut_by_contact():
 
 
 def test_ear_plate_past_the_roof_warns():
-    """Filip round 26: ear plates never go past the roof. Round 34 (VA): the coupler then goes ahead of the front just far
-    enough that the plate ends 10 inside the roof's back end, at most 2 x the pin; only beyond that - or a hook ear, or
-    ahead_pins 0 - the bucket is too small for the class and the build warns."""
+    """Filip round 26: ear plates never go past the roof. Round 35: the tail is trimmed first, down to a symmetrical
+    standard ear, then the coupler goes ahead of the front as far as needed to end 10 inside the roof's back end, at most
+    2 x the pin; only beyond that - or a hook ear, or ahead_pins 0 - the bucket is too small and the build warns."""
     from bucketgen.families.va.geometry import VAGeometry
     fam, s = registry.resolve(preset='TAND5T_S40', overrides={'coupler.size': 'S45'})
     G = VAGeometry(s)
     assert abs(G.EAR_INSIDE_ROOF - 10.0) < 0.5 and not any('past the roof' in w for w in G.warnings)
-    assert any('ahead of the front by what it needs' in n for n in G.notes)
+    assert abs(G.EAR_FIT[0] - 50.0) < 0.5 and abs(G.EAR_FIT[1] - 24.0) < 1.0      # tail 93 -> 43 behind the pin, then 24 ahead
     fam, s = registry.resolve(preset='TAND5T_S40', overrides={'coupler.size': 'S45', 'coupler.ahead_pins': 0.0})
     G = VAGeometry(s)                                               # held centred on the flange: does not fit
     assert G.EAR_INSIDE_ROOF < -50 and any('never go past the roof' in w for w in G.warnings)
     fam, s = registry.resolve(preset='TAND5T_S40', overrides={'coupler.size': 'S60'})
-    G = VAGeometry(s)                                               # hook ears are placed as drawn, never moved ahead
-    assert G.EAR_INSIDE_ROOF < -100 and any('never go past the roof' in w for w in G.warnings)
+    G = VAGeometry(s)                                               # a hook ear: trimmed to symmetrical, never moved ahead
+    assert G.EAR_FIT[1] == 0.0 and G.EAR_FIT[0] > 100 and G.EAR_INSIDE_ROOF < -0.5
+    assert any('never go past the roof' in w for w in G.warnings)
     fam, s = registry.resolve(preset='TAND5T_S40')
     G = VAGeometry(s)                                               # fits centred: not moved
     assert G.EAR_INSIDE_ROOF > 0 and not any('past the roof' in w for w in G.warnings)
-    assert not any('what it needs' in n for n in G.notes)
+    assert G.EAR_FIT == (0.0, 0.0)
+
+
+def test_pl_ears_trimmed_then_ahead():
+    """Filip round 35 on the PL: PL1200_S45's S45 plates reached 64 past the roof's back end (the old rule only warned,
+    the boss being in the way); now the tail is trimmed to a symmetrical standard ear and the coupler goes 24 ahead."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    fam, s = registry.resolve(preset='PL1200_S45')
+    G = PLGeometry(s)
+    assert abs(G.EAR_INSIDE_ROOF - 10.0) < 0.5 and not any('past the roof' in w for w in G.warnings)
+    assert abs(G.EAR_FIT[0] - 50.0) < 0.5 and abs(G.EAR_FIT[1] - 24.0) < 1.0
 
 
 def test_ear_plates_end_before_the_rear():

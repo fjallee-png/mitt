@@ -258,10 +258,14 @@ Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.
   - Cut list: the bars by length (area × length), Hardox 500.
   - Bar ends (round 34): cut square, 10 out of the sides' outer faces at the shortest point, welded round. No 06
     sidoslit on a kamprofil bottom.
-  - Results: SALL_S40 192.5 kg, 232 / 294 l, 11 bars. GALLER_S45 293.6 kg, 391 / 515 l, 11 bars and the banana plate.
-  - Coupler ahead (`coupler.ahead_pins`, rounds 32 and 34): only when the plate does not fit on the roof, the coupler
-    goes ahead of the front just far enough to end 10 inside the roof's back end, at most 2 × the pin (SB's), the leg
-    kept as a gusset. GALLER_S45's S45 plate moves 74 ahead (front pin 70 ahead of the flange face).
+  - Round 35: no 12 sidoskär on a sållskopa (`sidoskar.enabled: false`): the Hardox 450 side takes its outline, the cutter
+    flush with the sides' outsides. Seated flush with the cutter (`screen.bar_seat`): the sides' lower edge on the cutter's
+    underside, the bars inside with 20 of side below their slots, spaced shoulder to shoulder (the 60 gap holds on the
+    radius); the volume to the bars' inner faces.
+  - Results: SALL_S40 170.4 kg, 207 / 271 l, 10 bars. GALLER_S45 265.9 kg, 344 / 470 l, 10 bars and the banana plate.
+  - Ears that do not fit on the roof (rounds 34-35, `s_ears.fit_ears`, VA and PL): the tail trimmed first, down to a
+    symmetrical standard ear, then the coupler ahead of the front by the rest (at most 2 × the pin), the leg kept as a
+    gusset. GALLER_S45's S45 plate: tail 50, then 24 ahead.
 - **Det 5 on every VA** (Filip: "Yes", also under the bent box roof). Legs not given by a shop flat come from the draft
   rule short = flange + 10, long = 2 × flange (VA500 130 / 240, VA900 stor 150 / 280; UTKAST).
 

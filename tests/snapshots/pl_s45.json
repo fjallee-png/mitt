@@ -2,7 +2,7 @@
  "case": "pl_s45",
  "preset": "PL1200_S45",
  "overrides": {},
- "mass_total": 218.4,
+ "mass_total": 217.6,
  "struck_l": 289.2,
  "heaped_l": 386.7,
  "checks": {
@@ -14,7 +14,7 @@
   "coupler": "OK",
   "fusion_mock": "OK"
  },
- "warnings": 2,
+ "warnings": 1,
  "parts": {
   "01 Svep": {
    "volume_cm3": 5411.89,
@@ -89,21 +89,21 @@
    ]
   },
   "08 S45 öra H": {
-   "volume_cm3": 1086.85,
-   "mass": 8.5,
+   "volume_cm3": 1036.78,
+   "mass": 8.1,
    "centroid": [
     156.0,
-    719.82,
-    585.12
+    684.25,
+    594.5
    ]
   },
   "08 S45 öra V": {
-   "volume_cm3": 1086.85,
-   "mass": 8.5,
+   "volume_cm3": 1036.78,
+   "mass": 8.1,
    "centroid": [
     -156.0,
-    719.82,
-    585.12
+    684.25,
+    594.5
    ]
   },
   "13 Slitlist 01": {
@@ -286,15 +286,15 @@
     22.75
    ],
    "inner_loops": 0,
-   "area": 57594.3,
-   "perimeter": 1339.16,
+   "area": 55090.8,
+   "perimeter": 1277.37,
    "ext": [
-    566.33,
-    145.79
+    518.8,
+    144.57
    ],
    "centroid": [
-    271.47,
-    84.92
+    259.26,
+    83.7
    ],
    "inner_area": 0.0
   },

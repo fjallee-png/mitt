@@ -191,6 +191,13 @@ The regression still builds from the templates. `test_pl_profile_inputs_reproduc
 - **Stretch, don't scale:** extrude the constant section and re-cut features at their own datums.
 - **Fusion:** never place parts by moving occurrences in a parametric design; use Move features (v4).
 
+## Round 35 (2026-12-03): ears that do not fit on the roof
+
+- S plates and pin-on ears (`s_ears.fit_ears`): centred on the flange; if the plate does not end 10 inside the roof's back
+  end, the tail is trimmed, down to a symmetrical standard ear at most, then the coupler moves ahead of the front by the
+  rest (at most 2 × the pin; the legless ears' seats rest on the keps' level leg where there is one). PL1200_S45: tail 50,
+  24 ahead; it no longer warns. The templates' ears (S60 V2, S70 P1800) keep the round 27 tail cut.
+
 ## Round 31 (2026-12-03): ribs from S40, profilskopa S45
 
 - **Wear ribs on by default from class S40** (Filip). `wear_ribs.enabled` empty = the class rule: S-plates by their

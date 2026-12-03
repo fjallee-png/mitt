@@ -223,7 +223,8 @@ def test_sallskopa_round_bars(tmp_path):
     Ø30 at 90 in R15.5 notches in the sides' svep edge instead of the svep plate; no svep flat, no valsmall, no ribs, no
     06 sidoslit; the bars as a cut list."""
     from bucketgen.pipeline import run
-    fam, spec = registry.resolve(preset='SALL_S40', overrides={'screen.bar': 'round', 'screen.pitch': 90.0, 'screen.gap': None})
+    fam, spec = registry.resolve(preset='SALL_S40', overrides={'screen.bar': 'round', 'screen.pitch': 90.0, 'screen.gap': None,
+                                                           'sidoskar.enabled': True})     # the old model file had its band
     summary, B = run(spec, str(tmp_path))
     assert summary['status'] == 'OK'
     G = B.geometry
@@ -247,20 +248,32 @@ def test_gallerskopa_kamprofil(tmp_path):
     summary, B = run(spec, str(tmp_path / 's40'))
     assert summary['status'] == 'OK'
     G = B.geometry
-    assert G.BAR_KIND == 'kamprofil' and len(G.bars) == 11 and G.banana is None
+    assert G.BAR_KIND == 'kamprofil' and len(G.bars) == 10 and G.banana is None
     assert abs(G.BAR_P - 87.0) < 1e-9 and abs(G.BAR_GAP - 60.0) < 1e-9
     assert abs(G.bars[0][1] + G.Y0 - 73.5) < 1e-6                 # first bar: pitch - W/2 behind the tip
     # Borox profile 92 (H 50, W 27, W1 7, W2 21, R10): 1054 mm2 = 8.28 kg/m (Entrack's stock list: 24.0 kg / 3 m = 8.0)
     assert abs(G.BAR_AREA - 1054.3) < 2.0 and abs(G.BAR_R - 10.55) < 0.05 and G.BAR_DOME == 'out'
-    # Filip round 33: rounded top outwards - the 7 foot on the svep line, the 27 shoulders 10 out (the narrowest gap), apex 50 out
-    foot = [u for u, v in G.BAR_SECTION if abs(v) < 1e-9]
-    assert abs(max(foot) - min(foot) - 7.0) < 1e-6 and abs(max(v for u, v in G.BAR_SECTION) - 50.0) < 1e-9
-    assert abs(max(abs(u) for u, v in G.BAR_SECTION if abs(v - 10.0) < 1e-6) - 13.5) < 1e-6
+    # Filip round 33: rounded top outwards - the 7 foot inwards, the 27 shoulders 10 out from it (the narrowest gap), apex 50
+    # out. Round 35, flush with the cutter: the apex 21 inside the cutter's underside (20 of side below the 1.0 slot), so
+    # the foot sits 51 inside the svep line
+    foot = [u for u, v in G.BAR_SECTION if abs(v + 51.0) < 1e-9]
+    assert abs(max(foot) - min(foot) - 7.0) < 1e-6 and abs(max(v for u, v in G.BAR_SECTION) + 1.0) < 1e-9
+    assert abs(max(abs(u) for u, v in G.BAR_SECTION if abs(v + 41.0) < 1e-6) - 13.5) < 1e-6
+    # Filip round 35: no sidoskär on a sållskopa - the side (Hardox 450) takes its outline; the side's lower edge and the
+    # cutter's ends flush with the cutter (its underside, the sides' outer faces)
+    from bucketgen.geom.cad import bbox
+    assert G.sidoskar is None and not any(n.startswith('12') for n in B.parts) and spec['materials']['03'] == 'Hardox 450'
+    x_face = max(G.Xout(y, z) for y in (-G.L_NOSE, G.Y0) for z in (0.0, -G.T_SKAR))   # the side's outer plane at the cutter
+    assert abs(bbox(G.side)[0][2] - bbox(G.skar)[0][2]) < 0.5 and abs(bbox(G.skar)[1][0] - x_face) < 0.5
+    # the gap stays 60 at the shoulders round the radius too (pitch measured shoulder to shoulder)
+    import numpy as np
+    sh = [G._bar_frame(b[1])[0] + G.BAR_V_SH * G._bar_frame(b[1])[2] for b in G.bars]
+    assert all(abs(np.linalg.norm(b_ - a_) - 87.0) < 0.05 for a_, b_ in zip(sh, sh[1:]))
     side = next(f for f in B.flats if f.det == '03')
     assert len(side.loops) == 1 + len(G.bars)                      # outer contour + one closed slot per bar
     assert all(volume(common(b[0], G.side)) < 1.0 for b in G.bars)
     rows = [r for r in B.extra_rows if r[0] == '16']
-    assert sum(r[2] for r in rows) == 11 and all(r[3] == 'Hardox 500' and r[4] == 27.0 for r in rows)
+    assert sum(r[2] for r in rows) == 10 and all(r[3] == 'Hardox 500' and r[4] == 27.0 for r in rows)
     # Filip round 34: square-cut ends 10 out of the sides' outer faces (at the bar's shortest point), welded round
     from bucketgen.geom.cad import bbox
     assert G.BAR_STICK == 10.0 and all('10 utanför sidorna' in r[7] for r in rows)
@@ -279,7 +292,8 @@ def test_gallerskopa_kamprofil(tmp_path):
     assert G.banana is not None and '17 Mittplåt' in B.parts
     # Filip round 34: the S45 plate does not fit on SALL_S40's roof centred on the flange (64 past its back end), so the
     # coupler moves ahead just far enough to end 10 inside it (under 2 x the pin)
-    assert abs(G.EAR_INSIDE_ROOF - 10.0) < 0.5 and any('ahead of the front by what it needs' in n for n in G.notes)
+    # Filip round 35: the S45 plate's tail trimmed to a symmetrical ear (50) first, then the coupler 24 ahead
+    assert abs(G.EAR_INSIDE_ROOF - 10.0) < 0.5 and abs(G.EAR_FIT[0] - 50.0) < 0.5 and abs(G.EAR_FIT[1] - 24.0) < 1.0
     ban = next(f for f in B.flats if f.det == '17')
     assert len(ban.loops) == 1 + len(G.bars)
     assert all(volume(common(b[0], G.banana)) < 1.0 for b in G.bars)
