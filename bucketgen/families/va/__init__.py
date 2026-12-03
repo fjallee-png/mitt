@@ -60,8 +60,8 @@ def build(spec):
         lens = Counter(round(L_) for _, _, L_ in G.bars)
         for L_, n_ in sorted(lens.items()):
             B.extra_rows.append(['16', 'Sållstång kamprofil %gx%g' % (G.BAR_H, G.BAR_W), n_, m('16'), G.BAR_W, None, G.BAR_AREA * L_,
-                                 'Kapas %d mm; genom spår i sidorna%s, %s, svetsas utifrån; c/c %.0f, spalt %.0f vid axlarna'
-                                 % (L_, ' och mittplåten' if G.banana is not None else '',
+                                 'Kapas %d mm (vinkelrätt; %g utanför sidorna); genom spår i sidorna%s, %s, svetsas runt utifrån; c/c %.0f, spalt %.0f vid axlarna'
+                                 % (L_, G.BAR_STICK, ' och mittplåten' if G.banana is not None else '',
                                     'rundade toppen inåt, fasade foten utåt' if G.BAR_DOME == 'in' else 'foten inåt, rundade toppen utåt',
                                     G.BAR_P, G.BAR_GAP)])
     elif G.bars:                                              # round bar stock: a cut list by length, no plasma flats

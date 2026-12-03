@@ -512,14 +512,24 @@ def test_pl_det5_fits_as_cut_by_contact():
 
 
 def test_ear_plate_past_the_roof_warns():
-    """Filip round 26: ear plates never go past the roof; if they do, the bucket is too small for the coupler class."""
+    """Filip round 26: ear plates never go past the roof. Round 34 (VA): the coupler then goes ahead of the front just far
+    enough that the plate ends 10 inside the roof's back end, at most 2 x the pin; only beyond that - or a hook ear, or
+    ahead_pins 0 - the bucket is too small for the class and the build warns."""
     from bucketgen.families.va.geometry import VAGeometry
     fam, s = registry.resolve(preset='TAND5T_S40', overrides={'coupler.size': 'S45'})
     G = VAGeometry(s)
+    assert abs(G.EAR_INSIDE_ROOF - 10.0) < 0.5 and not any('past the roof' in w for w in G.warnings)
+    assert any('ahead of the front by what it needs' in n for n in G.notes)
+    fam, s = registry.resolve(preset='TAND5T_S40', overrides={'coupler.size': 'S45', 'coupler.ahead_pins': 0.0})
+    G = VAGeometry(s)                                               # held centred on the flange: does not fit
     assert G.EAR_INSIDE_ROOF < -50 and any('never go past the roof' in w for w in G.warnings)
+    fam, s = registry.resolve(preset='TAND5T_S40', overrides={'coupler.size': 'S60'})
+    G = VAGeometry(s)                                               # hook ears are placed as drawn, never moved ahead
+    assert G.EAR_INSIDE_ROOF < -100 and any('never go past the roof' in w for w in G.warnings)
     fam, s = registry.resolve(preset='TAND5T_S40')
-    G = VAGeometry(s)
+    G = VAGeometry(s)                                               # fits centred: not moved
     assert G.EAR_INSIDE_ROOF > 0 and not any('past the roof' in w for w in G.warnings)
+    assert not any('what it needs' in n for n in G.notes)
 
 
 def test_ear_plates_end_before_the_rear():

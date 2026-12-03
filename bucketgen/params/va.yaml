@@ -45,7 +45,7 @@ params:
      help: "Pins, spacing and plate from library/couplers.json; ear plate from HR grindar (plain ears, Filip round 14)"}
   - {key: coupler.ahead_pins, label: "Front pin ahead of the roof front (x pin diameter)", type: float, min: 0, max: 4,
      tab: advanced, group: Coupler, nullable: true, when: {coupler.type: [S_GRIND, PIN_ON]},
-     help: "Empty: centred on the roof flange (round 12). SB Gallerskopa S45: about 2 (Filip round 32)"}
+     help: "Empty: centred on the roof flange (round 12); only when the plate would not fit on the roof, ahead just far enough to end 10 inside its back end, at most 2 (Filip round 34)"}
   - {key: coupler.leg, label: "Ear leg down the roof flange", type: bool, tab: main, group: Coupler, nullable: true,
      when: {coupler.type: S_GRIND}, help: "Filip round 16: also on the small VA buckets"}
   - {key: coupler.leg_short, label: "Leg shorter than the flange by", type: float, unit: mm, min: 0, max: 100, tab: advanced,
@@ -123,6 +123,8 @@ params:
      nullable: true, when: {screen.bar: kamprofil}, help: "Width where the rounded top starts. Borox profile 92: 21 (R10)"}
   - {key: screen.bar_chamfer_h, label: "16 Kamprofil shoulder above the foot", type: float, unit: mm, min: 0, max: 40, tab: advanced,
      group: Gallerskopa, nullable: true, when: {screen.bar: kamprofil}, help: "Empty: 45 deg chamfers, (W - W1) / 2 (Borox's drawing)"}
+  - {key: screen.stick_out, label: "16 Bar ends out of the sides", type: float, unit: mm, min: 0, max: 50, tab: advanced,
+     group: Gallerskopa, nullable: true, when: {screen.bar: kamprofil}, help: "Square-cut, for the weld round the bar. Filip round 34: 10"}
   - {key: screen.slot_clear, label: "16 Slot clearance", type: float, unit: mm, min: 0, max: 5, tab: advanced, group: Gallerskopa,
      nullable: true, when: {screen.bar: kamprofil}}
   - {key: screen.edge, label: "16 Side material outside the slots", type: float, unit: mm, min: 5, max: 100, tab: advanced,

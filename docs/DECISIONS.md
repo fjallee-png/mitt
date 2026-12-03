@@ -51,7 +51,7 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 | Pins | c/c = Open-S nominal (S60 480.25, S70 600.25); S30/S40 by the 10 n + 0.25 rule; holes pin + 0.5 | 8, 11 |
 | Ear spacing | L1 + 0.5 (S60 342, S70 452) | 11, 12 |
 | Ear plates | Shop grindar plates. t: S30 12, S40 15, S45/S50 20, S60 25, S70 30. Slope runs down/back. S30/180 = S30 plate stretched (OK). S80/S90 (never made in the shop): from the S-standard, drawn by the S70 plate's rules, t35/t45; non-critical contours may be changed | 11, 12, 15, 25, 26 |
-| Ear position | Front pin centred on the roof flange (legless ears); S60/S70 hook ears as drawn. Ear plates end 10 mm before the roof's back end: a load-spreading tail past it is trimmed there; where the pin boss itself would be cut the build warns (the bucket is too small for that class) | 12, 14, 26, 27 |
+| Ear position | Front pin centred on the roof flange (legless ears); S60/S70 hook ears as drawn. Ear plates end 10 mm before the roof's back end: a load-spreading tail past it is trimmed there; where the pin boss itself would be cut the build warns (the bucket is too small for that class). VA: when the plate does not fit on the roof, the coupler goes ahead of the front just far enough to end 10 inside the roof's back end, at most 2 × the pin, the leg down the flange kept (round 34) | 12, 14, 26, 27, 34 |
 | VA ears | Leg down the roof flange, flange − 15, tapering to a 15 tip with R5 corners | 16, 17 |
 | Keps | Optional, from S40 up. No slots on legless-ear buckets. S40 buckets: t6 S355 on R10/V80 (Ri 13, K 0.41, provisional), keeping leg 1's upper face; others t10. S60/S70: slotted V2 keps with stag | 14, 25 |
 | Stag | Inner pair in the ear planes; outer pair midway between ear and side mid-planes at every width, S60 and S70 (S60 at 1600: ±468.4, V2 ±467.5); the keps taper follows | 25 |
@@ -860,6 +860,14 @@ V that opens inwards, where a stone can sit but not lock. Mass, volume and bar c
 orientation and is resolved by this. My round 31 reading of Borox's photo (rounded in) was either the wrong way round
 or their bucket differs; Filip's practice governs.
 
+## Round 34 (2026-12-03): bar ends, the leg, coupler ahead only when needed
+
+| Filip | Consequence |
+|---|---|
+| "Stand out 10mm to be welded." | The kamprofil bars are cut square and stand 10 out of the sides' outer faces at their shortest point (on leaning sides the longer corner stands out more), welded round from outside (`screen.stick_out`, 10). Each bar about 20 longer: SALL_S40 192.5 kg, GALLER_S45 293.6 kg. A kamprofil bottom has no 06 sidoslit: on VA500 with bars the ends ran into it (round 34 sweep: clash FAIL); the shop's sållskopa has none either |
+| "Keep the leg. This is only needed if the coupler won't fit without being moved forward to hang over the front as this case." | The leg down the flange stays, a tapered gusset from the overhanging plate when the coupler sits ahead |
+| "Ahead only if it won't fit the roof." | `coupler.ahead_pins` empty: the front pin centred on the flange (round 12); only when the plate would pass the roof's back end, the coupler moves ahead just far enough that the plate ends 10 inside it (the round 26 margin), at most 2 × the pin (SB's); beyond that the "too small for this class" warning stays. GALLER_S45 no longer fixes 2: its S45 plate (64 past centred) moves 74 ahead, front pin 70 ahead of the flange face (1.56 × the pin). SALL_S40 on S45 now fits too. Every other preset fits centred and is unchanged (snapshots 12 / 12, regression 0 unexplained). VA only: the PL keeps its round 26–27 rule (tail trimmed, warning when the boss would be cut) |
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -889,14 +897,12 @@ or their bucket differs; Filip's practice governs.
 2. **Det 5 legs on VA500 and VA900 stor:** drafted by the rule short = flange + 10, long = 2 × flange (130 / 240 and
    150 / 280). Right, or what do you use? Same grade as the roof (S355)?
 3. **Gallerskopa:**
-   - (a) round 33: rounded top outwards, as built. Bar ends: flush with the sides (as built) or standing out, welded
-     round?
    - (b) the side band below the bars: 20 outside the slots; and the banana plate: 15 inside the bar line, t = sides,
      one plate from an inner width of 900. What do you use?
-   - (c) with the coupler 2 x pin ahead (round 32) GALLER_S45 is 391 l / 292 kg at 1200 (SB 350 l / 195 kg). The ear
-     gusset in front of the flange: right, or no leg when the ears overhang? And for the shop's own small VA buckets,
-     keep the front pin centred on the flange (round 12), or overhang as SB? Do your gallerskopor run the bars
-     over the whole floor and radius, as built?
+   - (c) GALLER_S45 is 391 l / 294 kg at 1200 (SB 350 l / 195 kg). Do your gallerskopor run the bars over the whole
+     floor and radius, as built?
+   - (d) PL: when an S plate would pass the roof's back end, should the PL also move the coupler ahead (round 34's VA
+     rule) instead of warning that the bucket is too small for the class?
 4. **Profilskopa:**
    - (a) plates: t8 Hardox 450 for svep and sides on the S45 (236 kg against Steelwrist's 290)?
    - (b) should PROFIL600_S30 take the same floor-referenced angles (27° from the floor, plan 0)?

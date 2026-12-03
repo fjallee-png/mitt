@@ -122,7 +122,8 @@ def _place(R, ear, plate_name, tag, P0, ub, nu, t_tak, leg_depth=None, leg_tip=1
     # the rear boss's radius round the rear pin: drafted and pin-on plates carry it; for the shop's S plates the
     # S-standard's M2 holds (their outline reaches further behind the pin: that is the load-spreading tail, round 27)
     R.EAR_BOSS = float(ear['boss_r']) if ear.get('boss_r') else None
-    if float(ear.get('hook_depth') or 0.0) > 0:
+    R.hook = float(ear.get('hook_depth') or 0.0) > 0
+    if R.hook:
         # a hook leg: its back face against the flange's front face, as drawn (the drawn pin is ahead of the flange)
         R.U_FACE = float(ear['u_front'])
         R.notes.append('%s ear with a hook leg: the leg against the flange as drawn, front pin %.1f ahead of the flange face.'

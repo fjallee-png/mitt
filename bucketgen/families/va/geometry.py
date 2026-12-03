@@ -287,6 +287,7 @@ class VAGeometry:
         p = float(sc.get('pitch') or (gap + W))
         gap = p - W
         clear, edge = float(sc.get('slot_clear', 1.0)), float(sc.get('edge') or 20.0)
+        stick = float(sc.get('stick_out') if sc.get('stick_out') is not None else 10.0)   # Filip round 34: out 10, welded
         sec, R_top, a_top = self._kamprofil_section(H, W, W1, W2, hc)
         if not dome_in:                                                  # foot on the svep line, the top outwards
             sec = [(u, H - v) for u, v in reversed(sec)]
@@ -305,9 +306,11 @@ class VAGeometry:
                                  for q in to_yz(s_, inner_pts))
         slots, ss = None, []
         while s <= L_end and roof_ok(s):
-            bar = common(self.yz_prism(to_yz(s, sec)), self.between(0.0))
-            c = self._bar_frame(s)[0]
-            self.bars.append((bar, s, float(2 * self.Xout(c[0], c[1]))))
+            pts = to_yz(s, sec)
+            # square-cut ends standing `stick` out of the sides' outer faces at the bar's shortest point (leaning sides)
+            x_end = max(self.Xout(q[0], q[1]) for q in pts) + stick
+            bar = self.yz_prism(pts, -x_end, x_end)
+            self.bars.append((bar, s, float(2 * x_end)))
             sl = self.yz_prism(to_yz(s, slot_sec))
             slots = sl if slots is None else fuse(slots, sl)
             ss.append(s)
@@ -336,7 +339,7 @@ class VAGeometry:
         from ..s_ears import _unify
         self.side = _unify(cut(fuse(self.side, band), slots))      # one face per side of the plate (the flat is its outline)
         self.BAR_P, self.BAR_GAP, self.BAR_H, self.BAR_W, self.BAR_D = p, gap, H, W, W
-        self.SLOT_CLEAR, self.SLOT_EDGE = clear, edge
+        self.SLOT_CLEAR, self.SLOT_EDGE, self.BAR_STICK = clear, edge, stick
         # 17 Mittplåt (banana): auto from an inner width of 900 (UTKAST)
         bn = sc.get('banana') or {}
         w_in = 2 * self.Xout(0.0, 0.0, -self.T_SIDE)
@@ -356,11 +359,11 @@ class VAGeometry:
             self.BANANA = dict(t=tb, inner=b_in, outer=e_full, s0=float(a0), s1=float(a1))
         self.notes.append('Gallerskopa (UTKAST): %d kamprofil bars %gx%g (Borox profile: foot %g, top %g, R %.1f; %s) at %.0f '
                           'pitch along the svep line, gaps %.0f at the shoulders; %.0f mm2 = %.2f kg/m; through slots (%.1f '
-                          'clearance) in the sides, which carry a %.0f band below the bar line; ends flush with the sides\' '
-                          'outer faces, welded from outside%s.'
+                          'clearance) in the sides, which carry a %.0f band below the bar line; square-cut ends %g out of the '
+                          'sides\' outer faces, welded round from outside (Filip round 34)%s.'
                           % (len(self.bars), H, W, W1, W2, R_top,
                              'rounded top inwards, chamfered foot outwards' if dome_in else 'chamfered foot on the svep line, rounded top outwards',
-                             p, gap, self.BAR_AREA, self.BAR_AREA * 7.85e-3, clear, e_full,
+                             p, gap, self.BAR_AREA, self.BAR_AREA * 7.85e-3, clear, e_full, stick,
                              '; banana plate t%g on the centre line, %g inside the bar line to the sides\' edge'
                              % (self.BANANA['t'], self.BANANA['inner']) if self.banana is not None else ''))
 
@@ -506,6 +509,19 @@ class VAGeometry:
                 # face reaches Tt + RI + L2 below the roof's top face
                 leg = Tt + RI + self.L2 - float(cp.get('leg_short', 15.0))
             R = s_grind_ears(cp, self.Q0, -d, nu, Tt, leg_depth=leg, leg_tip=float(cp.get('leg_tip', 15.0)), allow_ahead=True)
+            if cp.get('ahead_pins') is None and not R.hook:
+                # Filip round 34: the coupler goes ahead of the front only when the plate does not fit on the roof - then
+                # just far enough that it ends 10 inside the roof's back end (round 26), at most 2 x the pin (SB's, round 32)
+                from ..s_ears import roof_support
+                inside = roof_support(R.ears[1], self.tak, np.array([0.0, *self.Q0]), np.array([0.0, *(-d)]))
+                if inside < -0.5:
+                    pin_d = 2 * R.EAR_R - 0.5
+                    u_face = min(R.U_FACE + (10.0 - inside), 2.0 * pin_d)
+                    R = s_grind_ears(dict(cp, ahead_pins=u_face / pin_d), self.Q0, -d, nu, Tt, leg_depth=leg,
+                                     leg_tip=float(cp.get('leg_tip', 15.0)), allow_ahead=True)
+                    R.notes.append('%s ear plate: centred on the roof flange it reached %.1f past the roof\'s back end, so the '
+                                   'coupler sits ahead of the front by what it needs (Filip round 34: only when it does not fit; '
+                                   'at most 2 x the pin).' % (R.size, -inside))
             self.notes += R.notes
             self.warnings += R.warnings
             self.ear, self.EAR_IN, self.EAR_T, self.EAR_CC = R.ears[1], R.EAR_IN, R.T_EAR, R.EAR_CC
@@ -565,7 +581,13 @@ class VAGeometry:
             P['05 Takförstärkning'] = self.takf
         P['03 Sida H'], P['03 Sida V'] = self.side, mirror_x(self.side)
         self.HAS_SIDOSLIT = (self.spec.get('sidoslit') or {}).get('enabled', True) is not False
-        if self.HAS_SIDOSLIT:
+        if self.HAS_SIDOSLIT and self.SCREEN and getattr(self, 'BAR_KIND', None) == 'kamprofil':
+            # the kamprofil bars run through the sides and stand out of them to be welded (Filip round 34): no wear plate on
+            # the sides' outsides there, as the shop's own sållskopa (SALL_S40) has none (round 34 sweep: VA500 with bars)
+            self.HAS_SIDOSLIT = False
+            self.notes.append('No 06 sidoslit on a kamprofil bottom: the bars run through the sides and stand out of them to be '
+                              'welded round (the shop\'s sållskopa has none either).')
+        elif self.HAS_SIDOSLIT:
             P['06 Sidoslit H'], P['06 Sidoslit V'] = self.sidoslit, mirror_x(self.sidoslit)
         else:
             self.notes.append('No 06 sidoslit (sidoslit.enabled: false; the shop\'s S40 sållskopa has the front band only).')

@@ -53,8 +53,8 @@ not the 462.6 kg of step 1 in round 29), Det 5 is on every VA, the sållskopa ha
 |---|---|---|
 | `va` / `VA900_stor` | 714.6 kg, 935 / 1149 l, 24 bodies | bent box roof with Det 5 under it (round 31; the closed box is not volume: 37 l less), cross wear ribs, S70 ears |
 | `va` / `TAND5T_S40` | 211.6 kg, 224 / 280 l, 27 bodies | 4 J200 teeth, Det 5 under the roof front |
-| `va` / `SALL_S40` (UTKAST) | 190.6 kg, 232 / 294 l, 20 bodies | 11 kamprofil bars 50 × 27 through slots in the sides, rounded top outwards, no svep |
-| `va` / `GALLER_S45` (new, UTKAST) | 291.8 kg, 391 / 515 l, 21 bodies | the S45 ears 90 ahead of the roof front, 11 kamprofil bars, 17 Mittplåt (banana plate) on the centre line, the bars through it |
+| `va` / `SALL_S40` (UTKAST) | 192.5 kg, 232 / 294 l, 20 bodies | 11 kamprofil bars 50 × 27 through slots in the sides, rounded top outwards, no svep |
+| `va` / `GALLER_S45` (new, UTKAST) | 293.6 kg, 391 / 515 l, 21 bodies | the S45 ears moved ahead of the roof front just enough to fit (front pin 70 ahead), bar ends 10 out of the sides, 11 kamprofil bars, 17 Mittplåt (banana plate) on the centre line, the bars through it |
 | `pl` / `PROFIL600_S30` (UTKAST) | 144.5 kg, 230 / 299 l, 10 bodies | sides leaning 27° (GA frame) |
 | `pl` / `PROFIL_S45` (new, UTKAST) | 236.0 kg, 349 / 423 l, 17 bodies | sides 45° from the floor: seen along the floor, one straight line from 300 at the skär to 1699 at the top |
 

@@ -261,6 +261,13 @@ def test_gallerskopa_kamprofil(tmp_path):
     assert all(volume(common(b[0], G.side)) < 1.0 for b in G.bars)
     rows = [r for r in B.extra_rows if r[0] == '16']
     assert sum(r[2] for r in rows) == 11 and all(r[3] == 'Hardox 500' and r[4] == 27.0 for r in rows)
+    # Filip round 34: square-cut ends 10 out of the sides' outer faces (at the bar's shortest point), welded round
+    from bucketgen.geom.cad import bbox
+    assert G.BAR_STICK == 10.0 and all('10 utanför sidorna' in r[7] for r in rows)
+    for bar, s_, L_ in G.bars:
+        c, t, n = G._bar_frame(s_)
+        x_face = max(G.Xout(*(c + u * t + v * n)) for u, v in G.BAR_SECTION)   # the side's outer face over the section
+        assert abs(L_ / 2 - x_face - 10.0) < 1e-6 and abs(bbox(bar)[1][0] - L_ / 2) < 1e-3
     fam, spec = registry.resolve(preset='SALL_S40', overrides={'screen.bar_dome': 'in'})
     G2 = VAGeometry(spec)                                             # turned over: the rounded apex on the svep line
     assert G2.BAR_DOME == 'in' and abs(G2.BAR_AREA - G.BAR_AREA) < 1e-6
@@ -270,6 +277,9 @@ def test_gallerskopa_kamprofil(tmp_path):
     assert summary['status'] == 'OK' and not summary['warnings']
     G = B.geometry
     assert G.banana is not None and '17 Mittplåt' in B.parts
+    # Filip round 34: the S45 plate does not fit on SALL_S40's roof centred on the flange (64 past its back end), so the
+    # coupler moves ahead just far enough to end 10 inside it (under 2 x the pin)
+    assert abs(G.EAR_INSIDE_ROOF - 10.0) < 0.5 and any('ahead of the front by what it needs' in n for n in G.notes)
     ban = next(f for f in B.flats if f.det == '17')
     assert len(ban.loops) == 1 + len(G.bars)
     assert all(volume(common(b[0], G.banana)) < 1.0 for b in G.bars)
