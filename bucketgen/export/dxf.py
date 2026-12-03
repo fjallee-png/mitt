@@ -7,7 +7,6 @@ import os
 import ezdxf
 import numpy as np
 
-TR = str.maketrans({'å': 'a', 'ä': 'a', 'ö': 'o', 'Å': 'A', 'Ä': 'A', 'Ö': 'O', ' ': '_', '+': '-'})
 
 
 def _fmt(x):

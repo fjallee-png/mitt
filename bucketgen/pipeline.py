@@ -12,7 +12,6 @@ import zipfile
 
 import numpy as np
 
-from .model import DENSITY
 from .export.dxf import write_flats
 from .export.step import write_assembly
 from .export.fusion import write_package, BUILDER

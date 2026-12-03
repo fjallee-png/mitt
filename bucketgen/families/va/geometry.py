@@ -438,7 +438,6 @@ class VAGeometry:
           - the first leg's direction is solved so the long leg's inner corner touches the roof's underside, leaving a
             wedge on the outside for the weld.
         Full width between the side planes, then cut by the sides and the sidoskär (their inner faces are its ends)."""
-        from scipy.optimize import brentq
         from ...geom.bend import bent_strip
         d, nu, Tt = self.d, self.nu, self.T_TAK
         T5 = float(stf.get('t') or Tt)

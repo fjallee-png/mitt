@@ -158,7 +158,7 @@ def flat_tak(G, tag, mat):
 
 # ---------------------------------------------------------------------------------------------- 05 Takförstärkning
 def flat_takf(G, tag, mat):
-    RI, KF, T, TK, DEG = G.RI, G.KF, G.T_TAKF, G.T_TAK, G.DET5_DEG
+    RI, KF, T, DEG = G.RI, G.KF, G.T_TAKF, G.DET5_DEG
     s1, s2, L1 = G.s1_, G.s2, G.L1
     t_end = G.DET5_FIT['t_end']                                    # square-cut ends, placed by contact (round 26)
     SB = (RI + T / 2) * math.tan(math.radians(DEG / 2))

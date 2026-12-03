@@ -23,7 +23,6 @@ from OCP.gp import gp_Trsf, gp_Ax1, gp_GTrsf, gp_Mat, gp_XYZ, gp_Ax2, gp_Pnt, gp
 from OCP.BRepBuilderAPI import BRepBuilderAPI_GTransform
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
 from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
-from scipy.optimize import brentq
 
 from ...geom.cad import (face, prism, common, cut, fuse, halfspace, slab, transform, mirror_x, poly_segs, centroid, bbox,
                          volume)
@@ -95,9 +94,9 @@ class PLGeometry:
         self.spec = spec
         if spec.get('profile'):                       # Filip 2026-11-27: profile from parameters (presets = input sets)
             from .profile import make_template
-            self.tpl = tpl = make_template(spec)
+            self.tpl = make_template(spec)
         else:
-            self.tpl = tpl = load_template(spec['template'])
+            self.tpl = load_template(spec['template'])
         th = spec['thickness']
         self.T_SWEEP, self.T_SIDE, self.T_SLIT = th['svep'], th['sida'], th['slit']
         self.T_TAK, self.T_TAKF, self.T_SKAR = th['tak'], th['takf'], th['skar']
@@ -375,7 +374,7 @@ class PLGeometry:
         self.nf_out = nf_out = -FN
         lvec = np.cross(n_out, FN)
         self.lvec = lvec = lvec / np.linalg.norm(lvec)                 # bend axis direction
-        self.theta_b = theta_b = math.acos(float(np.clip(n_out @ nf_out, -1, 1)))
+        self.theta_b = math.acos(float(np.clip(n_out @ nf_out, -1, 1)))
         hm = self.spec['bend']['halfmoon']
         self.RI_B = RI_B = hm['ri']
         self.KF_B = hm['k'] if hm.get('k') is not None else din6935_k(RI_B, T_SIDE)

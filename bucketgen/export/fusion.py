@@ -13,7 +13,6 @@ from ..geom.cad import centroid, volume
 from ..geom.flats import planar_outline, loops2d, simplify
 from ..model import DENSITY
 from .step import write_body, colour
-from .dxf import TR
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILDER = os.path.join(os.path.dirname(HERE), 'fusion_builder', 'PL_bucket_builder')

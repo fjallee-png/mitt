@@ -241,7 +241,6 @@ def build_one(preset, out_root, overrides=None, light=False):
     mass = {p['name']: p.get('mass_kg') for p in pk['parts']}
     from review_page import section_cap
     D = datums(B)
-    ears = [p for n, p in B.parts.items() if n[:2] == '08' and not p.placeholder]
     ear_x = 0.0
     parts = []
     for name, p in B.parts.items():

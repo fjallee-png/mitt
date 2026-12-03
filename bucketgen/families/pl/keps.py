@@ -18,7 +18,7 @@ from OCP.gp import gp_Trsf
 from OCP.Bnd import Bnd_Box
 from OCP.BRepBndLib import BRepBndLib
 
-from ...geom.cad import face, prism, cut, common, transform, volume, wire
+from ...geom.cad import face, prism, cut, common, transform, volume
 
 # ---- V2 constants measured from keps_v2.step (solid 8), V2 local frame; see tools/check_keps.py
 V2 = dict(

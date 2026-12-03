@@ -27,7 +27,7 @@ from OCP.GCPnts import GCPnts_TangentialDeflection                  # noqa: E402
 
 from ..geom.cad import centroid, bbox                               # noqa: E402
 from ..geom.bend import ssab_punch_force_t                          # noqa: E402
-from ..model import DENSITY, DET                                    # noqa: E402
+from ..model import DENSITY                                    # noqa: E402
 from .tables import rows as stycklista_rows                         # noqa: E402
 
 A3 = (16.54, 11.69)

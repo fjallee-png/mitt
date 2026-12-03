@@ -1,10 +1,10 @@
 """Thin OCP helpers."""
 import math, numpy as np
-from OCP.gp import gp_Pnt, gp_Vec, gp_Dir, gp_Ax2, gp_Ax3, gp_Trsf, gp_Ax1
-from OCP.GC import GC_MakeArcOfCircle, GC_MakeSegment
+from OCP.gp import gp_Pnt, gp_Vec, gp_Dir, gp_Ax2, gp_Ax3, gp_Trsf
+from OCP.GC import GC_MakeArcOfCircle
 from OCP.BRepBuilderAPI import (BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeWire, BRepBuilderAPI_MakeFace,
                                 BRepBuilderAPI_Transform)
-from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism, BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
+from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism, BRepPrimAPI_MakeBox
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse
 from OCP.GProp import GProp_GProps
 from OCP.BRepGProp import BRepGProp

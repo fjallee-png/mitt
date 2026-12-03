@@ -48,13 +48,13 @@ def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0)
     with open(os.path.join(LIB, 'ears', dflt['ear'] + '.json'), encoding='utf-8') as fh:
         ear = json.load(fh)
     R = SimpleNamespace(notes=[], warnings=[], size=size, std=std)
-    R.T_EAR = T_EAR = float(cp.get('ear_t') or dflt['t'])
+    R.T_EAR = float(cp.get('ear_t') or dflt['t'])
     in_cls = std['L1'] + 0.5
     in_in = cp.get('ear_inside')
     if in_in is not None and abs(float(in_in) - in_cls) > 2.0:          # e.g. an S60 preset's 342 on an S45
         R.warnings.append('Ear inside %.1f does not belong to %s (%.1f): the class value is used.' % (float(in_in), size, in_cls))
         in_in = None
-    R.EAR_IN = EAR_IN = float(in_in if in_in is not None else in_cls)
+    R.EAR_IN = float(in_in if in_in is not None else in_cls)
     cc_in = cp.get('pin_cc')
     if cc_in is not None and abs(float(cc_in) - std['L3']) > 1.0:       # e.g. carried over from an S60 preset
         R.warnings.append('Pin centres %.2f do not belong to %s (%.2f): the class value is used.' % (float(cc_in), size, std['L3']))

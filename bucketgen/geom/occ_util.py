@@ -1,5 +1,5 @@
 import numpy as np, math
-from OCP.STEPControl import STEPControl_Reader, STEPControl_Writer, STEPControl_AsIs
+from OCP.STEPControl import STEPControl_Reader
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopAbs import TopAbs_SOLID, TopAbs_FACE
 from OCP.TopoDS import TopoDS

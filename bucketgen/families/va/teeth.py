@@ -12,7 +12,6 @@ import json
 
 import numpy as np
 
-from ...geom.cad import cut
 
 LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'library', 'teeth.json')
 

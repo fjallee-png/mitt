@@ -178,7 +178,6 @@ def flat_takf(G, tag, mat):
     """The roof stiffener's flat, sampled on the modelled solid along its mid-line (legs) and on the neutral fibre of the
     bend (Ri/K of its tooling), as PL's Det 5."""
     from ...geom.flats import x_right
-    from ...geom.bend import die_min_flange
     from ...geom.cad import volume
     D = G.TAKF
     RI, KF, T, DEG = D['ri'], D['k'], D['t'], D['deg']

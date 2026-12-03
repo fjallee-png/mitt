@@ -1,7 +1,6 @@
 """Checks run on every build. Each returns a dict with 'status' in {'OK', 'WARN', 'FAIL'} plus details."""
 import itertools
 import json
-import math
 import os
 import subprocess
 import sys

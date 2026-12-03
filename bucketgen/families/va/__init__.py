@@ -1,7 +1,7 @@
 """VA / smal trench buckets (rule based on VA900 stor, Filip 2026-11-27). Rule book: docs/families/va.md."""
 import numpy as np
 
-from ...geom.cad import common, cut, halfspace, volume, prism, face, poly_segs
+from ...geom.cad import common, cut, halfspace, volume
 from ...geom.occ_util import solids
 from ...model import AsmPart, Build, DENSITY
 from .flats import flat_svep, flat_tak, flat_ribs, flat_valsmall, planar_parts, flat_takf
