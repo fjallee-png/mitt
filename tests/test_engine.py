@@ -598,3 +598,15 @@ def test_fuzz_finds_pl(tmp_path):
     fam, spec = registry.resolve(preset='PL1600_S60', overrides={'lean_deg': 22.0, 'profile.floor_len': 504.91, 'tag': 'FZK'})
     summary, B = run(spec, str(tmp_path))
     assert B.report['checks']['cutfiles']['status'] == 'OK'
+
+
+def test_pl_roof_down_on_the_front_round_is_refused_clearly():
+    """Away fuzz 6: PL1800 below radius ~400 puts the roof on the side's front-edge round; the sidoslit cannot close. A
+    clear refusal that says what to change (and the change works)."""
+    import pytest
+    from bucketgen.families.pl.geometry import PLGeometry
+    fam, spec = registry.resolve(preset='PL1800_S70', overrides={'profile.radius': 399.12})
+    with pytest.raises(registry.SpecError, match='roof_h'):
+        PLGeometry(spec)
+    fam, spec = registry.resolve(preset='PL1800_S70', overrides={'profile.radius': 399.12, 'profile.roof_h': 300.0})
+    PLGeometry(spec)

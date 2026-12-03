@@ -378,6 +378,13 @@ def sidoslit_outline(A, ss, fpieces, fcentres, fsegs, top_line, notes=None):
     # can leave that straight shorter than sb, and the outline would run past its start and cross itself (PL1800 at
     # radius 450: 7.5 mm left for sb 30). Scale the rounding to what is there, 1 mm short of the fillet.
     avail = float(np.linalg.norm(K_back - Lp[1]))
+    if avail < 3.0:
+        # the roof has come down onto the side's front-edge round: no straight is left to round the sidoslit's top onto
+        # (PL1800 below radius ~400, away fuzz 6). A real limit of this profile: refuse with what to change.
+        from ...registry import SpecError
+        raise SpecError('The roof is down on the side\'s front-edge round (%.1f mm of its last straight left): the sidoslit '
+                        'cannot close. Raise profile.roof_h, use a larger profile.radius, or shorten the front edge\'s rounds '
+                        '(front.segs.*.r).' % avail)
     if sb > avail - 1.0:
         f_ = max(avail - 1.0, 1.0) / sb
         ra, rb, sb = ra * f_, rb * f_, sb * f_
