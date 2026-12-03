@@ -262,7 +262,9 @@ Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.
     flush with the sides' outsides. Seated flush with the cutter (`screen.bar_seat`): the sides' lower edge on the cutter's
     underside, the bars inside with 20 of side below their slots, spaced shoulder to shoulder (the 60 gap holds on the
     radius); the volume to the bars' inner faces.
-  - Results: SALL_S40 170.4 kg, 207 / 271 l, 10 bars. GALLER_S45 265.9 kg, 344 / 470 l, 10 bars and the banana plate.
+  - Round 36: the side closes the end of the box under the roof front; nothing above the roof's underside; the roof's
+    back end flush with the side band's outer line (no svep), the band at full depth up to the roof.
+  - Results: SALL_S40 171.2 kg, 207 / 271 l, 10 bars. GALLER_S45 266.9 kg, 344 / 470 l, 10 bars and the banana plate.
   - Ears that do not fit on the roof (rounds 34-35, `s_ears.fit_ears`, VA and PL): the tail trimmed first, down to a
     symmetrical standard ear, then the coupler ahead of the front by the rest (at most 2 × the pin), the leg kept as a
     gusset. GALLER_S45's S45 plate: tail 50, then 24 ahead.

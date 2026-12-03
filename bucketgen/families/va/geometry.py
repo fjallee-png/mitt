@@ -84,6 +84,10 @@ class VAGeometry:
         # svep front ahead of the side tip (tandskopa 5 tonni: 101; VA: 0) - the skär/cutter plate runs from the noses to it
         self.Y0 = -float((spec.get('profile') or {}).get('svep_ahead') or 0.0)
         self.SCREEN = (spec.get('sweep') or {}).get('kind') == 'bars'
+        _sc = spec.get('screen') or {}
+        # a kamprofil bottom seated flush with the cutter (round 35): the side band is the bucket's outline, up the back too
+        self.SCREEN_FLUSH = (self.SCREEN and (_sc.get('bar') or 'kamprofil') == 'kamprofil'
+                             and (_sc.get('bar_seat') or 'flush') == 'flush')
         self.RIB_KIND = (spec.get('wear_ribs') or {}).get('kind') or 'ribs'
         self._planes()
         self._profile()
@@ -251,6 +255,43 @@ class VAGeometry:
             out.append(p1 + t_[0] * e1)
         return out
 
+    def _side_closes_box(self):
+        """Filip round 36: without a sidoskär the side plate closes the end of the box under the roof front - the space
+        bounded by the roof's flat, bend and flange (inner faces) and Det 5 - which the band's outline left open. The side
+        takes that region (Det 5 then runs between the sides) and stays inside the roof's inner faces."""
+        from shapely.geometry import Polygon, MultiPoint
+        d, nu = np.asarray(self.d, float), np.asarray(self.nu, float)
+        Cb, RI = np.asarray(self.Cb, float), self.RI
+        P1, P2, P3 = (np.asarray(q, float) for q in (self.P1, self.P2, self.P3))
+        a0 = math.atan2(*(P1 - Cb)[::-1]); a1 = math.atan2(*(P2 - Cb)[::-1])
+        da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+        arc = [Cb + RI * np.array([math.cos(a0 + da * k / 8), math.sin(a0 + da * k / 8)]) for k in range(9)]
+        Pb = np.asarray(self.P_back, float)
+        inside = Polygon([Pb, P1] + arc + [P2, P3, P3 - 600 * nu, Pb - 600 * nu])   # under the flat, behind the flange
+        pts = [P1, P2, P3] + arc
+        if self.takf is not None:
+            from ...geom.occ_util import tris
+            T = tris(self.takf, 0.5).reshape(-1, 3)
+            pts += [q[1:] for q in T]
+            # the long leg's end on the roof's underside: back to there along the underside
+            E = max(pts, key=lambda q: float((np.asarray(q) - P1) @ (-d)) if abs(float((np.asarray(q) - Pb) @ nu)) < 15 else -1e9)
+            pts.append(np.asarray(E))
+        hull = MultiPoint([tuple(map(float, q)) for q in pts]).convex_hull.buffer(0.5, join_style=2)
+        fill = hull.intersection(inside)
+        if fill.is_empty or fill.area < 1.0:
+            return
+        if fill.geom_type != 'Polygon':
+            fill = max(fill.geoms, key=lambda g: g.area)
+        pts2 = [tuple(q) for q in list(fill.exterior.coords)[:-1]]
+        add = common(self.yz_prism(pts2, 0.0, 1600.0), self.slab(-self.T_SIDE, 0.0))
+        from ..s_ears import _unify
+        self.side = _unify(fuse(self.side, add))
+        if self.takf is not None:                                      # Det 5 between the sides
+            for sh in (self.side, mirror_x(self.side)):
+                self.takf = cut(self.takf, sh)
+        self.notes.append('No sidoskär: the side plate closes the end of the box under the roof front (roof flat, bend, '
+                          'flange and Det 5), inside the roof\'s inner faces (round 36).')
+
     def _next_bar_s(self, s, p, v_sh):
         """The next bar along the svep line, placed so the shoulders (v_sh off the svep line) are p apart straight across:
         the gap at the shoulders stays the same on the radius when the bars sit off the svep line (round 35)."""
@@ -345,6 +386,8 @@ class VAGeometry:
         s0f = max(ss[0] - W / 2 - edge, 1.0)
         s1 = ss[-1] + W / 2 + edge
         sN = min(s1 + e_full, L_end)
+        if seat == 'flush':
+            sN, s1 = L_end + 2 * e_full, L_end + 2 * e_full          # round 36: full depth up to the roof (clipped by it)
         def depth(s_):
             if s_ <= s0f:
                 return self.T_SKAR + (e_full - self.T_SKAR) * s_ / s0f
@@ -360,6 +403,7 @@ class VAGeometry:
         outer = [self._bar_frame(x)[0] + depth(x) * self._bar_frame(x)[2] for x in sv]
         band = common(self.yz_prism(inner + outer[::-1], 0.0, 1600.0), self.slab(-self.T_SIDE, 0.0))
         from ..s_ears import _unify
+        band = common(band, self.roof_under)                        # nothing above the roof's underside (round 36)
         for sh in (self.tak, self.takf):                            # the band stops at the roof (bars seated inside, round 35)
             if sh is not None:
                 band = cut(band, sh)
@@ -389,6 +433,7 @@ class VAGeometry:
             inner = [self._bar_frame(x)[0] + (v_min - b_in) * self._bar_frame(x)[2] for x in sv]
             outer = [self._bar_frame(x)[0] + e_full * self._bar_frame(x)[2] for x in sv]
             ban = self.yz_prism(inner + outer[::-1], -tb / 2, tb / 2)
+            ban = common(ban, self.roof_under)                      # nothing above the roof's underside (round 36)
             for sh in (self.tak, self.takf):                        # it stops at the roof and Det 5
                 if sh is not None:
                     ban = cut(ban, sh)
@@ -419,6 +464,10 @@ class VAGeometry:
             from shapely.geometry import Polygon
             u_ = Polygon(tpl['side']).buffer(0.05, join_style=2).union(Polygon(tpl['sidoskar']).buffer(0.05, join_style=2))
             u_ = u_.buffer(-0.05, join_style=2)
+            # round 36: nothing above the roof's underside (the band stood 0.7 above it and notched the roof)
+            r0, dd, nn = np.asarray(self.roof_back, float), np.asarray(self.d, float), np.asarray(self.nu, float)
+            below = Polygon([r0 - 3000 * dd, r0 + 3000 * dd, r0 + 3000 * dd - 3000 * nn, r0 - 3000 * dd - 3000 * nn])
+            u_ = u_.intersection(below)
             if u_.geom_type != 'Polygon':
                 u_ = max(u_.geoms, key=lambda g: g.area)
             self.SIDE_OUTLINE = [list(q) for q in list(u_.exterior.coords)[:-1]]
@@ -463,8 +512,18 @@ class VAGeometry:
         self.BA = math.pi / 2 * (self.RI + self.KF * self.T_TAK)
         d, nu, Tt, RI = self.d, self.nu, self.T_TAK, self.RI
         s0 = (self.Y_back + T - self.roof_back[0]) / d[0]
+        ext = 0.0
+        if self.SCREEN_FLUSH:
+            # Filip round 36: no svep - the roof's back end flush with the side band's outer line (the cutter's underside
+            # depth outside the svep line), the flat longer by the difference so the bend and flange stay where they were
+            s0_flush = (self.Y_back + self.T_SKAR - self.roof_back[0]) / d[0]
+            ext = s0 - s0_flush
+            s0 = s0_flush
         self.P_back = self.roof_back + s0 * d
         ftb, length = rf.get('flat_to_bend'), rf.get('length')
+        if ext and ftb is not None:
+            ftb, length = float(ftb) + ext, (float(length) + ext if length is not None else None)
+            self.notes.append('Roof back end flush with the sides\' back edge (no svep): the flat %.1f longer (round 36).' % ext)
         if ftb is None:
             # rule (profile inputs): the flange's inner face `flange_behind_face` behind the sidoskär's face (perpendicular to
             # the roof); VA900 stor: 770 from the back end puts it 34.5 behind, so the sidoskär tops stand 24.5 proud of the
@@ -508,7 +567,7 @@ class VAGeometry:
         tak = common(self.yz_prism_segs(segs), self.between(0.0))
         clear = float(rf.get('notch_clear', 0.0))
         self.sidoskar_both = [self.sidoskar, mirror_x(self.sidoskar)] if self.sidoskar is not None else []
-        for sk in (self.sidoskar_both or [self.side, mirror_x(self.side)]):   # no sidoskär: the side's band region
+        for sk in self.sidoskar_both:                                  # no sidoskär: the side stays under the roof (round 36)
             tak = cut(tak, sk)
         self.tak = tak
         if clear:
@@ -519,6 +578,8 @@ class VAGeometry:
         stf = rf.get('stiffener') or {}
         if stf.get('enabled') is not False:                            # Filip round 31: always, it closes the box (empty = on)
             self._roof_stiffener(stf)
+        if self.sidoskar is None:
+            self._side_closes_box()
         # 07 Skär: under the sidoskär noses, top flush with the floor, flush with the sidoskär outsides (without a sidoskär:
         # with the sides' outsides, Filip round 35)
         sk_pts = [(-self.L_NOSE, 0.0), (self.Y0, 0.0), (self.Y0, -self.T_SKAR), (-self.L_NOSE, -self.T_SKAR)]

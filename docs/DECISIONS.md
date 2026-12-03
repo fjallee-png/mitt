@@ -876,6 +876,22 @@ or their bucket differs; Filip's practice governs.
 | "The sidoslit are not needed on the sållskopa, only sides in hardox 450." | The shop's front band (their file name 'sidoslit', the engine's 12 Sidoskär) is gone from the sållskopa: `sidoskar.enabled: false` on SALL_S40, GALLER_S45 inherits it. The side plate (Hardox 450, t8) takes the band's outline to the nose; the cutter's ends are flush with the sides' outer faces; the 1200 is measured over the sides; the roof is notched by the side where the band reached 0.7 above its underside. (The 06 sidoslit was already off.) |
 | "Make the design more flush with the cutter." | Taken as: nothing hangs below the cutter. `screen.bar_seat: flush` (default): the sides' lower edge, and the centre plate's, on the cutter's underside plane; the bars inside it with 20 of side below their slots - their rounded top 21 inside the cutter's underside, their foot 51 inside the svep line. Before, the bars hung 30 below the cutter and the side band 50. The bars are now spaced shoulder to shoulder, so the 60 gap holds on the radius too (spaced along the svep line it would close to about 49 there); the volume is measured to the bars' inner faces. GALLER_S45: 343.6 / 470.4 l (SB 350 l), 265.9 kg, 10 bars; SALL_S40: 206.6 / 270.7 l, 170.4 kg, 10 bars; all checks OK. The other reading, the bars' inner faces flush with the cutter's top and the bars below it, is `bar_seat: svep` |
 
+## Round 36 (2026-12-03): the sållskopa's roof and sides
+
+Filip confirmed round 35 (flush with the cutter as built; 20 below the slots and the centre plate as built; bars over the
+whole floor and radius) and found gaps and small errors where the roof and sides mate, front and back. A section in the
+side plane showed three, all from merging the sidoskär into the side:
+- Front: the end of the box under the roof front (roof flat, bend, flange and Det 5) was open - the band's outline
+  stopped 30-40 behind the flange. The side plate now fills it up to the roof's inner faces; Det 5 runs between the sides.
+- Front: the band's top edge stood 0.7 above the roof's underside, so the side notched the roof. The side is now clipped
+  to the roof's underside and the roof is not notched.
+- Back: with no svep the roof's back end stood where the svep's outside would be, 10 behind the sides' back edge, while
+  the side band below reached 20 out and ramped back. The band now runs at full depth up to the roof and the roof's back
+  end is flush with it (the flat 10.6 longer, bend and flange where they were); the band and the centre plate stop at the
+  roof's underside.
+GALLER_S45 266.9 kg, 344 / 470 l (its S45 coupler now 13 ahead, the roof being longer); SALL_S40 171.2 kg, 207 / 271 l.
+All checks OK; a test checks all three joints.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -905,13 +921,7 @@ or their bucket differs; Filip's practice governs.
 2. **Det 5 legs on VA500 and VA900 stor:** drafted by the rule short = flange + 10, long = 2 × flange (130 / 240 and
    150 / 280). Right, or what do you use? Same grade as the roof (S355)?
 3. **Gallerskopa:**
-   - (b) 20 of side below the slots; the centre plate 15 inside the bars, t = sides, one plate from an inner width of
-     900. What do you use?
-   - (c) GALLER_S45 is 344 l / 266 kg at 1200 (SB 350 l / 195 kg). Do your gallerskopor run the bars over the whole
-     floor and radius, as built?
-   - (d) round 35, "flush with the cutter": built with the sides' lower edge on the cutter's underside and the bars
-     inside, so the bars' inner faces stand 51 above the cutter's top. Is that your build, or should the bars' inner
-     faces be flush with the cutter's top (the bars then 30 below the cutter's underside)?
+   - answered in round 36: flush as built; slot edge and centre plate as built; bars over the whole floor and radius.
 4. **Profilskopa:**
    - (a) plates: t8 Hardox 450 for svep and sides on the S45 (236 kg against Steelwrist's 290)?
    - (b) should PROFIL600_S30 take the same floor-referenced angles (27° from the floor, plan 0)?

@@ -292,11 +292,32 @@ def test_gallerskopa_kamprofil(tmp_path):
     assert G.banana is not None and '17 Mittplåt' in B.parts
     # Filip round 34: the S45 plate does not fit on SALL_S40's roof centred on the flange (64 past its back end), so the
     # coupler moves ahead just far enough to end 10 inside it (under 2 x the pin)
-    # Filip round 35: the S45 plate's tail trimmed to a symmetrical ear (50) first, then the coupler 24 ahead
-    assert abs(G.EAR_INSIDE_ROOF - 10.0) < 0.5 and abs(G.EAR_FIT[0] - 50.0) < 0.5 and abs(G.EAR_FIT[1] - 24.0) < 1.0
+    # Filip round 35: the S45 plate's tail trimmed to a symmetrical ear (50) first, then the coupler ahead - 13 since round
+    # 36 lengthened the roof to the side band's back edge
+    assert abs(G.EAR_INSIDE_ROOF - 10.0) < 0.5 and abs(G.EAR_FIT[0] - 50.0) < 0.5 and abs(G.EAR_FIT[1] - 13.4) < 1.0
     ban = next(f for f in B.flats if f.det == '17')
     assert len(ban.loops) == 1 + len(G.bars)
     assert all(volume(common(b[0], G.banana)) < 1.0 for b in G.bars)
+
+
+def test_sallskopa_roof_meets_the_sides():
+    """Filip round 36: without the sidoskär the roof and sides showed gaps front and back. Now the side stays under the
+    roof (no 0.7 notch), the roof's back end is flush with the side band's outer line (no svep), and the side plate
+    closes the end of the box under the roof front (flat, bend, flange, Det 5)."""
+    import numpy as np
+    from bucketgen.families.va.geometry import VAGeometry
+    from bucketgen.geom.cad import volume, common, bbox
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
+    from OCP.gp import gp_Pnt
+    fam, spec = registry.resolve(preset='GALLER_S45')
+    G = VAGeometry(spec)
+    assert volume(common(G.side, G.tak)) < 100.0
+    assert abs(G.P_back[0] - (G.Y_back + G.T_SKAR)) < 1e-6 and abs(bbox(G.side)[1][1] - G.P_back[0]) < 0.5
+    q = (np.asarray(G.P2) + np.asarray(G.P3)) / 2 - 6.0 * np.asarray(G.d)      # just behind the flange, inside the box
+    x = G.Xout(q[0], q[1], -G.T_SIDE / 2)
+    probe = BRepPrimAPI_MakeBox(gp_Pnt(x - 1, q[0] - 1, q[1] - 1), 2.0, 2.0, 2.0).Shape()
+    assert volume(common(G.side, probe)) > 7.9                      # the side plate is there
+    assert any('closes the end of the box' in n for n in G.notes)
 
 
 def test_double_bottom_plate(tmp_path):
