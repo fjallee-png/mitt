@@ -13,7 +13,7 @@ About 30–45 minutes. Note anything that differs from **Expect** (a screenshot 
    ```
 
    **Expect:** 5 steps (`== 1/5 Python 3.12` … `== 5/5 engine check`). Step 5 lists the presets (PL1200_S45 …
-   VA900_stor, 11 of them) and the script ends with *Done. In Fusion: …*. If Python 3.12 is missing, the script installs it with winget for your user (no admin). The first run
+   VA900_stor, 10 of them) and the script ends with *Done. In Fusion: …*. If Python 3.12 is missing, the script installs it with winget for your user (no admin). The first run
    downloads about 150 MB of packages.
 3. Start Fusion. Go to **Utilities › Add-Ins › Scripts and Add-Ins › Add-Ins**, select **BucketGen**, click **Run** and tick
    **Run on Startup**.
