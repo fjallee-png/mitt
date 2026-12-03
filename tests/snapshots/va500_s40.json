@@ -4,9 +4,9 @@
  "overrides": {
   "coupler.size": "S40"
  },
- "mass_total": 341.0,
- "struck_l": 509.0,
- "heaped_l": 609.5,
+ "mass_total": 366.0,
+ "struck_l": 480.3,
+ "heaped_l": 580.9,
  "checks": {
   "clash": "OK",
   "cutfiles": "OK",
@@ -34,6 +34,15 @@
     -0.0,
     971.25,
     893.03
+   ]
+  },
+  "05 Takförstärkning": {
+   "volume_cm3": 3184.9,
+   "mass": 25.0,
+   "centroid": [
+    0.0,
+    832.83,
+    861.41
    ]
   },
   "03 Sida H": {
@@ -258,6 +267,27 @@
    "centroid": [
     671.2,
     585.3
+   ],
+   "inner_area": 0.0
+  },
+  "05_Takforstarkning_t10_S355J2+N_x1.dxf": {
+   "layers": {
+    "BEND:LINE": 1,
+    "BEND:TEXT": 1,
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 3
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 317448.6,
+   "perimeter": 2527.66,
+   "ext": [
+    911.41,
+    370.0
+   ],
+   "centroid": [
+    455.7,
+    183.83
    ],
    "inner_area": 0.0
   },

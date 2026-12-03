@@ -13,6 +13,8 @@ FAMILY = 'va'
 def _mat(spec, det):
     if det == '16':
         return spec['materials'].get('16', 'S355J2+N')               # sållstänger: round bar stock (UTKAST grade)
+    if det == '05':
+        return spec['materials'].get('05') or spec['materials']['02']  # roof stiffener: the roof's grade (S355, Filip)
     if det == '14':
         return spec['materials'].get('14') or spec['materials']['13']  # double bottom: the wear ribs' grade
     return spec['materials'][det]

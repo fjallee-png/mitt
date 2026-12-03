@@ -2,9 +2,9 @@
  "case": "tand2000",
  "preset": "TAND2000_S90",
  "overrides": {},
- "mass_total": 1585.7,
- "struck_l": 2509.5,
- "heaped_l": 3180.4,
+ "mass_total": 1647.1,
+ "struck_l": 2443.2,
+ "heaped_l": 3114.1,
  "checks": {
   "clash": "OK",
   "cutfiles": "OK",
@@ -32,6 +32,15 @@
     -0.0,
     1440.93,
     1280.96
+   ]
+  },
+  "05 Takförstärkning": {
+   "volume_cm3": 7826.69,
+   "mass": 61.4,
+   "centroid": [
+    -0.0,
+    1195.26,
+    1275.91
    ]
   },
   "03 Sida H": {
@@ -400,6 +409,27 @@
    "centroid": [
     947.31,
     786.07
+   ],
+   "inner_area": 0.0
+  },
+  "05_Takforstarkning_t12_S355J2+N_x1.dxf": {
+   "layers": {
+    "BEND:LINE": 1,
+    "BEND:TEXT": 1,
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 3
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 649947.9,
+   "perimeter": 3881.32,
+   "ext": [
+    1516.98,
+    430.0
+   ],
+   "centroid": [
+    758.49,
+    214.68
    ],
    "inner_area": 0.0
   },

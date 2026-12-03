@@ -313,7 +313,7 @@ class VAGeometry:
         # edge to edge and whose long leg runs up to the roof's underside - a closed box under the roof front
         self.takf = None
         stf = rf.get('stiffener') or {}
-        if stf.get('enabled'):
+        if stf.get('enabled') is not False:                            # Filip round 31: always, it closes the box (empty = on)
             self._roof_stiffener(stf)
         # 07 Skär: under the sidoskär noses, top flush with the floor, flush with the sidoskär outsides
         sk_pts = [(-self.L_NOSE, 0.0), (self.Y0, 0.0), (self.Y0, -self.T_SKAR), (-self.L_NOSE, -self.T_SKAR)]
@@ -439,11 +439,16 @@ class VAGeometry:
             wedge on the outside for the weld.
         Full width between the side planes, then cut by the sides and the sidoskär (their inner faces are its ends)."""
         from ...geom.bend import bent_strip
-        missing = [k for k in ('leg_flange', 'leg_roof') if stf.get(k) is None]
-        if missing:                                                   # no shop rule for the legs outside the tandskopa yet
-            from ...registry import SpecError
-            raise SpecError('05 Roof stiffener: give %s (Advanced > Rules). No rule yet sizes them from the bucket; '
-                            'the tandskopa 5 ton has 90 / 161 at 42 deg.' % ' and '.join('roof.stiffener.' + k for k in missing))
+        flange = self.ROOF_LEN - self.ROOF_FTB                         # the roof flange, developed from its bend line
+        stf = dict(stf)
+        ruled = [k for k in ('leg_flange', 'leg_roof') if stf.get(k) is None]
+        if ruled:                                                     # round 31 draft rule (UTKAST): the tandskopa's 90 / 161 on its 80 flange
+            stf.setdefault('leg_flange', None)
+            stf.setdefault('leg_roof', None)
+            stf['leg_flange'] = stf['leg_flange'] if stf['leg_flange'] is not None else round(flange + 10.0, 1)
+            stf['leg_roof'] = stf['leg_roof'] if stf['leg_roof'] is not None else round(2.0 * flange, 1)
+            self.notes.append('Roof stiffener legs by the draft rule (UTKAST, round 31): short = flange + 10 = %g, long = '
+                              '2 x flange = %g (the tandskopa 5 t: 90 / 161 on its 80 flange).' % (stf['leg_flange'], stf['leg_roof']))
         d, nu, Tt = self.d, self.nu, self.T_TAK
         T5 = float(stf.get('t') or Tt)
         DEG = float(stf.get('deg', 42.0))

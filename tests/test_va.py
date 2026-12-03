@@ -303,14 +303,15 @@ def test_front_round_fits_a_lower_roof():
         _no_empty_parts({'06 Sidoslit H': TopoDS_Shape()})
 
 
-def test_roof_stiffener_without_legs_is_refused():
-    """Fuzz round 7: ticking 05 Roof stiffener on a VA preset that has no legs crashed (KeyError 'leg_flange'). Now it is
-    a clear refusal naming the keys; with the legs given it builds."""
+def test_roof_stiffener_legs_by_rule():
+    """Fuzz round 7 found the stiffener crashing without legs; Filip round 31: it is always fitted (it closes the box), so
+    empty legs follow the draft rule flange + 10 / 2 x flange (the tandskopa's 90 / 161 on its 80 flange); given legs win."""
     from bucketgen.families.va.geometry import VAGeometry
-    fam, spec = registry.resolve(preset='VA500_S45', overrides={'roof.stiffener.enabled': True})
-    with pytest.raises(registry.SpecError, match='roof.stiffener.leg_flange'):
-        VAGeometry(spec)
-    fam, spec = registry.resolve(preset='VA500_S45', overrides={'roof.stiffener.enabled': True,
-                                                                 'roof.stiffener.leg_flange': 90.0,
-                                                                 'roof.stiffener.leg_roof': 161.0})
-    assert VAGeometry(spec).takf is not None
+    fam, spec = registry.resolve(preset='VA500_S45')
+    G = VAGeometry(spec)
+    assert G.takf is not None and G.TAKF['legs'] == (130.0, 240.0) and any('draft rule' in n for n in G.notes)
+    fam, spec = registry.resolve(preset='VA500_S45', overrides={'roof.stiffener.leg_flange': 100.0,
+                                                                 'roof.stiffener.leg_roof': 200.0})
+    assert VAGeometry(spec).TAKF['legs'] == (100.0, 200.0)
+    fam, spec = registry.resolve(preset='VA500_S45', overrides={'roof.stiffener.enabled': False})
+    assert VAGeometry(spec).takf is None

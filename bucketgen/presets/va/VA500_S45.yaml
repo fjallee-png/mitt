@@ -43,7 +43,8 @@ sidoslit:              # Det 4; proud = the wear-rib thickness (15; the drawing 
   end_r: 30.0
   end_deg: -2.4402
 roof: {flat_to_bend: null, length: null, flange: 120.0, flange_behind_face: 0.0, notch_clear: 0.0,
-       bend: {ri: 16.0, k: 0.33, punch: R10, die: V160}}   # flange inside on the sidoskär face; R10/V160 as VA900
+       bend: {ri: 16.0, k: 0.33, punch: R10, die: V160},
+       stiffener: {enabled: true}}   # Filip round 31: Det 5 under the bent box roof too (legs by the draft rule, UTKAST); flange inside on the sidoskär face; R10/V160 as VA900
 sweep: {forming: rolled, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
 coupler: {type: S_GRIND, size: S45, leg: true, leg_short: 15.0}   # S45 ears with a leg down the roof flange, the flange minus 15 (Filip rounds 16-18)
 wear_ribs: {enabled: true, width: null, first_gap: 100.0, gap: 60.0}

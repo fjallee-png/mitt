@@ -47,7 +47,8 @@ sidoslit:
   end_r: 57.6
   end_deg: -0.4919
 roof: {flat_to_bend: null, length: null, flange: 140.0, flange_behind_face: 34.5, notch_clear: 0.0,
-       bend: {ri: 16.0, k: 0.33, punch: R10, die: V160}}
+       bend: {ri: 16.0, k: 0.33, punch: R10, die: V160},
+       stiffener: {enabled: true}}   # Filip round 31: Det 5 under the bent box roof too (legs by the draft rule, UTKAST)
 sweep: {forming: bought, roll_notches: false, notch_step_deg: 5.0, valsmall: true}   # valsmall = check gauge for the delivered svep
 coupler: {type: S_GRIND, size: S90, leg: true, leg_short: 15.0}
 wear_ribs: {enabled: true, width: null, first_gap: 100.0, gap: 60.0}
