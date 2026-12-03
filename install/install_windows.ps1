@@ -62,7 +62,8 @@ Write-Host "== 2/5 engine environment in $Venv"
 if (-not (Test-Path (Join-Path $Venv 'Scripts\python.exe'))) { & $py -m venv $Venv }
 $vpy = Join-Path $Venv 'Scripts\python.exe'
 & $vpy -m pip install --upgrade pip --quiet
-& $vpy -m pip install -r (Join-Path $Root 'requirements.txt') --quiet
+Write-Host "   downloading and installing the engine's packages (about 150 MB, mostly the CAD kernel): 5-15 minutes ..."
+& $vpy -m pip install -r (Join-Path $Root 'requirements.txt') --progress-bar on
 if ($LASTEXITCODE -ne 0) { throw "pip install failed (see above)" }
 
 Write-Host "== 3/5 Fusion add-in"
