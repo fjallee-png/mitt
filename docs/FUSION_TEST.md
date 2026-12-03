@@ -55,7 +55,7 @@ not the 462.6 kg of step 1 in round 29), Det 5 is on every VA, the sållskopa ha
 | `va` / `TAND5T_S40` | 211.6 kg, 224 / 280 l, 27 bodies | 4 J200 teeth, Det 5 under the roof front |
 | `va` / `SALL_S40` (UTKAST) | 171.2 kg, 207 / 271 l, 17 bodies | 10 kamprofil bars 50 × 27 through slots in the sides, rounded top outwards, no svep or sidoskär |
 | `va` / `GALLER_S45` (new, UTKAST) | 266.9 kg, 344 / 470 l, 18 bodies | no sidoskär, sides flush with the cutter and the roof, the S45 ears trimmed to symmetrical and 13 ahead of the roof front, bar ends 10 out of the sides, 11 kamprofil bars, 17 Mittplåt (banana plate) on the centre line, the bars through it |
-| `pl` / `PROFIL600_S30` (UTKAST) | 144.5 kg, 230 / 299 l, 10 bodies | sides leaning 27° (GA frame) |
+| `pl` / `PROFIL600_S30` (UTKAST) | 148.8 kg, 241 / 309 l, 10 bodies | sides 27° from the floor, no plan taper |
 | `pl` / `PROFIL_S45` (new, UTKAST) | 236.0 kg, 349 / 423 l, 17 bodies | sides 45° from the floor: seen along the floor, one straight line from 300 at the skär to 1699 at the top |
 
 ## 4. New options (one build)

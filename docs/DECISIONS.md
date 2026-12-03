@@ -892,6 +892,15 @@ side plane showed three, all from merging the sidoskär into the side:
 GALLER_S45 266.9 kg, 344 / 470 l (its S45 coupler now 13 ahead, the roof being longer); SALL_S40 171.2 kg, 207 / 271 l.
 All checks OK; a test checks all three joints.
 
+## Round 37 (2026-12-03): answers to the round 36 list
+
+| # | Filip | Consequence |
+|---|---|---|
+| 1 | Det 5 legs short = flange + 10, long = 2 × flange; same grade as the roof (S355): "Yes and yes." | The draft rule is confirmed (VA500 130 / 240, VA900 stor 150 / 280), grade S355J2+N; no longer UTKAST |
+| 2 | Profilskopa S45 svep and sides t8 Hardox 450: "Yes." | Confirmed |
+| 3 | PROFIL600_S30 angles: "Same as S45." | `wall_ref: floor`, plan 0, lean 27° from the floor: one ditch slope along the edge. 148.8 kg, 241 / 309 l (was 144.5 kg, 230 / 299 l with the PL plan 10.5°); all checks OK |
+| 4 | OPERATOR.md: "Provide this markdown file here for me to read." | Sent in the chat |
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -914,18 +923,10 @@ All checks OK; a test checks all three joints.
 | 2026-11-28 | Review page on the Linux PC | Filip: his Linux PC could not show the models (the phone could). The likely cause is no WebGL: desktop apps on Linux often run with the GPU disabled or blocklisted, and Chromium no longer falls back to software WebGL. This is an inference until his PC shows the reason. The page now: (1) when WebGL fails, shows the browser's own reason in the viewer and draws the same picture with a software depth buffer (about 30–40 ms a frame, coarse while turning); (2) shows a GPU / Software badge, which, where WebGL exists, switches renderer to compare. `tools/review_render_check.js` checks the software core without a browser (depth order, and a real bucket rendered to PNG); `tests/test_docs.py` runs its depth test |
 | 2026-12-03 | Round 31 fuzz (24 cases, seed 31, 6 full) and sweep | New knobs: lean 30 and 45°, `wall_ref`, kamprofil or round bars, gap 45/60/75, banana plate on/off; any bar knob turns the bottom to bars. 23 OK, one refusal: PROFIL_S45 with a welded half-moon and ribs. The half-moon facets leave the ribs on the radius no room at a steep lean, and the message blamed the profile inputs; it now names the ribs and says use plain sides or leave the ribs off (test). The sweep found VA500 with a kamprofil bottom 1.0 mm off in the placement check: its 14.8° sides were bevelled by the X-cut slots and band; the side is square-edged again after the bar cuts (flat = 3D). Noted, not changed: ribs ticked on a bar bucket are ignored (no svep to carry them); the round bars' edge notches keep their 2.6 mm bevel on VA500 (the old construction; squaring them fails in OpenCascade) |
 
-## Open questions for Filip (updated 2026-12-03, round 31)
+## Open questions for Filip (updated 2026-12-03, round 37)
 
-1. **Fusion:** installed, and step 1 of `docs/FUSION_TEST.md` passes on the work PC (round 29). Steps 2–6 under way. The
-   sheet's expected figures are updated for round 31 (ribs from S40, Det 5 on every VA, kamprofil).
-2. **Det 5 legs on VA500 and VA900 stor:** drafted by the rule short = flange + 10, long = 2 × flange (130 / 240 and
-   150 / 280). Right, or what do you use? Same grade as the roof (S355)?
-3. **Gallerskopa:**
-   - answered in round 36: flush as built; slot edge and centre plate as built; bars over the whole floor and radius.
-4. **Profilskopa:**
-   - (a) plates: t8 Hardox 450 for svep and sides on the S45 (236 kg against Steelwrist's 290)?
-   - (b) should PROFIL600_S30 take the same floor-referenced angles (27° from the floor, plan 0)?
-5. **OPERATOR.md options section:** UTKAST until you have read it.
+1. **Fusion:** steps 2–6 of `docs/FUSION_TEST.md` (figures current at round 36; step 4 updated for round 35).
+2. **OPERATOR.md options section:** sent in the chat (round 37); UTKAST until you have read it.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.

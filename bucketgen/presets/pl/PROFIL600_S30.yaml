@@ -12,3 +12,5 @@ side: {construction: plain}
 profile: {radius: 500.0}
 coupler: {type: S_GRIND, size: S30}
 wear_ribs: {enabled: null}   # by the class rule (Filip round 31: S40 and up), not PL1200_S45's explicit on: S30 -> off
+plan_deg: 0.0                 # Filip round 37: as PROFIL_S45 - angles from the floor, no plan taper (one ditch slope)
+wall_ref: floor
