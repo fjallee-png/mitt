@@ -1,4 +1,4 @@
-# BucketGen: tests, the r2/r3 regression and the snapshot regression on every push.
+# BucketGen: tests, the r2/r3 regression, the snapshot regression and a short fuzz on every push.
 # Python 3.13 and requirements.txt are what the engine is developed and tested with.
 # Actions are pinned by major tag; pin them to commit SHAs if the repository's policy asks for it.
 name: tests
@@ -42,6 +42,8 @@ jobs:
         run: python tools/regression.py
       - name: Snapshot regression (VA500, tandskopor, S30-S50)
         run: python tools/snapshot.py --jobs 2
+      - name: Fuzz (24 random inputs around the presets, quick build; fixed seed so a failure reproduces locally)
+        run: python tools/fuzz.py --n 24 --seed 11 --jobs 2 --out out/fuzz
       - name: Keep the build outputs of a failed run
         if: failure()
         uses: actions/upload-artifact@v4

@@ -439,6 +439,11 @@ class VAGeometry:
             wedge on the outside for the weld.
         Full width between the side planes, then cut by the sides and the sidoskär (their inner faces are its ends)."""
         from ...geom.bend import bent_strip
+        missing = [k for k in ('leg_flange', 'leg_roof') if stf.get(k) is None]
+        if missing:                                                   # no shop rule for the legs outside the tandskopa yet
+            from ...registry import SpecError
+            raise SpecError('05 Roof stiffener: give %s (Advanced > Rules). No rule yet sizes them from the bucket; '
+                            'the tandskopa 5 ton has 90 / 161 at 42 deg.' % ' and '.join('roof.stiffener.' + k for k in missing))
         d, nu, Tt = self.d, self.nu, self.T_TAK
         T5 = float(stf.get('t') or Tt)
         DEG = float(stf.get('deg', 42.0))
