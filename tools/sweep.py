@@ -18,7 +18,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # (case name, preset, overrides) - overrides as --set key=value (values JSON-parsed by the CLI)
-G = {'coupler.type': 'S_GRIND', 'coupler.pin_cc': None, 'coupler.ear_inside': None}
+G = {'coupler.type': 'S_GRIND', 'coupler.pin_cc': None, 'coupler.ear_inside': None, 'wear_ribs.enabled': None}   # ribs by the class rule
 CASES = [
     # ---- PL: the presets and their widths
     ('pl_1600_s60', 'PL1600_S60', {}),

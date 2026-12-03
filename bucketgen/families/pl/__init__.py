@@ -168,7 +168,7 @@ def joints(spec, G):
                       type='%d st %s, 2-strap: övre och undre bandet runt om mot skäret' % (G.teeth['n'], G.teeth['system'])))
     if getattr(G, 'ribs', None):
         j.append(dict(joint='13 Slitlist – 01 Svep', kind='fillet', t=(G.T_RIB, sv), sides=two,
-                      type='Tvärs under svepet, %d st, mellanrum %g mm' % (len(G.ribs), spec['wear_ribs']['gap'])))
+                      type='Tvärs under svepet, %d st, mellanrum %g mm' % (len(G.ribs), (spec.get('wear_ribs') or {}).get('gap') or 60.0)))
     return j
 
 

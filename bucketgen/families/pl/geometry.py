@@ -496,6 +496,17 @@ class PLGeometry:
         self.SLIT_TIP_BEHIND_FRONT = float((self.det3_to3d(self.tipB)[1:] - self.front_top) @ self.uf)
 
     # ------------------------------------------------------------------ 08 öron, 09 keps, 10 stag
+    def class_number(self):
+        """The coupler class as a number (S45 -> 45; S30/180 -> 30); a pin-on bucket by its pin diameter."""
+        cp = self.spec['coupler']
+        t = cp['type']
+        if t == 'S_GRIND':
+            return int(''.join(c for c in str(cp.get('size') or 'S45').split('/')[0] if c.isdigit()) or 45)
+        if t == 'PIN_ON':
+            return int(float(cp.get('pin_d') or 0))
+        digits = ''.join(c for c in t.split('_')[0] if c.isdigit())
+        return int(digits or 0)
+
     def _coupler_and_keps(self):
         from .keps import build_keps, V2
         cp = self.spec['coupler']
@@ -803,7 +814,13 @@ class PLGeometry:
         self.ribs, self.rib_s, self.rib_w = [], [], None
         self.RIB_KIND = wr.get('kind') or 'ribs'
         self.T_RIB = float(sp['thickness'].get('slitlist') or (self.T_SKAR - self.T_SWEEP))
-        if wr.get('enabled'):
+        enabled = wr.get('enabled')
+        if enabled is None:                                            # Filip round 31: cross ribs on a PL from S40 up
+            enabled = self.class_number() >= 40
+            if enabled:
+                self.notes.append('Wear ribs (13): on by the class rule (S40 and up, Filip round 31).')
+        self.RIBS_ON = bool(enabled)
+        if enabled:
             if self.T_RIB <= 0:
                 self.warnings.append('Wear ribs need a skär thicker than the svep (rib = skär - svep): none built.')
             else:

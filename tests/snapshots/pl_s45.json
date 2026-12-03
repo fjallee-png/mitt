@@ -2,7 +2,7 @@
  "case": "pl_s45",
  "preset": "PL1200_S45",
  "overrides": {},
- "mass_total": 180.6,
+ "mass_total": 218.4,
  "struck_l": 289.2,
  "heaped_l": 386.7,
  "checks": {
@@ -14,7 +14,7 @@
   "coupler": "OK",
   "fusion_mock": "OK"
  },
- "warnings": 1,
+ "warnings": 2,
  "parts": {
   "01 Svep": {
    "volume_cm3": 5411.89,
@@ -104,6 +104,51 @@
     -156.0,
     719.82,
     585.12
+   ]
+  },
+  "13 Slitlist 01": {
+   "volume_cm3": 1191.08,
+   "mass": 9.4,
+   "centroid": [
+    -0.0,
+    339.83,
+    7.0
+   ]
+  },
+  "13 Slitlist 02": {
+   "volume_cm3": 1133.43,
+   "mass": 8.9,
+   "centroid": [
+    0.0,
+    479.71,
+    7.01
+   ]
+  },
+  "13 Slitlist 03": {
+   "volume_cm3": 911.79,
+   "mass": 7.2,
+   "centroid": [
+    -0.0,
+    619.54,
+    21.37
+   ]
+  },
+  "13 Slitlist 04": {
+   "volume_cm3": 770.72,
+   "mass": 6.1,
+   "centroid": [
+    0.0,
+    747.98,
+    82.19
+   ]
+  },
+  "13 Slitlist 05": {
+   "volume_cm3": 795.42,
+   "mass": 6.2,
+   "centroid": [
+    0.0,
+    847.01,
+    184.38
    ]
   }
  },
@@ -250,6 +295,101 @@
    "centroid": [
     271.47,
     84.92
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_01_t14_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 85077.4,
+   "perimeter": 2289.24,
+   "ext": [
+    1077.1,
+    80.0
+   ],
+   "centroid": [
+    538.55,
+    39.83
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_02_t14_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 81259.7,
+   "perimeter": 2193.8,
+   "ext": [
+    1029.39,
+    80.0
+   ],
+   "centroid": [
+    514.69,
+    39.82
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_03_t14_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 77670.5,
+   "perimeter": 2103.39,
+   "ext": [
+    982.34,
+    80.0
+   ],
+   "centroid": [
+    491.17,
+    39.84
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_04_t14_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 75068.2,
+   "perimeter": 2037.32,
+   "ext": [
+    945.35,
+    80.0
+   ],
+   "centroid": [
+    472.68,
+    39.9
+   ],
+   "inner_area": 0.0
+  },
+  "13_Slitlist_05_t14_Hardox500_x1.dxf": {
+   "layers": {
+    "CUT:LWPOLYLINE": 1,
+    "TEXT:TEXT": 2
+   },
+   "holes": [],
+   "inner_loops": 0,
+   "area": 73846.6,
+   "perimeter": 2006.2,
+   "ext": [
+    924.75,
+    80.0
+   ],
+   "centroid": [
+    462.37,
+    39.98
    ],
    "inner_area": 0.0
   },

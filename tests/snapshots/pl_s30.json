@@ -5,6 +5,7 @@
   "coupler.type": "S_GRIND",
   "coupler.pin_cc": null,
   "coupler.ear_inside": null,
+  "wear_ribs.enabled": null,
   "coupler.size": "S30",
   "profile.scale": 0.5,
   "width": 800,

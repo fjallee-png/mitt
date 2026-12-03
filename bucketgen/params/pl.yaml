@@ -64,8 +64,8 @@ params:
   - {key: keps.enabled, label: Keps (overfill guard), type: bool, tab: main, group: Coupler}
   - {key: keps.t, label: Keps plate t, type: float, unit: mm, min: 4, max: 15, tab: main, group: Coupler, nullable: true,
      when: {keps.enabled: true}, help: "Empty: by class (S40 6 S355 on R10/V80, Filip round 25; the rest V2's 10)"}
-  - {key: wear_ribs.enabled, label: "13 Wear ribs under the svep (UTKAST on a PL)", type: bool, tab: main, group: Construction, nullable: true,
-     help: "The VA rule: Hardox 500 cross ribs, t = skär - svep (flush with the skär's underside)"}
+  - {key: wear_ribs.enabled, label: "13 Wear ribs under the svep", type: bool, tab: main, group: Construction, nullable: true,
+     help: "Filip round 31: cross ribs on PL S40 and up (empty = that rule); Hardox 500, t = skär - svep (flush with the skär's underside)"}
   - {key: wear_ribs.kind, label: "13/14 Under the svep", type: choice, tab: main, group: Construction, nullable: true,
      when: {wear_ribs.enabled: true}, choices: [{value: ribs, label: "Cross wear ribs (13)"},
      {value: plate, label: "Double bottom: one wear plate over the same span (14; UTKAST)"}], help: "Empty = ribs"}

@@ -53,7 +53,7 @@ def test_addin_new_check_build_edit(tmp_path):
         # ---- Build
         cmd.execute.fire(addin_mock._Input('e', 'e', command=cmd))
         msg = core.MSG[-1]
-        assert 'PL1900_S70 r1:' in msg and 'Placement check: all 15 parts within 1.0 mm' in msg, msg
+        assert 'PL1900_S70 r1:' in msg and 'Placement check: all 23 parts within 1.0 mm' in msg, msg   # 15 + 8 wear ribs (Filip round 31)
         out = tmp_path / 'builds' / 'PL1900_S70_r1'
         for f in ('PL1900_S70_r1.step', 'PL1900_S70_r1_flats.zip', 'PL1900_S70_r1_fusion.zip', 'PL1900_S70_r1_bockunderlag.pdf',
                   'PL1900_S70_r1_sammanstallning.pdf', 'PL1900_S70_r1_job.json'):

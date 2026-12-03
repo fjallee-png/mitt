@@ -58,3 +58,4 @@ accepted: {r_t_below_ssab: ['03 Sida med bockad halvmåne'], near_press_limit: [
            over_tool_rating: ['03 Sida med bockad halvmåne'],   # 112 t/m on R25/V160 (Filip round 12: accept)
            short_ends: {'03 Sida med bockad halvmåne': V160, '09 Keps': V160}}   # r2 'leave as they are'; keps on V160: Filip round 12
 welds: {mode: guide}   # Filip 2026-11-26: guideline sizes; 'strict' for e.g. mine-pit buckets
+wear_ribs: {enabled: true}   # Filip round 31: cross ribs on a PL from S40 up (t = skär - svep, flush with the skär)

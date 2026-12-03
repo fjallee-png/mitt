@@ -43,6 +43,8 @@ def test_registry_presets_resolve_and_validate():
         assert s.pop('sizing') == dict(basis='heaped', vary='width')   # away work: size to volume, off unless target_l
         assert s['sweep']['forming'] == 'rolled'               # Filip: mostly rolled; the regression keeps r2's 'either'
         s['sweep']['forming'] = ref['sweep']['forming']
+        assert s['wear_ribs']['enabled'] is True               # Filip round 31: ribs from S40; r2/r3 had none
+        s['wear_ribs'] = ref['wear_ribs']
         # Filip 2026-11-27 (round 8): keps on R10/V160 with the rest of the bucket, pins at the Open-S nominal +0.25.
         # The regression specs keep r2/r3's keps tooling and pin centres, which the goldens were made with.
         assert s['keps']['bend'] == dict(ri=16.0, k=0.33, punch='R10', die='V160')
@@ -610,3 +612,21 @@ def test_pl_roof_down_on_the_front_round_is_refused_clearly():
         PLGeometry(spec)
     fam, spec = registry.resolve(preset='PL1800_S70', overrides={'profile.radius': 399.12, 'profile.roof_h': 300.0})
     PLGeometry(spec)
+
+
+def test_pl_wear_ribs_by_class():
+    """Filip round 31: cross wear ribs on a PL from S40 up (empty = the class rule); explicit values win."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    G = {'coupler.type': 'S_GRIND', 'coupler.pin_cc': None, 'coupler.ear_inside': None, 'keps.enabled': False,
+         'wear_ribs.enabled': None}
+    small = dict(G, **{'coupler.size': 'S30', 'profile.scale': 0.5, 'width': 800, 'thickness.svep': 4, 'thickness.sida': 4,
+                       'thickness.tak': 4, 'thickness.takf': 4, 'thickness.slit': 10, 'thickness.skar': 10, 'skar_w': 150})
+    fam, spec = registry.resolve(preset='PL1200_S45', overrides=small)
+    assert not PLGeometry(spec).ribs
+    fam, spec = registry.resolve(preset='PL1200_S45', overrides=dict(G, **{'coupler.size': 'S45'}))
+    g = PLGeometry(spec)
+    assert g.ribs and any('class rule' in n for n in g.notes)
+    fam, spec = registry.resolve(preset='PL1600_S60')
+    assert PLGeometry(spec).ribs
+    fam, spec = registry.resolve(preset='PL1600_S60', overrides={'wear_ribs.enabled': False})
+    assert not PLGeometry(spec).ribs
