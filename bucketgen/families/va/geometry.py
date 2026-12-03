@@ -274,15 +274,15 @@ class VAGeometry:
     def _screen_kamprofil(self, sc):
         """Gallerskopa (Filip rounds 30-31): kamprofil bars (profile 92, 50 x 27, 500 HBW; SB Gallerskopa S45 as the
         reference) through slots in the side plates, welded from the outside. The section is Borox's drawing (H 50, W 27 at
-        the shoulder, foot W1 7 with 45 deg chamfers, W2 21 under the rounded top, R10). Default as in Borox's grid bucket:
-        the rounded top inwards, its apex on the svep line (the floor surface), the chamfered foot outwards; the narrowest
-        gap is at the shoulders, 40 out from the svep line (screen.bar_dome: out turns it over). The sides get a band below
+        the shoulder, foot W1 7 with 45 deg chamfers, W2 21 under the rounded top, R10). Filip round 33: the rounded top
+        outwards, so stones do not jam - the chamfered foot on the svep line (the floor surface), the narrowest gap at the
+        shoulders 10 out from it, opening outwards from there (screen.bar_dome: in turns it over). The sides get a band below
         the bar line (bar height + `edge`) to carry the closed slots, rising from the skär's underside at the tip. Wide
         buckets get a banana plate (17 Mittplåt) on the centre line, along the bar line, the bars through it too."""
         H, W = float(sc.get('bar_h') or 50.0), float(sc.get('bar_w') or 27.0)
         W1, W2 = float(sc.get('bar_w1') or 7.0), float(sc.get('bar_w2') or 21.0)
         hc = float(sc.get('bar_chamfer_h') or (W - W1) / 2.0)            # 45 deg chamfers as drawn
-        dome_in = (sc.get('bar_dome') or 'in') != 'out'
+        dome_in = (sc.get('bar_dome') or 'out') == 'in'                 # Filip round 33: rounded top outwards
         gap = float(sc.get('gap') or 60.0)
         p = float(sc.get('pitch') or (gap + W))
         gap = p - W
@@ -359,7 +359,7 @@ class VAGeometry:
                           'clearance) in the sides, which carry a %.0f band below the bar line; ends flush with the sides\' '
                           'outer faces, welded from outside%s.'
                           % (len(self.bars), H, W, W1, W2, R_top,
-                             'rounded top inwards, chamfered foot outwards' if dome_in else 'foot on the svep line, top outwards',
+                             'rounded top inwards, chamfered foot outwards' if dome_in else 'chamfered foot on the svep line, rounded top outwards',
                              p, gap, self.BAR_AREA, self.BAR_AREA * 7.85e-3, clear, e_full,
                              '; banana plate t%g on the centre line, %g inside the bar line to the sides\' edge'
                              % (self.BANANA['t'], self.BANANA['inner']) if self.banana is not None else ''))

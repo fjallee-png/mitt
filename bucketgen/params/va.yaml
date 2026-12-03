@@ -110,9 +110,9 @@ params:
   - {key: screen.gap, label: "16 Gap between bars", type: float, unit: mm, min: 10, max: 300, tab: main, group: Construction,
      nullable: true, when: {screen.bar: kamprofil}, help: "Clear gap between the bars' shoulders (their widest). SB Gallerskopa S45: 60, S60: 75"}
   - {key: screen.bar_dome, label: "16 Rounded top of the bar", type: choice, tab: main, group: Construction, nullable: true,
-     when: {screen.bar: kamprofil}, choices: [{value: in, label: "Inwards, apex on the svep line (as Borox's grid bucket)"},
-                                             {value: out, label: "Outwards, foot on the svep line"}],
-     help: "Empty = inwards. The narrowest gap is at the shoulders, near the foot"}
+     when: {screen.bar: kamprofil}, choices: [{value: out, label: "Outwards, foot on the svep line (Filip round 33: stones do not jam)"},
+                                             {value: in, label: "Inwards, apex on the svep line"}],
+     help: "Empty = outwards. The narrowest gap is at the shoulders, 10 from the foot"}
   - {key: screen.bar_h, label: "16 Kamprofil height H", type: float, unit: mm, min: 20, max: 120, tab: advanced, group: Gallerskopa,
      nullable: true, when: {screen.bar: kamprofil}, help: "Borox profile 92: 50 (46: 30, 78: 40, 96: 65, 98: 68)"}
   - {key: screen.bar_w, label: "16 Kamprofil width W (shoulder)", type: float, unit: mm, min: 10, max: 80, tab: advanced, group: Gallerskopa,

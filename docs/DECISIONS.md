@@ -802,9 +802,8 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
   the foot; flanks narrowing to 21 (W2) where the rounded top starts; top R10. Entrack lists 24.0 kg per 3 m. Modelled
   exactly so, the top as the arc tangent to the flanks through W2 and the apex (R 10.55: an R10 cannot span 21): 1054 mm²,
   8.28 kg/m, 3.5 % over Entrack's 8.0 (rolled corners and tolerance). The first model (flat 27 base, taper to 6) is gone.
-- Orientation (`screen.bar_dome`): Borox's grid-bucket photo shows the bar ends through the side plate with the rounded
-  top inwards and the chamfered foot outwards (inference from one photo, about 70 %). Built so: the apex on the svep line,
-  the foot 50 out. The narrowest gap is between the shoulders, 40 out, so a stone that enters the 66 gap at the top can
+- Orientation (`screen.bar_dome`): first built rounded top inwards, from my reading of Borox's grid-bucket photo
+  (inference, about 70 %). **Round 33, Filip: the rounded top outwards**, so stones do not jam; built so (see round 33). The narrowest gap is between the shoulders, 40 out, so a stone that enters the 66 gap at the top can
   meet the 60 gap; `out` turns the bars over. Pitch = gap + 27 (87 at gap 60), the gap measured at the shoulders. The bars
   run from the tip round the radius until their inner part is 10 below the roof's underside. Borox's photo also shows the
   bar ends standing out of the side plates, welded round; ours end flush.
@@ -850,6 +849,17 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
 | "The coupler sits beyond the front by about 2 times the pin diameter if you look again." | New `coupler.ahead_pins` (VA, Advanced): the front pin that many pin diameters ahead of the roof flange's front face (empty: centred on the flange, round 12). GALLER_S45 sets 2 (S45: 90). The ears' rear end is then 30 inside the roof on SALL_S40's own body, so round 31's lengthened floor (510) is gone: 391 / 515 l, 291.8 kg at 1200 (SB 350 l); 425 / 562 l at 1300 with a 70 gap (SB 450 l). The round 16 leg down the flange becomes a gusset from the overhanging plate: 133 wide at the roof, tapering to 15 at 73.5 below its top |
 | "It is only two bays." | One centre plate, as built. My note on SB's photo said three bays: corrected |
 
+## Round 33 (2026-12-03): the bars' rounded top outwards
+
+Filip: "Rounded side pointing outwardly, I misunderstood. So that stones won't jam." `screen.bar_dome` now defaults to
+`out`: the chamfered foot (7) on the svep line, the 27 shoulders 10 out from it, the rounded top 50 out. The narrowest
+gap (60 at a 60 gap setting) is at the shoulders, 10 in from the inner face; outwards from there it opens to 66 below
+the rounding and wider past it, so what passes the shoulders falls through. Inside the shoulders the chamfers leave a
+V that opens inwards, where a stone can sit but not lock. Mass, volume and bar count unchanged (SALL_S40 190.6 kg,
+11 bars; GALLER_S45 291.8 kg, 391 / 515 l, 11 bars). The round 32 note on the 60–66 wedge applied to the rounded-in
+orientation and is resolved by this. My round 31 reading of Borox's photo (rounded in) was either the wrong way round
+or their bucket differs; Filip's practice governs.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -879,8 +889,8 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
 2. **Det 5 legs on VA500 and VA900 stor:** drafted by the rule short = flange + 10, long = 2 × flange (130 / 240 and
    150 / 280). Right, or what do you use? Same grade as the roof (S355)?
 3. **Gallerskopa:**
-   - (a) round 32: rounded top inwards. Is the rounded end of your bar its widest part (measure)? Borox's 92 is 21 there
-     and 27 near the foot, which makes a 60–66 wedge between the bars. Bar ends: flush (as built) or standing out?
+   - (a) round 33: rounded top outwards, as built. Bar ends: flush with the sides (as built) or standing out, welded
+     round?
    - (b) the side band below the bars: 20 outside the slots; and the banana plate: 15 inside the bar line, t = sides,
      one plate from an inner width of 900. What do you use?
    - (c) with the coupler 2 x pin ahead (round 32) GALLER_S45 is 391 l / 292 kg at 1200 (SB 350 l / 195 kg). The ear

@@ -249,8 +249,8 @@ Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.
   Filip: kamprofil 50 × 27 500 HBW, SB Gallerskopa S45 as the reference (1200, 350 l, 195 kg, gap 60). Profile 92 is
   Borox's drawing: H 50, W 27 at the shoulder, foot W1 7 with 45° chamfers, W2 21 under the rounded top (R10; the
   tangent arc gives 10.55). 1054 mm², 8.28 kg/m (Entrack's stock list: 8.0).
-  - Placement (`screen.bar_dome`): the rounded top inwards with its apex on the svep line, the chamfered foot outwards (as
-    Borox's grid bucket); pitch = gap + 27, the gap between the shoulders.
+  - Placement (`screen.bar_dome`, Filip round 33): the chamfered foot on the svep line, the rounded top outwards, so the
+    narrowest gap (between the shoulders, 10 out) opens outwards and stones do not jam; pitch = gap + 27.
   - Slots: each bar through a closed slot (1.0 clearance) in both sides, welded from outside. The sides carry a band
     below the bar line (bar + 20), rising from the skär's underside at the tip.
   - 17 Mittplåt (banana plate): on the centre line along the bar line, 15 inside it to 20 outside the bars, t = sides,
