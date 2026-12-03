@@ -773,6 +773,19 @@ Test sheet step 1 (PL1600_S60): all five points pass: Check about 462.6 kg and 6
 10 S60 stag 4; *Placement check: all 15 parts within 1.0 mm*; the output folder with STEP, flats, Fusion package, both PDFs
 and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 under way.
 
+## Round 30 (2026-12-03): Filip's answers to the open questions
+
+| # | Question | Filip | Consequence |
+|---|---|---|---|
+| 2 | Sållskopa construction | "We use tear drop shaped Hardox 500 bars that are fit through slots and welded from the outside. These sållskope models are based on the VA Sall_s40 except often wider with a banana shaped reinforcement plate following the outer shape of the profile centred inbetween the sides." | The round bars in half-round notches (SALL_S40 as built) are not the shop's construction. To build: teardrop Hardox 500 bars through teardrop slots in the sides, welded from outside; a banana plate following the outer profile, centred between the sides, the bars through it as well. Inference (about 80 %): the archive's 450 l set is this construction: its 'arc bands' R328–R404.8 (76.8 wide, 64°) are the banana plate and the teardrop holes in the sides and bands (about 32 × 17, R6 end) are the bar slots. To verify against the files before building |
+| 3 | Profilskopa | "Look up Profilskopa S45 online and use those as reference." | Market S45 profile buckets (web, 2026-12-03): 45° V-profile sides, bottom 200–300, top 1400–1700, 200–450 l, 184–305 kg (Steelwrist VB8-S45 1700/300, 400 l, 290 kg; Redskapsfabriken 1600/300 300 l 229 kg and 1400/200 200 l 184 kg; KTS 1600/300; Arkmix 300/1700 400 l; Partrex ROBUST 1700, 400 l, 305 kg; Anleggsgruppen SKV 10 1700/250, 270 kg). PROFIL600_S30 (27° sides) is replaced as the reference by a 45° S45 preset sized to these |
+| 4 | PL extras | "Cross placed wear ribs are often used on bigger PL buckets. The thickness and width matching so that they are flush with the bottom of the cutter. (Svep+wear rib thickness = cutter thickness). Extra wear plates or corner protectors are more seldom used but possible on large bucket." | Confirms the engine's rib rule (t = skär − svep, cross ribs) on a PL. Wear plates (14) and corner protectors (15): possible on large buckets, not built (no rule yet) |
+| 5 | Pin-on ears | "That is okay." | The pin-on draft is confirmed as the starting rule |
+| 6 | Two-radius svep, stepped roof | "Not made here before." | Not built; closed |
+| 7 | Double bottom | "Never used." | Option stays available in the engine but is not used on any preset; closed |
+| 8 | Roof stiffener on other VA | "Roof stiffeners are always used to make the box shape. Otherwise the buckets would buckle immediately under load." | Every VA bucket has a closed box at the roof. VA500 and VA900 stor close it with the bent box roof (round 4); the tandskopor and SALL_S40 with the roof and Det 5. Asked whether a separate Det 5 also goes under a bent box roof |
+| 9 | OPERATOR.md options section | "Provide this md here" | Sent in the chat; still UTKAST until confirmed |
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -794,29 +807,15 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
 | 2026-11-28 | Self-review of the day's code | I read the round 25 and filler changes for bugs. Two latent ones, both fixed with tests and neither affecting today's presets: (1) a tandskopa on S80/S90 with no tooth system set fell back to J200 without a word (the class table stops at S70); it now takes the largest system in the library and warns to choose. (2) The keps' slot depth was measured over V2's t10 band even when `keps.t` is overridden on a slotted (S60/S70) keps; it now measures the keps' own plate. Checked and found sound: the stiffener's contact maths, the ray cache's lifetime, the drafted plates on VA, the bought-svep path, the cut-file check, the DXF dedupe, the PDF line collections. Regression 0 unexplained, snapshots 12/12 |
 | 2026-11-28 | Review page on the Linux PC | Filip: his Linux PC could not show the models (the phone could). The likely cause is no WebGL: desktop apps on Linux often run with the GPU disabled or blocklisted, and Chromium no longer falls back to software WebGL. This is an inference until his PC shows the reason. The page now: (1) when WebGL fails, shows the browser's own reason in the viewer and draws the same picture with a software depth buffer (about 30–40 ms a frame, coarse while turning); (2) shows a GPU / Software badge, which, where WebGL exists, switches renderer to compare. `tools/review_render_check.js` checks the software core without a browser (depth order, and a real bucket rendered to PNG); `tests/test_docs.py` runs its depth test |
 
-## Open questions for Filip (updated 2026-11-29, after the away work)
+## Open questions for Filip (updated 2026-12-03, round 30)
 
 1. **Fusion:** installed, and step 1 of `docs/FUSION_TEST.md` passes on the work PC (2026-12-03, round 29); steps 2–6 under way.
-2. **Sållskopa:** which construction do you build today? (a) The S40 VA model: round bars across in half-round notches
-   in the sides (built: SALL_S40). (b) The 450 l set: flat bars on edge following the svep (R328–R404.8, 76.8 high)
-   spaced across the width, with teardrop holes, perhaps for tie rods. What grade are the bars (S355 assumed) and
-   what are the plate thicknesses? (The files carry none; the tandskopa 5 t's are used.)
-3. **Profilskopa:** your 'profilskopa traktorgrävare' svep flat is an hourglass (685 / 688 at the ends, 183 in the
-   middle, developed 1190, R500), so the svep starts high at the front and the ditch bottom is the deepest point of the arc.
-   The engine's version (PROFIL600_S30) is a PL with 27° sides: the lip at the bottom, svep flat 217 at the lip and 609 at the
-   top. Is yours the hourglass one, and where is its cutting edge?
-4. **PL extras:** teeth, wear ribs and a double bottom are now options on a PL by the VA rules (rib t = skär − svep, the
-   outermost tooth 5 mm inside the sides). Do you put any of these on a PL, and should anything differ? Do you fit side
-   wear plates (14) or corner protectors (15) on any bucket? If so, a sketch or a rule.
-5. **Pin-on ears:** drafted from the pin by your S plates' proportions (boss R the larger of the pin and pin/2 + 25, pin
-   line 1.75 × pin above the roof, t 0.45 × pin). OK as a starting point? A machine you often fit (pin, c/c, stick
-   width) would make a good preset.
-6. **Two-radius svep, stepped roof:** not built. Do you make either? One example file would settle the rules.
-7. **Double bottom:** thickness and grade? At t15 Hardox 500 it is beyond the rolls: bought pre-bent, like the 2000 l
-   svep?
-8. **Roof stiffener (05) on a VA other than the tandskopa:** the dialog lets you tick it on any VA, but only the
-   tandskopa 5 t has legs (90 / 161 at 42°). Do you fit one on the larger VA buckets? If so, legs as a rule (for example
-   scaled with the roof height) or per size? Until then the engine asks for the two legs.
+2. **Roof stiffener under a bent box roof:** VA500 and VA900 stor close the box with the roof's own bent flange (round 4).
+   Does a separate Det 5 stiffener also go under that, or is the bent flange the box?
+3. **Sållskopa:** bar section (the 450 l files' slots are about 32 × 17 with an R6 end), bar pitch, plate thicknesses
+   (sides, banana plate) and the usual widths. One banana plate, or more on the widest?
+4. **PL wear ribs:** from which width (or class) should a PL preset have the cross ribs on by default?
+5. **OPERATOR.md options section:** UTKAST until you have read it.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.
