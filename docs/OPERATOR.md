@@ -94,8 +94,9 @@ generator's dialog in a browser, for when the work PC is out of reach:
   checks marked LIVE are recomputed for the change, PRESET ones are the preset's result until the engine re-runs them;
 - Size to volume solves the width for a target struck or heaped volume;
 - Build shows the files and the job file to copy; on the work PC, `python -m bucketgen build --params <job>.json` (or the
-  add-in) makes the exact files. The preview is within about 2 % of the engine on mass and volume (checked against 15
-  engine builds).
+  add-in) makes the exact files. The preview is within 2 % of the engine on volume (26 engine builds, round 38). Mass is
+  within 2.5 % unless the change switches a rule on or off the preview cannot follow: wear ribs appearing with the class
+  (S30 -> S40: 18 % low), a rib more or less on a longer floor, the ear trim (3-6 %). The engine build is the figure.
 
 ## Where the decisions are
 
