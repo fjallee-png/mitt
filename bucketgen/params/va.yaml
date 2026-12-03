@@ -43,6 +43,9 @@ params:
                {value: S70, label: S70}, {value: S80, label: "S80 (plate from the S-standard)"},
                {value: S90, label: "S90 (plate from the S-standard)"}],
      help: "Pins, spacing and plate from library/couplers.json; ear plate from HR grindar (plain ears, Filip round 14)"}
+  - {key: coupler.ahead_pins, label: "Front pin ahead of the roof front (x pin diameter)", type: float, min: 0, max: 4,
+     tab: advanced, group: Coupler, nullable: true, when: {coupler.type: [S_GRIND, PIN_ON]},
+     help: "Empty: centred on the roof flange (round 12). SB Gallerskopa S45: about 2 (Filip round 32)"}
   - {key: coupler.leg, label: "Ear leg down the roof flange", type: bool, tab: main, group: Coupler, nullable: true,
      when: {coupler.type: S_GRIND}, help: "Filip round 16: also on the small VA buckets"}
   - {key: coupler.leg_short, label: "Leg shorter than the flange by", type: float, unit: mm, min: 0, max: 100, tab: advanced,

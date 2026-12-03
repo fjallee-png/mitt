@@ -505,7 +505,7 @@ class VAGeometry:
                 # Filip round 16: a leg down the flange's front face, the flange minus `leg_short` (15): the flange's outer
                 # face reaches Tt + RI + L2 below the roof's top face
                 leg = Tt + RI + self.L2 - float(cp.get('leg_short', 15.0))
-            R = s_grind_ears(cp, self.Q0, -d, nu, Tt, leg_depth=leg, leg_tip=float(cp.get('leg_tip', 15.0)))
+            R = s_grind_ears(cp, self.Q0, -d, nu, Tt, leg_depth=leg, leg_tip=float(cp.get('leg_tip', 15.0)), allow_ahead=True)
             self.notes += R.notes
             self.warnings += R.warnings
             self.ear, self.EAR_IN, self.EAR_T, self.EAR_CC = R.ears[1], R.EAR_IN, R.T_EAR, R.EAR_CC

@@ -256,8 +256,9 @@ Round 4 (the 2011 MALL questions) is answered in `docs/DECISIONS.md`.
   - 17 Mittplåt (banana plate): on the centre line along the bar line, 15 inside it to 20 outside the bars, t = sides,
     from an inner width of 900. The bars run through it.
   - Cut list: the bars by length (area × length), Hardox 500.
-  - Results: SALL_S40 190.6 kg, 232 / 294 l, 11 bars. GALLER_S45 329.6 kg, 473 / 623 l, 13 bars and the banana plate.
-    GALLER_S45 is deeper than SB's because the S45 ears must sit on the roof: see DECISIONS round 31.
+  - Results: SALL_S40 190.6 kg, 232 / 294 l, 11 bars. GALLER_S45 291.8 kg, 391 / 515 l, 11 bars and the banana plate.
+  - Coupler ahead (`coupler.ahead_pins`, round 32): SB's coupler sits about 2 x the pin diameter ahead of the front;
+    GALLER_S45 does the same, so SALL_S40's own body carries the S45 ears.
 - **Det 5 on every VA** (Filip: "Yes", also under the bent box roof). Legs not given by a shop flat come from the draft
   rule short = flange + 10, long = 2 × flange (VA500 130 / 240, VA900 stor 150 / 280; UTKAST).
 

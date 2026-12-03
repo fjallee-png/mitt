@@ -31,15 +31,16 @@ def _unify(s_):
     return u_.Shape()
 
 
-def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0):
+def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0, allow_ahead=False):
     """cp: the spec's coupler dict (size, ear_t, ear_inside, pin_cc, hole_d). P0: the roof's front-top corner (Y, Z) - the
     outer face of the front flange meets the roof's top face; ub: unit along the roof towards the back; nu: roof normal,
     up. leg_depth: a leg down the front face of the roof flange, this deep below the roof's top face (Filip round 16, VA:
     the flange minus 15); its back face on the flange, its front edge tapering from the plate's front corner to `leg_tip`
     wide at the bottom (round 17: not blocky), corners rounded `leg_r`. Returns a namespace with the ear solids (left, right), names, flat source and the class data, plus notes and
     warnings."""
+    ahead = cp.get('ahead_pins') if allow_ahead else None
     if cp.get('type') == 'PIN_ON':
-        return _place(*_pin_on(cp), P0, ub, nu, t_tak, leg_depth, leg_tip, leg_r)
+        return _place(*_pin_on(cp), P0, ub, nu, t_tak, leg_depth, leg_tip, leg_r, ahead)
     lib = _lib('couplers.json')
     size = cp['size']
     std = lib['sizes'][size]
@@ -61,7 +62,7 @@ def s_grind_ears(cp, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0)
         cc_in = None
     R.EAR_CC = float(cc_in if cc_in is not None else std['L3'])
     R.EAR_R = float(cp.get('hole_d') or (std['M1'] + 0.5)) / 2
-    return _place(R, ear, dflt['ear'], size.replace('/', '-'), P0, ub, nu, t_tak, leg_depth, leg_tip, leg_r)
+    return _place(R, ear, dflt['ear'], size.replace('/', '-'), P0, ub, nu, t_tak, leg_depth, leg_tip, leg_r, ahead)
 
 
 PLATES = (10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60)
@@ -114,7 +115,7 @@ def _pin_on(cp):
     return R, ear, 'drafted', 'pin%g' % d                  # file names stay ASCII (DXF names transliterate only å ä ö)
 
 
-def _place(R, ear, plate_name, tag, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0):
+def _place(R, ear, plate_name, tag, P0, ub, nu, t_tak, leg_depth=None, leg_tip=15.0, leg_r=5.0, ahead_pins=None):
     """Seat the ear plate `ear` (library frame) on the roof and cut its pin holes (shared by the S classes and pin-on)."""
     T_EAR, EAR_IN, size = R.T_EAR, R.EAR_IN, R.size
     R.V_SEAT = float(ear['seat_v'])
@@ -126,6 +127,12 @@ def _place(R, ear, plate_name, tag, P0, ub, nu, t_tak, leg_depth=None, leg_tip=1
         R.U_FACE = float(ear['u_front'])
         R.notes.append('%s ear with a hook leg: the leg against the flange as drawn, front pin %.1f ahead of the flange face.'
                        % (size, R.U_FACE))
+    elif ahead_pins:
+        # Filip round 32 (SB Gallerskopa S45): the coupler sits ahead of the front, the front pin about 2 x its diameter
+        # ahead of the roof flange's front face; a shallower body then still carries the plate
+        R.U_FACE = float(ahead_pins) * (2 * R.EAR_R - 0.5)
+        R.notes.append('%s ears ahead of the roof front: the front pin %.1f (%g x the pin) ahead of the flange face.'
+                       % (size, R.U_FACE, float(ahead_pins)))
     else:
         R.U_FACE = -t_tak / 2                                            # round 12: front pin centred on the roof flange
     if abs(R.EAR_CC - ear['cc_drawn']) > 1e-6 or abs(ear.get('pin_skew', 0.0)) > 1e-6:

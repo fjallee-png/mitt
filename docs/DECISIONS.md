@@ -822,8 +822,7 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
 - The round bars in notches (the shop's 's40 sållskopa VAmodell') remain as `screen.bar: round`.
 - SB Gallerskopa S45 450 l 1300 mm (art. 1339848; screenshot from Filip, 2026-12-03): sortering 70 mm, kamprofiler and
   skär 500 HB, sidoskär 400 HB; no mass stated. The photo shows the bars across the floor and up the radius, the upper
-  back closed by plate under the roof, and two curved centre plates (three bays) on the 1300, where Filip's shop uses one
-  centred plate. GALLER_S45 at 1300 with a 70 gap: 513.8 l struck / 680.5 l heaped, 329.2 kg; SB's 450 l (basis not
+  back closed by plate under the roof, and one centre plate: two bays (Filip round 32; I first read three), as ours. GALLER_S45 at 1300 with a 70 gap: 513.8 l struck / 680.5 l heaped, 329.2 kg; SB's 450 l (basis not
   stated) is 12 % under our struck. Their 1200 is 350 l, ours 473: the gap between the two sizes is 100 l for SB and
   41 l for us, which points to SB's 1200 being a shallower body, not only a narrower one (inference).
 
@@ -842,6 +841,14 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
 - Result: 236.0 kg, 349 l struck / 423 l heaped (ISO 7451), all checks OK. Steelwrist does not state its volume basis.
   Their 290 kg is 54 kg more: thicker edges or side cutters, or heavier plates, are likely, but their listing does not say.
 - PROFIL600_S30 keeps its GA angles (27° with the PL plan 10.5°): asked below.
+
+## Round 32 (2026-12-03): the gallerskopa bars and coupler
+
+| Filip | Consequence |
+|---|---|
+| "Thicker rounded facing inside the bucket. Otherwise stones will jam." | The rounded top inwards stays the default (`screen.bar_dome: in`), now confirmed. **But** Borox's dimensioned profile 92 is not thickest at the rounded end: it is 21 where the rounding starts and 27 at the shoulder 10 above the chamfered foot. Rounded-in, the gap is 66 below the rounding and closes to 60 at the shoulders, 40 deep: a 3° (half-angle 5.7°) wedge, inside the friction angle, so a 61–65 stone that enters can lock there. To check on a real bar with a calliper: is the rounded end the widest? If it is (a true teardrop, not Borox's 92), the bucket does what Filip says. If Borox's drawing holds, either the foot goes inwards (`out`) or that jam band is accepted |
+| "The coupler sits beyond the front by about 2 times the pin diameter if you look again." | New `coupler.ahead_pins` (VA, Advanced): the front pin that many pin diameters ahead of the roof flange's front face (empty: centred on the flange, round 12). GALLER_S45 sets 2 (S45: 90). The ears' rear end is then 30 inside the roof on SALL_S40's own body, so round 31's lengthened floor (510) is gone: 391 / 515 l, 291.8 kg at 1200 (SB 350 l); 425 / 562 l at 1300 with a 70 gap (SB 450 l). The round 16 leg down the flange becomes a gusset from the overhanging plate: 133 wide at the roof, tapering to 15 at 73.5 below its top |
+| "It is only two bays." | One centre plate, as built. My note on SB's photo said three bays: corrected |
 
 ## Filler log (no-input work between rounds)
 
@@ -872,11 +879,13 @@ and the report; plates as sketch + extrude, bent parts as bodies. Steps 2–6 un
 2. **Det 5 legs on VA500 and VA900 stor:** drafted by the rule short = flange + 10, long = 2 × flange (130 / 240 and
    150 / 280). Right, or what do you use? Same grade as the roof (S355)?
 3. **Gallerskopa:**
-   - (a) the bars' rounded top: inwards (as built, as Borox's grid bucket) or outwards? And the bar ends: flush with the
-     sides (as built) or standing out, welded round (as Borox's photo)?
+   - (a) round 32: rounded top inwards. Is the rounded end of your bar its widest part (measure)? Borox's 92 is 21 there
+     and 27 near the foot, which makes a 60–66 wedge between the bars. Bar ends: flush (as built) or standing out?
    - (b) the side band below the bars: 20 outside the slots; and the banana plate: 15 inside the bar line, t = sides,
      one plate from an inner width of 900. What do you use?
-   - (c) SB's S45 is 350 l / 195 kg, ours 473 l / 330 kg with the S45 ears seated. Do your gallerskopor run the bars
+   - (c) with the coupler 2 x pin ahead (round 32) GALLER_S45 is 391 l / 292 kg at 1200 (SB 350 l / 195 kg). The ear
+     gusset in front of the flange: right, or no leg when the ears overhang? And for the shop's own small VA buckets,
+     keep the front pin centred on the flange (round 12), or overhang as SB? Do your gallerskopor run the bars
      over the whole floor and radius, as built?
 4. **Profilskopa:**
    - (a) plates: t8 Hardox 450 for svep and sides on the S45 (236 kg against Steelwrist's 290)?

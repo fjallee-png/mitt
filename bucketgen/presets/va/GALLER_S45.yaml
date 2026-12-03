@@ -1,16 +1,15 @@
-# Gallerskopa + S45 (UTKAST, Filip round 31): the shop's sållskopa construction on the VA SALL_S40 model, wider, with
-# kamprofil 92 bars (50 x 27, 500 HBW) through slots in the sides, welded from outside, and a banana plate (17) on the
-# centre line along the bar line, the bars through it too. Reference: SB Gallerskopa S45 350 l 1200 mm 195 kg, gap 60,
-# kamprofil and skär 500 HB, sidoskär 400 HB (Redskapsbolaget / Todd Timber listings, 2026-12-03). Plates as SALL_S40
+# Gallerskopa + S45 (UTKAST, Filip rounds 31-32): the shop's sållskopa construction on the VA SALL_S40 model, wider, with
+# kamprofil 92 bars (Borox: 50 x 27, 500 HBW) through slots in the sides, welded from outside, the rounded top inwards,
+# and a banana plate (17) on the centre line along the bar line, the bars through it too (two bays, as SB's).
+# Reference: SB Gallerskopa S45 - 350 l 1200 mm 195 kg gap 60, and 450 l 1300 mm sortering 70; kamprofil and skär 500 HB,
+# sidoskär 400 HB (Redskapsbolaget / Todd Timber listings, Filip's screenshot, 2026-12-03). Plates and body as SALL_S40
 # (the tandskopa 5 t's); width 1200 as SB.
+# Filip round 32: SB's coupler sits ahead of the front by about 2 x the pin diameter. So the S45 ears go 2 x pin ahead
+# of the roof flange (their rear end then 30 inside the roof's back end) and SALL_S40's own body carries them: 391 / 515 l
+# at 1200 (SB 350 l), 425 / 562 l at 1300 with a 70 gap (SB 450 l). Round 31's lengthened floor (510) is gone.
 base: SALL_S40
 tag: GALLER_S45
 title: gallerskopa, S45 (utkast)
 width: 1200.0
-coupler: {type: S_GRIND, size: S45}
+coupler: {type: S_GRIND, size: S45, ahead_pins: 2.0}
 screen: {bar: kamprofil, gap: 60.0, banana: {enabled: true}}
-# The shop's S45 ear plates seat on the roof from its front flange and must not pass its back end (Filip round 26): on
-# SALL_S40's profile they reach 64 mm past it, so the floor is lengthened to 510 (the shortest that seats them: 509).
-# That makes 472 / 623 l, against SB's 350 l at 1200 (question to Filip, round 31).
-profile: {Ri: 320.0, floor_len: 510.0, svep_ahead: 0.0}
-roof: {flat_to_bend: 520.0, length: 600.0}   # the tandskopa's 455 + 80, 65 longer for the floor (flange ahead of the side's front)
