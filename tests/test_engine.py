@@ -623,6 +623,15 @@ def test_profilskopa_s45_45deg(tmp_path):
     assert G.RIBS_ON and any(f.det == '13' and abs(f.thickness - 12.0) < 1e-9 for f in B.flats)
 
 
+def test_ribs_refused_on_halfmoon_profile_bucket():
+    """Round 31 fuzz: a half-moon side on 45 deg walls with wear ribs - the half-moon facets leave the ribs on the radius
+    no room. Refused with the real reason (it said 'the outline does not close ... change the profile inputs')."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    fam, spec = registry.resolve(preset='PROFIL_S45', overrides={'side.construction': 'welded_halfmoon', 'wear_ribs.enabled': True})
+    with pytest.raises(registry.SpecError, match='half-moon facets'):
+        PLGeometry(spec)
+
+
 def test_fuzz_finds_pl(tmp_path):
     """Away fuzz (tools/fuzz.py), PL: (1) PL1800 at floor 456: the steeper first front straight put the sidoslit band's
     lower line below the floor at the tip - empty sidoslit, crash in the flats; the tip moves back along the floor.

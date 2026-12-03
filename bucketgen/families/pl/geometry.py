@@ -871,6 +871,14 @@ class PLGeometry:
                     for h in keep:
                         r_ = common(r_, h)
                     self.ribs.append(r_)
+                lost = [i + 1 for i, r_ in enumerate(self.ribs) if volume(r_) < 1.0]
+                if lost and self.halfmoon and self.LEAN > 5.0:
+                    # round 31 fuzz: a half-moon side on steeply leaning walls (a profile bucket) - the half-moon facets
+                    # leave no room for the ribs on the radius; the generic 'outline does not close' message misled
+                    from ...registry import SpecError
+                    raise SpecError('Wear ribs %s fall outside the half-moon facets at a %.1f° wall lean: a half-moon side '
+                                    'on leaning walls leaves them no room on the radius. Use plain sides (as a profile '
+                                    'bucket) or leave the wear ribs off.' % (', '.join('%02d' % i for i in lost), self.LEAN))
                 self.rib_w = w
                 self.RIB_FLOOR = self.Lf
                 self.notes.append('Wear ribs (UTKAST on a PL): %d x %gx%g under the svep, the first %g behind the lip, %g apart, '

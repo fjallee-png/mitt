@@ -24,7 +24,7 @@ sys.path.insert(0, ROOT)
 # the knobs a customer turns, as (key, relative spread or explicit choices)
 KNOBS = {
     'pl': [('width', 0.30), ('profile.floor_len', 0.35), ('profile.radius', 0.20), ('profile.roof_h', 0.40),
-           ('profile.scale', [0.8, 0.9, 1.1, 1.2]), ('lean_deg', [3.0, 8.0, 15.0, 22.0]),
+           ('profile.scale', [0.8, 0.9, 1.1, 1.2]), ('lean_deg', [3.0, 8.0, 15.0, 22.0, 30.0, 45.0]), ('wall_ref', ['ga', 'floor']),
            ('coupler.size', ['S30', 'S40', 'S45', 'S50', 'S60', 'S70']), ('thickness.svep', [6.0, 8.0, 10.0, 12.0]),
            ('side.construction', ['bent_halfmoon', 'welded_halfmoon', 'plain']), ('teeth.enabled', [True, False]),
            ('wear_ribs.enabled', [True, False]), ('width_def', ['cutting', 'clear_tips', 'clear_lip']),
@@ -33,7 +33,8 @@ KNOBS = {
     'va': [('width', 0.30), ('profile.floor_len', 0.30), ('profile.Ri', 0.20), ('profile.back_len', 0.40),
            ('coupler.size', ['S30', 'S40', 'S45', 'S50', 'S60', 'S70']), ('thickness.svep', [8.0, 10.0, 12.0]),
            ('teeth.enabled', [True, False]), ('wear_ribs.kind', ['ribs', 'plate']), ('sweep.kind', ['plate', 'bars']),
-           ('wear_ribs.enabled', [True, False]), ('roof.stiffener.enabled', [True, False]), ('coupler.type', ['PIN_ON'])],
+           ('wear_ribs.enabled', [True, False]), ('roof.stiffener.enabled', [True, False]), ('coupler.type', ['PIN_ON']),
+           ('screen.bar', ['kamprofil', 'round']), ('screen.gap', [45.0, 60.0, 75.0]), ('screen.banana.enabled', [True, False])],
 }
 
 
@@ -55,6 +56,8 @@ def make_case(rng, preset, fam, spec):
         ov.update({'coupler.pin_d': d, 'coupler.pin_cc': round(d * rng.uniform(6.0, 7.0), 1),
                    'coupler.ear_inside': round(d * 5.0, 1), 'coupler.ear_t': None, 'keps.enabled': False})
         ov.pop('coupler.size', None)
+    if any(k.startswith('screen.') for k in ov):              # the bar knobs only mean something on a bar bottom
+        ov['sweep.kind'] = 'bars'
     if ov.get('sweep.kind') == 'bars':
         ov['wear_ribs.enabled'] = False
     return ov
