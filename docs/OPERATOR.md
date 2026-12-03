@@ -53,7 +53,7 @@ The two failures you will see in the size sweep are real shop limits, not bugs:
 - **Accepted by Filip**: a condition outside a rule that Filip has accepted for a part on a die, for example the keps'
   short tapered ends on V160. It is listed, but the build stays OK.
 
-## Options beyond the presets (UTKAST until Filip confirms them)
+## Options beyond the presets (confirmed by Filip, round 38)
 
 | You want | Set (dialog group) | What happens |
 |---|---|---|

@@ -901,6 +901,11 @@ All checks OK; a test checks all three joints.
 | 3 | PROFIL600_S30 angles: "Same as S45." | `wall_ref: floor`, plan 0, lean 27° from the floor: one ditch slope along the edge. 148.8 kg, 241 / 309 l (was 144.5 kg, 230 / 299 l with the PL plan 10.5°); all checks OK |
 | 4 | OPERATOR.md: "Provide this markdown file here for me to read." | Sent in the chat |
 
+## Round 38 (2026-12-03): OPERATOR.md
+
+Filip read `docs/OPERATOR.md`: "Utkast confirmed and OK". The options section (size to volume, pin-on, teeth on a PL,
+wear ribs / double bottom, profilskopa, gallerskopa) is confirmed; its UTKAST heading is dropped.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -926,7 +931,6 @@ All checks OK; a test checks all three joints.
 ## Open questions for Filip (updated 2026-12-03, round 37)
 
 1. **Fusion:** steps 2–6 of `docs/FUSION_TEST.md` (figures current at round 36; step 4 updated for round 35).
-2. **OPERATOR.md options section:** sent in the chat (round 37); UTKAST until you have read it.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.
