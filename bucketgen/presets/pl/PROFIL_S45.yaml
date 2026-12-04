@@ -6,8 +6,10 @@
 #    the drawing's 300 extension lines drop from the cutters' inner bottom corners, its 1872 from their outer top corners
 #  - svep: one arc, outer R748 fitted (rms 4.7 mm) -> inside R740, 61 deg (floor_deg 28.8), a 68 floor so the bucket is
 #    936 long as drawn; roof 21.6 deg to the floor (the drawing's 21 deg; with 47 deg sides it gives the top view's 46)
-#  - Filip round 45: bent box roof with Det 5 under it as usual (SRF has a tube and a flat roof): roof front where SRF's
-#    tube front is, 344 behind the skär's tip
+#  - Filip round 45: bent box roof with Det 5 under it as usual (SRF has a tube and a flat roof); round 47 (Filip: the
+#    cutters go past the roof edge): the roof's front where SRF's tube front is, 344 behind the skär's tip (tube centre
+#    395, Ø102), its top 633 at the front (tube top 625): the cutters stand 23 ahead of it and 100 above (round 45 had
+#    it 49 further forward, ahead of the cutting edge, 652 high)
 #  - separate straight cutters, Hardox 500 (round 45), 150 wide in the side plane (top and side views agree), t12 (round
 #    46: 1872 = 300 + 2 x 715 tan 47 + 2 t / cos 47 gives t 12.75; the end face reads 18 mm wide = t 12.4; t12 stock gives
 #    1870 over the tips),
@@ -29,7 +31,7 @@ keps: {enabled: false}
 thickness: {svep: 8.0, sida: 8.0, slit: 12.0}
 materials: {'06': Hardox 500}
 profile: {scale: null, floor_len: 68.0, floor_deg: 28.8, radius: 740.0, roof_h: 20.0, roof_deg: -7.2, back_rule: roof_underside}
-roof: {length: 637.0}
+roof: {length: 585.0}
 front: {start: -6.7, floor_ref: null, segs: [{deg: 106.7}]}
 sidoslit: {kind: cutter, width: 150.0, protrude: 195.0}
 wear_ribs: {enabled: null, width: 80.0}

@@ -1067,6 +1067,26 @@ What changed (round 45 had the cutters' outer faces 300 apart and the tip height
   90 l is struck, the S45's 300 l lies between struck and heaped. Our heaped S45 matching the listed 300 is chance: the
   bent roof still costs 5-15 % against SRF's tube.
 
+## Round 47 (2026-12-04): the cutters go past the roof edge
+
+| Filip | Consequence |
+|---|---|
+| "Edit the profilskopor so that the roof isn't all the way up between the widest points of the cutters. This makes it wrong. Use the reference images and dimensions as examples. The cutters go past the roof edge." (priority 1) | The roof was the fault: round 45 meant to put its front where SRF's tube front is, but it stood 49 mm (S45) / 46 mm (S30) further forward along its slope: ahead of the cutting edge and 27-32 mm higher, so it filled the cutters' upper part. `roof.length` 637 -> 585 (S45) and 424 -> 374 (S30) put it back |
+
+SRF's drawings dimension the tube: S45 centre 395 behind the skär's tip, 574 high, Ø102 (front 344, top 625); S30 275,
+474, Ø70 (front 240, top 509). Now:
+
+| | Roof front behind the tip | Roof top at the front | Cutting edge ahead of the roof | Tips above the roof | Roof over / tips over |
+|---|---|---|---|---|---|
+| PROFIL_S45 | 344 (SRF tube 344) | 633 (tube 625) | 20 (SRF 28 at its tube top) | 102 (SRF 110) | 1616 / 1870 (SRF 1602 over the sides / 1872) |
+| PROFIL_S30 | 240 (240) | 523 (509) | 15 (SRF 17) | 116 (SRF 131) | 918 / 1119 (900 / 1121) |
+
+The roof's top stays 8-14 mm above SRF's tube top: the bent roof's plate lies on the roof line SRF's flat roof is tangent
+to. Mass and volume: PROFIL_S45 224.6 kg, 223 / 275 l (was 229.5, 248 / 299); PROFIL_S30 94.8 kg, 68 / 84 l (was 97.7,
+79 / 95). The heaped S45 no longer happens to hit SRF's 300: the bent roof costs 15 % against SRF as drawn (262 / 327).
+Comparison: `docs/img/profil_roof_vs_srf.png` (side and front, round 47 filled, round 45-46 roof dotted, SRF's tube
+and tips dashed). The test checks the roof front at the tube front, its top within 25 of the tube top, the tips 90+ above.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -1091,13 +1111,13 @@ What changed (round 45 had the cutters' outer faces 300 apart and the tip height
 | 2026-12-04 | Extra documentation: new reference drawings | Seven images Filip added (SRF profilskopa S45 and S60, SRF gallerskopa S45, planeringsskopa / tandskopa / kabelskopa S60, SRF VA grävskopa S60) catalogued in `docs/REFERENCES.md` with their printed dimensions, the preset each can set or check, and a cross-check of the round 45 cutter reading against the fully dimensioned S60 profilskopa (both drawings 38-45 mm wider at the cutter tips than round 45's reading gives: open question 2). Nothing built or changed |
 | 2026-12-04 | Review and prototype pages after round 45 | Both artifacts republished with 13 presets (PROFIL_S30, the SRF PROFIL_S45, PROFIL1700_S45; PROFIL600_S30 removed). The prototype page now swaps the class-rule wear ribs with the coupler class: PROFIL_S30 on S40 was 16.6 % light against the engine, now 4.0 %; max mass error over the 26 validation builds 4.8 % |
 
-## Open questions for Filip (updated 2026-12-04, round 46)
+## Open questions for Filip (updated 2026-12-04, round 47)
 
 1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30 and the new
    PROFIL_S45).
 2. **Profilskopa details (round 46):** cutters t12 (S45) and t15 (S30) from the drawings: t13 instead on the S45 if
    stocked (1873 over the tips); the tips' inner corner ground level or left 8.8 mm proud; drain holes in the roof (SRF
-   has two slots; not built); a shorter roof flange on profile buckets would give back part of the 5-15 % volume.
+   has two slots; not built); a shorter roof flange on profile buckets would give back part of the 15 % volume (round 47).
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.

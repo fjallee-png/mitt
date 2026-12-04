@@ -825,15 +825,16 @@ def _cutter_edge(B):
     return P, sk, fwd
 
 
-@pytest.mark.parametrize('preset,width,over_tips,half_deg,tip_z,length,mass,struck', [
-    ('PROFIL_S45', 300.0, 1872.0, 47.0, 735.0, 936.0, (220.0, 240.0), (240.0, 255.0)),
-    ('PROFIL_S30', 200.0, 1121.0, 35.5, 640.0, 635.0, (90.0, 105.0), (74.0, 84.0))])
-def test_srf_profilskopa(tmp_path, preset, width, over_tips, half_deg, tip_z, length, mass, struck):
+@pytest.mark.parametrize('preset,width,over_tips,half_deg,tip_z,length,mass,struck,tube', [
+    ('PROFIL_S45', 300.0, 1872.0, 47.0, 735.0, 936.0, (215.0, 235.0), (215.0, 232.0), (395.0, 574.0, 51.0)),
+    ('PROFIL_S30', 200.0, 1121.0, 35.5, 640.0, 635.0, (88.0, 100.0), (62.0, 74.0), (275.0, 474.0, 35.0))])
+def test_srf_profilskopa(tmp_path, preset, width, over_tips, half_deg, tip_z, length, mass, struck, tube):
     """Filip round 45: profilskopor after SRF's drawings (S45 1600/300 and S30/180 900/200): separate straight Hardox 500
     cutters on straight front edges, past the side tops; bent box roof with Det 5; the V and the length as drawn; every
     check OK. SRF lists 229 kg / 90 kg. Round 46 ("the drawing decides the cutter thickness and tip width"): the drawn
     bottom width is between the cutters' inner faces at the skär's top, the drawn tip width over their outer top corners
-    at the drawn height (the plate cut square, its inner corner higher)."""
+    at the drawn height (the plate cut square, its inner corner higher). Round 47 (Filip: the cutters go past the roof
+    edge): the roof's front where SRF's tube front is, its top within 25 of the tube's top, the cutters' tips 90+ above."""
     from bucketgen.pipeline import run
     fam, spec = registry.resolve(preset=preset)
     summary, B = run(spec, str(tmp_path))
@@ -850,6 +851,14 @@ def test_srf_profilskopa(tmp_path, preset, width, over_tips, half_deg, tip_z, le
     (s0, s1), (k0, k1) = bbox(B.parts['01 Svep'].solid), bbox(B.parts['07 Skär'].solid)
     assert abs(max(s1[1], k1[1]) - min(s0[1], k0[1]) - length) < 12.0         # skär tip to the svep's back, as drawn
     assert abs(B.geometry.CLEAR_TIPS - width) < 1e-6                         # inner faces at the skär's top, as drawn
+    from bucketgen.geom.occ_util import tris
+    R = tris(B.parts['02 Tak'].solid, 1.0).reshape(-1, 3)
+    y_tip = sk[:, 1].min() if fwd < 0 else sk[:, 1].max()                   # the skär's tip
+    front = (R[:, 1].min() - y_tip) if fwd < 0 else (y_tip - R[:, 1].max())  # the roof's front behind it
+    yc, zc, rt = tube
+    assert abs(front - (yc - rt)) < 3.0                                      # the roof's front at SRF's tube front
+    assert 0.0 <= R[:, 2].max() - ground - (zc + rt) < 25.0                  # its top at the tube's top
+    assert o[2] - R[:, 2].max() > 90.0                                       # the cutters stand clear past the roof
     assert abs(B.geometry.W_CUT - width - 2 * T / math.cos(math.radians(half_deg))) < 0.01   # the skär under the cutters
     # seen along the floor the cutter's outer face is the V's side, half_deg from the vertical (its corners: a planar part
     # tessellates to its corners only)
