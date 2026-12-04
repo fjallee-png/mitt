@@ -97,8 +97,9 @@ generator's dialog in a browser, for when the work PC is out of reach:
 - Size to volume solves the width for a target struck or heaped volume;
 - Build shows the files and the job file to copy; on the work PC, `python -m bucketgen build --params <job>.json` (or the
   add-in) makes the exact files. The preview is within 2 % of the engine on volume (26 engine builds, round 38). Mass is
-  within 2.5 % unless the change switches a rule on or off the preview cannot follow: wear ribs appearing with the class
-  (S30 -> S40: 18 % low), a rib more or less on a longer floor, the ear trim (3-6 %). The engine build is the figure.
+  within 2.5 % unless the change switches a rule on or off the preview cannot follow: a rib more or less on a longer
+  floor or a wider bucket, the ear trim (up to 5 %). The class-rule wear ribs (on from S40) now come with the class:
+  PROFIL_S30 at 300 wide on S40 is 4 % low (it was 17 %). The engine build is the figure.
 
 ## Where the decisions are
 

@@ -424,7 +424,7 @@ function classData(data, job) {
   if (!data.classes || want == null || want === have) return { data, cls: null };
   const v = data.classes[want];
   if (!v || v.error) return { data, cls: want, error: v ? v.error : 'no engine ears for ' + want + ' on this bucket' };
-  const COUPLER = ['08', '09', '10'];
+  const COUPLER = v.ribs ? ['08', '09', '10', '13'] : ['08', '09', '10'];   // class-rule wear ribs follow the class too
   const ref = data.parts.find((p) => p.det === '08') || {};
   const keep = data.parts.filter((p) => !COUPLER.includes(p.det));
   const extra = v.parts.map((p) => Object.assign({ color: ref.color || '#c8a24a', material: ref.material || 'S355J2+N', cap: [], seg: [] }, p));

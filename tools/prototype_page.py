@@ -314,6 +314,7 @@ def class_variants(preset):
     if (spec.get('coupler') or {}).get('type') != 'S_GRIND':
         return None
     pdef = next(p for p in registry.params(fam)['params'] if p['key'] == 'coupler.size')
+    rib_rule = fam == 'pl' and (spec.get('wear_ribs') or {}).get('enabled') is None
     Gc = __import__('bucketgen.families.%s.geometry' % fam, fromlist=['x'])
     Gcls = getattr(Gc, 'PLGeometry' if fam == 'pl' else 'VAGeometry')
     out = {}
@@ -326,8 +327,10 @@ def class_variants(preset):
             out[size] = dict(error=str(e)[:300])
             continue
         parts, ear_x = [], 0.0
+        # wear ribs by the class rule (wear_ribs.enabled empty: on from S40) come and go with the class: swapped too
+        swap = ('08', '09', '10', '13') if rib_rule else ('08', '09', '10')
         for name, sh in G.parts_ga.items():
-            if name[:2] not in ('08', '09', '10'):
+            if name[:2] not in swap:
                 continue
             T = mesh_oriented(G.final(sh))
             if not len(T):
@@ -339,14 +342,15 @@ def class_variants(preset):
             span = np.where(hi - lo > 1e-9, hi - lo, 1.0)
             Q = np.round((V - lo) / span * 65535).astype('<u2')
             vol = signed_volume(T)
-            t_ = {'08': getattr(G, 'ear_t', None) or getattr(G, 'EAR_T', None), '09': getattr(G, 'KEPS_T', None), '10': 10.0}.get(name[:2])
+            t_ = {'08': getattr(G, 'ear_t', None) or getattr(G, 'EAR_T', None), '09': getattr(G, 'KEPS_T', None), '10': 10.0,
+                  '13': getattr(G, 'T_RIB', None)}.get(name[:2])
             parts.append(dict(name=name, det=name[:2], t=t_, q=base64.b64encode(Q.tobytes()).decode('ascii'), ntri=int(len(Q) // 3),
                               lo=[round(float(x), 4) for x in lo], span=[round(float(x), 4) for x in span], vol=round(vol, 1),
                               mass=round(vol * DENSITY, 2), cx=float(T[:, :, 0].mean())))
         for q in parts:
             q['role'] = role(q['name'], q.pop('cx'), ear_x)
         meta = G.meta() if hasattr(G, 'meta') else {}
-        out[size] = dict(parts=parts, ear_x=round(ear_x, 2), ear_inside_roof=meta.get('ear_rear_inside_roof'),
+        out[size] = dict(parts=parts, ear_x=round(ear_x, 2), ribs=rib_rule, ear_inside_roof=meta.get('ear_rear_inside_roof'),
                          warnings=[w for w in G.warnings if 'ear' in w.lower() or 'öra' in w.lower() or 'keps' in w.lower()],
                          notes=[n for n in G.notes if ('ear' in n.lower() or 'keps' in n.lower())][:4])
     return out
