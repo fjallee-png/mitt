@@ -1045,6 +1045,28 @@ drawn 1872; the drawing is 2 % inconsistent there (its 94° and 735 give 1834), 
 Verified: 102 tests, regression OK (0 unexplained), 12 snapshots unchanged (the svep top-cut moves no PL mass by 0.1 kg),
 sweep 75 cases, 0 crashed; the two bends FAILs (PL1800 at 2200, section-bent svep) are the known tool-limit refusals.
 
+## Round 46 (2026-12-04): the S45 drawing decides the cutters
+
+| Filip | Consequence |
+|---|---|
+| "For s45 the profilskopa-s45-300liter_grande.jpg decides the cutter thickness and tip width" | Read off the drawing itself (`docs/REFERENCES.md`): its 300 is between the cutters' **inner** faces at the skär's top (the extension lines drop from their inner bottom corners), its 1872 is over their **outer** top corners at 735, and each tip's end face is about 18 mm wide. 1872 = 300 + 2 x 715 tan 47° + 2 t / cos 47° gives t 12.75; the end face gives t 12.4. **t12** (Hardox 500 stock; t13 would give 1873, if it is stocked) |
+
+What changed (round 45 had the cutters' outer faces 300 apart and the tip height on the inner corner: 1800 over the tips):
+
+- PROFIL_S45: `width_def: clear_tips`, width 300 (inner faces), cutters t12. The skär runs under the cutters to their
+  outer faces: 335 long (SRF's ends at the inner corners, the cutters beside it; ours stand on it, as in round 45).
+- `sidoslit.kind: cutter` (both presets): the plate is cut square (plasma), its top raised t tan(lean) so the **outer**
+  corner is on the level the outline gives: 1870 over the tips at 735.5, the inner corner t sin(lean) = 8.8 mm higher.
+  The drawing shows the end face level: grinding that corner off (or a 43° bevel) gives it. A level-cut model was tried
+  and dropped: no flat can carry the bevel, and the Fusion placement check was 3.3 mm off.
+- PROFIL_S30 read the same way (it is SRF's same drawing set): 200 between the inner faces; its 1121 over the tips gives
+  t 14.9, the t15 already assumed, so the reading checks out on a second drawing. 1119 over the tips at 639.
+- Result: PROFIL_S45 229.5 kg (SRF 229), 248 / 299 l (SRF 300 listed); PROFIL_S30 97.7 kg (SRF 90), 79 / 95 l (SRF
+  90). The side tops are now 1574 / 891 over (drawn 1602 / 900: SRF's sides wrap the tube, ours stop under the roof).
+- SRF as drawn, recomputed with this reading: S45 262 / 327 l, S30 90 / 111 l. The round 45 conclusion holds: the S30's
+  90 l is struck, the S45's 300 l lies between struck and heaped. Our heaped S45 matching the listed 300 is chance: the
+  bent roof still costs 5-15 % against SRF's tube.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -1069,13 +1091,13 @@ sweep 75 cases, 0 crashed; the two bends FAILs (PL1800 at 2200, section-bent sve
 | 2026-12-04 | Extra documentation: new reference drawings | Seven images Filip added (SRF profilskopa S45 and S60, SRF gallerskopa S45, planeringsskopa / tandskopa / kabelskopa S60, SRF VA grävskopa S60) catalogued in `docs/REFERENCES.md` with their printed dimensions, the preset each can set or check, and a cross-check of the round 45 cutter reading against the fully dimensioned S60 profilskopa (both drawings 38-45 mm wider at the cutter tips than round 45's reading gives: open question 2). Nothing built or changed |
 | 2026-12-04 | Review and prototype pages after round 45 | Both artifacts republished with 13 presets (PROFIL_S30, the SRF PROFIL_S45, PROFIL1700_S45; PROFIL600_S30 removed). The prototype page now swaps the class-rule wear ribs with the coupler class: PROFIL_S30 on S40 was 16.6 % light against the engine, now 4.0 %; max mass error over the 26 validation builds 4.8 % |
 
-## Open questions for Filip (updated 2026-12-04, round 45)
+## Open questions for Filip (updated 2026-12-04, round 46)
 
 1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30 and the new
    PROFIL_S45).
-2. **Profilskopa details (round 45):** the cutters' thickness (t20 / t15 assumed; the S60 drawing suggests either SRF's
-   300 is taken at the ground or the cutters are about t13-16, see `docs/REFERENCES.md`); drain holes in the roof (SRF has two
-   slots; not built); a shorter roof flange on profile buckets would give back part of the 10-17 % volume.
+2. **Profilskopa details (round 46):** cutters t12 (S45) and t15 (S30) from the drawings: t13 instead on the S45 if
+   stocked (1873 over the tips); the tips' inner corner ground level or left 8.8 mm proud; drain holes in the roof (SRF
+   has two slots; not built); a shorter roof flange on profile buckets would give back part of the 5-15 % volume.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.

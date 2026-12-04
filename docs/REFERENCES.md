@@ -17,19 +17,20 @@ outlines. Everything in mm. "Drawn" = a dimension printed on the drawing; "read"
 Already in the folder before 2026-12-04 (in use): the S-standard 2011 (coupler table, `library/couplers.json`
 `s_standard`), Open-S Rev A (`couplers.json` sizes), SSAB *Bending Hardox* and *Hardox Welding* (bend and weld tables).
 
-## Cross-check of the round 45 cutter construction with the S60 drawing
+## Cross-check of the round 45 cutter construction, and what round 46 settled
 
 The S45 and S60 drawings print the same set of dimensions, and the S60's are all printed (90°, 300, 901, 2097, skär
 t25). Width over the cutter tips, by how the 300 is read:
 
 | Reading of "300 at the bottom" | S45 at 735 (drawn 1872) | S60 at 901 (drawn 2097) |
 |---|---|---|
-| Inside faces at the skär's top, tips over the inside faces (round 45's reading; the S45 build gives about 1800) | 1834 | 2052 |
+| Inside faces at the skär's top, tips over the inside faces (round 45's model: outer faces 300 apart, about 1800) | 1834 | 2052 |
 | Inside faces at the ground | 1876 | 2102 |
-| Inside faces at the skär's top, tips over the outside faces, cutter t | 1834 + 2t / cos 47° = 1872 → t ≈ 13 | 2052 + 2t / cos 45° = 2097 → t ≈ 16 |
+| Inside faces at the skär's top, tips over the outside faces, cutter t | 1834 + 2t / cos 47° = 1872 → t ≈ 12.75 | 2052 + 2t / cos 45° = 2097 → t ≈ 16 |
 
-Inference (moderate confidence): the round 45 reading leaves both drawings 38-45 mm narrow at the tips in the same
-way, so it is the reading, not the drawing, that is off. Either the 300 is taken at the ground, or the tips are
-dimensioned over the outside faces and the cutters are about t13-16 (we assume t20 / t15). The open question on cutter
-thickness (DECISIONS, open questions) now has a way to be settled: Filip says which face SRF's 300 and tip widths
-are measured on, or the cutter thickness.
+**Round 46 (Filip: "for S45 the drawing decides the cutter thickness and tip width").** Read off the drawing itself:
+its 300 extension lines drop from the cutters' inner bottom corners (on the skär's top), its 1872 lines from their outer
+top corners, and the end face at each tip is about 18 mm wide and level (t = 18 cos 47° ≈ 12.4). So the third reading:
+t 12.75 by the dimensions, t12 built (stock; 1870 over the tips, 2 mm short; t13 would give 1873). The S30 drawing read
+the same way gives t 14.9 from its 1121 over the tips: the t15 assumed in round 45, a check of the reading. The S60's
+2097 gives t ≈ 16 the same way.

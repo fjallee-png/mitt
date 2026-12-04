@@ -2,19 +2,23 @@
 # the reference, dimensions read off SRF's drawing (Drive: Extra documentation/profilskopa-s45-300liter_grande.jpg, about
 # 3.0 mm/px) and fitted on the PL engine. The previous 1700/300 bucket is kept as PROFIL1700_S45.
 #  - 94 deg between the sides: lean 47 deg from the floor (SRF's listing says "45 graders"; its drawing 94)
-#  - 300 over the cutters at the skär's top, as SRF's "bredd vid stål"
+#  - 300 between the cutters' inner faces at the skär's top (width_def clear_tips; Filip round 46: SRF's drawing decides):
+#    the drawing's 300 extension lines drop from the cutters' inner bottom corners, its 1872 from their outer top corners
 #  - svep: one arc, outer R748 fitted (rms 4.7 mm) -> inside R740, 61 deg (floor_deg 28.8), a 68 floor so the bucket is
 #    936 long as drawn; roof 21.6 deg to the floor (the drawing's 21 deg; with 47 deg sides it gives the top view's 46)
 #  - Filip round 45: bent box roof with Det 5 under it as usual (SRF has a tube and a flat roof): roof front where SRF's
 #    tube front is, 344 behind the skär's tip
-#  - separate straight cutters, Hardox 500 (round 45), 150 wide in the side plane (top and side views agree), t20,
+#  - separate straight cutters, Hardox 500 (round 45), 150 wide in the side plane (top and side views agree), t12 (round
+#    46: 1872 = 300 + 2 x 715 tan 47 + 2 t / cos 47 gives t 12.75; the end face reads 18 mm wide = t 12.4; t12 stock gives
+#    1870 over the tips),
 #    standing on the skär from 50 behind its tip (SRF's "utskjutet skär"), raked back as drawn (side view 23.7 deg
-#    from vertical), past the side's top so their tips stand 735 above the ground as drawn, cut level
+#    from vertical), past the side's top so their tips stand 735 above the ground as drawn, the top cut level across the
+#    thickness (round 46: the drawing's end faces are level)
 #  - skär 20 x 200 as drawn; svep and sides t8 Hardox 450 (round 37); ribs by the S40+ class rule, flush with the skär
 base: PL1200_S45
 tag: PROFIL_S45
 title: profilskopa S45 1600/300 (utkast)
-width_def: cutting
+width_def: clear_tips
 width: 300.0
 lean_deg: 47.0
 plan_deg: 0.0
@@ -22,7 +26,7 @@ wall_ref: floor
 side: {construction: plain}
 coupler: {type: S_GRIND, size: S45}
 keps: {enabled: false}
-thickness: {svep: 8.0, sida: 8.0, slit: 20.0}
+thickness: {svep: 8.0, sida: 8.0, slit: 12.0}
 materials: {'06': Hardox 500}
 profile: {scale: null, floor_len: 68.0, floor_deg: 28.8, radius: 740.0, roof_h: 20.0, roof_deg: -7.2, back_rule: roof_underside}
 roof: {length: 637.0}

@@ -271,9 +271,13 @@ def make_template(spec):
     tpl_notes = []
     cutter = ss.get('kind') == 'cutter'
     if cutter:                                             # SRF's separate straight cutter (round 45)
+        # round 46 (SRF's drawing: its tip width is over the outer top corners): the plate is cut square, so its outer
+        # face's top stands t tan(lean) lower than the inner face's; the outline is raised that much to put the outer
+        # corner on the level the plain outline gives (the inner corner then stands t sin(lean) above it)
+        ss = dict(ss, raise_v=float(th['slit']) * math.tan(math.radians(float(spec['lean_deg']))))
         slit_pieces, tipB, top_front_u = cutter_outline(A, ss, fpieces, (D_uv + _left(roof_dir) * t_tak *
                                                          (1 if _left(roof_dir)[1] > 0 else -1), roof_dir))
-        note = 'rule: straight cutter on the straight front edge, %g past the roof, cut level (SRF, round 45)' % float(
+        note = 'rule: straight cutter on the straight front edge, %g past the roof, outer top corner on the level line (SRF, round 45-46)' % float(
             ss.get('protrude') or 0.0)
     else:
         slit_pieces, tipB, top_front_u = sidoslit_outline(A, ss_eff, fpieces, fcentres, segs, (top_pt, -roof_dir),
@@ -483,7 +487,7 @@ def cutter_outline(A, ss, fpieces, roof_top):
     F_ = np.asarray(A, float) + w * n_f
     tip = F_ - (F_[1] / d[1]) * d                          # the cutting edge's foot on the floor line
     K_back = _hit(A, d, *roof_top)                         # the side plate's top front corner (on the roof's top line)
-    v_top = float(K_back[1] + float(ss.get('protrude') or 0.0) * d[1])
+    v_top = float(K_back[1] + float(ss.get('protrude') or 0.0) * d[1] + float(ss.get('raise_v') or 0.0))
     B_top = np.asarray(A, float) + (v_top - A[1]) / d[1] * d
     F_top = tip + (v_top - tip[1]) / d[1] * d
     top_front_u = float(_hit(tip, d, *roof_top)[0])

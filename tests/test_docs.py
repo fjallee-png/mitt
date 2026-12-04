@@ -25,6 +25,10 @@ def test_every_named_image_exists():
     names = {os.path.basename(f) for f in _tracked('*.png', '*.jpg', '*.jpeg', '*.gif')}
     text = re.sub(r'```.*?```', '', _docs_text(), flags=re.S)
     text = re.sub(r'--png\s+\S+', '', text)                       # output names in example commands
+    # reference drawings in Filip's Drive (docs/REFERENCES.md lists them in backticks): not repository files
+    refs = open(os.path.join(ROOT, 'docs', 'REFERENCES.md'), encoding='utf-8').read()
+    for ext in re.findall(r'`([^`]+\.(?:png|jpe?g|gif))`', refs):
+        text = text.replace(ext, '')
     named = set(re.findall(r'[\w\-]+\.(?:png|jpe?g|gif)\b', text))
     missing = sorted(n for n in named if n not in names)
     assert not missing, 'documents name images that are not in the repository: %s' % missing

@@ -217,7 +217,7 @@ The regression still builds from the templates. `test_pl_profile_inputs_reproduc
 - **Conical sides / profile buckets.** `lean_deg` leans the walls (template 3°, up to 50° since round 31). Beyond 5°, the skär and the
   svep cut the sidoslit square through the plate (`geom/cad.square_cut`, `square_cut_swept`): a plain cut would leave a
   bevel a flat plasma cut cannot make (Fusion mock 1.3 mm off at 15°; a 2.2 mm svep overlap at 25°). Width down to 150 for
-  these; a straight-sided PL under 600 warns. Preset PROFIL_S30 (round 45: SRF's S30/180 900/200, replacing PROFIL600_S30, which was S40-S45 size). The shop's
+  these; a straight-sided PL under 600 warns. Presets PROFIL_S30 and PROFIL_S45 (round 45: SRF's S30/180 900/200 and 1600/300; PROFIL_S30 replaces PROFIL600_S30, which was S40-S45 size). `sidoslit.kind: cutter` (SRF's separate straight cutter): in the side plane on a straight front edge, standing on the skär, inner face flush with the side, cut square with its outer top corner on the tip level and the inner corner t sin(lean) above (round 46). Width by `clear_tips` = between the cutters' inner faces at the skär's top, as SRF dimensions it; the skär runs under the cutters to their outer faces. The shop's
   'profilskopa traktorgrävare' has an hourglass svep flat (685 / 183 / 688), a different construction: a question for Filip.
 - **Teeth** (`teeth.*`): CAT J two-strap adapters on the skär, as on the tandskopor. The outermost adapter sits 5 mm inside
   the side plates over its whole footprint, because the sidoslit reaches onto the skär and the sides converge. The system

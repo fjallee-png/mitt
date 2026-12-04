@@ -170,7 +170,7 @@ params:
   - {key: sidoslit.kind, label: "9 Sidoslit kind", type: choice, tab: profile, group: Sidoslit, nullable: true,
      choices: [{value: band, label: "Band along the front edge (PL)"},
                {value: cutter, label: "Straight cutter on a straight front edge (profilskopa, SRF)"}],
-     help: "Filip round 45: a profilskopa has separate straight cutters (Hardox 500) running past the top, cut level"}
+     help: "Filip round 45: a profilskopa has separate straight cutters (Hardox 500) running past the top; the top cut square with the outer corner on the tip level (round 46)"}
   - {key: sidoslit.protrude, label: "9 Cutter past the side top", type: float, unit: mm, min: 0, max: 400, tab: profile,
      group: Sidoslit, nullable: true, when: {sidoslit.kind: cutter},
      help: "Along the edge, past the roof's top line (SRF S30 and S45 drawings: about 170)"}
