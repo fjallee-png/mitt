@@ -11,6 +11,7 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 |---|---|---|
 | Families | PL, VA/smal, tandskopor (on the VA engine); gallerskopa / sållskopa (kamprofil 50 × 27 through slots, banana plate; VA engine) and profilskopa (sides measured from the floor; SRF's construction with straight separate cutters; PL engine) as UTKAST presets | 1, 19, away, 31, 45 |
 | Front end | Fusion add-in dialog; the CLI and the Claude skill run the same engine. Changes = regenerate from parameters | 1 |
+| Purpose | Custom buckets for a customer with an idea but not the exact dimensions: easy to use and to understand is a standing goal. Possibly later a "design and order your own bucket" option on the website (Finland and Sweden): the engine stays headless, customer text translatable | 53 |
 | Det numbers | 01 Svep, 02 Tak, 03 Sida, 04 Halvmåne, 05 Takförstärkning, 06 Sidoslit, 07 Skär, 08 Öra, 09 Keps, 10 Stag, 11 Tandadapter (bought), 12 Sidoskär, 13 Slitlist, 14 Slitplåt, 15 Hörnskydd, 16 Sållstång, 17 Mittplåt | 1, 31 |
 | Custom geometry | Every profile length and angle is an input; presets are input sets (`base:` inherits). A longer floor grows forward; roof and coupler stay | 9, 10, 12 |
 | Cutting | Net shape, holes true size on the plasma. DXF layers CUT / BEND / TEXT import into OmniWin as wanted (tested by Filip, round 28). Plasma or oxy-fuel; never waterjet for buckets. Routing is Filip's in OmniWin; the engine assigns none | 1, 4, 26, 28 |
@@ -1188,7 +1189,15 @@ What the numbers say (inference, moderate confidence):
 | 3 | Ribs t12 / t6: "For which size? S45?" | Answered: the three S60 presets from the drafts only (TAND1200_S60, TAND900_S60 t12; KABEL450_S60 t6). No S45 bucket changed; every other preset keeps the flush rib rule (skär - svep) |
 | - | "Find more tasks for the Filler Queue" and "Sort the Filler Queue out while waiting for inputs" | The queue below (the 2026-11-28 queue is done: see the filler log); worked in order, one commit per item, logged in the filler log |
 
-## Filler queue (no-input work, in order; round 52)
+## Round 53 (2026-12-04): ease of use, and a web configurator later (Filip, low priority)
+
+| # | Filip | Consequence |
+|---|---|---|
+| 1 | "The generator should be easy to use and easy to understand, it is after all a tool to help design custom buckets for when a customer has an idea but not the exact dimensions." (low priority) | A standing goal, weighed in every proposal. Today the Fusion dialog's main tab holds 39 inputs on a PL and 51 on a VA (35 more each under Advanced): an engineer's tool, where a customer conversation answers about six questions. Most of a customer level exists already (presets, the class rules, size to volume, the checks, the review and prototype pages); missing are a short input layer, plain results and a customer dimension sheet. Filler items 10-12 (no geometry change); the design choices are open question 4 |
+| 2 | Future, very low priority: likely a "design and order your own bucket" option on holmbergs.ax, selling in-house made equipment to mainland Finland and Sweden | Nothing built. Kept possible: the engine stays headless (Fusion is only the shop's CAD route) and customer-facing text stays separable for translation. Claude's recommendation, not decided: a quote-request configurator with a person releasing each order, not a self-service order, until a strength basis, the confirmed weld and bend rules and a validated range exist. Filler item 13 (a feasibility note, docs only) |
+| 3 | (Claude's own error) Round 52's queue item 6 asked to note small holes for the waterjet | It contradicts round 26 ("Waterjet is never used for buckets ... no process hint") and the cut-file check's scope (routing is Filip's in OmniWin): withdrawn |
+
+## Filler queue (no-input work, in order; rounds 52-53)
 
 Rules (Filip 2026-11-28): filler never changes confirmed geometry, plates or rules; design questions go to the open
 questions, not decided; one commit per item; each round's report lists the filler done.
@@ -1200,10 +1209,14 @@ questions, not decided; one commit per item; each round's report lists the fille
 | 3 | Fuzz the round 45-51 knobs (roof.box, roof.slots, teeth.spacing, clear_sidoslit_tips, the cutter) and a full 80-case sweep | Crashes and bugs fixed; design questions logged |
 | 4 | Report the 2:1 heaped volume (CECE; the suppliers' basis, rounds 45-50) beside ISO 7451's 1:1 | In the report, summary, dialog Check and OPERATOR |
 | 5 | GALLER_S45 with round bars against SRF's gallerskopa 1500 S45 (Ø40 c/c 105, 392 kg, 550 l) | Compared and logged; nothing changed |
-| 6 | Cut-process advice: holes and slots small for the plate thickness are noted for the waterjet (Omax) instead of the plasma | A sourced rule of thumb in the cut-file check (informational), or parked if no source |
+| 6 | ~~Cut-process advice: small holes noted for the waterjet~~ withdrawn (round 53): it contradicts round 26, "Waterjet is never used for buckets ... no process hint" | - |
 | 7 | Docs pass for rounds 44-51 (OPERATOR, README, SKILL, va.md, tand.md) | The new knobs and width definitions described where an operator looks |
 | 8 | Prototype page: the 5 validation cases over the mass limit | Better estimates for profile changes, or the limits explained on the page |
 | 9 | Test-suite time (about 10 min) | Shared builds or parallel runs, the same tests |
+| 10 | Customer dimension sheet (måttritning): one A4 PDF per build like the suppliers' (SRF's, the S60 drafts): side and front views with the main dimensions, ISO 1:1 and 2:1 heaped volume, mass, coupler, teeth; marked UTKAST until Filip has seen the layout (round 53) | Written by every build; a test checks its figures against the report |
+| 11 | Customer inputs: a proposal (docs only) for a short customer level of about six inputs (type, coupler class, width or volume, edge, profile angle where it applies, wear package) and how each maps onto the presets, class rules and size to volume (round 53) | The proposal and its open questions written; no dialog change before Filip decides |
+| 12 | Plain messages: every refusal and warning says what is wrong and what to do, in shop terms; the engineering detail stays in the build log (round 53) | Audited across the registry and the engine; tests updated |
+| 13 | Web configurator feasibility note (docs only): the engine as a server behind a quote request, the prototype page as the live front end, and what is missing (strength basis, validated range, price model, translations, the Åland tax border) (round 53) | Written; nothing built |
 
 On Filip's go only (new buckets, not filler): PROFIL_S60 from SRF's 520 l drawing (`docs/REFERENCES.md`).
 
@@ -1233,7 +1246,7 @@ On Filip's go only (new buckets, not filler): PROFIL_S60 from SRF's 520 l drawin
 | 2026-12-04 | Queue 1: snapshots for the newer presets | `tools/snapshot.py` now also fingerprints PROFIL_S30, PROFIL_S45, PROFIL1700_S45, GALLER_S45, SALL_S40, TAND1200_S60, TAND900_S60 and KABEL450_S60 (20 cases; CI runs them on every push). Blessed from today's builds, so the rounds 45-51 geometry Filip set is now guarded like the rest. `--only` takes a comma list |
 | 2026-12-04 | Queue 2: self-review of rounds 44-51, pyflakes tidy | Read the rounds 44-51 changes for bugs. Five latent ones, none affecting a preset (snapshots 20/20, regression 0 unexplained). Fixed: (1) `width_def: clear_sidoslit_tips` was accepted on a kamprofil bucket, which builds no sidoslit, so the width came off a part that does not exist; now refused with the reason. (2) The widths report listed the sidoslit-tips widths on such buckets; now only where a sidoslit exists. (3) A given `teeth.spacing` that puts the outer adapters past the bucket's outside was only a note, worded for the shop rule ("centred on the sidoslit"); now a warning naming the spacing and the overhang (TAND900_S60 at 300: 8.3 mm past); the shop rule's own reach stays a note. (4) The PL roof-slot loop reused the name of the line helper `L` in the same function: renamed. (5) The cutter's level cut would stop on Python's bare "empty sequence" error if the cutter's outer face was not found: now an error that says what failed. Test: `test_clear_sidoslit_tips_width_and_its_limits`. Pyflakes 21 → 3; the 3 left are the mock Fusion package's intentional re-exports. Unused imports and dead variables removed from tests and tools |
 
-## Open questions for Filip (updated 2026-12-04, round 52)
+## Open questions for Filip (updated 2026-12-04, round 53)
 
 1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30, PROFIL_S45,
    TAND1200_S60, TAND900_S60 and KABEL450_S60).
@@ -1241,6 +1254,11 @@ On Filip's go only (new buckets, not filler): PROFIL_S60 from SRF's 520 l drawin
    0.47 / 0.45); next is the Fusion test of the two presets.
 3. **S60 tand / kabel (rounds 50-51):** settled (450 over on the kabel, 1200 / 900 clear between the sidoslit tips, ribs
    t12 / t6); next is the Fusion test of the three presets (step 3).
+
+4. **Customer use (round 53, low priority, not blocking):** (a) which inputs a customer sees: filler 11 drafts a
+   proposal of about six; (b) for a customer who knows the machine but not the coupler, whose machine-weight → coupler
+   class table; (c) the website: a quote request (recommended) or a direct order, and prices shown or not; (d) the
+   customer languages: Swedish and Finnish, English too?
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.
