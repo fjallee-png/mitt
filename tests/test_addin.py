@@ -54,6 +54,7 @@ def test_addin_new_check_build_edit(tmp_path):
         cmd.execute.fire(addin_mock._Input('e', 'e', command=cmd))
         msg = core.MSG[-1]
         assert 'PL1900_S70 r1:' in msg and 'Placement check: all 23 parts within 1.0 mm' in msg, msg   # 15 + 8 wear ribs (Filip round 31)
+        assert 'Add-in: %s, %s' % (BG.VERSION, os.path.realpath(ADDIN)) in msg and 'another folder' not in msg, msg
         out = tmp_path / 'builds' / 'PL1900_S70_r1'
         for f in ('PL1900_S70_r1.step', 'PL1900_S70_r1_flats.zip', 'PL1900_S70_r1_fusion.zip', 'PL1900_S70_r1_bockunderlag.pdf',
                   'PL1900_S70_r1_sammanstallning.pdf', 'PL1900_S70_r1_job.json'):
@@ -156,3 +157,33 @@ def test_edit_changes_nothing_when_a_bent_part_cannot_be_read(tmp_path):
     assert design.userParameters.itemByName('pkg_W_cut') is None
     assert app.activeProduct is design and app.documents_added[-1] is not design
     assert app.documents_added[-1].parentDocument._closed
+
+
+def test_addin_loads_its_own_code_and_warns_of_a_second_copy(tmp_path):
+    """Filip (2026-12-04): Fusion listed two BucketGen add-ins. They share one Python, so a 'bgaddin' imported by the other
+    folder must not be reused, and a second running copy is reported with both folders."""
+    import types
+    sys.path.insert(0, os.path.join(ROOT, 'bucketgen', 'testing'))
+    import addin_mock
+    addin_mock.install()
+    import adsk.core as core
+    stale = types.ModuleType('bgaddin')
+    stale.__path__ = [str(tmp_path)]
+    sys.modules['bgaddin'] = stale                      # as left by another BucketGen folder
+    sys.modules['bgaddin.importer'] = types.ModuleType('bgaddin.importer')
+    spec = importlib.util.spec_from_file_location('BucketGen_t', os.path.join(ADDIN, 'BucketGen.py'))
+    BG = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(BG)
+    assert os.path.realpath(BG.importer.__file__).startswith(os.path.realpath(ADDIN))
+    assert hasattr(BG.importer.Importer, 'scratch_bodies')            # the round 40 Edit fix
+    other = os.path.join(str(tmp_path), 'API', 'BucketGen')
+    BG._running()[other] = 'round 30'
+    n = len(core.MSG)
+    try:
+        BG.run(None)
+        assert len(core.MSG) == n + 1 and 'Two BucketGen add-ins are running' in core.MSG[-1], core.MSG[n:]
+        assert other in core.MSG[-1] and os.path.realpath(ADDIN) in core.MSG[-1]
+        BG.stop(None)
+        assert os.path.realpath(ADDIN) not in BG._running()
+    finally:
+        BG._running().pop(other, None)

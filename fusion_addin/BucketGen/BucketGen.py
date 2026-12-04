@@ -16,8 +16,14 @@ import adsk.core
 import adsk.fusion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-if HERE not in sys.path:
-    sys.path.insert(0, HERE)
+VERSION = 'round 40 (2026-12-04)'
+# Fusion runs every add-in in one Python: a 'bgaddin' already imported by another BucketGen folder (a second entry in
+# Scripts and Add-Ins, or this one before an update) would be reused as it is. Always load this folder's own code.
+for _m in [m for m in sys.modules if m == 'bgaddin' or m.startswith('bgaddin.')]:
+    del sys.modules[_m]
+if HERE in sys.path:
+    sys.path.remove(HERE)
+sys.path.insert(0, HERE)
 from bgaddin import engine, dialog as dlg, importer   # noqa: E402
 
 CMD_NEW, CMD_EDIT = 'BucketGen_New', 'BucketGen_Edit'
@@ -148,6 +154,11 @@ class _Execute(adsk.core.CommandEventHandler):
             for w in summary.get('warnings', []):
                 head.append('! ' + w)
             head.append('Files: ' + summary['out'])
+            head.append('Add-in: %s, %s' % (VERSION, os.path.realpath(HERE)))
+            eng = os.path.realpath(os.path.join(s['engine_root'], 'fusion_addin', 'BucketGen'))
+            if os.path.normcase(eng) != os.path.normcase(os.path.realpath(HERE)):
+                head.append('! settings.json points to an engine in another folder (%s): run install\\install_windows.ps1 '
+                            'from the BucketGen folder you want' % s['engine_root'])
             _msg('\n'.join(head + [''] + msg))
             if s.get('open_folder_after_build') and sys.platform == 'win32':
                 os.startfile(summary['out'])
@@ -188,11 +199,26 @@ def _add_command(cmd_id, name, tip, edit):
     return cd
 
 
+def _running():
+    """BucketGen folders running in this Fusion (shared by every add-in, as they share one Python)."""
+    if not hasattr(sys, '_bucketgen_running'):
+        sys._bucketgen_running = {}
+    return sys._bucketgen_running
+
+
 def run(context):
     global _app, _ui
     try:
         _app = adsk.core.Application.get()
         _ui = _app.userInterface
+        me = os.path.realpath(HERE)
+        others = [p for p in _running() if os.path.normcase(p) != os.path.normcase(me)]
+        _running()[me] = VERSION
+        if others:
+            _msg('Two BucketGen add-ins are running:\n  %s (%s, this one: it now owns the commands)\n%s\n\nRemove the other '
+                 'one from Utilities > Add-Ins > Scripts and Add-Ins, keep the one in ...\\API\\AddIns\\BucketGen that '
+                 'install_windows.ps1 links, and restart Fusion.'
+                 % (me, VERSION, '\n'.join('  %s (%s)' % (p, _running()[p]) for p in others)))
         _add_command(CMD_NEW, 'BucketGen: New bucket', 'Type the parameters; the engine builds the bucket into a new design.', False)
         _add_command(CMD_EDIT, 'BucketGen: Edit bucket', 'Reopen the parameters of the active BucketGen design and regenerate.', True)
     except Exception:
@@ -213,5 +239,6 @@ def stop(context):
                 cd.deleteMe()
         _handlers.clear()
         _state.clear()
+        _running().pop(os.path.realpath(HERE), None)
     except Exception:
         pass

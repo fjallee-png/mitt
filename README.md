@@ -45,8 +45,14 @@ Regression against Filip's toolkit r2/r3 (`python tools/regression.py`) passes w
    The installer does the following:
    - finds or installs Python 3.12
    - creates the engine's own environment in `%LOCALAPPDATA%\BucketGen\venv`. Fusion's Python is never touched.
-   - links the add-in into Fusion's AddIns folder
-   - writes `fusion_addin\BucketGen\settings.json`
+   - links the add-in into Fusion's AddIns folder: `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\BucketGen` becomes a
+     junction to this folder's `fusion_addin\BucketGen` (a plain copy only where a junction cannot be made)
+   - writes `settings.json` into `fusion_addin\BucketGen` (through the junction it is the same file)
+
+   Fusion should list **one** BucketGen add-in: the one in `API\AddIns\BucketGen`. Remove any other BucketGen entry
+   (one added by hand with **+**, or a folder directly under `API`). With two, both start and the last one started owns
+   the commands; the add-in now says so in a message. To update: unzip the new version, run the installer from it,
+   restart Fusion. Every build message ends with `Add-in: <version>, <folder>`, the code that actually ran.
 3. In Fusion, open **Utilities › Add-Ins › Scripts and Add-Ins › Add-Ins**, select **BucketGen**, click Run and tick "Run on Startup".
 4. Open **Utilities › Add-ins › BucketGen: New bucket**:
    1. Pick a preset and change the fields.

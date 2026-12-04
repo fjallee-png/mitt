@@ -931,6 +931,17 @@ The add-in test's Fusion mock refuses an import into the running command's desig
 Fusion did before the fix. Untested in real Fusion: the base-feature copy and the scratch tab inside a command
 (the FusionF3DImporter add-in uses the same pattern, its README reports it working on Fusion 2026).
 
+## Round 41 (2026-12-04): two BucketGen entries in Fusion
+
+Filip: Fusion lists two BucketGen add-ins, one at the folder he chose and one in `%APPDATA%\Autodesk\Autodesk Fusion
+360\API\BucketGen`. The installer makes neither of those: it links `...\API\AddIns\BucketGen` (a junction to the
+unzipped `fusion_addin\BucketGen`, a copy only if a junction fails) and writes `settings.json` there. Fusion runs one
+Python for all add-ins, so with two entries both start, the last one owns the commands (it deletes and re-creates
+them) and the `bgaddin` code is whichever folder imported it first: an older copy can run the Edit build. Now the
+add-in always loads its own folder's code, warns when a second BucketGen is running (both folders listed), and every
+build message ends with `Add-in: <version>, <folder>` (plus a warning if settings.json points to another engine
+folder). The installer notes a stray `API\BucketGen` and says to keep one entry.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |

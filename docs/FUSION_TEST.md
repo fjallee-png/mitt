@@ -25,6 +25,9 @@ not the 462.6 kg of step 1 in round 29), Det 5 is on every VA, the sållskopa ha
 3. Start Fusion. Go to **Utilities › Add-Ins › Scripts and Add-Ins › Add-Ins**, select **BucketGen**, click **Run** and tick
    **Run on Startup**.
    **Expect:** two commands under **Utilities › Add-ins**: *BucketGen: New bucket* and *BucketGen: Edit bucket*.
+   The Add-Ins list holds **one** BucketGen, in `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\BucketGen` (remove any
+   other BucketGen entry). Every build message ends with `Add-in: round 40 (2026-12-04), <folder>`: older text, or
+   no such line, means older code is running.
 
 ## 1. The reference bucket: PL1600_S60
 

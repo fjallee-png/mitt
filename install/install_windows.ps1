@@ -77,6 +77,13 @@ if (Test-Path $Dst) {
 }
 try { New-Item -ItemType Junction -Path $Dst -Target $Src | Out-Null; Write-Host "   linked $Dst -> $Src" }
 catch { Copy-Item -Recurse $Src $Dst; Write-Host "   copied to $Dst (junction not possible); re-run this script after updates" }
+# Not made by this script: a BucketGen folder directly under API (not API\AddIns), and add-ins added by hand with '+'
+# in Scripts and Add-Ins. A second BucketGen in Fusion's list runs older code next to this one.
+$Stray = Join-Path $env:APPDATA 'Autodesk\Autodesk Fusion 360\API\BucketGen'
+if (Test-Path -LiteralPath $Stray) {
+    Write-Host "   NOTE: $Stray exists and was not made by this script. If Fusion lists it, remove that entry."
+}
+Write-Host "   In Fusion keep only the BucketGen entry in $Dst (remove any other BucketGen entry), then restart Fusion."
 
 Write-Host "== 4/5 settings.json"
 New-Item -ItemType Directory -Force -Path $OutRoot | Out-Null
