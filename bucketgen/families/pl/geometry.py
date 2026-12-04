@@ -317,7 +317,12 @@ class PLGeometry:
         rule = self.tpl['profile']['back_rule']
         self.Z_TOP_TEMPLATE = self.ARC_C[1] + self.Lb_tpl
         if rule == 'roof_underside':          # sweep back trimmed to the roof underside (Filip, PL1800)
-            self.Z_TOP = float(self.RB_bot[1] + (self.Yb_mid - self.RB_bot[0]) * d[1] / d[0])
+            # the square-cut top end stands under the roof at both corners (the roof rests on the higher one, a weld
+            # wedge under the other). Cut where the roof crossed the plate's mid-plane, one corner went into the roof by
+            # t/2 tan(roof angle): 0.07 mm on the PL presets, 0.7 mm on PROFIL_S30's 13.6 deg (a 0.35 mm-thick overlap,
+            # over the clash check's sliver limit; round 45)
+            z_at = lambda y_: float(self.RB_bot[1] + (y_ - self.RB_bot[0]) * d[1] / d[0])
+            self.Z_TOP = min(z_at(self.Yb_in), z_at(self.Yb_out))
         else:
             self.Z_TOP = self.Z_TOP_TEMPLATE
         self.top_in, self.top_out = np.array([self.Yb_in, self.Z_TOP]), np.array([self.Yb_out, self.Z_TOP])

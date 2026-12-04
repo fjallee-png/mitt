@@ -269,9 +269,17 @@ def make_template(spec):
     top_pt = D_uv + _left(roof_dir) * top_off * (1 if _left(roof_dir)[1] > 0 else -1)
     ss_eff = dict(ss, low_deg=float(ss['low_deg']) + dlow)          # the band follows the re-aimed first straight
     tpl_notes = []
-    slit_pieces, tipB, top_front_u = sidoslit_outline(A, ss_eff, fpieces, fcentres, segs, (top_pt, -roof_dir), notes=tpl_notes)
-    tpl['sidoslit'] = dict(kind='segs', segs=[_seg_out(p) for p in slit_pieces], tipB=_det3(tipB),
-                           note='rule: band along the front edge (Filip profile)')
+    cutter = ss.get('kind') == 'cutter'
+    if cutter:                                             # SRF's separate straight cutter (round 45)
+        slit_pieces, tipB, top_front_u = cutter_outline(A, ss, fpieces, (D_uv + _left(roof_dir) * t_tak *
+                                                         (1 if _left(roof_dir)[1] > 0 else -1), roof_dir))
+        note = 'rule: straight cutter on the straight front edge, %g past the roof, cut level (SRF, round 45)' % float(
+            ss.get('protrude') or 0.0)
+    else:
+        slit_pieces, tipB, top_front_u = sidoslit_outline(A, ss_eff, fpieces, fcentres, segs, (top_pt, -roof_dir),
+                                                          notes=tpl_notes)
+        note = 'rule: band along the front edge (Filip profile)'
+    tpl['sidoslit'] = dict(kind='segs', segs=[_seg_out(p) for p in slit_pieces], tipB=_det3(tipB), note=note)
     # --- half-moon plane (facet)
     T_uv = F.uv(*F.arcpt(270.0 + a_deg))
     ch = Bk_uv - T_uv
@@ -297,7 +305,8 @@ def make_template(spec):
         # last upper straight, drawn from a corner that follows the roof line - no longer met the flange (a 10 mm open
         # gap down to Det 5). Slide the upper straights so its top front stands front_behind_slit ahead of the roof's
         # front, as the preset was fitted
-        if rf.get('front_behind_slit') is not None and len(ss_eff['upper']) > 1 and ss_eff['upper'][-2].get('below_top') is not None:
+        if not cutter and rf.get('front_behind_slit') is not None and len(ss_eff['upper']) > 1 and \
+                ss_eff['upper'][-2].get('below_top') is not None:
             bd_ = (lambda ri_, k_, t_: 2 * (ri_ + t_) - math.pi / 2 * (ri_ + k_ * t_))(
                 spec['bend']['roof']['ri'], spec['bend']['roof']['k'], style['roof']['t_template'])
             L_main = tpl['roof']['main'] + bd_ / 2
@@ -450,6 +459,35 @@ def sidoslit_outline(A, ss, fpieces, fcentres, fsegs, top_line, notes=None):
     rev[0] = ('L', Tb, rev[0][2])
     pieces += rev
     pieces = [p for p in pieces if p[0] == 'A' or np.linalg.norm(np.asarray(p[2]) - np.asarray(p[1])) > 1e-7]
+    return pieces, tip, top_front_u
+
+
+def cutter_outline(A, ss, fpieces, roof_top):
+    """Profile bucket (SRF's construction, Filip round 45): a separate straight cutter on the side's straight front edge,
+    in the side plane. Its back edge is the front edge (the side plate butts onto it), its cutting edge `width` in front,
+    standing on the floor line (the skär's top), running `protrude` along the edge past the roof's top line, cut level
+    (parallel to the floor line) at the top. roof_top = (point, direction) of the roof's top line. Returns the closed
+    outline (A, front foot, front top, back top, back to A), the front foot (tip) and top_front_u: where the cutting edge
+    crosses the roof's top line."""
+    if len(fpieces) != 1 or fpieces[0][0] != 'L':
+        from ...registry import SpecError
+        raise SpecError('sidoslit.kind cutter needs a straight side front edge: front.segs with one straight (no rounds).')
+    d = fpieces[0][2] - fpieces[0][1]
+    d = d / np.linalg.norm(d)
+    if d[1] <= 0:
+        raise ValueError('cutter: the front edge must rise from the floor')
+    n_f = np.array([d[1], -d[0]])                          # in the side plane, square to the edge, towards the front
+    if n_f[0] < 0:
+        n_f = -n_f
+    w = float(ss['width'])
+    F_ = np.asarray(A, float) + w * n_f
+    tip = F_ - (F_[1] / d[1]) * d                          # the cutting edge's foot on the floor line
+    K_back = _hit(A, d, *roof_top)                         # the side plate's top front corner (on the roof's top line)
+    v_top = float(K_back[1] + float(ss.get('protrude') or 0.0) * d[1])
+    B_top = np.asarray(A, float) + (v_top - A[1]) / d[1] * d
+    F_top = tip + (v_top - tip[1]) / d[1] * d
+    top_front_u = float(_hit(tip, d, *roof_top)[0])
+    pieces = [('L', np.asarray(A, float), tip), ('L', tip, F_top), ('L', F_top, B_top), ('L', B_top, np.asarray(A, float))]
     return pieces, tip, top_front_u
 
 

@@ -57,7 +57,7 @@ VALIDATION = [
     ('VA500_S45', {'coupler.size': 'S50', 'width': 600.0}),
     ('TAND5T_S40', {'coupler.size': 'S45'}),
     ('SALL_S40', {'width': 900.0}),
-    ('PROFIL600_S30', {'width': 800.0, 'coupler.size': 'S40'}),
+    ('PROFIL_S30', {'width': 300.0, 'coupler.size': 'S40'}),
     ('GALLER_S45', {'width': 1300.0}),                                           # round 31-36 gallerskopa
     ('PROFIL_S45', {'width': 400.0}),                                            # round 31 profilskopa
     ('PL1600_S60', {'profile.radius': 532.5}),

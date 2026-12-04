@@ -37,7 +37,7 @@ python -m bucketgen build --preset PL1600_S60 --set sizing.target_l=700    # siz
 ```
 
 Customer variants that need no new code: a direct pin-on bucket (`coupler.type=PIN_ON`, `coupler.pin_d`, `coupler.pin_cc`,
-`coupler.ear_inside`), conical / profile sides on a PL (`lean_deg`, up to 30; preset PROFIL600_S30), a sållskopa
+`coupler.ear_inside`), conical / profile sides on a PL (`lean_deg` up to 50, `wall_ref: floor`; `sidoslit.kind: cutter` for straight separate cutters; presets PROFIL_S30, PROFIL_S45, PROFIL1700_S45), a sållskopa
 (`sweep.kind=bars` on the VA engine; preset SALL_S40), teeth or wear ribs on a PL (`teeth.enabled`, `wear_ribs.enabled`),
 a double bottom (`wear_ribs.kind=plate`). All are UTKAST until Filip confirms them: say so in the summary.
 
@@ -74,7 +74,7 @@ a double bottom (`wear_ribs.kind=plate`). All are UTKAST until Filip confirms th
   - After a change, run `python tools/compare_va.py`. It must end with `VA COMPARISON: OK (0 unexplained)`. It compares outlines and holes.
   - Template: `python -I tools/make_va_templates.py` rebuilds `families/va/data/VA900_stor.json` from `tests/goldens/va900_stor`.
 - **Tandskopor (presets, UTKAST):** TAND5T_S40, TAND750_S40, TAND2000_S90 on the VA engine (`docs/families/tand.md`).
-- **Såll/profil (presets, UTKAST):** SALL_S40 (VA engine, bars), PROFIL600_S30 (PL engine, conical sides). Open: the
+- **Såll/profil (presets, UTKAST):** SALL_S40 (VA engine, bars), PROFIL_S30 / PROFIL_S45 (PL engine, SRF's construction: straight cutters, round 45), PROFIL1700_S45 (reference). Open: the
   450 l flat-bar sållskopa and the shop's hourglass-svep profilskopa (questions in `docs/DECISIONS.md`).
 - **The prototype page** (`tools/prototype_page.py`, `tools/prototype_core.js`): after an engine change run
   `python tools/prototype_page.py` and `node tools/prototype_check.js out/prototype` (the preview against engine builds).

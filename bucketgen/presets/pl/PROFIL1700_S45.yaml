@@ -1,0 +1,18 @@
+# Profilskopa 45 grader 1700/300 + S45: REFERENCE (Filip round 45: "continue with the 1600/300 but keep the other one as
+# reference"). The round 30-38 bucket, unchanged: the PL construction with plain sides leaning 45 deg from the floor,
+# sized on market S45 references (Steelwrist VB8-S45 1700/300, 400 l, 290 kg; volume basis not stated). Kept to compare
+# with PROFIL_S45 (SRF's 1600/300 construction); it has the PL sidoslit band, not SRF's straight cutters.
+# Round 44: roof and Det 5 reach the 45 deg walls: 253.1 kg, 314 l struck / 389 l heaped.
+base: PL1200_S45
+tag: PROFIL1700_S45
+title: profilskopa 45 grader 1700/300 + S45 (referens, utkast)
+width_def: cutting
+width: 300.0
+lean_deg: 45.0
+plan_deg: 0.0
+wall_ref: floor
+side: {construction: plain}
+profile: {radius: 500.0, scale: 0.945}
+coupler: {type: S_GRIND, size: S45}
+thickness: {svep: 8.0, sida: 8.0}
+wear_ribs: {enabled: null, width: 80.0}

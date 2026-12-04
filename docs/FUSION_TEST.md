@@ -69,8 +69,8 @@ In **New bucket**, pick the family first: the Preset list then shows that family
 | `va` / `TAND5T_S40` | 211.6 kg, 224 / 280 l, 27 bodies | 4 J200 teeth, Det 5 under the roof front |
 | `va` / `SALL_S40` (UTKAST) | 171.2 kg, 207 / 271 l, 17 bodies | 10 kamprofil bars 50 × 27 through slots in the sides, rounded top outwards, no svep or sidoskär |
 | `va` / `GALLER_S45` (new, UTKAST) | 266.9 kg, 344 / 470 l, 18 bodies | no sidoskär, sides flush with the cutter and the roof, the S45 ears trimmed to symmetrical and 13 ahead of the roof front, bar ends 10 out of the sides, 11 kamprofil bars, 17 Mittplåt (banana plate) on the centre line, the bars through it |
-| `pl` / `PROFIL600_S30` (UTKAST) | 148.8 kg, 241 / 309 l, 10 bodies | sides 27° from the floor, no plan taper |
-| `pl` / `PROFIL_S45` (new, UTKAST) | 253.1 kg, 314 / 389 l, 17 bodies (round 44: the roof and Det 5 now reach the 45° sides, closing the box behind Det 5) | sides 45° from the floor: seen along the floor, one straight line from 300 at the skär to 1699 at the top |
+| `pl` / `PROFIL_S30` (new, UTKAST) | 93.4 kg, 73 / 87 l, 10 bodies | SRF's S30/180 900/200 (round 45): a 71° V, straight Hardox 500 cutters standing on the skär 50 behind its tip, their tips 640 above the ground, cut level |
+| `pl` / `PROFIL_S45` (new, UTKAST) | 239.4 kg, 230 / 277 l, 15 bodies | SRF's 1600/300 (round 45): a 94° V, the cutters as on the S30 with their tips 735 high, the bent roof and Det 5 reaching the sides, 5 ribs |
 
 ## 4. New options (one build)
 

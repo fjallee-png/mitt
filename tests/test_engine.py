@@ -604,13 +604,16 @@ def test_steep_welded_halfmoon_is_square_edged(tmp_path):
     """Away fuzz: a profile bucket (27 deg sides) with a welded half-moon - the plate met the svep and the side at an angle
     and came out bevelled (Fusion mock 1.5 mm off). Square-edged inside its mating geometry now."""
     from bucketgen.pipeline import run
-    fam, spec = registry.resolve(preset='PROFIL600_S30', overrides={'side.construction': 'welded_halfmoon', 'tag': 'PHM'})
+    # the retired PROFIL600_S30 (round 45: PROFIL_S30 is SRF's 900/200), as overrides on its base
+    fam, spec = registry.resolve(preset='PL1200_S45', overrides={
+        'width_def': 'clear_lip', 'width': 600.0, 'lean_deg': 27.0, 'plan_deg': 0.0, 'wall_ref': 'floor', 'profile.radius': 500.0,
+        'coupler.size': 'S30', 'wear_ribs.enabled': None, 'side.construction': 'welded_halfmoon', 'tag': 'PHM'})
     summary, B = run(spec, str(tmp_path))
     assert B.report['checks']['fusion_mock']['status'] == 'OK' and B.report['checks']['clash']['status'] == 'OK'
 
 
-def test_profilskopa_s45_45deg(tmp_path):
-    """Filip round 30-31: profilskopa from market S45 references (Steelwrist VB8-S45: 1700/300, 45 deg, 400 l, 290 kg).
+def test_profilskopa_1700_reference_45deg(tmp_path):
+    """PROFIL1700_S45, the round 30-38 bucket kept as reference (round 45). Filip round 30-31: profilskopa from market S45 references (Steelwrist VB8-S45: 1700/300, 45 deg, 400 l, 290 kg).
     wall_ref floor: the angles are taken from the floor, which stands level in the output (the skär's faces are
     horizontal); plan 0 puts the floor direction in the side plane (normal without a Y part), so the whole front edge
     cuts one 45 deg slope. Sized on the cutting edges: 300 over the skär, about 1700 over the sidoslits at the top."""
@@ -622,7 +625,7 @@ def test_profilskopa_s45_45deg(tmp_path):
     p, l = wall_angles_ga({'plan_deg': 0.0, 'lean_deg': 45.0, 'wall_ref': 'floor'}, 12.0)
     assert abs(math.tan(math.radians(p)) - math.sin(math.radians(12.0))) < 1e-12
     assert abs(math.tan(math.radians(l)) - math.cos(math.radians(12.0))) < 1e-12
-    fam, spec = registry.resolve(preset='PROFIL_S45')
+    fam, spec = registry.resolve(preset='PROFIL1700_S45')
     summary, B = run(spec, str(tmp_path))
     assert summary['status'] == 'OK'
     G = B.geometry
@@ -657,7 +660,7 @@ def test_ribs_refused_on_halfmoon_profile_bucket():
     """Round 31 fuzz: a half-moon side on 45 deg walls with wear ribs - the half-moon facets leave the ribs on the radius
     no room. Refused with the real reason (it said 'the outline does not close ... change the profile inputs')."""
     from bucketgen.families.pl.geometry import PLGeometry
-    fam, spec = registry.resolve(preset='PROFIL_S45', overrides={'side.construction': 'welded_halfmoon', 'wear_ribs.enabled': True})
+    fam, spec = registry.resolve(preset='PROFIL1700_S45', overrides={'side.construction': 'welded_halfmoon', 'wear_ribs.enabled': True})
     with pytest.raises(registry.SpecError, match='half-moon facets'):
         PLGeometry(spec)
 
@@ -810,3 +813,52 @@ def test_no_keps_no_stags_and_double_bottom_flat_follows_the_plate():
     B = pl.build(spec)
     row = next(r for r in flat3d(B)['flats'] if r['flat'].startswith('14'))
     assert abs(row['diff_pct']) < 0.2, row
+
+
+def _cutter_edge(B):
+    """The cutter's cutting edge (its front edge on the outer face) in the level output frame: points, the skär tip."""
+    from bucketgen.geom.occ_util import tris
+    P = tris(B.parts['06 Sidoslit H'].solid, 1.0).reshape(-1, 3)
+    sk = tris(B.parts['07 Skär'].solid, 1.0).reshape(-1, 3)
+    sv = tris(B.parts['01 Svep'].solid, 2.0).reshape(-1, 3)
+    fwd = 1.0 if sk[:, 1].mean() > sv[:, 1].mean() else -1.0
+    return P, sk, fwd
+
+
+@pytest.mark.parametrize('preset,width,half_deg,tip_z,length,mass,struck', [
+    ('PROFIL_S45', 300.0, 47.0, 735.0, 936.0, (230.0, 250.0), (220.0, 240.0)),
+    ('PROFIL_S30', 200.0, 35.5, 640.0, 635.0, (88.0, 100.0), (68.0, 78.0))])
+def test_srf_profilskopa(tmp_path, preset, width, half_deg, tip_z, length, mass, struck):
+    """Filip round 45: profilskopor after SRF's drawings (S45 1600/300 and S30/180 900/200): separate straight Hardox 500
+    cutters on straight front edges, past the side tops, cut level; bent box roof with Det 5; the V, the tips' height and
+    the length as drawn; every check OK. SRF lists 229 kg / 90 kg."""
+    from bucketgen.pipeline import run
+    fam, spec = registry.resolve(preset=preset)
+    summary, B = run(spec, str(tmp_path))
+    assert summary['status'] == 'OK', B.report['checks']
+    assert mass[0] < B.report['mass_total'] < mass[1] and struck[0] < B.report['capacity']['struck_l'] < struck[1]
+    P, sk, fwd = _cutter_edge(B)
+    ground = sk[:, 2].min()
+    assert abs(sk[:, 2].max() - ground - 20.0) < 0.5                         # the skär (20 x 200) lies level
+    assert abs(P[:, 2].max() - ground - tip_z) < 8.0                          # tips as high as drawn
+    from bucketgen.geom.cad import bbox
+    (s0, s1), (k0, k1) = bbox(B.parts['01 Svep'].solid), bbox(B.parts['07 Skär'].solid)
+    assert abs(max(s1[1], k1[1]) - min(s0[1], k0[1]) - length) < 12.0         # skär tip to the svep's back, as drawn
+    assert abs(B.geometry.W_CUT - width) < 1e-6
+    # seen along the floor the cutter's outer face is the V's side, half_deg from the vertical (its corners: a planar part
+    # tessellates to its corners only)
+    tops, lows = P[P[:, 2] > ground + 0.6 * tip_z], P[P[:, 2] < ground + 0.3 * tip_z]
+    t_, l_ = tops[np.argmax(np.abs(tops[:, 0]))], lows[np.argmax(np.abs(lows[:, 0]))]
+    assert abs(math.degrees(math.atan2(abs(t_[0]) - abs(l_[0]), t_[2] - l_[2])) - half_deg) < 1.0
+    segs = B.geometry.tpl['sidoslit']['segs']
+    assert len(segs) == 4 and all(sg[0] == 'L' for sg in segs)                # a straight cutter: four straight sides
+    assert B.report['checks']['joints']['status'] == 'OK' and B.report['checks']['flat3d']['status'] == 'OK'
+    assert any(f.det == '06' and f.material == 'Hardox 500' for f in B.flats)
+
+
+def test_cutter_needs_a_straight_front_edge():
+    """sidoslit.kind cutter with the PL's rounded front edge is refused with what to change."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    fam, spec = registry.resolve(preset='PL1200_S45', overrides={'sidoslit.kind': 'cutter', 'sidoslit.protrude': 150.0})
+    with pytest.raises(registry.SpecError, match='straight side front edge'):
+        PLGeometry(spec)

@@ -1,0 +1,31 @@
+# Profilskopa S30/180 900/200 (UTKAST, Filip round 45: "look up market S30 profilskopor and use as base"). Market S30
+# profile buckets: 900/200, 60-90 l, 87-95 kg, machines 0-2 t (SRF, SE Equipment, ESON, Scandcon, Maskinia listings,
+# 2026-12-04). Base: SRF's "Profilskopa 900/200 - 90 liter - S30/180" (90 kg, 1-2 t), dimensions read off SRF's drawing
+# (redskapsfabriken.se, profilskopa-s30180-90liter_grande.jpg, about 2.2 mm/px), fitted on the PL engine as PROFIL_S45.
+# Replaces PROFIL600_S30, which was PL1200_S45's body at 600 inside and 27 deg: S40-S45 size (241 l, 149 kg).
+#  - 71 deg between the sides: lean 35.5 deg from the floor (SRF's listing says "45 graders"; its drawing 71)
+#  - 200 over the cutters at the skär's top, as SRF's "bredd vid stål"
+#  - svep: one arc, outer R409 fitted (rms 2.7 mm) -> inside R403, 82.6 deg (floor_deg 7.4), a 26 floor, 635 long as drawn;
+#    roof 21 deg to the floor (the drawing's 21; with 35.5 deg sides it gives the top view's 31)
+#  - bent box roof with Det 5 under it (round 45), its front where SRF's tube front is, 240 behind the skär's tip
+#  - separate straight cutters, Hardox 500, 140 wide in the side plane (top view), t15, standing on the skär from 50
+#    behind its tip, raked as drawn, their tips 640 above the ground as drawn, cut level
+#  - skär 20 x 200 as drawn; svep and sides t6 Hardox 450 (the S30 row); no ribs (class rule: S40 and up)
+base: PL1200_S45
+tag: PROFIL_S30
+title: profilskopa S30/180 900/200 (utkast)
+width_def: cutting
+width: 200.0
+lean_deg: 35.5
+plan_deg: 0.0
+wall_ref: floor
+side: {construction: plain}
+coupler: {type: S_GRIND, size: S30/180}
+keps: {enabled: false}
+thickness: {svep: 6.0, sida: 6.0, slit: 15.0}
+materials: {'06': Hardox 500}
+profile: {scale: null, floor_len: 26.0, floor_deg: 7.4, radius: 403.0, roof_h: 20.0, roof_deg: 13.6, back_rule: roof_underside}
+roof: {length: 424.0}
+front: {start: 7.5, floor_ref: null, segs: [{deg: 105.9}]}
+sidoslit: {kind: cutter, width: 140.0, protrude: 178.0}
+wear_ribs: {enabled: null}

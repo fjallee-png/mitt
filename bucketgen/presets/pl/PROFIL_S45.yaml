@@ -1,24 +1,31 @@
-# Profilskopa 45 grader + S45 (UTKAST, Filip round 30: "use market S45 profile buckets as reference"). Market S45
-# profile buckets: 45 deg V sides, top/bottom 1400-1700 / 200-300, 200-450 l, 184-305 kg; Steelwrist VB8-S45 1700/300,
-# 400 l, 290 kg (manufacturer listing; volume basis not stated). Same plain-side PL construction as PROFIL600_S30.
-#  - wall_ref floor, plan 0, lean 45: the angles are taken from the floor (the bucket standing on it, as the shop and the
-#    market drawings show it), so the floor direction lies in the side plane and every point of the front edge cuts the
-#    same 45 deg ditch slope (GA: plan 11.74 / lean 44.36 at the 12 deg floor)
-#  - sized on the cutting edges, which give the ditch: 300 cutting width over the skär, 1699 over the sidoslits at the
-#    top (profile x 0.945; 1594 over the side plates)
-#  - svep and sides t8 Hardox 450: the 45 deg sides cut the slope and wear as the bottom does (t6: about 20 kg less)
-#  - ribs on by the S40+ class rule: t = skär 20 - svep 8 = 12, width 80 (Filip's shop rule for t10-20)
-# Result: 314 l struck / 389 l heaped (ISO 7451), 253 kg (round 44: the roof and Det 5 reach the 45 deg sides; before, they
-# stopped 94-198 mm short, the box behind Det 5 counted as volume: 349 / 423 l, 236 kg).
-base: PROFIL600_S30
+# Profilskopa S45 1600/300 (UTKAST, Filip round 45): SRF's "Profilskopa 1600/300 - 300 liter - S45" (229 kg, 7-10 t) as
+# the reference, dimensions read off SRF's drawing (Drive: Extra documentation/profilskopa-s45-300liter_grande.jpg, about
+# 3.0 mm/px) and fitted on the PL engine. The previous 1700/300 bucket is kept as PROFIL1700_S45.
+#  - 94 deg between the sides: lean 47 deg from the floor (SRF's listing says "45 graders"; its drawing 94)
+#  - 300 over the cutters at the skär's top, as SRF's "bredd vid stål"
+#  - svep: one arc, outer R748 fitted (rms 4.7 mm) -> inside R740, 61 deg (floor_deg 28.8), a 68 floor so the bucket is
+#    936 long as drawn; roof 21.6 deg to the floor (the drawing's 21 deg; with 47 deg sides it gives the top view's 46)
+#  - Filip round 45: bent box roof with Det 5 under it as usual (SRF has a tube and a flat roof): roof front where SRF's
+#    tube front is, 344 behind the skär's tip
+#  - separate straight cutters, Hardox 500 (round 45), 150 wide in the side plane (top and side views agree), t20,
+#    standing on the skär from 50 behind its tip (SRF's "utskjutet skär"), raked back as drawn (side view 23.7 deg
+#    from vertical), past the side's top so their tips stand 735 above the ground as drawn, cut level
+#  - skär 20 x 200 as drawn; svep and sides t8 Hardox 450 (round 37); ribs by the S40+ class rule, flush with the skär
+base: PL1200_S45
 tag: PROFIL_S45
-title: profilskopa 45 grader + S45 (utkast)
+title: profilskopa S45 1600/300 (utkast)
 width_def: cutting
 width: 300.0
-lean_deg: 45.0
+lean_deg: 47.0
 plan_deg: 0.0
 wall_ref: floor
+side: {construction: plain}
 coupler: {type: S_GRIND, size: S45}
-profile: {scale: 0.945}
-thickness: {svep: 8.0, sida: 8.0}
-wear_ribs: {width: 80.0}
+keps: {enabled: false}
+thickness: {svep: 8.0, sida: 8.0, slit: 20.0}
+materials: {'06': Hardox 500}
+profile: {scale: null, floor_len: 68.0, floor_deg: 28.8, radius: 740.0, roof_h: 20.0, roof_deg: -7.2, back_rule: roof_underside}
+roof: {length: 637.0}
+front: {start: -6.7, floor_ref: null, segs: [{deg: 106.7}]}
+sidoslit: {kind: cutter, width: 150.0, protrude: 195.0}
+wear_ribs: {enabled: null, width: 80.0}

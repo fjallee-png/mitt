@@ -137,7 +137,7 @@ params:
   # sidoslit are drawn on the side plate's true shape, angles measured from the floor. See the PL profile sketch.
   - {key: profile.scale, label: "Profile scale", type: float, min: 0.3, max: 3.0, tab: profile, group: Svep, nullable: true,
      help: "Every profile length times this (the shop's 'uppskalad 15%' = 1.15). Plates, coupler and width stay"}
-  - {key: profile.floor_len, label: "1 Floor length (svep straight)", type: float, unit: mm, min: 50, max: 2000, tab: profile, group: Svep,
+  - {key: profile.floor_len, label: "1 Floor length (svep straight)", type: float, unit: mm, min: 20, max: 2000, tab: profile, group: Svep,
      nullable: true, help: "From the lip to the start of the radius. PL1600 395, PL1800 585"}
   - {key: profile.floor_deg, label: "2 Floor angle", type: float, unit: deg, min: 0, max: 40, tab: profile, group: Svep, nullable: true,
      help: "Floor rise towards the back, against the back's normal; the arc is 90 - this. Archive: 12 (78 deg arc)"}
@@ -167,6 +167,13 @@ params:
      group: Sidoslit, nullable: true}
   - {key: sidoslit.top_above_roof, label: "9 Sidoslit top above the roof", type: float, unit: mm, min: 0, max: 50, tab: profile,
      group: Sidoslit, nullable: true, help: "Both archive models: 7"}
+  - {key: sidoslit.kind, label: "9 Sidoslit kind", type: choice, tab: profile, group: Sidoslit, nullable: true,
+     choices: [{value: band, label: "Band along the front edge (PL)"},
+               {value: cutter, label: "Straight cutter on a straight front edge (profilskopa, SRF)"}],
+     help: "Filip round 45: a profilskopa has separate straight cutters (Hardox 500) running past the top, cut level"}
+  - {key: sidoslit.protrude, label: "9 Cutter past the side top", type: float, unit: mm, min: 0, max: 400, tab: profile,
+     group: Sidoslit, nullable: true, when: {sidoslit.kind: cutter},
+     help: "Along the edge, past the roof's top line (SRF S30 and S45 drawings: about 170)"}
   - {key: halfmoon.deg, label: "Half-moon bend angle", type: float, unit: deg, min: 20, max: 80, tab: profile, group: Half-moon,
      nullable: true, help: "PL1600 45.4, PL1800 46.8"}
   - {key: halfmoon.off_floor, label: "Half-moon line at the floor end", type: float, unit: mm, min: -300, max: 300, tab: profile,

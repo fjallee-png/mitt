@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
-PRESETS = ['PL1600_S60', 'PL1800_S70', 'PL1200_S45', 'PROFIL_S45', 'PROFIL600_S30', 'VA900_stor', 'GALLER_S45', 'SALL_S40', 'VA500_S45',
+PRESETS = ['PL1600_S60', 'PL1800_S70', 'PL1200_S45', 'PROFIL_S45', 'PROFIL_S30', 'PROFIL1700_S45', 'VA900_stor', 'GALLER_S45', 'SALL_S40', 'VA500_S45',
            'TAND5T_S40', 'TAND750_S40', 'TAND2000_S90']
 CHECK_LABELS = {'clash': 'Krock', 'plate_fit': 'Plåtpassning', 'holes': 'Hål', 'bends': 'Bockning / valsning',
                 'coupler': 'Fäste mot S-standarden', 'cutfiles': 'Skärfiler (DXF)', 'fusion_mock': 'Fusion-paket'}

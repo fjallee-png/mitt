@@ -9,7 +9,7 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 
 | Topic | Rule | Round |
 |---|---|---|
-| Families | PL, VA/smal, tandskopor (on the VA engine); gallerskopa / sållskopa (kamprofil 50 × 27 through slots, banana plate; VA engine) and profilskopa (45° sides measured from the floor; PL engine) as UTKAST presets | 1, 19, away, 31 |
+| Families | PL, VA/smal, tandskopor (on the VA engine); gallerskopa / sållskopa (kamprofil 50 × 27 through slots, banana plate; VA engine) and profilskopa (sides measured from the floor; SRF's construction with straight separate cutters; PL engine) as UTKAST presets | 1, 19, away, 31, 45 |
 | Front end | Fusion add-in dialog; the CLI and the Claude skill run the same engine. Changes = regenerate from parameters | 1 |
 | Det numbers | 01 Svep, 02 Tak, 03 Sida, 04 Halvmåne, 05 Takförstärkning, 06 Sidoslit, 07 Skär, 08 Öra, 09 Keps, 10 Stag, 11 Tandadapter (bought), 12 Sidoskär, 13 Slitlist, 14 Slitplåt, 15 Hörnskydd, 16 Sållstång, 17 Mittplåt | 1, 31 |
 | Custom geometry | Every profile length and angle is an input; presets are input sets (`base:` inherits). A longer floor grows forward; roof and coupler stay | 9, 10, 12 |
@@ -1012,6 +1012,39 @@ it found two more faults, both fixed:
   off the plate like the ribs, and developed on its neutral axis (K 0.5) where it is rolled with the svep (it was
   developed on the svep's surface, a few mm short over the radius).
 
+## Round 45 (2026-12-04): profilskopor after SRF's drawings
+
+| # | Filip | Consequence |
+|---|---|---|
+| 1 | "Continue with the 1600/300 but keep the other one as reference." | PROFIL_S45 is SRF's 1600/300 construction (below). The round 30-38 bucket is PROFIL1700_S45 (same build: 253.1 kg, 314 / 389 l) |
+| 2 | "Bent box roof with stiffener underneath as usual." | The PL bent roof with Det 5, its front where SRF's tube front is. The svep's back is trimmed to the roof underside (`back_rule: roof_underside`); its square-cut top now stands under the roof at both corners (all PL buckets: it went 0.07 mm into the roof on the PL presets, 0.7 mm at the S30's roof angle) |
+| 3 | "Separate cutters, Hardox 500 following the online example as reference. Use extra- or interpolation and the image 'profilskopa S45 300 liter Grande' in the Extra folder to calculate dimensions." | New `sidoslit.kind: cutter`: a straight cutter on a straight side front edge, standing on the skär, its back edge the side's front edge (the side butts onto it), running `protrude` along the edge past the roof's top line, cut level. Dimensions below, from that drawing (S45, 3.0 mm/px) and SRF's S30/180 drawing (2.2 mm/px, the same construction) |
+| 4 | "Cross welded ribs as usual, flush with the cutter. Only on the sweep part and not the sides." | As built: ribs by the class rule (S40 and up), t = skär - svep (flush with the skär's underside), under the svep between the side planes. S45: 5 ribs; S30: none |
+| 5 | "Use image from 3. to calculate this." | ISO 7451 from SRF's own drawings: S45 struck 251-263 l, heaped (1:1) 317-353 l against the listed 300; S30 struck 88-89 l, heaped 108-117 l against the listed 90 (the range: where the opening's rear edge is taken on the tube). Not one basis: the S30's 90 l is struck; the S45's 300 l lies between, about a CECE (1:2) heap. Inference: SRF's figures are nominal. We keep stating ISO 7451 struck and heaped |
+| 6 | "Look up market S30 profilskopor and use as base for this question." | Market S30 profilskopor (2026-12-04: SRF, SE Equipment, ESON, Scandcon, Maskinia): 900/200, 60-90 l, 87-95 kg, machines 0-2 t. PROFIL_S30 is SRF's S30/180 900/200 (90 kg, 1-2 t) from its drawing, replacing PROFIL600_S30 (241 l, 149 kg: S40-S45 size) |
+
+Read off the drawings and fitted on the PL engine (S45 / S30):
+
+| | S45 1600/300 | S30/180 900/200 | Basis |
+|---|---|---|---|
+| Angle between the sides | 94° (lean 47° from the floor) | 71° (35.5°) | Drawn. SRF's listings say "45 graders" for both |
+| Bottom | 300 over the cutters at the skär's top | 200 | Drawn ("bredd vid stål") |
+| Svep | outer R748 (fit rms 4.7 mm), 61°, floor 68 | R409 (rms 2.7), 83°, floor 26 | Arc fitted to 9 / 14 points of each side view |
+| Length, skär tip to the back | 936 | 635 | Drawn |
+| Roof to the floor | 21.6° | 21° | Drawn 21°; with the side angle it gives the top views' 46° / 31° |
+| Skär | 20 x 200, 50 ahead of the cutters' feet | the same | Drawn |
+| Cutters | 150 wide, t20, tips 735 high (195 past the roof) | 140 wide, t15, tips 640 high (178 past) | Widths from the top views (the side view agrees on the S45: 155); tip heights drawn; thicknesses assumed (not readable at 2-3 mm/px) |
+| Svep, sides | t8 Hardox 450 (round 37) | t6 Hardox 450 (the S30 row) | |
+| Result | 239.4 kg (SRF 229), 230 / 277 l | 93.4 kg (SRF 90), 73 / 87 l | Mass within 4.5 %: the assumed plates are about right. All checks OK |
+
+The bent roof instead of SRF's tube costs 10-17 % of the volume (its flange lowers the opening's rear edge, the box behind
+Det 5 is closed: S45 230 / 277 l against 255 / 317 drawn) and the side plates stop under it: their tops about 25 mm lower
+than SRF's tube top, 1550 over them instead of 1602 on the S45. The S45's cutter tips are about 1800 over against the
+drawn 1872; the drawing is 2 % inconsistent there (its 94° and 735 give 1834), so the angle and the tip height were kept.
+
+Verified: 102 tests, regression OK (0 unexplained), 12 snapshots unchanged (the svep top-cut moves no PL mass by 0.1 kg),
+sweep 75 cases, 0 crashed; the two bends FAILs (PL1800 at 2200, section-bent svep) are the known tool-limit refusals.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -1034,10 +1067,12 @@ it found two more faults, both fixed:
 | 2026-11-28 | Review page on the Linux PC | Filip: his Linux PC could not show the models (the phone could). The likely cause is no WebGL: desktop apps on Linux often run with the GPU disabled or blocklisted, and Chromium no longer falls back to software WebGL. This is an inference until his PC shows the reason. The page now: (1) when WebGL fails, shows the browser's own reason in the viewer and draws the same picture with a software depth buffer (about 30–40 ms a frame, coarse while turning); (2) shows a GPU / Software badge, which, where WebGL exists, switches renderer to compare. `tools/review_render_check.js` checks the software core without a browser (depth order, and a real bucket rendered to PNG); `tests/test_docs.py` runs its depth test |
 | 2026-12-03 | Round 31 fuzz (24 cases, seed 31, 6 full) and sweep | New knobs: lean 30 and 45°, `wall_ref`, kamprofil or round bars, gap 45/60/75, banana plate on/off; any bar knob turns the bottom to bars. 23 OK, one refusal: PROFIL_S45 with a welded half-moon and ribs. The half-moon facets leave the ribs on the radius no room at a steep lean, and the message blamed the profile inputs; it now names the ribs and says use plain sides or leave the ribs off (test). The sweep found VA500 with a kamprofil bottom 1.0 mm off in the placement check: its 14.8° sides were bevelled by the X-cut slots and band; the side is square-edged again after the bar cuts (flat = 3D). Noted, not changed: ribs ticked on a bar bucket are ignored (no svep to carry them); the round bars' edge notches keep their 2.6 mm bevel on VA500 (the old construction; squaring them fails in OpenCascade) |
 
-## Open questions for Filip (updated 2026-12-04, round 42)
+## Open questions for Filip (updated 2026-12-04, round 45)
 
-1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; figures re-checked on 2026-12-04, step 4
-   corrected to J250).
+1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30 and the new
+   PROFIL_S45).
+2. **Profilskopa details (round 45):** the cutters' thickness (t20 / t15 assumed); drain holes in the roof (SRF has two
+   slots; not built); a shorter roof flange on profile buckets would give back part of the 10-17 % volume.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.
