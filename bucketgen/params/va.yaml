@@ -187,6 +187,8 @@ params:
      help: "Empty: by S class (SRF: S30/S40 J200, S45/S50 J250, S60 J300, S70 J350)"}
   - {key: teeth.count, label: "Number of teeth", type: int, min: 2, max: 15, tab: main, group: Construction, nullable: true,
      when: {teeth.enabled: true}, help: "Empty: the fewest that keep the spacing within the system's largest (J200 220)"}
+  - {key: teeth.spacing, label: "Tooth spacing (centred)", type: float, unit: mm, min: 80, max: 600, tab: advanced, group: Rules,
+     nullable: true, when: {teeth.enabled: true}, help: "Empty: the outermost centred on the sidoslit, the rest even (the shop rule). A value spaces them this far apart, centred (round 50: the S60 drafts' 272 / 263)"}
   - {key: teeth.max_spacing, label: "Largest tooth spacing", type: float, unit: mm, min: 80, max: 600, tab: advanced, group: Rules,
      nullable: true, when: {teeth.enabled: true}}
   - {key: roof.stiffener.enabled, label: "05 Roof stiffener (takförstärkning)", type: bool, tab: main, group: Construction, nullable: true,

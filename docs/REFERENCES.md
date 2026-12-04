@@ -35,7 +35,11 @@ t 12.75 by the dimensions, t12 built (stock; 1870 over the tips, 2 mm short; t13
 the same way gives t 14.9 from its 1121 over the tips: the t15 assumed in round 45, a check of the reading. The S60's
 2097 gives t ≈ 16 the same way.
 
-## Our S60 buckets against the S60 drafts (2026-12-04)
+## Our S60 buckets against the S60 drafts (2026-12-04; before round 50)
+
+Round 50 built `TAND1200_S60`, `TAND900_S60` and `KABEL450_S60` from the drafts (their folders in Extra hold the
+assembly sheets with mass and capacity): see DECISIONS round 50. The comparison below is from before, against the
+re-classed S40 / S45 presets.
 
 Printed dimensions against our builds, measured the same way (exact on our side; the drafts' printed figures). BucketGen
 has one S60 bucket, PL1600_S60; the tandskopa and kabelskopa rows are our nearest presets re-classed to S60 at the

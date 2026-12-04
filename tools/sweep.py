@@ -80,6 +80,11 @@ CASES = [
     ('tand5_noribs', 'TAND5T_S40', {'wear_ribs.enabled': False}),
     ('tand2000', 'TAND2000_S90', {}),
     ('tand2000_s80', 'TAND2000_S90', {'coupler.size': 'S80'}),
+    ('tand1200_s60', 'TAND1200_S60', {}),
+    ('tand900_s60', 'TAND900_S60', {}),
+    ('tand1200_s60_7teeth', 'TAND1200_S60', {'teeth.count': 7, 'teeth.spacing': None}),
+    ('kabel450_s60', 'KABEL450_S60', {}),
+    ('kabel450_s60_w600', 'KABEL450_S60', {'width': 600.0}),
     # ---- away work 2026-11-29: the new variants across sizes
     ('sall_s40', 'SALL_S40', {}),
     ('sall_s40_w500', 'SALL_S40', {'width': 500}),

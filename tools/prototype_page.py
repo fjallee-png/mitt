@@ -53,6 +53,8 @@ VALIDATION = [
     ('VA500_S45', {'profile.back_len': 261.774}),
     ('TAND5T_S40', {'profile.floor_len': 452.054}),
     ('TAND2000_S90', {'width': 1800.0, 'profile.floor_len': 760.54}),
+    ('TAND1200_S60', {'width': 1000.0}),
+    ('KABEL450_S60', {'width': 500.0}),
     ('PL1200_S45', {'coupler.size': 'S40'}),
     ('VA500_S45', {'coupler.size': 'S50', 'width': 600.0}),
     ('TAND5T_S40', {'coupler.size': 'S45'}),

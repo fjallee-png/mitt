@@ -4,9 +4,9 @@ Every family built across S classes, widths and profile variants with all checks
 
 | Case | Preset + overrides | Result | Checks not OK | Mass | Struck / heaped | Warnings | s |
 |---|---|---|---|---|---|---|---|
-| pl_1600_s60 | PL1600_S60  | built | – | 539.6 | 607.1 / 816.0 | – | 14 |
-| pl_1600_s60_w1400 | PL1600_S60 (width=1400) | built | – | 476.0 | 519.1 / 694.3 | – | 14 |
-| pl_1600_s60_w2000 | PL1600_S60 (width=2000) | built | – | 666.2 | 783.0 / 1059.3 | – | 14 |
+| pl_1600_s60 | PL1600_S60  | built | – | 539.6 | 607.1 / 816.0 | – | 11 |
+| pl_1600_s60_w1400 | PL1600_S60 (width=1400) | built | – | 476.0 | 519.1 / 694.3 | – | 12 |
+| pl_1600_s60_w2000 | PL1600_S60 (width=2000) | built | – | 666.2 | 783.0 / 1059.3 | – | 12 |
 | pl_1800_s70 | PL1800_S70  | built | – | 807.0 | 920.3 / 1235.9 | – | 14 |
 | pl_1800_s70_w1600 | PL1800_S70 (width=1600) | built | – | 724.0 | 802.6 / 1073.5 | – | 14 |
 | pl_1800_s70_w2200 | PL1800_S70 (width=2200) | built | bends FAIL | 972.2 | 1155.8 / 1560.7 | – | 15 |
@@ -23,13 +23,13 @@ Every family built across S classes, widths and profile variants with all checks
 | pl_s45 | PL1200_S45  | built | – | 217.6 | 289.2 / 386.7 | Wear ribs t14: no shop width for that thickness; the t15 width 80 used (give wear_ribs.width). | 11 |
 | pl_s45_keps | PL1200_S45 (keps.enabled=True) | built | – | 243.0 | 289.2 / 386.7 | Wear ribs t14: no shop width for that thickness; the t15 width 80 used (give wear_ribs.width). | 12 |
 | pl_s50 | PL1200_S45 (coupler.type=S_GRIND, wear_ribs.enabled=None, coupler.size=S50, profile.scale=0.85, width=1400, keps.enabled=False) | built | – | 269.3 | 384.9 / 514.5 | Wear ribs t14: no shop width for that thickness; the t15 width 80 used (give wear_ribs.width). | 12 |
-| pl_s60_grind | PL1600_S60 (coupler.type=S_GRIND, wear_ribs.enabled=None, coupler.size=S60, keps.enabled=False) | built | – | 507.1 | 607.1 / 816.0 | – | 13 |
+| pl_s60_grind | PL1600_S60 (coupler.type=S_GRIND, wear_ribs.enabled=None, coupler.size=S60, keps.enabled=False) | built | – | 507.1 | 607.1 / 816.0 | – | 10 |
 | pl_s70_grind | PL1800_S70 (coupler.type=S_GRIND, wear_ribs.enabled=None, coupler.size=S70, keps.enabled=False) | built | – | 761.6 | 920.3 / 1235.9 | – | 12 |
 | pl_s30_keps_refused | PL1200_S45 (coupler.type=S_GRIND, wear_ribs.enabled=None, coupler.size=S30, profile.scale=0.5, width=800, keps.enabled=True) | built | – | 78.5 | 79.0 / 110.1 | Keps is not offered below S40 (Filip round 14): built without it. | 11 |
 | va900 | VA900_stor  | built | – | 714.6 | 935.0 / 1149.4 | – | 22 |
 | va900_w700 | VA900_stor (width=700) | built | – | 611.6 | 703.5 / 835.4 | – | 23 |
 | va900_w1100 | VA900_stor (width=1100) | built | – | 812.0 | 1153.9 / 1457.7 | – | 23 |
-| va900_s60_grind | VA900_stor (coupler.type=S_GRIND, coupler.size=S60, coupler.ear_t=None) | built | – | 688.8 | 935.0 / 1149.4 | – | 24 |
+| va900_s60_grind | VA900_stor (coupler.type=S_GRIND, coupler.size=S60, coupler.ear_t=None) | built | – | 688.8 | 935.0 / 1149.4 | – | 18 |
 | va900_noribs | VA900_stor (wear_ribs.enabled=False) | built | – | 588.4 | 935.0 / 1149.4 | – | 19 |
 | va500 | VA500_S45  | built | – | 375.4 | 480.3 / 580.9 | – | 19 |
 | va500_w400 | VA500_S45 (width=400) | built | – | 344.0 | 411.7 / 490.4 | – | 18 |
@@ -51,6 +51,11 @@ Every family built across S classes, widths and profile variants with all checks
 | tand5_noribs | TAND5T_S40 (wear_ribs.enabled=False) | built | – | 185.1 | 224.3 / 280.2 | – | 12 |
 | tand2000 | TAND2000_S90  | built | – | 1647.1 | 2443.2 / 3114.1 | – | 15 |
 | tand2000_s80 | TAND2000_S90 (coupler.size=S80) | built | – | 1587.1 | 2443.2 / 3114.1 | – | 14 |
+| tand1200_s60 | TAND1200_S60  | built | – | 567.5 | 631.7 / 808.2 | – | 11 |
+| tand900_s60 | TAND900_S60  | built | – | 454.9 | 459.1 / 570.2 | – | 12 |
+| tand1200_s60_7teeth | TAND1200_S60 (teeth.count=7, teeth.spacing=None) | built | – | 585.9 | 631.7 / 808.1 | – | 12 |
+| kabel450_s60 | KABEL450_S60  | built | – | 299.4 | 295.4 / 330.3 | – | 12 |
+| kabel450_s60_w600 | KABEL450_S60 (width=600.0) | built | – | 359.4 | 442.4 / 515.6 | – | 12 |
 | sall_s40 | SALL_S40  | built | – | 171.2 | 206.6 / 270.7 | – | 24 |
 | sall_s40_w500 | SALL_S40 (width=500) | built | – | 130.5 | 139.5 / 174.0 | – | 25 |
 | sall_s40_w1100 | SALL_S40 (width=1100) | built | – | 240.8 | 314.4 / 427.9 | – | 34 |

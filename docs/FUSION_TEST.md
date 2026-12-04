@@ -71,6 +71,9 @@ In **New bucket**, pick the family first: the Preset list then shows that family
 | `va` / `GALLER_S45` (new, UTKAST) | 266.9 kg, 344 / 470 l, 18 bodies | no sidoskär, sides flush with the cutter and the roof, the S45 ears trimmed to symmetrical and 13 ahead of the roof front, bar ends 10 out of the sides, 11 kamprofil bars, 17 Mittplåt (banana plate) on the centre line, the bars through it |
 | `pl` / `PROFIL_S30` (new, UTKAST) | 85.6 kg, 89 / 111 l, 10 bodies | SRF's S30/180 900/200 (rounds 45-46): a 71° V, 200 between the cutters' inner faces at the skär, straight t15 Hardox 500 cutters standing on the skär 50 behind its tip, 1119 over their outer top corners 639 above the ground |
 | `pl` / `PROFIL_S45` (new, UTKAST) | 210.3 kg, 262 / 329 l, 15 bodies | SRF's 1600/300 (rounds 45-46): a 94° V, 300 between the cutters' inner faces, t12 cutters as on the S30, 1870 over their outer top corners 735 high, standing 100 clear above the roof, whose front is where SRF's tube is (round 47), a small roof box so it holds what SRF's drawing does (round 48), t13 cutters with level tips (they come in as bodies, not extrusions) and two roof slots as SRF (round 49), the bent roof and Det 5 reaching the sides, 5 ribs |
+| `va` / `TAND1200_S60` (new, UTKAST) | 567.5 kg, 632 / 808 l, 29 bodies | the 1200 S60 draft (round 50): 5 J300 teeth at 272, the front band (Sidoskär t16) on the drawn curve, 2° plan taper, our box roof whose front is at the drawn tube, S60 ear plates with the leg, 7 ribs t22 |
+| `va` / `TAND900_S60` (new, UTKAST) | 454.9 kg, 459 / 570 l, 27 bodies | the 900 draft: the 1200's side view, 4 teeth at 263 |
+| `va` / `KABEL450_S60` (new, UTKAST) | 299.4 kg, 295 / 330 l, 20 bodies | the 450 cable bucket draft: straight sides, 374 inside, no teeth, the band flush with the roof top so the S60 ears stand over it, 8 ribs t17 |
 
 ## 4. New options (one build)
 

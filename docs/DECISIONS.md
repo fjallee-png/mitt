@@ -1123,6 +1123,42 @@ Result: PROFIL_S45 210.3 kg, 262 / 329 l; PROFIL_S30 85.6 kg, 89 / 111 l; every 
 slot (its points clustered in the corner arcs) for a circle written as a polyline: it now needs every point on one
 radius (3 %) and a circle's area; a test keeps both cases.
 
+## Round 50 (2026-12-04): S60 tandskopor and a kabelskopa from the drafts
+
+| # | Filip | Consequence |
+|---|---|---|
+| - | "I want S60 tand and kabelskopa based on these drawings but use our already defined and in use boxed roof and couplers." | Three UTKAST presets on the VA engine (today's tandskopa construction): `TAND1200_S60`, `TAND900_S60` (a third draft Filip added) and `KABEL450_S60`, from the drafts in Drive (Extra documentation, one folder each: Måttritning + Sammanställning with mass and capacity) |
+| 1 | Coupler: default | S60 ear plates (S_GRIND) with the leg, no keps, as drawn |
+| 2 | Teeth: default | CAT J300 by the class rule, 5 at 272 (1200) / 4 at 263 (900) as drawn: new `teeth.spacing` (centred; empty = the shop rule, outermost on the sidoslit) |
+| 3 | "Use our system from the other S60 buckets" (wear strips) | Ribs 80 wide (PL1600_S60), flush with the skär (our rule): t22 on the t30 skär (tand), t17 on the t25 (kabel); the drafts' strips are t12 / t6 and stop above the ground |
+| 4 | Volume and weight in the folders | 1200: 532.4 kg, struck 631 / heaped 731 l; 900: 460 kg, 420 / 498; kabel: 267.9 kg, 274 / 319 |
+
+Fitted by pixel tracing at the printed scales (1200 / 900: 3.177 mm/px, kabel 3.148; each checked on 2-3 printed
+dimensions) and overlaying the builds on the drafts: svep arc (rms 1.0-2.5 mm), back, floor on the skär's top, 25° / 24°
+roofs (ours within 1 mm of the 1200's), the front band (the drafts' side top plate, t16 / t20) on the traced front curve
+(rms 4 mm), the side plate's front edge on the drafts' seam, the roof front at the drafts' tube.
+
+| | Mass | ISO struck | Heaped (drafts' 2:1 basis / ISO 1:1) | Length | Front pin to tip | Front width |
+|---|---|---|---|---|---|---|
+| TAND1200_S60 | 567.5 (532.4, +6.6 %) | 631.7 (631) | 720 (731) / 808 | 1382 (1401) | 1304 (1350) | 1199 (1200) |
+| TAND900_S60 | 454.9 (460, -1.1 %) | 459.1 (420) | 515 (498) / 570 | 1382 (1396) | 1304 (1347) | 899 (900) |
+| KABEL450_S60 | 299.4 (267.9, +11.8 %) | 295.4 (274) | 313 (319) / 330 | 1344 (1327) | 1338 (1357) | 414 (450) |
+
+What the numbers say (inference, moderate confidence):
+- The drafts' heaped figures are a 2:1 (CECE-style) heap: their heap is half of ISO's 1:1 over the same opening, on all three.
+- The 900's listed 420 l does not follow from its own 1200: the same side view, every width 300 less, so the struck
+  volume scales with the inside width (ours 1.376); the listed pair gives 1.50. Ours keeps the geometry.
+- The extra mass is mostly our ribs (t22 / t17 flush against the drafts' t12 / t6) and the sidoslit's t10 minimum (the
+  kabel's is t5); the drafts' tubes, gussets and hooks are not built (our box roof and ears).
+- Pins: our ears stand over the roof flange (round 12) and our S60 plates put the pin line 110 above the roof (the drafts
+  96-105): the front pin is 30 forward and 20-27 higher; J300 reaches 19 less than the drafts' tooth.
+- Widths: the 1200 / 900 are 1200 / 900 over the side cutters (separate t12 wings outside the band, which we do not
+  build): our band is 1176 / 876 over, so the side plates stand 16 wider than drawn; the 2° plan taper as drawn, the sides
+  leaning in 1.9° so the back is 1061-1115 over (drawn about 1064-1099). The kabel is 450 over a 38 mm side build-up per
+  side (side plate t8, top plate t20, wear strips): our in-plane band can give 374 inside (as drawn, the volume) or 450
+  over, not both; built 374 inside / 414 over. Its band stops flush with the roof top so the S60 ears (382 over) stand on
+  the roof over the 374 inside.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -1147,12 +1183,15 @@ radius (3 %) and a circle's area; a test keeps both cases.
 | 2026-12-04 | Extra documentation: new reference drawings | Seven images Filip added (SRF profilskopa S45 and S60, SRF gallerskopa S45, planeringsskopa / tandskopa / kabelskopa S60, SRF VA grävskopa S60) catalogued in `docs/REFERENCES.md` with their printed dimensions, the preset each can set or check, and a cross-check of the round 45 cutter reading against the fully dimensioned S60 profilskopa (both drawings 38-45 mm wider at the cutter tips than round 45's reading gives: open question 2). Nothing built or changed |
 | 2026-12-04 | Review and prototype pages after round 45 | Both artifacts republished with 13 presets (PROFIL_S30, the SRF PROFIL_S45, PROFIL1700_S45; PROFIL600_S30 removed). The prototype page now swaps the class-rule wear ribs with the coupler class: PROFIL_S30 on S40 was 16.6 % light against the engine, now 4.0 %; max mass error over the 26 validation builds 4.8 % |
 
-## Open questions for Filip (updated 2026-12-04, round 49)
+## Open questions for Filip (updated 2026-12-04, round 50)
 
 1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30 and the new
    PROFIL_S45).
 2. **Profilskopa (rounds 45-49):** settled from SRF's drawings (cutters t13 / t15, level tips, roof slots, roof box
    0.47 / 0.45); next is the Fusion test of the two presets.
+3. **S60 tand / kabel (round 50):** the kabel's cutting width: 414 over with 374 inside (as built, the drafts' inside and
+   volume) or 450 over (the nominal, 410 inside, +9 % volume); the tandskopor without the drafts' separate side-cutter
+   wings (1176 over our band against 1200 over the wings); ribs t22 / t17 by our flush rule or thinner as drawn.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.

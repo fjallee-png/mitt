@@ -64,10 +64,19 @@ def build_teeth(G, tp):
             (Yf, Zb - st), (Yf + Lb - ch, Zb - st), (Yf + Lb, Zb), (Yf, Zb), (Yf, Zt)]
     Lp, wt, e = T['length'], T['width'], T['edge_t']
     tip_prof = [(Yf - Ln, Zm + Hn / 2), (Yf - Ln - Lp, Zm + e / 2), (Yf - Ln - Lp, Zm - e / 2), (Yf - Ln, Zm - Hn / 2)]
-    # outermost centred on the sidoslit's mid-plane at the cutter plate's front edge
+    # outermost centred on the sidoslit's mid-plane at the cutter plate's front edge; or a given spacing, centred (Filip round
+    # 50: the S60 tandskopa drafts space 5 teeth at 272, 4 at 263, the outer ones inside the sides)
     Xc = G.Xout(Yf, Zm, G.T_SL / 2)
     n = tp.get('count')
     smax = float(tp.get('max_spacing') or S['max_spacing'])
+    pitch = tp.get('spacing')
+    if pitch:
+        if not n:
+            n = max(2, int(math.floor(2 * Xc / float(pitch) + 1e-9)) + 1)
+        Xc = float(pitch) * (int(n) - 1) / 2.0
+        rule = 'spaced %g, centred' % float(pitch)
+    else:
+        rule = 'outermost centred on the sidoslit'
     if not n:
         n = max(2, int(math.ceil(2 * Xc / smax - 1e-9)) + 1)
     n = int(n)
@@ -86,8 +95,8 @@ def build_teeth(G, tp):
     if over > 0.5:
         notes.append('The outer %s adapters (centred on the sidoslit, %.1f wide) reach %.1f mm past the sidoskär / '
                      'sidoslit outside.' % (sysname, w, over))
-    notes.append('Teeth: %d x %s, two-strap adapters on the t%g cutter plate, outermost centred on the sidoslit (x = +-%.1f), '
-                 'spacing %.1f; the sidoskär noses notched round the outer top straps (%.0f x %.0f). The J-system is Filip\'s choice '
-                 '(round 25); adapter and tip dimensions partly estimated (library/teeth.json): check against the bought part.' % (n, sysname, t, Xc, spacing, Lt + c, st + c))
+    notes.append('Teeth: %d x %s, two-strap adapters on the t%g cutter plate, %s (x = +-%.1f), '
+                 'spacing %.1f; the sidoskär noses notched round the outer top straps (%.0f x %.0f) where they reach them. The J-system is Filip\'s choice '
+                 '(round 25); adapter and tip dimensions partly estimated (library/teeth.json): check against the bought part.' % (n, sysname, t, rule, Xc, spacing, Lt + c, st + c))
     return dict(system=sysname, adapter=A, tip=T, n=n, xs=[float(x) for x in xs], spacing=spacing, adapters=adapters,
                 tips=tips, notch=notch, Xc=float(Xc), reach=float(Ln + Lp), notes=notes, warnings=warnings, over_end=float(over))
