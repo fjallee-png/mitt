@@ -903,19 +903,22 @@ class PLGeometry:
         size = (std['size'].split('/')[0] if std and std.get('size') else self.coupler_name)
         notes, warnings = [], []
         sysname = tp.get('system') or lib['by_class'].get(size)
-        if not sysname:
+        fallback = not sysname                                   # no class to pick by (pin-on, S80/S90)
+        if fallback:
             sysname = max(lib['systems'], key=lambda k: int(''.join(ch for ch in k if ch.isdigit()) or 0))
-            warnings.append('No tooth system for %s in library/teeth.json: %s used; choose one per order (teeth.system).'
-                            % (size, sysname))
         t_ = self.T_SKAR
         fits = lambda k: lib['systems'][k]['adapter']['lip_t'][0] - 1.0 <= t_ <= lib['systems'][k]['adapter']['lip_t'][1] + 1.0
         if not tp.get('system') and not fits(sysname):
             ok = [k for k in lib['systems'] if fits(k)]
             if ok:                                               # a PL's skär is a flat bar: the adapter must fit its thickness
                 alt = max(ok, key=lambda k: int(''.join(ch for ch in k if ch.isdigit()) or 0))
-                notes.append('%s (the %s class system) takes a %g-%g mm lip; the skär is t%g: %s used instead.'
-                             % (sysname, size, *lib['systems'][sysname]['adapter']['lip_t'], t_, alt))
+                if not fallback:
+                    notes.append('%s (the %s class system) takes a %g-%g mm lip; the skär is t%g: %s used instead.'
+                                 % (sysname, size, *lib['systems'][sysname]['adapter']['lip_t'], t_, alt))
                 sysname = alt
+        if fallback:                                             # named after the choice above: the system actually built
+            warnings.append('No tooth system for %s in library/teeth.json: %s used (the largest that takes the t%g skär); '
+                            'choose one per order (teeth.system).' % (size, sysname, t_))
         S = lib['systems'][sysname]
         A, T = S['adapter'], S['tip']
         t = self.T_SKAR

@@ -928,8 +928,8 @@ bucket was back on screen.
 | "Placement check FAILED for 9 of 0 parts" counted only the parts that passed | Code | Now "N of M parts", M = the parts checked |
 
 The add-in test's Fusion mock refuses an import into the running command's design, so the test failed as Filip's
-Fusion did before the fix. Untested in real Fusion: the base-feature copy and the scratch tab inside a command
-(the FusionF3DImporter add-in uses the same pattern, its README reports it working on Fusion 2026).
+Fusion did before the fix. The base-feature copy and the scratch tab inside a command were then untested in real
+Fusion; confirmed on Filip's Fusion on 2026-12-04 (round 42).
 
 ## Round 41 (2026-12-04): two BucketGen entries in Fusion
 
@@ -941,6 +941,24 @@ them) and the `bgaddin` code is whichever folder imported it first: an older cop
 add-in always loads its own folder's code, warns when a second BucketGen is running (both folders listed), and every
 build message ends with `Add-in: <version>, <folder>` (plus a warning if settings.json points to another engine
 folder). The installer notes a stray `API\BucketGen` and says to keep one entry.
+
+## Round 42 (2026-12-04): Fusion test steps 1-2 passed
+
+Filip, with one BucketGen entry (`API\AddIns\BucketGen`) and the round 40 package; every message ended with
+`Add-in: round 40 (2026-12-04), ...\Desktop\Fusion Test\mitt\fusion_addin\BucketGen`.
+
+| Step | Result |
+|---|---|
+| 1 New PL1600_S60 | 539.6 kg, 607 / 816 l, 22 parts, placement all 22 within 1.0 mm: as documented |
+| 2.2 Edit, width 1800 | 602.8 kg, 695 / 938 l; "Regenerated in the open design: 22 old parts replaced by 22", placement all 22: the round 40 fix works in real Fusion (scratch document + base features) |
+| 2.3 Edit, floor 595.09, roof height 93.2579 | 551.6 kg, 544 / 781 l, 22 replaced by 23, placement all 23; "no gap" at the roof front (Filip's image): the round 39 fix confirmed |
+
+Before steps 3-6, their figures were re-checked against today's engine. Steps 3, 5 and 6 are current (step 3 masses
+within 0.2 kg by `check`, volumes exact; step 6 width 1409.36 for 700.0 l heaped). Step 4 was wrong since the round 31
+docs: the pin-on PL1600 gets 7 **J250** teeth, not J350, because J350's lip takes 35-45 mm and the skär is t25 (the rule
+of 2026-11-29). Its warning also said "J350 used" while J250 was built: the warning (PL and VA) now names the system
+actually built and why, and the "class system" note is left out when there was no class system (test). My own
+expectation for step 1 in the chat, "≈ 547.0 kg", was wrong: the documented 539.6 kg is what Filip got.
 
 ## Filler log (no-input work between rounds)
 
@@ -964,9 +982,10 @@ folder). The installer notes a stray `API\BucketGen` and says to keep one entry.
 | 2026-11-28 | Review page on the Linux PC | Filip: his Linux PC could not show the models (the phone could). The likely cause is no WebGL: desktop apps on Linux often run with the GPU disabled or blocklisted, and Chromium no longer falls back to software WebGL. This is an inference until his PC shows the reason. The page now: (1) when WebGL fails, shows the browser's own reason in the viewer and draws the same picture with a software depth buffer (about 30–40 ms a frame, coarse while turning); (2) shows a GPU / Software badge, which, where WebGL exists, switches renderer to compare. `tools/review_render_check.js` checks the software core without a browser (depth order, and a real bucket rendered to PNG); `tests/test_docs.py` runs its depth test |
 | 2026-12-03 | Round 31 fuzz (24 cases, seed 31, 6 full) and sweep | New knobs: lean 30 and 45°, `wall_ref`, kamprofil or round bars, gap 45/60/75, banana plate on/off; any bar knob turns the bottom to bars. 23 OK, one refusal: PROFIL_S45 with a welded half-moon and ribs. The half-moon facets leave the ribs on the radius no room at a steep lean, and the message blamed the profile inputs; it now names the ribs and says use plain sides or leave the ribs off (test). The sweep found VA500 with a kamprofil bottom 1.0 mm off in the placement check: its 14.8° sides were bevelled by the X-cut slots and band; the side is square-edged again after the bar cuts (flat = 3D). Noted, not changed: ribs ticked on a bar bucket are ignored (no svep to carry them); the round bars' edge notches keep their 2.6 mm bevel on VA500 (the old construction; squaring them fails in OpenCascade) |
 
-## Open questions for Filip (updated 2026-12-03, round 37)
+## Open questions for Filip (updated 2026-12-04, round 42)
 
-1. **Fusion:** steps 2–6 of `docs/FUSION_TEST.md` (figures current at round 36; step 4 updated for round 35).
+1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; figures re-checked on 2026-12-04, step 4
+   corrected to J250).
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.

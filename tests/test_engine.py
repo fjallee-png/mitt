@@ -716,3 +716,17 @@ def test_pl_fixed_roof_longer_floor_has_no_gap_at_the_roof_front():
     assert not any('round 39' in w for w in G.warnings)
     pr = G.tpl['profile_rule']
     assert abs(pr['top_front_u'] - pr['roof_front_u'] - 34.8843) < 0.5, pr
+
+
+def test_pin_on_teeth_warning_names_the_system_built():
+    """Fusion test step 4 (2026-12-04 check): a pin-on PL1600 with teeth warned "J350 used" while the t25 skär got J250
+    (J350's lip is 35-45). The warning now names the system actually built, and there is no "class system" note."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    fam, spec = registry.resolve(preset='PL1600_S60', overrides={
+        'teeth.enabled': True, 'coupler.type': 'PIN_ON', 'coupler.pin_d': 80.0, 'coupler.pin_cc': 500.0,
+        'coupler.ear_inside': 400.0})
+    G = PLGeometry(spec)
+    assert G.teeth['system'] == 'J250'
+    w = [x for x in G.warnings if 'No tooth system' in x]
+    assert len(w) == 1 and 'J250 used (the largest that takes the t25 skär)' in w[0], G.warnings
+    assert not any('J350' in x for x in G.warnings + G.notes), (G.warnings, G.notes)
