@@ -914,6 +914,23 @@ wear ribs / double bottom, profilskopa, gallerskopa) is confirmed; its UTKAST he
 | 2.2 Edit, width 1800 | Numbers correct; Build in the Edit dialog made a new bucket in a new design | Edit bucket's Build now regenerates the design it was opened on: the parts BucketGen put there (tagged; by name in a design built before the tag) are removed and rebuilt, the stored job and the `pkg_` parameters updated; components the user added stay. A drawing of the design follows the new parts |
 | 2.3 floor 595.09, roof height 93.2579 | "A large open gap on the lower roof" (image) | With the roof length fixed (round 12), the sidoslit's top front ended 14 behind the roof's front instead of 34.9 ahead, open down to Det 5. Its two upper straights now slide forward, both angles kept, until it stands `roof.front_behind_slit` ahead of the roof's front, as fitted; a build note says by how much (here 45.4). The presets are untouched (regression 0 unexplained). 551.6 kg (was 547.5: the longer sidoslits), 543.7 / 780.8 l |
 
+## Round 40 (2026-12-04): Edit bucket in Fusion
+
+Filip's retest of step 2.2 (Edit, width 1800; screenshot): the engine build was right (602.8 kg, 695 / 938 l), but in
+the design every STEP part (01, 02, 03 H/V, 05, 09, 13 01-07) failed with `RuntimeError: 2 : InternalValidationError :
+results`, and the plates (06, 07, 08, 10) were built and then gone ("An API Object refers to a deleted Object"); the old
+bucket was back on screen.
+
+| Finding | Basis | Consequence |
+|---|---|---|
+| Fusion refuses `importManager.importToTarget` into the design of the command that is running: the import runs a command of its own. New bucket never met it: it imports into a document it has just created | Autodesk forum thread "RuntimeError: 2 : InternalValidationError : results" (importToTarget inside a command handler); New worked and Edit failed on the same Fusion. Inference, not confirmed by Autodesk | Edit bucket imports the bent parts into a scratch document (the import New bucket uses), copies their bodies (TemporaryBRepManager) and adds them to the edited design as base features; the scratch document is closed unsaved. The edited design gets no import at all |
+| After the failed import Fusion rolled the command's changes back: the old parts returned, the new plates were deleted | The screenshot (old bucket on screen, every plate "deleted"); consistent with an aborted transaction. Inference | The scratch import runs first: if a bent part cannot be read, the design is not touched ("Nothing was changed in the design") |
+| "Placement check FAILED for 9 of 0 parts" counted only the parts that passed | Code | Now "N of M parts", M = the parts checked |
+
+The add-in test's Fusion mock refuses an import into the running command's design, so the test failed as Filip's
+Fusion did before the fix. Untested in real Fusion: the base-feature copy and the scratch tab inside a command
+(the FusionF3DImporter add-in uses the same pattern, its README reports it working on Fusion 2026).
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |

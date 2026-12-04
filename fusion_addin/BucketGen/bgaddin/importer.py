@@ -3,7 +3,11 @@
 Same logic as the proven PL_bucket_builder script (package v4):
   * plates -> one component each: editable sketch of the flat (= cut contour), extruded to thickness, placed with a Move
     feature in the component's timeline (the occurrence stays at the origin; v3's occurrence moves were lost)
-  * bent parts -> one component each, body imported from the per-part STEP (assembly coordinates)
+  * bent parts -> one component each, body imported from the per-part STEP (assembly coordinates). Edit bucket (a
+    rebuild in the design the command runs in) cannot import there: Fusion refuses importToTarget into the running
+    command's own document ('InternalValidationError : results'; Filip's Fusion test, round 40, where the command's
+    other changes were then lost too). So the STEP files are imported into a scratch document, as New bucket does, and
+    their bodies copied into the design as base features (TemporaryBRepManager); the scratch document is closed unsaved
   * package parameters -> User Parameters (documentation; regenerate to change)
   * at the end every part's centre of mass is compared with the package (placement check)
 All package data is in mm; the Fusion API works in cm.
@@ -204,6 +208,88 @@ class Importer:
                 b.material = st
         return occ
 
+    def scratch_bodies(self, parts, folder, log):
+        """Edit bucket: imports the bent parts' STEP files into a scratch document (the import New bucket uses) and copies
+        their bodies as temporary B-reps. Returns {part name: [bodies]}, or None if any part could not be read: then
+        nothing in the edited design is changed."""
+        steps = [p for p in parts if p['kind'] != 'plate']
+        if not steps:
+            return {}
+        tbm = adsk.fusion.TemporaryBRepManager.get()
+        out, failed = {}, []
+        doc = self.app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
+        try:
+            sd = adsk.fusion.Design.cast(self.app.activeProduct)
+            sd.designType = adsk.fusion.DesignTypes.ParametricDesignType
+            root = sd.rootComponent
+            for part in steps:
+                path = os.path.join(folder, part['file'])
+                if not os.path.exists(path):
+                    failed.append('%s: STEP file missing (%s)' % (part['name'], part['file']))
+                    continue
+                try:
+                    comp = root.occurrences.addNewComponent(adsk.core.Matrix3D.create()).component
+                    self.app.importManager.importToTarget(self.app.importManager.createSTEPImportOptions(path), comp)
+                    bodies = [tbm.copy(b) for b in comp.bRepBodies]
+                    for o in comp.allOccurrences:              # a STEP read as a sub-assembly: bodies in comp's space
+                        for b in o.component.bRepBodies:
+                            tb = tbm.copy(b)
+                            tbm.transform(tb, o.transform2)
+                            bodies.append(tb)
+                    if bodies:
+                        out[part['name']] = bodies
+                    else:
+                        failed.append('%s: no body in %s' % (part['name'], part['file']))
+                except Exception:
+                    failed.append('%s: %s' % (part['name'], traceback.format_exc().splitlines()[-1]))
+                adsk.doEvents()
+        finally:
+            try:
+                doc.close(False)
+            except Exception as e:
+                log.append('the scratch document could not be closed (close it without saving): %s' % e)
+        if failed:
+            log.extend(failed)
+            return None
+        return out
+
+    def add_bodies(self, design, root, part, bodies):
+        """A bent part in the edited design: its copied bodies in a base feature (how B-rep goes into a parametric
+        design), in assembly coordinates like the STEP import."""
+        occ = self._new_occ(root, part)
+        comp = occ.component
+        bf = None
+        if design.designType == adsk.fusion.DesignTypes.ParametricDesignType:
+            bf = comp.features.baseFeatures.add()
+            bf.startEdit()
+        try:
+            for tb in bodies:
+                if bf is not None:
+                    comp.bRepBodies.add(tb, bf)
+                else:
+                    comp.bRepBodies.add(tb)
+        finally:
+            if bf is not None:
+                bf.finishEdit()
+        if bf is not None:
+            try:
+                bf.name = part['name']
+            except Exception:
+                pass
+        ap = self._appearance(design, part['name'][:2], part.get('color', '#888888'))
+        st = self._steel()
+        for i, b in enumerate(comp.bRepBodies):
+            if i == 0:
+                try:
+                    b.name = part['name']
+                except Exception:
+                    pass
+            if ap:
+                b.appearance = ap
+            if st:
+                b.material = st
+        return occ
+
     @staticmethod
     def _centroid_mm(occ):
         try:
@@ -214,11 +300,12 @@ class Importer:
         return (c.x / CM, c.y / CM, c.z / CM)
 
     def check_placement(self, built):
-        bad, n = [], 0
+        bad, n, total = [], 0, 0
         for part, occ in built:
             ref = part.get('_check_centroid')
             if not ref or occ is None:
                 continue
+            total += 1
             try:
                 c = self._centroid_mm(occ)
                 d = math.sqrt(sum((a - b) ** 2 for a, b in zip(c, ref)))
@@ -229,7 +316,7 @@ class Importer:
             if d > TOL_MM:
                 bad.append('%s: %.1f mm from its package position' % (part['name'], d))
         if bad:
-            return ['Placement check FAILED for %d of %d parts:' % (len(bad), n)] + bad
+            return ['Placement check FAILED for %d of %d parts:' % (len(bad), total)] + bad
         return ['Placement check: all %d parts within %.1f mm of the package positions.' % (n, TOL_MM)]
 
     @staticmethod
@@ -294,13 +381,17 @@ class Importer:
         folder = os.path.dirname(path)
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
-        removed = None
+        removed = copied = None
         log0 = []
         if design is not None:
+            copied = self.scratch_bodies(data['parts'], folder, log0)    # before anything in the design is touched
             try:
                 design.parentDocument.activate()
             except Exception:
                 pass
+            if copied is None:
+                return (['Nothing was changed in the design: the bent parts could not be read.', '', 'Notes:'] + log0,
+                        design)
             removed = self.clear_design(design, [p['name'] for p in data['parts']], log0)
         elif new_document:
             doc = self.app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
@@ -325,6 +416,7 @@ class Importer:
             except Exception as e:
                 log.append('could not store the job in the design: %s' % e)
         parts = data['parts']
+        n_failed = 0
         for i, part in enumerate(parts):
             occ = None
             try:
@@ -332,9 +424,12 @@ class Importer:
                     log.append('%s: placeholder (bought part envelope) imported for reference only' % part['name'])
                 if part['kind'] == 'plate':
                     occ = self.build_plate(design, root, part, log)
+                elif copied is not None:
+                    occ = self.add_bodies(design, root, part, copied[part['name']])
                 else:
                     occ = self.import_step(design, root, part, folder, log)
             except Exception:
+                n_failed += 1
                 log.append('%s: %s' % (part['name'], traceback.format_exc().splitlines()[-1]))
             built.append((part, occ))
             if progress:
@@ -351,7 +446,11 @@ class Importer:
             pass
         msg = ['Built %d parts from %s.' % (len(parts), os.path.basename(path))]
         if removed is not None:
-            msg[0] = 'Regenerated in the open design: %d old parts replaced by %d from %s.' % (removed, len(parts), os.path.basename(path))
+            msg[0] = 'Regenerated in the open design: %d old parts replaced by %d from %s.' % (removed, len(parts) - n_failed,
+                                                                                         os.path.basename(path))
+            if n_failed:
+                msg.append('%d parts FAILED (see Notes): the design is incomplete. Undo (Ctrl+Z) steps back, or Build '
+                           'again.' % n_failed)
         msg += self.check_placement(built)
         if log:
             msg += ['', 'Notes:'] + log

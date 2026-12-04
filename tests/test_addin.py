@@ -77,10 +77,22 @@ def test_addin_new_check_build_edit(tmp_path):
         w2 = cmd2.commandInputs.itemById('bg_width')
         w2.value = 1850.0
         cmd2.inputChanged.fire(addin_mock._Input('e', 'e', input=w2, inputs=cmd2.commandInputs))
+        core.CALLS.clear()
         cmd2.execute.fire(addin_mock._Input('e', 'e', command=cmd2))
         msg = core.MSG[-1]
         assert 'Regenerated in the open design: 23 old parts replaced by 23' in msg and 'Placement check: all 23 parts' in msg, msg
-        assert len(app.documents_added) == n_docs and app.activeProduct is design
+        assert 'FAILED' not in msg and 'Notes:' not in msg, msg
+        # Fusion refuses importToTarget into the running command's own design (round 40): the STEP parts go through one
+        # scratch document, closed unsaved, and come in as base-feature bodies
+        assert not [c for c in core.CALLS if c[0] == 'import_refused']
+        scratch = app.documents_added[n_docs:]
+        assert len(scratch) == 1 and scratch[0].parentDocument._closed, scratch
+        assert app.activeProduct is design
+        with open(out / 'fusion' / 'PL1900_S70_parts.json', encoding='utf-8') as fh:
+            n_bent = sum(1 for p_ in json.load(fh)['parts'] if p_['kind'] != 'plate')       # svep, tak, sidor, 05, keps, ribs
+        assert n_bent == 14
+        assert sum(1 for c in core.CALLS if c[0] == 'step') == n_bent
+        assert sum(1 for c in core.CALLS if c[0] == 'base_feature') == n_bent
         assert root.count == 24 and mine in list(root)
         assert json.loads(design.attributes.itemByName('BucketGen', 'job').value)['width'] == 1850.0
         w_cut1 = design.userParameters.itemByName('pkg_W_cut').expression
@@ -112,3 +124,35 @@ def test_dialog_round_trips_every_preset():
                     assert a is not None and b is not None and abs(float(a) - float(b)) < 1e-9, (fam, pre, p['key'], a, b)
                 else:
                     assert a == b, (fam, pre, p['key'], a, b)
+
+
+def test_edit_changes_nothing_when_a_bent_part_cannot_be_read(tmp_path):
+    """Round 40: Edit bucket reads the bent parts first, in a scratch document; if one cannot be read, the edited design
+    is left exactly as it was (parts, stored job, parameters) and the scratch document is closed."""
+    sys.path.insert(0, os.path.join(ROOT, 'bucketgen', 'testing'))
+    import addin_mock
+    addin_mock.install()
+    import adsk.core as core
+    sys.path.insert(0, ADDIN)
+    from bgaddin import importer
+    app = core.Application.get()
+    app.documents.add(0)
+    design = app.activeProduct
+    old = design.rootComponent.occurrences.addNewComponent(core.Matrix3D.create())
+    old.component.name = '01 Svep'
+    old.attributes.add('BucketGen', 'part', '01 Svep')
+    design.attributes.add('BucketGen', 'job', '{"width": 1600}')
+    pkg = tmp_path / 'Ö_parts.json'
+    pkg.write_text(json.dumps({'parts': [{'name': '01 Svep', 'kind': 'step', 'file': 'saknas_ö.step'}],
+                               'parameters': {'W_cut': 1851.3}}), encoding='utf-8')
+    core.CMD['design'] = design                 # as inside the Edit command's execute
+    try:
+        msg, d = importer.Importer(app, app.userInterface).import_package(str(pkg), job={'width': 1800}, design=design)
+    finally:
+        core.CMD['design'] = None
+    assert d is design and msg[0].startswith('Nothing was changed') and any('STEP file missing' in m for m in msg), msg
+    assert list(design.rootComponent.occurrences) == [old]
+    assert design.attributes.itemByName('BucketGen', 'job').value == '{"width": 1600}'
+    assert design.userParameters.itemByName('pkg_W_cut') is None
+    assert app.activeProduct is design and app.documents_added[-1] is not design
+    assert app.documents_added[-1].parentDocument._closed

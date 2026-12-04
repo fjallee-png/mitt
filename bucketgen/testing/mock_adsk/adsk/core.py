@@ -2,6 +2,10 @@
 uncaptured parametric move, Move features applied, centres of mass computed from sketch + extrude + move."""
 import math, json, sys
 CALLS = []
+# The design whose command is executing (set by addin_mock while a command's execute handler runs). Fusion refuses
+# importToTarget into that design: the import runs a command of its own (Filip's Fusion test, round 40; Autodesk forum
+# 'RuntimeError: 2 : InternalValidationError : results').
+CMD = {'design': None}
 class _E:
     def __init__(self, **k): self.__dict__.update(k)
 class Point3D:
@@ -67,12 +71,17 @@ class _Imp:
     def createSTEPImportOptions(s, p): CALLS.append(('step', p)); return _E(path=p)
     def importToTarget(s, o, t):
         import os
+        if CMD['design'] is not None and getattr(t, '_design', None) is CMD['design']:
+            CALLS.append(('import_refused', o.path))
+            raise RuntimeError('2 : InternalValidationError : results')
         root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..'))
         if root not in sys.path:
             sys.path.insert(0, root)                       # repo root: the engine's own STEP reader
         from bucketgen.geom.occ_util import read_step
         from bucketgen.geom.cad import centroid
         t._step_centroid = [v * 0.1 for v in centroid(read_step(o.path))]     # mm -> cm, absolute coordinates
+        from . import fusion
+        t.bRepBodies.append(fusion._StepBody(t._step_centroid))
         return True
 class Application:
     _inst = None

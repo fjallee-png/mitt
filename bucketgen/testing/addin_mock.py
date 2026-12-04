@@ -123,11 +123,26 @@ class Inputs(list):
         return None
 
 
+class _CreatedEvent(_Event):
+    def fire(self, args):                 # a command belongs to the document active when it is created
+        args.command._design = core.Application.get().activeProduct
+        super().fire(args)
+
+
+class _ExecuteEvent(_Event):
+    def fire(self, args):                 # while execute runs, Fusion treats the command's design specially (core.CMD)
+        core.CMD['design'] = getattr(args.command, '_design', None)
+        try:
+            super().fire(args)
+        finally:
+            core.CMD['design'] = None
+
+
 class Command:
     def __init__(self):
         self.commandInputs = Inputs()
         self.okButtonText = 'OK'
-        self.inputChanged, self.execute, self.destroy = _Event(), _Event(), _Event()
+        self.inputChanged, self.execute, self.destroy = _Event(), _ExecuteEvent(), _Event()
 
     def setDialogInitialSize(self, w, h):
         pass
@@ -136,7 +151,7 @@ class Command:
 class _CmdDef:
     def __init__(self, id_):
         self.id = id_
-        self.commandCreated = _Event()
+        self.commandCreated = _CreatedEvent()
 
     def deleteMe(self):
         pass
@@ -205,9 +220,23 @@ def install():
     def add_doc(t):                     # like Fusion: a new document with an empty design becomes the active one
         d = fusion._Design()
         d.attributes = _Attrs()
-        d.parentDocument = core._E(activate=lambda d=d: setattr(app, 'activeProduct', d), name='')
+        doc = core._E(name='', _closed=False, _design=d)
+
+        def activate(doc=doc):
+            assert not doc._closed, 'activating a closed document'
+            app.activeProduct = doc._design
+            return True
+
+        def close(save, doc=doc):
+            assert save is False, 'a scratch document is closed unsaved'
+            doc._closed = True
+            if app.activeProduct is doc._design:
+                app.activeProduct = core._E()      # some other document; the add-in must activate the one it wants
+            return True
+        doc.activate, doc.close = activate, close
+        d.parentDocument = doc
         app.activeProduct = d
         app.documents_added.append(d)
-        return d.parentDocument
+        return doc
     app.documents = core._E(add=add_doc)
     return ui
