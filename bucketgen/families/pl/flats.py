@@ -156,7 +156,12 @@ def flat_tak(G, tag, mat):
              f'Fläns 90° ned i framkant ({pd}; Ri {RI:.0f} / K {KF}). Hak för sidoslit i framhörnen.']
     bd = [dict(part='02 Tak', angle=90.0, length=2 * hwb, ri=RI, k=KF, t=T, mat=mat, punch=tool.get('punch'), die=tool.get('die'),
                flange=G.L_FL - OSSB90 + BA90 / 2, other=y_b0 + BA90 / 2)]
-    return FlatDef(det='02', title='Tak', qty=1, material=mat, thickness=T, loops=[poly],
+    slots = [np.asarray(L_, float) for L_ in (getattr(G, 'ROOF_SLOTS', None) or [])]
+    if slots:
+        label = label + ['2 dräneringshål i taket (som SRF), %.0f x %.0f-%.0f, R%.0f' % (
+            float(G.spec['roof']['slots']['length']), float(G.spec['roof']['slots']['w_back']),
+            float(G.spec['roof']['slots']['w_front']), float(G.spec['roof']['slots'].get('r') or 0))]
+    return FlatDef(det='02', title='Tak', qty=1, material=mat, thickness=T, loops=[poly] + slots,
                    bends=[((-hwb, yb), (hwb, yb), '90° ned (Ri %.0f)' % RI)], label=label, note='Fläns 90° ned, hak för sidoslit',
                    volume=volume(G.tak), bend_data=bd,
                    report=dict(back=round(2 * R_[0, 0], 1), bend=round(2 * hwb, 1), flange_edge=round(2 * R_[-1, 0], 1)))

@@ -284,6 +284,8 @@ def make_template(spec):
                                                           notes=tpl_notes)
         note = 'rule: band along the front edge (Filip profile)'
     tpl['sidoslit'] = dict(kind='segs', segs=[_seg_out(p) for p in slit_pieces], tipB=_det3(tipB), note=note)
+    if cutter:
+        tpl['sidoslit']['cutter'] = True                   # geometry: the tip is cut level (round 49)
     # --- half-moon plane (facet)
     T_uv = F.uv(*F.arcpt(270.0 + a_deg))
     ch = Bk_uv - T_uv

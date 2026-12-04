@@ -836,7 +836,9 @@ def test_srf_profilskopa(tmp_path, preset, width, over_tips, half_deg, tip_z, le
     at the drawn height (the plate cut square, its inner corner higher). Round 47 (Filip: the cutters go past the roof
     edge): the roof's front not ahead of SRF's tube front (round 48's shorter flange ends behind it, within the tube), its
     top within 25 of the tube's top, the cutters' tips 90+ above.
-    Round 48 (Filip: the volume should correlate with SRF's): struck and heaped within 3 % of SRF's drawing (ISO 7451)."""
+    Round 48 (Filip: the volume should correlate with SRF's): struck and heaped within 3 % of SRF's drawing (ISO 7451).
+    Round 49: the cutter tips level as drawn (the flat the square-cut outer face, the inner corner bevelled), SRF's two
+    roof slots in the roof and its flat."""
     from bucketgen.pipeline import run
     fam, spec = registry.resolve(preset=preset)
     summary, B = run(spec, str(tmp_path))
@@ -850,7 +852,15 @@ def test_srf_profilskopa(tmp_path, preset, width, over_tips, half_deg, tip_z, le
     o = P[np.argmax(np.abs(P[:, 0]))]                                          # the outer top corner
     assert abs(o[2] - ground - tip_z) < 3.0 and abs(2 * abs(o[0]) - over_tips) < 4.0   # drawn tip height and tip width
     T = B.geometry.T_SLIT
-    assert abs(P[:, 2].max() - o[2] - T * math.sin(math.radians(half_deg))) < 0.5   # square-cut: inner corner t sin(lean) up
+    assert abs(P[:, 2].max() - o[2]) < 0.3                                    # round 49: the tip level, as drawn
+    fl06 = next(f for f in B.flats if f.det == '06')
+    assert 'vågrät' in fl06.note and abs(fl06.ref_area * T / fl06.volume - 1) < 0.02   # flat: the outer face, square-cut
+    roof = next(f for f in B.flats if f.det == '02')
+    sl = spec['roof']['slots']
+    assert len(roof.loops) == 3                                               # round 49: SRF's two roof slots
+    for L in roof.loops[1:]:
+        w_ = np.ptp(np.asarray(L)[:, 0])                                     # the rounded corners trim the widest point
+        assert abs(np.ptp(np.asarray(L)[:, 1]) - sl['length']) < 0.5 and sl['w_front'] - sl['r'] < w_ <= sl['w_front'] + 0.01
     from bucketgen.geom.cad import bbox
     (s0, s1), (k0, k1) = bbox(B.parts['01 Svep'].solid), bbox(B.parts['07 Skär'].solid)
     assert abs(max(s1[1], k1[1]) - min(s0[1], k0[1]) - length) < 12.0         # skär tip to the svep's back, as drawn
@@ -881,3 +891,18 @@ def test_cutter_needs_a_straight_front_edge():
     fam, spec = registry.resolve(preset='PL1200_S45', overrides={'sidoslit.kind': 'cutter', 'sidoslit.protrude': 150.0})
     with pytest.raises(registry.SpecError, match='straight side front edge'):
         PLGeometry(spec)
+
+
+def test_holes_check_tells_a_polyline_circle_from_a_rounded_slot():
+    """Round 49: a circle written as a polyline is still caught; a rounded trapezoid slot (its points clustered in the corner
+    arcs) is not taken for one."""
+    from bucketgen.checks import holes
+    from bucketgen.model import FlatDef
+    from shapely.geometry import Polygon
+    outer = np.array([[0, 0], [1000, 0], [1000, 800], [0, 800]], float)
+    circle = np.array([[300 + 40 * math.cos(a), 300 + 40 * math.sin(a)] for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)])
+    slot = np.array(Polygon([(555, 100), (645, 100), (661, 275), (539, 275)]).buffer(-20, quad_segs=8).buffer(20, quad_segs=8).exterior.coords)[:-1]
+    class _B:
+        flats = [FlatDef(det='02', title='Tak', qty=1, material='S355J2+N', thickness=6.0, loops=[outer, circle, slot], label=[])]
+    issues = holes(_B())['issues']
+    assert len(issues) == 1 and 'r 40.00' in issues[0]

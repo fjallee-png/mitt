@@ -1,4 +1,6 @@
 """PL grading buckets ('planerings-/dikesskopor', 'utan rör'). Entry point: build(spec) -> Build."""
+import math
+
 from ...model import Build, AsmPart
 from ...geom.cad import mirror_x, volume
 from .geometry import PLGeometry
@@ -64,8 +66,18 @@ def build(spec):
         B.warnings.append('Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint.')
     T = lambda k: th[k]
     lab = lambda nm, t, mat, q, note: [f'{tag} {nm}  t={_fmt(t)}  {mat}  {q} st  ({note})']
-    B.flats.append(planar_flat(G.sidoslit, '06', 'Sidoslit', 2, m('06'), T('slit'), lab('06 Sidoslit', T('slit'), m('06'), 2, 'spegelvänd 1 av 2'),
-                               'Spegelvänt par', G.P_inR, G.n_out))
+    if G.tpl['sidoslit'].get('cutter'):
+        # round 49: the cutter's tip is level across its thickness (SRF's drawing): the flat is the outer face's outline,
+        # cut square; the inner corner at the tip comes off as a bevel
+        lean = 90.0 - G.CUTTER_BEVEL_DEG
+        bev = 'Toppen fasas inifrån så den blir vågrät: innersidan %.1f mm kortare, ytterkanten orörd (%.0f° från vinkelrätt)' % (
+            T('slit') * math.tan(math.radians(lean)), lean)
+        B.flats.append(planar_flat(G.sidoslit, '06', 'Sidoslit', 2, m('06'), T('slit'),
+                                   lab('06 Sidoslit', T('slit'), m('06'), 2, 'spegelvänd 1 av 2') + [bev],
+                                   'Spegelvänt par; ' + bev, G.P_inR + T('slit') * G.n_out, G.n_out))
+    else:
+        B.flats.append(planar_flat(G.sidoslit, '06', 'Sidoslit', 2, m('06'), T('slit'), lab('06 Sidoslit', T('slit'), m('06'), 2, 'spegelvänd 1 av 2'),
+                                   'Spegelvänt par', G.P_inR, G.n_out))
     sk = 'standard flatstål %sx%s' % (_fmt(T('skar')), _fmt(G.W_SKAR))
     B.flats.append(planar_flat(G.skar, '07', 'Skär', 1, m('07'), T('skar'), lab('07 Skär', T('skar'), m('07'), 1, sk),
                                'Flatstål %sx%s kapat %.0f' % (_fmt(T('skar')), _fmt(G.W_SKAR), G.W_CUT)))
@@ -109,6 +121,8 @@ def build(spec):
     thick = {'01': T('svep'), '02': T('tak'), '03': T('sida'), '04': T('sida'), '05': T('takf'), '06': T('slit'), '07': T('skar'),
              '08': G.ear_t, '09': getattr(G, 'KEPS_T', 10.0), '10': 10, '11': 0, '13': G.T_RIB, '14': G.T_RIB}
     plate_like = {'06', '07', '08', '10', '04'}
+    if G.tpl['sidoslit'].get('cutter'):
+        plate_like = plate_like - {'06'}                   # the bevelled tip: Fusion takes the body, not a straight extrusion
     for name, sh in parts.items():
         det = name[:2]
         B.parts[name] = AsmPart(name=name, solid=G.final(sh), material=mats[det], thickness=thick[det],

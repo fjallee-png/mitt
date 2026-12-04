@@ -13,11 +13,11 @@
 #    roof box (flange and Det 5's legs) at 0.47 of the PL1600's: its closed pocket 10 l, about SRF's tube, so the bucket
 #    holds what SRF's drawing does (262 / 329 l against 262 / 327; the full-size box closed off 41 l)
 #  - separate straight cutters, Hardox 500 (round 45), 150 wide in the side plane (top and side views agree), t12 (round
-#    46: 1872 = 300 + 2 x 715 tan 47 + 2 t / cos 47 gives t 12.75; the end face reads 18 mm wide = t 12.4; t12 stock gives
-#    1870 over the tips),
+#    46: 1872 = 300 + 2 x 715 tan 47 + 2 t / cos 47 gives t 12.75; the end face reads 18 mm wide = t 12.4); t13 (round 49,
+#    Filip: as SRF's S45; 1873 over the tips),
 #    standing on the skär from 50 behind its tip (SRF's "utskjutet skär"), raked back as drawn (side view 23.7 deg
-#    from vertical), past the side's top so their tips stand 735 above the ground as drawn, the top cut level across the
-#    thickness (round 46: the drawing's end faces are level)
+#    from vertical), past the side's top so their tips stand 735 above the ground as drawn, the tip cut level across the
+#    thickness as drawn (round 49: the square-cut plate's inner corner bevelled off)
 #  - skär 20 x 200 as drawn; svep and sides t8 Hardox 450 (round 37); ribs by the S40+ class rule, flush with the skär
 base: PL1200_S45
 tag: PROFIL_S45
@@ -30,10 +30,11 @@ wall_ref: floor
 side: {construction: plain}
 coupler: {type: S_GRIND, size: S45}
 keps: {enabled: false}
-thickness: {svep: 8.0, sida: 8.0, slit: 12.0}
+thickness: {svep: 8.0, sida: 8.0, slit: 13.0}
 materials: {'06': Hardox 500}
 profile: {scale: null, floor_len: 68.0, floor_deg: 28.8, radius: 740.0, roof_h: 20.0, roof_deg: -7.2, back_rule: roof_underside}
-roof: {length: 585.0, box: 0.47}
+roof: {length: 585.0, box: 0.47,
+       slots: {from_back: 65.0, length: 175.0, x: 445.0, w_back: 90.0, w_front: 122.0, r: 20.0}}   # round 49: SRF's two roof slots, read off its top and front views
 front: {start: -6.7, floor_ref: null, segs: [{deg: 106.7}]}
 sidoslit: {kind: cutter, width: 150.0, protrude: 195.0}
 wear_ribs: {enabled: null, width: 80.0}

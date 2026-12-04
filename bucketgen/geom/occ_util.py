@@ -89,3 +89,17 @@ def tris_faces(shape, defl=1.0):
                 a,b,c=T.Triangle(i).Get(); out.append(P[[a-1,b-1,c-1]]); fid.append(k)
         k+=1; ex.Next()
     return np.array(out), np.array(fid)
+
+
+def vertices(shape):
+    """The shape's vertices as 3D points."""
+    from OCP.TopExp import TopExp_Explorer
+    from OCP.TopAbs import TopAbs_VERTEX
+    from OCP.TopoDS import TopoDS
+    from OCP.BRep import BRep_Tool
+    out, ex = [], TopExp_Explorer(shape, TopAbs_VERTEX)
+    while ex.More():
+        p = BRep_Tool.Pnt_s(TopoDS.Vertex(ex.Current()))
+        out.append(np.array([p.X(), p.Y(), p.Z()]))
+        ex.Next()
+    return out

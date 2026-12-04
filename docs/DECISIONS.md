@@ -1106,6 +1106,23 @@ and tips dashed). The test checks the roof front at the tube front, its top with
 - Mass falls 15 / 8 kg: the S45 is now 8 % under SRF's 229 kg (their tube, and side plates wrapping it, weigh more than
   our small box). The test checks struck and heaped within 3 % of SRF's drawing.
 
+## Round 49 (2026-12-04): cutters, tips and roof slots as SRF's S45
+
+| # | Filip | Consequence |
+|---|---|---|
+| 1 | Cutter thickness: "Use the same as the SRF S45 Profilskopa" | SRF's pages give no thickness; its drawing's dimensions give 12.75 (round 46): **t13**, 1873 over the tips (drawn 1872). PROFIL_S30 keeps t15 (its drawing gives 14.9) |
+| 2 | The tips' inner corner: "Match SRF drawing" | The tip is cut level across the thickness at the drawn height (735.5; S30 638.6): the square-cut plate's inner corner comes off. The cut file is the outer face's square plasma outline; its note: "Toppen fasas inifrån så den blir vågrät: innersidan 13.9 mm kortare, ytterkanten orörd" (S30 10.7). In the Fusion package the cutter is a body (STEP), as a straight extrusion cannot carry the bevel (round 46 found the placement 3.3 mm off that way) |
+| 3 | SRF's roof slots: "Build" | New `roof.slots` (Profile tab › Roof slots): a slot each side in the roof, a trapezoid with rounded corners in the roof plane, cut square through the plate and in the roof flat. Read off SRF's top and front views (the front view's 64 mm height = 175 sin 21.6°, a check) |
+
+| | From the roof's back corner | Length up the roof | Width back / front | R | Centre from the centre line |
+|---|---|---|---|---|---|
+| PROFIL_S45 | 65 | 175 | 90 / 122 | 20 | 445 |
+| PROFIL_S30 | 37 | 111 | 55 / 80 | 15 | 240 |
+
+Result: PROFIL_S45 210.3 kg, 262 / 329 l; PROFIL_S30 85.6 kg, 89 / 111 l; every check OK. The holes check took a rounded
+slot (its points clustered in the corner arcs) for a circle written as a polyline: it now needs every point on one
+radius (3 %) and a circle's area; a test keeps both cases.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -1130,13 +1147,12 @@ and tips dashed). The test checks the roof front at the tube front, its top with
 | 2026-12-04 | Extra documentation: new reference drawings | Seven images Filip added (SRF profilskopa S45 and S60, SRF gallerskopa S45, planeringsskopa / tandskopa / kabelskopa S60, SRF VA grävskopa S60) catalogued in `docs/REFERENCES.md` with their printed dimensions, the preset each can set or check, and a cross-check of the round 45 cutter reading against the fully dimensioned S60 profilskopa (both drawings 38-45 mm wider at the cutter tips than round 45's reading gives: open question 2). Nothing built or changed |
 | 2026-12-04 | Review and prototype pages after round 45 | Both artifacts republished with 13 presets (PROFIL_S30, the SRF PROFIL_S45, PROFIL1700_S45; PROFIL600_S30 removed). The prototype page now swaps the class-rule wear ribs with the coupler class: PROFIL_S30 on S40 was 16.6 % light against the engine, now 4.0 %; max mass error over the 26 validation builds 4.8 % |
 
-## Open questions for Filip (updated 2026-12-04, round 48)
+## Open questions for Filip (updated 2026-12-04, round 49)
 
 1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30 and the new
    PROFIL_S45).
-2. **Profilskopa details (round 46):** cutters t12 (S45) and t15 (S30) from the drawings: t13 instead on the S45 if
-   stocked (1873 over the tips); the tips' inner corner ground level or left 8.8 mm proud; drain holes in the roof (SRF
-   has two slots; not built); the roof box is 0.47 / 0.45 of the PL1600's (round 48): a t6 flange 64-67 long on V80.
+2. **Profilskopa (rounds 45-49):** settled from SRF's drawings (cutters t13 / t15, level tips, roof slots, roof box
+   0.47 / 0.45); next is the Fusion test of the two presets.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.

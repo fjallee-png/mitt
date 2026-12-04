@@ -492,6 +492,10 @@ class PLGeometry:
             tak = common(tak, h_)
         self.require_trimmed('02 Tak', tak, XR)
         self.tak = cut(cut(tak, self.sidoslit), mirror_x(self.sidoslit))
+        self.ROOF_SLOTS = self.roof_slot_loops()
+        for L in self.ROOF_SLOTS:                            # round 49: SRF's roof slots, cut square through the plate
+            pts = [self.roof_top3(x, u) + 1.0 * self.nu3 for x, u in L]
+            self.tak = cut(self.tak, prism(face(poly_segs(pts)), tuple(-(self.T_TAK + 2.0) * self.nu3)))
         d5 = self.tpl['det5']
         self.DET5_DEG = DEG = self.spec['det5_deg']
         self.det5_legs = (d5['leg_hi'] * self.BOX, d5['leg_lo'] * self.BOX)
@@ -548,6 +552,17 @@ class PLGeometry:
                               'would give; plasma-cut plates have square edges).' % (extra / 1000.0, self.LEAN))
         else:
             self.sidoslit = cut(self.sidoslit, self.skar)
+        if self.tpl['sidoslit'].get('cutter'):
+            # Filip round 49 ("match SRF's drawing"): the cutter's tip cut level across its thickness at the outer top
+            # corner's height (the drawn tip height): the square-cut plate's inner corner, t sin(lean) higher, comes off.
+            # The flat stays the square plasma outline of the outer face; the shop bevels or grinds that corner
+            from ...geom.occ_util import vertices
+            up = np.array([0.0, self.nf[0], self.nf[1]])                   # square to the floor (the output frame's z)
+            outer = [v for v in vertices(self.sidoslit)
+                     if abs(float((v - self.P_inR) @ self.n_out) - self.T_SLIT) < 0.05]
+            top = max(outer, key=lambda v: float(v @ up))
+            self.sidoslit = common(self.sidoslit, halfspace(top, -up))
+            self.CUTTER_BEVEL_DEG = 90.0 - float(self.spec['lean_deg'])
         self.SLIT_TIP_BEHIND_FRONT = float((self.det3_to3d(self.tipB)[1:] - self.front_top) @ self.uf)
 
     # ------------------------------------------------------------------ 08 öron, 09 keps, 10 stag
@@ -1046,6 +1061,34 @@ class PLGeometry:
 
     def final(self, shape):
         return transform(shape, self.FINAL)
+
+    @property
+    def nu3(self):
+        """The roof's outward normal in 3D."""
+        return np.array([0.0, self.nu[0], self.nu[1]])
+
+    def roof_top3(self, x, u):
+        """A point on the roof's top surface, u along the roof from its back top corner (as the roof flat's u), x across."""
+        q = self.RB_top + u * self.d
+        return np.array([float(x), q[0], q[1]])
+
+    def roof_slot_loops(self):
+        """roof.slots (Filip round 49, SRF's profilskopor): a slot each side in the roof, a trapezoid with rounded corners
+        in the roof plane: from_back (u from the roof's back top corner), length up the roof, w_back / w_front across, r the
+        corner radius, x its centre from the bucket's centre line. Returns closed loops [(x, u), ...] in the flat's frame."""
+        sl = (self.spec.get('roof') or {}).get('slots') or {}
+        if not sl or not sl.get('length'):
+            return []
+        from shapely.geometry import Polygon
+        u0, L, wb, wf = float(sl['from_back']), float(sl['length']), float(sl['w_back']), float(sl['w_front'])
+        r, xc = float(sl.get('r') or 0.0), float(sl['x'])
+        loops = []
+        for s_ in (1.0, -1.0):
+            P = Polygon([(s_ * xc - wb / 2, u0), (s_ * xc + wb / 2, u0), (s_ * xc + wf / 2, u0 + L), (s_ * xc - wf / 2, u0 + L)])
+            if r > 0:
+                P = P.buffer(-r, quad_segs=8).buffer(r, quad_segs=8)
+            loops.append(np.array(P.exterior.coords)[:-1])
+        return loops
 
     def meta(self):
         m = dict(W_cut=self.W_CUT, clear_tips=self.CLEAR_TIPS, clear_lip=self.CLEAR_LIP, DX=self.DX, plan=self.PLAN, lean=self.LEAN,

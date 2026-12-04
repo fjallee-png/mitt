@@ -29,7 +29,8 @@ keps: {enabled: false}
 thickness: {svep: 6.0, sida: 6.0, slit: 15.0}
 materials: {'06': Hardox 500}
 profile: {scale: null, floor_len: 26.0, floor_deg: 7.4, radius: 403.0, roof_h: 20.0, roof_deg: 13.6, back_rule: roof_underside}
-roof: {length: 374.0, box: 0.45}
+roof: {length: 374.0, box: 0.45,
+       slots: {from_back: 37.0, length: 111.0, x: 240.0, w_back: 55.0, w_front: 80.0, r: 15.0}}   # round 49: SRF's two roof slots, read off its top view (2.2 mm/px)
 front: {start: 7.5, floor_ref: null, segs: [{deg: 105.9}]}
 sidoslit: {kind: cutter, width: 140.0, protrude: 178.0}
 wear_ribs: {enabled: null}

@@ -178,7 +178,12 @@ def holes(build, expected=None):
             P = np.asarray(L)
             c = P.mean(0)
             r = np.linalg.norm(P - c, axis=1)
-            if len(P) > 8 and r.std() < 0.05 * r.mean():
+            # a circle drawn as a polyline: every point on one radius and the area a circle's (round 49: a rounded slot's
+            # points cluster in its corner arcs, which a spread test alone took for a circle)
+            from shapely.geometry import Polygon as _Poly
+            circ = len(P) > 8 and (r.max() - r.min()) < 0.03 * r.mean() and \
+                abs(_Poly(P).area / (np.pi * r.mean() ** 2) - 1) < 0.03
+            if circ:
                 issues.append('%s %s: hole written as a polyline (r %.2f)' % (f.det, f.title, r.mean()))
         if expected and f.det in expected and len(f.circles) < 2:
             issues.append('%s %s: %d full hole(s) in the flat, the c/c needs 2 (a hole off the plate?)' % (f.det, f.title, len(f.circles)))
