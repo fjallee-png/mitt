@@ -1003,6 +1003,15 @@ guard covers that case; for other joints it is not checked.
 Snapshots re-blessed for the rib flats (pl_s40, pl_s40_keps, pl_s45, pl_s50) and the VA500 roof flat (va500, va500_s40);
 the r2/r3 regression is unchanged (0 unexplained).
 
+The size sweep then ran every case through the new checks (74 cases, 0 crashed). Besides the two known shop limits
+(`bends`: PL1800 at 2200 has a svep wider than the 2000 mm rolls; a section-bent t10 svep is under SSAB's minimum radius)
+it found two more faults, both fixed:
+- **No keps, still stags.** PL1800_S70 with the keps off kept its four stags, one 78 mm off the roof. The stags brace the
+  keps (the plain S-ear path already said "no stag: they belong to the keps option"): they and their flats now go with it.
+- **Double-bottom plate.** On a half-moon PL1200 its flat was drawn between the side planes, 18 % too big. It is read
+  off the plate like the ribs, and developed on its neutral axis (K 0.5) where it is rolled with the svep (it was
+  developed on the svep's surface, a few mm short over the radius).
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |

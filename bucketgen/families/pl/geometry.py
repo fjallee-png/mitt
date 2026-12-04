@@ -617,6 +617,10 @@ class PLGeometry:
             self.keps = cut(cut(keps, self.sidoslit), mirror_x(self.sidoslit))
         else:
             self.keps, self.keps_info = None, dict(method='none')
+            if self.gussets:                                   # the stags brace the keps to the roof: none without it
+                self.notes.append('No keps: its %d stags left out too (they brace the keps; 2026-12-04 sweep: built '
+                                  'without it, one stood 78 mm off the roof).' % len(self.gussets))
+                self.gussets, self.gusset_flat_src = [], {}
 
     def _keps_plate(self):
         """Keps thickness, section reference and bend tooling. keps.t empty: by class (library couplers.json ear_classes

@@ -124,43 +124,45 @@ def flat_ribs(G, tag, mat):
     if not G.ribs:                                            # wear ribs off (e.g. the tandskopa)
         return out
     w, t = G.rib_w, G.T_RIB
+    plate = getattr(G, 'RIB_KIND', 'ribs') == 'plate'
+    Lfo = getattr(G, 'RIB_FLOOR', None) or (G.Yc - G.Y0)
+    R_sv = (G.R_out if hasattr(G, 'R_out') else G.Ri + G.T_SV)
     for i, ((sa, sb), sol) in enumerate(zip(G.rib_s, G.ribs)):
         La, Lb = G.rib_length(sa, t / 2), G.rib_length(sb, t / 2)
         poly = np.array([(-La / 2, 0.0), (La / 2, 0.0), (Lb / 2, w), (-Lb / 2, w)])
-        if getattr(G, 'RIB_KIND', 'ribs') != 'plate':
-            # the rib's own ends, read off the solid across its width at mid-thickness: on a PL with a half-moon side
-            # the ribs end on the half-moon facets, inside the side planes (2026-12-04: the trapezoid between the
-            # planes made PL1600_S60's ribs up to 33 % too long in the cut files)
-            hi = _reach_x(sol, max(La, Lb) / 2 + 50.0)
-            half = []
-            for s_ in np.linspace(sa + 0.05, sb - 0.05, 41):
-                xr = x_right(sol, *G.out_pt(s_, t / 2), hi=hi)
-                if xr is not None:
-                    half.append((xr, s_ - sa))
-            if len(half) >= 2:
-                R_ = simplify(np.array([(half[0][0], 0.0)] + half[1:-1] + [(half[-1][0], w)]), 0.1)
-                poly = np.vstack([R_, (R_ * [-1, 1])[::-1]])            # as the roof flat: up the right, back down the left
-        Lfo = getattr(G, 'RIB_FLOOR', None) or (G.Yc - G.Y0)
+
+        def dev(s_):                                         # developed position: a rib is cut straight (its width is
+            if not plate or s_ <= Lfo:                       # measured on the svep), the double bottom is rolled with the
+                return s_ - sa                               # svep: on the radius it develops on its neutral axis (K 0.5)
+            return max(0.0, Lfo - sa) + (s_ - max(sa, Lfo)) * (R_sv + t / 2) / R_sv
+        # the part's own ends, read off the solid across its width at mid-thickness: on a PL with a half-moon side the
+        # ribs and the double bottom end on the half-moon facets, inside the side planes (2026-12-04: the trapezoid
+        # between the planes made PL1600_S60's ribs up to 33 % and PL1200_S45's double bottom 18 % too big in the files)
+        hi = _reach_x(sol, max(La, Lb) / 2 + 50.0)
+        half = []
+        for s_ in np.linspace(sa + 0.05, sb - 0.05, 121 if plate else 41):
+            xr = x_right(sol, *G.out_pt(s_, t / 2), hi=hi)
+            if xr is not None:
+                half.append((xr, dev(s_)))
+        if len(half) >= 2:
+            R_ = simplify(np.array([(half[0][0], 0.0)] + half[1:-1] + [(half[-1][0], dev(sb))]), 0.1)
+            poly = np.vstack([R_, (R_ * [-1, 1])[::-1]])                # as the roof flat: up the right, back down the left
         where = 'golvet' if sb <= Lfo else ('radien' if sa >= Lfo else 'golvet/radien')
-        plate = getattr(G, 'RIB_KIND', 'ribs') == 'plate'
         nm, det = ('Slitplåt botten', '14') if plate else ('Slitlist %02d' % (i + 1), '13')
         label = [f'{tag} {det} {nm}  t={_fmt(t)}  {mat}  1 st',
                  ('Dubbelbotten under svepet, %.0f-%.0f mm från svepets framkant (utsidan, utbredd); valsas med svepets radie '
                   'där den går runt radien' if plate else
                   'Tvärs under svepet, %.0f-%.0f mm från svepets framkant (utsidan, utbredd); på %s') % ((sa, sb) if plate else (sa, sb, where))]
         bd = []
-        Lfo_ = getattr(G, 'RIB_FLOOR', None) or (G.Yc - G.Y0)
-        if plate and sb > Lfo_ + 1.0:                         # the double bottom goes round the radius: rolled with the svep
-            R_sv = (G.R_out if hasattr(G, 'R_out') else G.Ri + G.T_SV)
-            deg = math.degrees((sb - max(sa, Lfo_)) / R_sv)
+        if plate and sb > Lfo + 1.0:                          # the double bottom goes round the radius: rolled with the svep
+            deg = math.degrees((sb - max(sa, Lfo)) / R_sv)
             wroll = max(La, Lb)
             bd = [dict(part='14 Slitplåt botten', angle=round(deg, 2), length=wroll, ri=R_sv, k=0.5, t=t, mat=mat, kind='rolled',
                        plate_width=wroll)]
         allow = 0.0
-        s_arc = max(0.0, sb - max(sa, Lfo_))
+        s_arc = max(0.0, sb - max(sa, Lfo))
         if not plate and s_arc > 0.0:                         # on the radius the rib is an arc strip r = 0..t outside the
-            R_sv = (G.R_out if hasattr(G, 'R_out') else G.Ri + G.T_SV)   # svep: t x (1 + t/2R) per unit width there
-            allow = Polygon(poly).area / w * s_arc * t * t / (2.0 * R_sv)
+            allow = Polygon(poly).area / w * s_arc * t * t / (2.0 * R_sv)   # svep: t x (1 + t/2R) per unit width there
         out.append(FlatDef(det=det, title=nm, qty=1, material=mat, thickness=t, loops=[poly], label=label, bend_data=bd,
                            note='%.0f mm från framkant' % sa, volume=volume(sol), volume_allowance=allow,
                            report=dict(s_from_front=round(sa, 1), length_front=round(La, 1), length_back=round(Lb, 1))))

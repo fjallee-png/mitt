@@ -793,3 +793,20 @@ def test_va500_roof_flat_reaches_the_roof_ends():
     f = next(f for f in B.flats if f.det == '02')
     assert float(np.ptp(np.array(f.loops[0])[:, 0])) > 950.0
     assert next(r for r in flat3d(B)['flats'] if r['flat'] == '02 Tak')['diff_pct'] > -0.5
+
+
+def test_no_keps_no_stags_and_double_bottom_flat_follows_the_plate():
+    """Round 44 sweep, found by the new checks: (1) PL1800_S70 with the keps off still got its four stags, one standing
+    78 mm off the roof: the stags brace the keps, so they go with it; (2) the double-bottom plate on a half-moon PL1200
+    was drawn between the side planes (+18 % in its cut file): it is read off the plate, developed on its neutral axis
+    where it is rolled with the svep."""
+    from bucketgen.families import pl
+    from bucketgen.checks import joints, flat3d
+    fam, spec = registry.resolve(preset='PL1800_S70', overrides={'keps.enabled': False})
+    B = pl.build(spec)
+    assert not [k for k in B.parts if k.startswith('10')] and not [f for f in B.flats if f.det == '10']
+    assert joints(B)['status'] == 'OK' and any('stags left out' in n for n in B.notes)
+    fam, spec = registry.resolve(preset='PL1200_S45', overrides={'wear_ribs.kind': 'plate'})
+    B = pl.build(spec)
+    row = next(r for r in flat3d(B)['flats'] if r['flat'].startswith('14'))
+    assert abs(row['diff_pct']) < 0.2, row
