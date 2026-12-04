@@ -140,7 +140,7 @@ disagree, this summary and the latest round win. "Pending" means answered by Fil
 | Roof at the sidoskär | "Unsure, probably notched": the roof is notched around the sidoskär tops |
 | Skär | Hardox 500; thickness = wear rib + svep, so it is flush with the floor on top and with the ribs underneath |
 | Ears | S355; the spacing is the S-standard (S70 inside 452 ± 1, Filip earlier). The Open-S document could not be read from this session |
-| VA width | Over the sidoskär at the svep's front edge (905.6 on VA900 stor) |
+| VA width | Over the sidoskär at the svep's front edge (905.6 on VA900 stor); or clear between the sidoslit tips (round 51, the S60 tandskopor) |
 | Roof grade | S355, not Hardox: the roof is not a wear area and Hardox roofs crack around the coupler ears. Bent on R10/V80 (Ri 13.5, K 0.385) |
 | Not yet given | Wear ribs and ear thickness: answered in round 6 |
 
@@ -1159,6 +1159,26 @@ What the numbers say (inference, moderate confidence):
   over, not both; built 374 inside / 414 over. Its band stops flush with the roof top so the S60 ears (382 over) stand on
   the roof over the 374 inside.
 
+## Round 51 (2026-12-04): the S60 tand / kabel answers
+
+| # | Filip | Consequence |
+|---|---|---|
+| 1 | Kabelskopa width: "Alternative option." | `KABEL450_S60` 450 over the band (the nominal cutting width), 410 inside (drawn 374); the band's top back to our standard 20 above the roof underside (the S60 ears clear it at 410 inside) |
+| 2 | "These side cutters (12) are not used in our case. 1200 between sidoslit tips is correct." | The drafts' side cutters (item 12, t12 wings) stay out. New VA `width_def: clear_sidoslit_tips`: clear between the sidoslits' inner faces at their front tips, the round 1 meaning of "between the sidoslit tips" (PL `clear_tips`, Filip's "1800 clear" on PL1800). The VA sidoslit lies on the side's outside, so it is the width over the side plates at the sidoslit's front-bottom corner. `TAND1200_S60` 1200, `TAND900_S60` 900 |
+| 3 | Ribs: "T12/T6" | Wear ribs t12 (tandskopor) and t6 (kabel), 80 wide, as drawn: the skär stands 10 / 11 below them, as the drafts' strips stop above the ground. The engine's "skär not flush" warning becomes a note on these presets (`accepted: {skar_not_flush: true}`). The sidoslit follows the ribs (proud 12 / 6) |
+
+| | Mass (drawn) | ISO struck (drawn) | 2:1 heaped (drawn) | Widths |
+|---|---|---|---|---|
+| TAND1200_S60 | 529.1 (532.4, -0.6 %) | 657.9 (631, +4.3 %) | 751 (731) | 1200 clear between the sidoslit tips, 1224 over them, 1221 over the band at the svep front (1242 at the nose), 1189 inside at the front |
+| TAND900_S60 | 430.1 (460, -6.5 %) | 485.2 (420, +15.5 %) | 546 (498) | 900 clear between the tips, 924 over them, 889 inside at the front |
+| KABEL450_S60 | 285.9 (267.9, +6.7 %) | 323.9 (274, +18 %) | 345 (319) | 450 over the band, 410 inside |
+
+- The thin ribs take the 1200's mass to the draft's (-0.6 %); the volumes rise with the widths Filip set (the tandskopor
+  are now wider inside than drawn: 1189 against about 1112 at the front).
+- Correction to round 50: the J300 tooth tip stands 31 behind the drafts' tooth tip, not 19 - round 50 compared the
+  overall length with the sidoslit's 22 mm proud at the back. The svep's back is where drawn: 1116 behind the skär's front
+  on the tandskopor, 1327 from the skär tip on the kabel (the test checks both).
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -1183,15 +1203,14 @@ What the numbers say (inference, moderate confidence):
 | 2026-12-04 | Extra documentation: new reference drawings | Seven images Filip added (SRF profilskopa S45 and S60, SRF gallerskopa S45, planeringsskopa / tandskopa / kabelskopa S60, SRF VA grävskopa S60) catalogued in `docs/REFERENCES.md` with their printed dimensions, the preset each can set or check, and a cross-check of the round 45 cutter reading against the fully dimensioned S60 profilskopa (both drawings 38-45 mm wider at the cutter tips than round 45's reading gives: open question 2). Nothing built or changed |
 | 2026-12-04 | Review and prototype pages after round 45 | Both artifacts republished with 13 presets (PROFIL_S30, the SRF PROFIL_S45, PROFIL1700_S45; PROFIL600_S30 removed). The prototype page now swaps the class-rule wear ribs with the coupler class: PROFIL_S30 on S40 was 16.6 % light against the engine, now 4.0 %; max mass error over the 26 validation builds 4.8 % |
 
-## Open questions for Filip (updated 2026-12-04, round 50)
+## Open questions for Filip (updated 2026-12-04, round 51)
 
-1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30 and the new
-   PROFIL_S45).
+1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30, PROFIL_S45,
+   TAND1200_S60, TAND900_S60 and KABEL450_S60).
 2. **Profilskopa (rounds 45-49):** settled from SRF's drawings (cutters t13 / t15, level tips, roof slots, roof box
    0.47 / 0.45); next is the Fusion test of the two presets.
-3. **S60 tand / kabel (round 50):** the kabel's cutting width: 414 over with 374 inside (as built, the drafts' inside and
-   volume) or 450 over (the nominal, 410 inside, +9 % volume); the tandskopor without the drafts' separate side-cutter
-   wings (1176 over our band against 1200 over the wings); ribs t22 / t17 by our flush rule or thinner as drawn.
+3. **S60 tand / kabel (rounds 50-51):** settled (450 over on the kabel, 1200 / 900 clear between the sidoslit tips, ribs
+   t12 / t6); next is the Fusion test of the three presets (step 3).
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.

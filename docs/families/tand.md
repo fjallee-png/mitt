@@ -138,3 +138,16 @@ From the 2018–2022 tube-eye drawings (`tools/fit_tand2000.py`), built like VA5
     1.95 × the largest known roll job.
   - 1499.7 kg. ISO 7451 2509 l struck / 3180 l heaped: more than the name, either a nominal 2000 or the old construction
     held less.
+
+## S60 tandskopor from the drafts (rounds 50-51, UTKAST): `TAND1200_S60`, `TAND900_S60`
+
+- Source: the "1200mm / 900mm Digging Bucket ... S60" drafts in Drive (Extra documentation, a folder each: Måttritning +
+  Sammanställning with mass and capacity). Profile traced at 3.177 mm/px: svep R414.6 inside on the t30 skär's top, back
+  where drawn, 25° roof, the front band (sidoskär t16 = the drafts' side top plate) on the traced front curve.
+- Our construction (Filip round 50): bent box roof with Det 5, its front at the drafts' tube; S60 ear plates with the leg;
+  CAT J300 by the class rule, spaced as drawn (`teeth.spacing` 272 / 263, centred). The drafts' side cutters (t12 wings)
+  are not used (round 51).
+- Width (round 51): `width_def: clear_sidoslit_tips`, 1200 / 900 clear between the sidoslits' inner faces at their front
+  tips (the sidoslit is on the side's outside: the width over the side plates there).
+- Ribs t12, 80 wide (round 51, as drawn): the t30 skär stands 10 below them (`accepted: {skar_not_flush: true}`).
+- Kabelskopa `KABEL450_S60` from the 450 cable bucket draft on the same engine: straight sides, 450 over the band, ribs t6.

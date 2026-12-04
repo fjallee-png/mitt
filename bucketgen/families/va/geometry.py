@@ -73,8 +73,13 @@ class VAGeometry:
         self.T_SV, self.T_SIDE, self.T_TAK = th['svep'], th['sida'], th['tak']
         self.T_SL, self.T_SK, self.T_SKAR, self.T_RIB = th['sidoslit'], th['sidoskar'], th['skar'], th['slitlist']
         if abs(self.T_SKAR - (self.T_SV + self.T_RIB)) > 1e-6:
-            self.warnings.append('Skär t%g is not svep t%g + wear rib t%g: it is not flush with both the floor and the ribs'
-                                 % (self.T_SKAR, self.T_SV, self.T_RIB))
+            msg = ('Skär t%g is not svep t%g + wear rib t%g: it is not flush with both the floor and the ribs'
+                   % (self.T_SKAR, self.T_SV, self.T_RIB))
+            if (spec.get('accepted') or {}).get('skar_not_flush'):      # Filip round 51: the S60 drafts' thin strips, as drawn
+                self.notes.append(msg + ' (the skär stands %g below the ribs; accepted by Filip)'
+                                  % (self.T_SKAR - self.T_SV - self.T_RIB))
+            else:
+                self.warnings.append(msg)
         if abs(self.T_SK - (self.T_SIDE + self.T_SL)) > 1e-6:
             self.notes.append('Sidoskär t%g is not sida + sidoslit (%g): their outsides are not flush.'
                               % (self.T_SK, self.T_SIDE + self.T_SL))
@@ -113,14 +118,31 @@ class VAGeometry:
         if t0 and (abs(self.b - t0['b']) > 1e-6 or abs(self.c - t0['c']) > 1e-6):
             self.notes.append('Side tilt %.3f deg (b %.5f, c %.5f) differs from the template fit (b %.5f, c %.5f): side outlines '
                               'are kept in the side view, so their true shapes change slightly.' % (self.tilt_deg, self.b, self.c, t0['b'], t0['c']))
-        if s['width_def'] != 'over_sidoskar_front':
-            raise ValueError('VA width_def: only over_sidoskar_front so far')
         self.W = float(s['width'])
         # Filip round 35: a sållskopa has no sidoskär band - the sides alone (Hardox 450) carry its outline to the front
         self.HAS_SIDOSKAR = (s.get('sidoskar') or {}).get('enabled', True) is not False
-        # outer face half-width at Y = Z = 0; the width is measured over the sidoskär (without one: over the sides) at the
-        # svep's front edge (Y0, Z 0)
-        self.X0 = self.W / 2 - ((self.T_SK - self.T_SIDE) if self.HAS_SIDOSKAR else 0.0) * self.kn - self.b * self.Y0
+        if s['width_def'] == 'over_sidoskar_front':
+            # outer face half-width at Y = Z = 0; the width is measured over the sidoskär (without one: over the sides) at
+            # the svep's front edge (Y0, Z 0)
+            self.X0 = self.W / 2 - ((self.T_SK - self.T_SIDE) if self.HAS_SIDOSKAR else 0.0) * self.kn - self.b * self.Y0
+        elif s['width_def'] == 'clear_sidoslit_tips':
+            # Filip round 51 ("1200 between sidoslit tips"), as the PL's clear_tips (round 1): clear between the sidoslits'
+            # inner faces at their front tips. The VA sidoslit lies on the side's outside, so its inner face is the side's
+            # outer face there
+            if (s.get('sidoslit') or {}).get('enabled', True) is False:
+                from ...registry import SpecError
+                raise SpecError('width_def clear_sidoslit_tips needs a sidoslit (sidoslit.enabled is false): use over_sidoskar_front')
+            Yt, Zt = self.sidoslit_tip()
+            self.X0 = self.W / 2 - self.b * Yt - self.c * Zt
+        else:
+            raise ValueError('VA width_def: over_sidoskar_front or clear_sidoslit_tips')
+
+    def sidoslit_tip(self):
+        """The sidoslit's front tip (its front-bottom corner) in the side view (Y, Z)."""
+        P = np.asarray(self.tpl['sidoslit'], float)
+        front = P[P[:, 0] < P[:, 0].min() + 0.5]
+        q = front[np.argmin(front[:, 1])]
+        return float(q[0]), float(q[1])
 
     def Xout(self, Y, Z, off=0.0):
         """X of the +X side's outer face (off > 0 outwards, perpendicular mm) at (Y, Z)."""
@@ -851,7 +873,9 @@ class VAGeometry:
                     inner_front=2 * x_in(Y0, 0), inner_nose=2 * x_in(-self.L_NOSE, 0),
                     inner_top_front=2 * x_in(*self.roof_front), svep_front=2 * self.Xout(Y0, -self.T_SV / 2),
                     svep_top=2 * self.Xout(self.Y_back + self.T_SV / 2, self.Z_top_mid),
-                    outer_back_top=2 * self.Xout(*self.roof_back))
+                    outer_back_top=2 * self.Xout(*self.roof_back),
+                    clear_sidoslit_tips=2 * self.Xout(*self.sidoslit_tip()),
+                    over_sidoslit_tips=2 * self.Xout(*self.sidoslit_tip(), self.T_SL))
 
     def meta(self):
         w = self.widths()

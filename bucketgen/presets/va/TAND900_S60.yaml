@@ -1,11 +1,11 @@
 # Tandskopa 900, S60 (UTKAST, Filip round 50): the "900mm Digging Bucket ... S60" drafts (Drive, Extra documentation/
 # 900mm S60 Tandskopa, 2024-02; 460 kg, struck 420 l, heaped 498 l). The same side view as the 1200 (1056 high, the 1350 /
-# 1347.3 pin-to-tip, 25° roof; 1396 to the tooth tip): TAND1200_S60's profile at 900 over the side cutters (876 over our
-# band, as there) with 4 teeth at 263 as drawn. Result: 454.9 kg (drawn 460), struck 459.1 l (drawn 420), 2:1 heaped 515
-# (drawn 498). The drawn 420 is 9 % under its own 1200's 631 scaled by the inside width (the same side view, every width
-# 300 less): ours scales 1.376, the drawn pair 1.50.
+# 1347.3 pin-to-tip, 25° roof; 1396 to the tooth tip): TAND1200_S60's profile, 900 clear between the sidoslit tips (round
+# 51, as the 1200) with 4 teeth at 263 as drawn. Result (round 51): 430.1 kg (drawn 460), struck 485.2 l (drawn
+# 420), 2:1 heaped 546 (drawn 498). The drawn 420 is 9 % under its own 1200's 631 scaled by the inside width (the same side
+# view, every width 300 less), and 900 clear between the sidoslit tips makes ours wider than drawn.
 base: TAND1200_S60
 tag: TAND900_S60
 title: tandskopa 900, S60, J300 (utkast)
-width: 876.0
+width: 900.0          # clear between the sidoslit tips (Filip round 51)
 teeth: {enabled: true, system: J300, count: 4, spacing: 263.0, max_spacing: null}   # 4 at 263 as drawn

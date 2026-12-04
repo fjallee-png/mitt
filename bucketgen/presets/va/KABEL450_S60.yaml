@@ -1,23 +1,26 @@
 # Kabelskopa 450, S60 (UTKAST, Filip round 50): the "450mm Cable bucket to Suit S60" drafts (Drive, Extra documentation/
 # 450mm S60 kabelskopa, 2024-02; 267.9 kg, struck 274 l, heaped 319 l) built in today's construction: our bent box roof
-# with Det 5 and the S60 ear plates with the leg (no keps, as drawn), wear ribs by our S60 system (flush with the skär),
+# with Det 5 and the S60 ear plates with the leg (no keps, as drawn), wear ribs 80 wide as our S60 system, t6 as drawn,
 # no teeth, straight sides (no taper) as drawn.
 # Read off the side view at 3.148 mm/px (1327, 350 and 813 agree); skär-tip frame T (Y back, Z up):
 #  - skär 350 x 25 (T 0-350); flat inner floor at Z 25 (the skär's top); svep arc centre T(852, 491.5): Ri 466.5 (the side
-#    outline stands 17 outside the svep: our sidoslit proud by the t17 rib); back upright at T 1318 inside; roof 24° as drawn
+#    outline stands 17 outside the svep; ours follows the t6 ribs); back upright at T 1318 inside; roof 24° as drawn
 #  - side plate front edge = the seam between the drawing's side bottom plate (t8) and side top plate (t20): from T(503, 25)
 #    at 43° to T(893, 389), then up at 87°; sidoskär = the side top plate (t20) band, its front the drawing's bold curve
 #    traced by pixels: a 35° rise off the skär front, a 14° run to T 477, a 49° climb to T 694, then near upright
 # Plates from the drawing's parts list: svep t8, sides t8, band t20, sidoslit t5 -> t10 (our thinnest sidoslit), roof t8,
-# skär t25; ribs t17 = skär - svep (our flush rule; the drawing's strips are t6).
-# Result (round 50): 299.4 kg (drawn 267.9), ISO struck 295.4 l (drawn 274), 2:1 heaped 313 (drawn 319).
+# skär t25; ribs t6 as drawn (Filip round 51): the skär stands 11 below them, as the drawing's strips stop 11 above the
+# ground. Width (Filip round 51, "Alternative option"): 450 over our band, the nominal cutting width, so 410 inside
+# (drawn 374: its 38 mm side build-up per side is not one in-plane band).
+# Result (round 51): 285.9 kg (drawn 267.9), ISO struck 323.9 l (drawn 274: 410 inside against 374), 2:1 heaped 345
+# (drawn 319); the svep back where drawn (1327 from the skär tip).
 base: TAND1200_S60
 tag: KABEL450_S60
 title: kabelskopa 450, S60 (utkast)
 width_def: over_sidoskar_front
-width: 414.0         # 374 inside as drawn (+ 2 x the t20 band); the drawing is 450 over its 38 mm side build-up per side (see DECISIONS round 50)
+width: 450.0         # over our band, the nominal cutting width (Filip round 51): 410 inside
 taper: {floor_deg: 0.0, roof_deg: 0.0}
-thickness: {svep: 8.0, sida: 8.0, tak: 8.0, sidoslit: 10.0, sidoskar: 20.0, skar: 25.0, slitlist: 17.0}
+thickness: {svep: 8.0, sida: 8.0, tak: 8.0, sidoslit: 10.0, sidoskar: 20.0, skar: 25.0, slitlist: 6.0}
 profile: {Ri: 466.5, floor_len: 349.0, floor_rise: 0.0, back_len: 274.5, roof_deg: 24.0, svep_ahead: 153.0}
 front:
   segs:
@@ -36,7 +39,7 @@ sidoskar:
     - {deg: 91.7, r: 30.0}
   face_depth: 120.0
   face_r: 20.0
-  top_above: 8.0      # flush with the t8 roof top: the S60 ear plates (382 over) stand on the roof over the 374 inside
+  top_above: 20.16     # our standard band top (12 proud of the t8 roof); at 410 inside the S60 ears (382 over) clear it
   top_r: 20.0
 sidoslit:
   front_y: 58.7
@@ -50,5 +53,5 @@ sidoslit:
   end_deg: -0.4919
 roof: {flat_to_bend: null, length: null, flange: 120.0, flange_behind_face: 0.0, notch_clear: 0.0,
        bend: {ri: 13.5, k: 0.385, punch: R10, die: V80}, stiffener: {enabled: true}}   # t8 roof: R10/V80 as the PL S45 row
-wear_ribs: {enabled: true, width: 80.0, first_gap: 100.0, gap: 60.0}   # 80 wide as on PL1600_S60 (our S60 system)
+wear_ribs: {enabled: true, width: 80.0, first_gap: 100.0, gap: 60.0}   # 80 wide as on PL1600_S60 (our S60 system), t6 (round 51)
 teeth: {enabled: false}

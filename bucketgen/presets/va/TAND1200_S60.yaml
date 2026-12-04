@@ -1,7 +1,8 @@
 # Tandskopa 1200, S60 (UTKAST, Filip round 50): the "1200mm Digging Bucket ... S60" drafts in Drive (Extra documentation/
 # 1200mm S60 Tandskopa: Måttritning + Sammanställning, 2024-02; 532.4 kg, struck 631 l, heaped 731 l) built in today's
 # construction: our bent box roof with Det 5 and the S60 ear plates with the leg (Filip: "use our already defined and in use
-# boxed roof and couplers"; no keps, as drawn), wear ribs by our S60 system (flush with the skär), CAT J300 by the class rule.
+# boxed roof and couplers"; no keps, as drawn), wear ribs 80 wide as our S60 system, t12 as drawn (round 51), CAT J300 by
+# the class rule.
 # Read off the side view at 3.177 mm/px (1401 and 300 agree); tooth-tip frame T (Y back from the tooth tip, Z up):
 #  - svep: outer arc R422.6 at T(968, 443.5) (rms 2.5 mm), tangent to the back (outer T 1391) and the floor (inner Z 29.5 =
 #    the t30 skär's top); t8 -> Ri 414.6; roof line 25° as drawn (24.2-25 measured), its t12 plate
@@ -9,19 +10,22 @@
 #    side top plate (t16): from T(620, 30) up at 50° to T(930, 400), then upright to the roof
 #  - sidoskär = the drawing's side top plate (t16) band, its front edge the drawing's bold curve; its nose = the side
 #    cutter wing (front T 275, 90); sidoslit = the side wear strip (t12)
-#  - 1200 is over the side cutters (t12 wings outside the band): 1176 over our band; 2° plan taper as drawn
+#  - the drawing's side cutters (item 12, t12 wings) are not used (Filip round 51); 1200 clear between the sidoslit tips
+#    (round 51: "1200 between sidoslit tips is correct", the round 1 clear_tips meaning); 2° plan taper as drawn
 # Plates from the drawing's parts list where a part matches ours: svep t8, sides t8, band t16, sidoslit t12, roof t12,
-# skär t30; ribs t22 = skär - svep (our flush rule; the drawing's strips are t12 and stop 11 above the ground).
-# Result (round 50): 567.5 kg (drawn 532.4), ISO struck 631.7 l (drawn 631); the drawing's heaped 731 is a 2:1 heap: ours
-# 720 on that basis (808 at ISO 1:1). Front pin 1304 from the tooth tip (drawn 1350: our ears sit over the roof flange,
-# round 12, and J300 reaches 19 less than the drawn tooth).
+# skär t30; ribs t12 as drawn (Filip round 51): the skär stands 10 below them, as the drawing's strips stop 11 above the
+# ground; the sidoslit follows the ribs (12 proud).
+# Result (round 51): 529.1 kg (drawn 532.4), ISO struck 657.9 l (drawn 631: 1200 clear between the sidoslit tips makes it
+# wider than drawn), 751 on the drawing's 2:1 heap basis (731; 844 at ISO 1:1). The svep back is where drawn (1116 behind
+# the skär front); our J300 tooth tip stands 31 behind the drawn one. Front pin 1304 from the tooth tip (drawn 1350: also
+# our ears over the roof flange, round 12).
 base: TAND2000_S90
 tag: TAND1200_S60
 title: tandskopa 1200, S60, J300 (utkast)
-width_def: over_sidoskar_front
-width: 1176.0
+width_def: clear_sidoslit_tips
+width: 1200.0         # clear between the sidoslit tips (Filip round 51)
 taper: {floor_deg: 2.0, roof_deg: 1.0}   # 2° plan taper (b = -tan 2°) as drawn; the sides lean in 1.9° so the back is 1061 over (drawn 1064)
-thickness: {svep: 8.0, sida: 8.0, tak: 12.0, sidoslit: 12.0, sidoskar: 16.0, skar: 30.0, slitlist: 22.0}
+thickness: {svep: 8.0, sida: 8.0, tak: 12.0, sidoslit: 12.0, sidoskar: 16.0, skar: 30.0, slitlist: 12.0}
 profile: {Ri: 414.6, floor_len: 348.0, floor_rise: 0.0, back_len: 219.0, roof_deg: 25.0, svep_ahead: 45.0}
 front:
   segs:
@@ -54,5 +58,6 @@ roof: {flat_to_bend: null, length: null, flange: 120.0, flange_behind_face: 35.0
        bend: {ri: 16.0, k: 0.33, punch: R10, die: V160}, stiffener: {enabled: true}}
 sweep: {forming: rolled, roll_notches: true, notch_step_deg: 5.0, valsmall: true}
 coupler: {type: S_GRIND, size: S60, leg: true, leg_short: 15.0}
-wear_ribs: {enabled: true, width: 80.0, first_gap: 100.0, gap: 60.0}   # 80 wide as on PL1600_S60 (our S60 system)
+wear_ribs: {enabled: true, width: 80.0, first_gap: 100.0, gap: 60.0}   # 80 wide as on PL1600_S60 (our S60 system), t12 (round 51)
 teeth: {enabled: true, system: J300, count: 5, spacing: 272.0, max_spacing: null}   # 5 at 272 as drawn; J300 by the class rule
+accepted: {skar_not_flush: true}   # Filip round 51: t12 ribs on the t30 skär, as drawn

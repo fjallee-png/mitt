@@ -13,7 +13,8 @@ params:
                {value: TAND2000, label: "Tandskopa 2000 l (HR tube-eye drawings; profile from inputs)"}],
      help: "Source of the profile, side front edge, sidoskär, sidoslit (and the S70 ear). With the Profile tab filled in, those come from the inputs"}
   - {key: width_def, label: Width definition, type: choice, tab: main, group: Width,
-     choices: [{value: over_sidoskar_front, label: "Over the sidoskär at the svep's front edge (Filip)"}],
+     choices: [{value: over_sidoskar_front, label: "Over the sidoskär at the svep's front edge (Filip)"},
+               {value: clear_sidoslit_tips, label: "Clear between the sidoslit tips (their inner faces at the front tips; Filip round 51)"}],
      help: "Inside widths, the width at the nose tips and the svep widths are reported for every build"}
   - {key: width, label: Width, type: float, unit: mm, min: 300, max: 2000, tab: main, group: Width,
      help: "VA900 stor: 905.6 over the sidoskär at the svep front edge (the shop's 'roughly 900')"}
