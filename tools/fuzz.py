@@ -29,13 +29,20 @@ KNOBS = {
            ('side.construction', ['bent_halfmoon', 'welded_halfmoon', 'plain']), ('teeth.enabled', [True, False]),
            ('wear_ribs.enabled', [True, False]), ('width_def', ['cutting', 'clear_tips', 'clear_lip']),
            ('keps.enabled', [True, False]), ('sweep.forming', ['rolled', 'section']), ('plan_deg', [6.0, 10.5, 14.0]),
-           ('coupler.type', ['PIN_ON'])],
+           ('coupler.type', ['PIN_ON']),
+           # rounds 45-49 (profilskopor): the roof box, the drain slots, the straight cutter and how far it runs past the top
+           ('roof.box', [0.3, 0.45, 0.6, 1.0, 1.3]), ('roof.slots.length', 0.40), ('sidoslit.kind', ['band', 'cutter']),
+           ('sidoslit.protrude', 0.50)],
     'va': [('width', 0.30), ('profile.floor_len', 0.30), ('profile.Ri', 0.20), ('profile.back_len', 0.40),
            ('coupler.size', ['S30', 'S40', 'S45', 'S50', 'S60', 'S70']), ('thickness.svep', [8.0, 10.0, 12.0]),
            ('teeth.enabled', [True, False]), ('wear_ribs.kind', ['ribs', 'plate']), ('sweep.kind', ['plate', 'bars']),
            ('wear_ribs.enabled', [True, False]), ('roof.stiffener.enabled', [True, False]), ('coupler.type', ['PIN_ON']),
            ('screen.bar', ['kamprofil', 'round']), ('screen.gap', [45.0, 60.0, 75.0]), ('screen.banana.enabled', [True, False]),
-           ('screen.bar_dome', ['in', 'out'])],
+           ('screen.bar_dome', ['in', 'out']),
+           # rounds 50-51 (the S60 drafts): a given tooth spacing, the width between the sidoslit tips, the plan taper,
+           # ribs thinner than the flush rule
+           ('teeth.spacing', [150.0, 220.0, 263.0, 300.0, 400.0]), ('width_def', ['over_sidoskar_front', 'clear_sidoslit_tips']),
+           ('taper.floor_deg', [0.0, 2.0, 5.0]), ('thickness.slitlist', [6.0, 12.0])],
 }
 
 
@@ -82,7 +89,8 @@ def run_case(args):
             rec.update(full=summary['status'], checks=summary['checks'])
             if summary['status'] == 'FAIL':
                 rec['result'] = 'FAIL'
-                rec['issues'] = {k: (v.get('notes') or v.get('issues') or v.get('pairs') or [])[:2]
+                rec['issues'] = {k: (v.get('notes') or v.get('issues') or v.get('pairs')
+                                     or sorted({n for r in (v.get('bends') or []) for n in r.get('notes', [])}) or [])[:2]
                                  for k, v in B.report['checks'].items() if v.get('status') == 'FAIL'}
     except registry.SpecError as e:
         rec.update(result='REFUSED', message=str(e)[:200])

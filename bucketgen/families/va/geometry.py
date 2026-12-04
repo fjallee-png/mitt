@@ -138,6 +138,19 @@ class VAGeometry:
             self.X0 = self.W / 2 - self.b * Yt - self.c * Zt
         else:
             raise ValueError('VA width_def: over_sidoskar_front or clear_sidoslit_tips')
+        # filler 3 fuzz: a plan taper with a level roof taper leans the sides in with height (c); on a narrow, tall bucket
+        # they crossed below the roof, the roof came out a sliver (or empty: a crash) and the build still said OK
+        rb, rf_ = self.roof_back, self.roof_front
+        pts = {"the roof's back end": rb, "the roof's front end": rf_, 'the back at the floor': (rb[0], 0.0)}
+        name, q = min(pts.items(), key=lambda kv: self.Xout(kv[1][0], kv[1][1], -self.T_SIDE))
+        inside = 2 * self.Xout(q[0], q[1], -self.T_SIDE)
+        if inside <= 0.0:
+            from ...registry import SpecError
+            raise SpecError('The side taper closes the bucket: the sides would cross at %s (inside width %.0f mm). Plan '
+                            'taper %g° with %g° along the roof leans the sides %.1f° %s with height. Use a smaller '
+                            'taper.floor_deg, a taper.roof_deg nearer it, or a wider bucket.'
+                            % (name, inside, s['taper']['floor_deg'], s['taper']['roof_deg'],
+                               abs(math.degrees(math.atan(self.c))), 'in' if self.c < 0 else 'out'))
 
     def sidoslit_tip(self):
         """The sidoslit's front tip (its front-bottom corner) in the side view (Y, Z)."""
@@ -431,6 +444,10 @@ class VAGeometry:
         for sh in (self.tak, self.takf):                            # the band stops at the roof (bars seated inside, round 35)
             if sh is not None:
                 band = cut(band, sh)
+        if self.sidoskar is not None:
+            # filler 3 fuzz: on a svep ahead of the side tip (TAND1200_S60: 45) the band started inside the sidoskär's nose
+            # and overlapped it (1.0 cm3 a side); the sidoskär wins, as the roof does
+            band = cut(band, self.sidoskar)
         self.side = _unify(cut(fuse(self.side, band), slots))      # one face per side of the plate (the flat is its outline)
         self.BAR_P, self.BAR_GAP, self.BAR_H, self.BAR_W, self.BAR_D = p, gap, H, W, W
         self.SLOT_CLEAR, self.SLOT_EDGE, self.BAR_STICK = clear, edge, stick
@@ -594,6 +611,7 @@ class VAGeometry:
         for sk in self.sidoskar_both:                                  # no sidoskär: the side stays under the roof (round 36)
             tak = cut(tak, sk)
         self.tak = tak
+        _no_empty_parts({'02 Tak': tak})                   # filler 3 fuzz: an empty roof crashed the ears' fit below
         if clear:
             self.warnings.append('Roof notch clearance %.1f mm is not applied yet: the notch is the sidoskär itself.' % clear)
         # 05 Takförstärkning (tandskopa, the PL Det 5 rule): a bent plate whose short leg meets the roof flange's lower edge

@@ -422,3 +422,26 @@ def test_clear_sidoslit_tips_width_and_its_limits():
     fam, s = registry.resolve(preset='TAND900_S60', overrides={'teeth.spacing': None})
     G = VAGeometry(s)
     assert not G.warnings and any(n.startswith('The outer J300 adapters (centred on the sidoslit') for n in G.notes)
+
+
+def test_side_taper_that_closes_the_bucket_is_refused():
+    """Filler 3 fuzz: a 5° plan taper with a level roof taper leans the kabel's sides in 11° with height; they crossed
+    below the roof, the roof came out a 16 mm sliver (or empty: a crash in the ears' fit) and the build said OK. Now a
+    refusal that says why and what to change; 2° still builds."""
+    from bucketgen.families.va.geometry import VAGeometry
+    fam, s = registry.resolve(preset='KABEL450_S60', overrides={'taper.floor_deg': 5.0})
+    with pytest.raises(registry.SpecError, match='The side taper closes the bucket'):
+        VAGeometry(s)
+    fam, s = registry.resolve(preset='KABEL450_S60', overrides={'taper.floor_deg': 2.0})
+    assert VAGeometry(s).meta()['inner_top_front'] > 200.0
+
+
+def test_bar_band_stops_at_the_sidoskar():
+    """Filler 3 fuzz: a kamprofil bottom on TAND1200_S60 (svep 45 ahead of the side tip): the side's bar band started
+    inside the sidoskär's nose (1.0 cm3 a side, a clash FAIL). It stops at the sidoskär, as it does at the roof."""
+    from bucketgen.families.va.geometry import VAGeometry
+    from bucketgen.geom.cad import volume, common
+    fam, s = registry.resolve(preset='TAND1200_S60', overrides={'sweep.kind': 'bars', 'width_def': 'over_sidoskar_front',
+                                                               'wear_ribs.enabled': False})
+    G = VAGeometry(s)
+    assert G.sidoskar is not None and volume(common(G.side, G.sidoskar)) < 1e-3
