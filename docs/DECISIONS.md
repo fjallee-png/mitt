@@ -960,6 +960,19 @@ of 2026-11-29). Its warning also said "J350 used" while J250 was built: the warn
 actually built and why, and the "class system" note is left out when there was no class system (test). My own
 expectation for step 1 in the chat, "≈ 547.0 kg", was wrong: the documented 539.6 kg is what Filip got.
 
+## Round 43 (2026-12-04): the Family box in New bucket
+
+Filip (image): in New bucket, Family `va` still listed the PL presets and showed PL fields, so no VA bucket could be
+made in Fusion (step 3 blocked).
+
+| Finding | Basis | Consequence |
+|---|---|---|
+| The dialog built the Family list, Preset list and fields once, from the family it opened with (`pl`), and had no handler for a Family change: picking `va` changed only the box's text. Build would have built the PL preset still shown | Code (`dialog.py` create, `BucketGen.py` input handler); matches the image | The dialog makes both families' fields (each in groups of its own) and shows only the chosen family's; a Family change refills the Preset list, loads that family's first preset and swaps the fields. Edit bucket greys the Family box out (it rebuilds the same design) |
+| With that fixed, every VA preset failed when it came through the dialog, while the same presets built from the command line: a blank optional field was sent as an explicit None. VA900_stor (no `profile` block: the stored template) then went down the parametric-profile path; the S-ears got `leg_tip` None; Det 5 got `deg` None | The new add-in test (Check of TAND5T_S40 through the dialog), then all 12 presets probed: 7 VA failed, 5 PL passed | A blank optional field is left out of the job when the preset does not have it, so an untouched dialog gives exactly the preset. Test: every preset of both families goes dialog -> job -> engine and matches the command-line mass |
+
+Never caught before: the dialog tests opened each preset with its family already set, and the only build through the
+dialog was a PL. Add-in version line: round 43.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |

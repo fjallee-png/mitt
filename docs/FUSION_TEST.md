@@ -26,7 +26,7 @@ not the 462.6 kg of step 1 in round 29), Det 5 is on every VA, the sållskopa ha
    **Run on Startup**.
    **Expect:** two commands under **Utilities › Add-ins**: *BucketGen: New bucket* and *BucketGen: Edit bucket*.
    The Add-Ins list holds **one** BucketGen, in `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\BucketGen` (remove any
-   other BucketGen entry). Every build message ends with `Add-in: round 40 (2026-12-04), <folder>`: older text, or
+   other BucketGen entry). Every build message ends with `Add-in: round 43 (2026-12-04), <folder>`: older text, or
    no such line, means older code is running.
 
 ## 1. The reference bucket: PL1600_S60
@@ -59,6 +59,9 @@ not the 462.6 kg of step 1 in round 29), Det 5 is on every VA, the sållskopa ha
    sidoslit's top stands about 35 ahead of the roof, no gap down to Det 5 (fixed in round 39; a build note says it moved).
 
 ## 3. The other families (one build each, new designs)
+
+In **New bucket**, pick the family first: the Preset list then shows that family's presets and the tabs its fields
+(round 43; before, changing Family changed nothing but the box). In **Edit bucket** the Family box is greyed out.
 
 | Family / preset | Expect | Look at |
 |---|---|---|

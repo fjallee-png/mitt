@@ -40,7 +40,7 @@ adsk.doEvents = core.doEvents
 class _Input:
     def __init__(self, id_, name, **kw):
         self.id, self.name = id_, name
-        self.isVisible, self.tooltip = True, ''
+        self.isVisible, self.isEnabled, self.tooltip = True, True, ''
         self.__dict__.update(kw)
 
 

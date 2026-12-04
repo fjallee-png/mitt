@@ -25,6 +25,21 @@ def _get(d, key):
     return cur
 
 
+def _has(d, key):
+    """True if the dotted key is present in d (even with the value None)."""
+    cur = d
+    for k in key.split('.'):
+        if isinstance(cur, list) and k.isdigit():
+            if int(k) >= len(cur):
+                return False
+            cur = cur[int(k)]
+        elif isinstance(cur, dict) and k in cur:
+            cur = cur[k]
+        else:
+            return False
+    return True
+
+
 def _put(d, key, value):
     cur = d
     ks = key.split('.')
@@ -42,12 +57,14 @@ def _put(d, key, value):
     cur[ks[-1]] = value
 
 
-def iid(key):
-    return PFX + key.replace('.', '__')
+def iid(key, family=None):
+    """A field's id. With a family it is that family's field: both families' fields live in one dialog (Fusion ids are
+    unique), only the chosen family's are shown."""
+    return PFX + ('%s__' % family if family else '') + key.replace('.', '__')
 
 
 class Dialog:
-    def __init__(self, schema, family=None, preset=None, job=None):
+    def __init__(self, schema, family=None, preset=None, job=None, lock_family=False):
         self.schema = schema
         fams = list(schema['families'])
         self.family = family if family in fams else fams[0]
@@ -55,7 +72,15 @@ class Dialog:
         presets = list(self.fam['presets'])
         self.preset = preset if preset in presets else presets[0]
         self.base = copy.deepcopy(job) if job else copy.deepcopy(self.fam['presets'][self.preset])
-        self.inputs = {}
+        self.lock_family = lock_family          # Edit bucket rebuilds a design in place: its family stays
+        self.fields = {}                        # family -> {key: (input, param)}
+        self.groups = {}                        # family -> its group inputs (shown only while it is chosen)
+        self.family_dd = self.preset_dd = None
+
+    @property
+    def inputs(self):
+        """The chosen family's fields: {key: (input, param)}."""
+        return self.fields.get(self.family, {})
 
     # ---------------------------------------------------------------- create
     def create(self, cmd):
@@ -64,58 +89,78 @@ class Dialog:
             cmd.setDialogInitialSize(560, 760)
         except Exception:
             pass
-        inputs = cmd.commandInputs
-        top = inputs
+        top = cmd.commandInputs
         dd = top.addDropDownCommandInput(PFX + 'family', 'Family', adsk.core.DropDownStyles.TextListDropDownStyle)
         for f in self.schema['families']:
             dd.listItems.add(f, f == self.family, '')
-        dp = top.addDropDownCommandInput(PFX + 'preset', 'Preset', adsk.core.DropDownStyles.TextListDropDownStyle)
-        for p in self.fam['presets']:
-            dp.listItems.add(p, p == self.preset, '')
+        if self.lock_family:
+            dd.isEnabled = False
+        self.family_dd = dd
+        self.preset_dd = top.addDropDownCommandInput(PFX + 'preset', 'Preset', adsk.core.DropDownStyles.TextListDropDownStyle)
+        self._fill_presets()
+        every = [p for F in self.schema['families'].values() for p in F['params']]
         tabs = {'main': top.addTabCommandInput(PFX + 'tab_main', 'Main')}
-        if any(p.get('tab') == 'profile' for p in self.fam['params']):
+        if any(p.get('tab') == 'profile' for p in every):
             tabs['profile'] = top.addTabCommandInput(PFX + 'tab_prof', 'Profile')
         tabs['advanced'] = top.addTabCommandInput(PFX + 'tab_adv', 'Advanced')
-        groups = {}
-        for p in self.fam['params']:
-            tab = tabs.get(p.get('tab', 'main'), tabs['main'])
-            gname = p.get('group', 'General')
-            gkey = (p.get('tab', 'main'), gname)
-            if gkey not in groups:
-                g = tab.children.addGroupCommandInput(PFX + 'grp_%s_%s' % gkey, gname)
-                g.isExpanded = True
-                groups[gkey] = g
-            self._add(groups[gkey].children, p)
+        # Every family's fields are made now, each in groups of its own, and only the chosen family's groups are shown:
+        # changing the family then only swaps what is shown (Filip 2026-12-04: picking 'va' changed nothing but the box).
+        for fam, F in self.schema['families'].items():
+            values = self.base if fam == self.family else F['presets'][next(iter(F['presets']))]
+            self.fields[fam], self.groups[fam], groups = {}, [], {}
+            for p in F['params']:
+                tab = tabs.get(p.get('tab', 'main'), tabs['main'])
+                gname = p.get('group', 'General')
+                gkey = (p.get('tab', 'main'), gname)
+                if gkey not in groups:
+                    g = tab.children.addGroupCommandInput(PFX + '%s__grp_%s_%s' % ((fam,) + gkey), gname)
+                    g.isExpanded = True
+                    groups[gkey] = g
+                    self.groups[fam].append(g)
+                self._add(fam, groups[gkey].children, p, values)
         tabs['main'].children.addTextBoxCommandInput(PFX + 'status', 'Check', 'Press Check for widths, mass and capacity.', 6, True)
         tabs['main'].children.addBoolValueInput(PFX + 'check', 'Check', False, '', False)
+        self._show_family()
         self.apply(self.base)
         self.update_visibility()
 
-    def _add(self, coll, p):
+    def _fill_presets(self):
+        items = self.preset_dd.listItems
+        items.clear()
+        for p in self.fam['presets']:
+            items.add(p, p == self.preset, '')
+
+    def _show_family(self):
+        for fam, gs in self.groups.items():
+            for g in gs:
+                g.isVisible = (fam == self.family)
+
+    def _add(self, fam, coll, p, values):
         key, t = p['key'], p['type']
         unit = p.get('unit')
         label = p['label'] + (' [%s]' % unit if unit else '')
-        v = _get(self.base, key)
+        v = _get(values, key)
+        fid = iid(key, fam)
         if t == 'float' and not p.get('nullable'):
             mn, mx = p.get('min', -1e6), p.get('max', 1e6)
             step = 1.0 if (mx - mn) > 50 else 0.1
-            inp = coll.addFloatSpinnerCommandInput(iid(key), label, '', float(mn), float(mx), step, float(v if v is not None else mn))
+            inp = coll.addFloatSpinnerCommandInput(fid, label, '', float(mn), float(mx), step, float(v if v is not None else mn))
         elif t == 'int' and not p.get('nullable'):
-            inp = coll.addIntegerSpinnerCommandInput(iid(key), label, int(p.get('min', 0)), int(p.get('max', 1000)), 1, int(v or p.get('min', 0)))
+            inp = coll.addIntegerSpinnerCommandInput(fid, label, int(p.get('min', 0)), int(p.get('max', 1000)), 1, int(v or p.get('min', 0)))
         elif t == 'choice':
-            inp = coll.addDropDownCommandInput(iid(key), label, adsk.core.DropDownStyles.TextListDropDownStyle)
+            inp = coll.addDropDownCommandInput(fid, label, adsk.core.DropDownStyles.TextListDropDownStyle)
             for c in p['choices']:
                 inp.listItems.add(c['label'], c['value'] == v, '')
         elif t == 'bool':
-            inp = coll.addBoolValueInput(iid(key), label, True, '', bool(v))
+            inp = coll.addBoolValueInput(fid, label, True, '', bool(v))
         else:                                                    # str, nullable floats and nullable ints (blank = rule)
-            inp = coll.addStringValueInput(iid(key), label, '' if v is None else str(v))
+            inp = coll.addStringValueInput(fid, label, '' if v is None else str(v))
         if p.get('help'):
             try:
                 inp.tooltip = p['help']
             except Exception:
                 pass
-        self.inputs[key] = (inp, p)
+        self.fields[fam][key] = (inp, p)
 
     # ---------------------------------------------------------------- values
     def apply(self, values):
@@ -174,6 +219,9 @@ class Dialog:
                     v = float(s.replace(',', '.'))
                     if t == 'int':
                         v = int(round(v))
+                elif not _has(self.base, key):
+                    continue    # blank and not in the preset: left out, as the preset leaves it (2026-12-04: an explicit
+                    #             None sent VA900_stor down the parametric-profile path and leg_tip None into the ears)
             else:
                 v = str(inp.value)
             _put(job, key, v)
@@ -188,7 +236,22 @@ class Dialog:
                                     for k, val in w.items())
 
     def on_preset(self, name):
+        if name not in self.fam['presets']:
+            return                              # a list being refilled after a family change
         self.preset = name
         self.base = copy.deepcopy(self.fam['presets'][name])
+        self.apply(self.base)
+        self.update_visibility()
+
+    def on_family(self, name):
+        """The family was changed: its presets in the list, its fields shown, its first preset loaded."""
+        if self.lock_family or name == self.family or name not in self.schema['families']:
+            return
+        self.family = name
+        self.fam = self.schema['families'][name]
+        self.preset = next(iter(self.fam['presets']))
+        self.base = copy.deepcopy(self.fam['presets'][self.preset])
+        self._fill_presets()
+        self._show_family()
         self.apply(self.base)
         self.update_visibility()

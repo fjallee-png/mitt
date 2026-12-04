@@ -16,7 +16,7 @@ import adsk.core
 import adsk.fusion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'round 40 (2026-12-04)'
+VERSION = 'round 43 (2026-12-04)'
 # Fusion runs every add-in in one Python: a 'bgaddin' already imported by another BucketGen folder (a second entry in
 # Scripts and Add-Ins, or this one before an update) would be reused as it is. Always load this folder's own code.
 for _m in [m for m in sys.modules if m == 'bgaddin' or m.startswith('bgaddin.')]:
@@ -65,7 +65,8 @@ class _Created(adsk.core.CommandCreatedEventHandler):
                     return
                 job = json.loads(at.value)
                 _state['edit_design'] = design          # Build regenerates this design in place
-            d = dlg.Dialog(schema, family=(job or {}).get('family'), preset=(job or {}).get('preset'), job=job)
+            d = dlg.Dialog(schema, family=(job or {}).get('family'), preset=(job or {}).get('preset'), job=job,
+                           lock_family=self.edit)
             d.create(cmd)
             _state['dialog'] = d
             for ev, h in ((cmd.inputChanged, _Changed()), (cmd.execute, _Execute()), (cmd.destroy, _Destroy())):
@@ -85,8 +86,12 @@ class _Changed(adsk.core.InputChangedEventHandler):
             if not d:
                 return
             inp = a.input
-            if inp.id == dlg.PFX + 'preset':
-                d.on_preset(inp.selectedItem.name)
+            if inp.id == dlg.PFX + 'family':
+                if inp.selectedItem is not None:
+                    d.on_family(inp.selectedItem.name)
+            elif inp.id == dlg.PFX + 'preset':
+                if inp.selectedItem is not None:
+                    d.on_preset(inp.selectedItem.name)
             elif inp.id == dlg.PFX + 'check':
                 status = a.inputs.itemById(dlg.PFX + 'status')
                 status.text = 'Checking ...'
