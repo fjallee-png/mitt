@@ -62,13 +62,13 @@ Every family built across S classes, widths and profile variants with all checks
 | galler_s45_nobanana | GALLER_S45 (screen.banana.enabled=False) | built | – | 262.8 | 343.7 / 470.6 | – | 26 |
 | va500_bars | VA500_S45 (sweep.kind=bars, wear_ribs.enabled=False) | built | – | 337.6 | 444.3 / 544.9 | – | 72 |
 | va500_bars_round | VA500_S45 (sweep.kind=bars, wear_ribs.enabled=False, screen.bar=round) | built | – | 315.6 | 477.6 / 578.1 | – | 25 |
-| profil_s30 | PROFIL_S30  | built | – | 94.8 | 68.2 / 83.6 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 7 |
-| profil_s30_w300 | PROFIL_S30 (width=300) | built | – | 105.1 | 83.0 / 103.6 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 6 |
-| profil_s30_s40 | PROFIL_S30 (width=400, coupler.size=S40) | built | – | 141.3 | 97.8 / 123.6 | Wear ribs t14: no shop width for that thickness; the t15 width 80 used (give wear_ribs.width).; Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 7 |
+| profil_s30 | PROFIL_S30  | built | – | 86.4 | 89.2 / 110.7 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 6 |
+| profil_s30_w300 | PROFIL_S30 (width=300) | built | – | 95.4 | 106.9 / 135.1 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 6 |
+| profil_s30_s40 | PROFIL_S30 (width=400, coupler.size=S40) | built | – | 130.2 | 124.7 / 159.6 | Wear ribs t14: no shop width for that thickness; the t15 width 80 used (give wear_ribs.width).; Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 6 |
 | profil1700_s45 | PROFIL1700_S45  | built | – | 253.1 | 314.1 / 388.5 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 9 |
-| profil_s45 | PROFIL_S45  | built | – | 224.6 | 223.4 / 275.1 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 8 |
-| profil_s45_w200 | PROFIL_S45 (width=200) | built | – | 207.0 | 196.0 / 238.5 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 7 |
-| profil_s45_s40 | PROFIL_S45 (coupler.size=S40, profile.scale=0.8) | built | – | 152.9 | 128.5 / 161.0 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 7 |
+| profil_s45 | PROFIL_S45  | built | – | 209.6 | 262.3 / 329.0 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 7 |
+| profil_s45_w200 | PROFIL_S45 (width=200) | built | – | 193.2 | 232.0 / 287.6 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 7 |
+| profil_s45_s40 | PROFIL_S45 (coupler.size=S40, profile.scale=0.8) | built | – | 145.2 | 146.6 / 185.8 | Plain sides on a PL profile are a rule-based variant without a template: check the sweep/side joint. | 6 |
 | pl1200_lean15 | PL1200_S45 (lean_deg=15) | built | – | 235.6 | 328.2 / 438.2 | Wear ribs t14: no shop width for that thickness; the t15 width 80 used (give wear_ribs.width). | 13 |
 | pl1600_teeth_ribs | PL1600_S60 (wear_ribs.enabled=True, teeth.enabled=True) | built | – | 570.4 | 606.6 / 815.5 | – | 15 |
 | pl1800_teeth | PL1800_S70 (teeth.enabled=True) | built | – | 859.5 | 919.5 / 1235.1 | – | 17 |

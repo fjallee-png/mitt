@@ -1087,6 +1087,25 @@ to. Mass and volume: PROFIL_S45 224.6 kg, 223 / 275 l (was 229.5, 248 / 299); PR
 Comparison: `docs/img/profil_roof_vs_srf.png` (side and front, round 47 filled, round 45-46 roof dotted, SRF's tube
 and tips dashed). The test checks the roof front at the tube front, its top within 25 of the tube top, the tips 90+ above.
 
+## Round 48 (2026-12-04): the volume correlates with SRF's
+
+| Filip | Consequence |
+|---|---|
+| "The volume should correlate with the SRF example." | The whole shortfall was the closed box behind Det 5: the PL1600's full-size flange (121) and Det 5 legs (121 / 255) on these small buckets shut off 41 l (S45) and 23 l (S30) that SRF's Ø102 / Ø70 tube does not. New `roof.box` (Profile tab, Roof): the flange's and Det 5's legs' own scale against the PL1600, empty = `profile.scale` (so every other preset is unchanged). Solved per preset so ISO 7451 matches SRF's drawing |
+
+| | roof.box | Flange / Det 5 legs | Pocket | Struck / heaped | SRF as drawn | Mass (SRF listed) |
+|---|---|---|---|---|---|---|
+| PROFIL_S45 | 0.47 | 67 / 57, 120 | 10 l | 262.3 / 329.0 | 262 / 327 | 209.6 kg (229) |
+| PROFIL_S30 | 0.45 | 64 / 54, 115 | 5 l | 89.2 / 110.7 | 90 / 111 | 86.4 kg (90) |
+
+- The S30's 0.45 rather than 0.42 (which matches to 0.1 l): its t6 roof flange needs 56.6 on V80; 0.45 gives 57.1, OK.
+- So SRF's listed figures, by the same basis as their drawings: S30 90 l = struck, S45 300 l = between struck (262) and
+  heaped (329). Ours now carries the same relation.
+- The roof's top line and front corner stay (round 47); the shorter flange's lower edge, its frontmost point, ends 367 /
+  264 behind the tip, inside SRF's tube (front 344 / 240, centre 395 / 275): the cutters stand further clear.
+- Mass falls 15 / 8 kg: the S45 is now 8 % under SRF's 229 kg (their tube, and side plates wrapping it, weigh more than
+  our small box). The test checks struck and heaped within 3 % of SRF's drawing.
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -1111,13 +1130,13 @@ and tips dashed). The test checks the roof front at the tube front, its top with
 | 2026-12-04 | Extra documentation: new reference drawings | Seven images Filip added (SRF profilskopa S45 and S60, SRF gallerskopa S45, planeringsskopa / tandskopa / kabelskopa S60, SRF VA grävskopa S60) catalogued in `docs/REFERENCES.md` with their printed dimensions, the preset each can set or check, and a cross-check of the round 45 cutter reading against the fully dimensioned S60 profilskopa (both drawings 38-45 mm wider at the cutter tips than round 45's reading gives: open question 2). Nothing built or changed |
 | 2026-12-04 | Review and prototype pages after round 45 | Both artifacts republished with 13 presets (PROFIL_S30, the SRF PROFIL_S45, PROFIL1700_S45; PROFIL600_S30 removed). The prototype page now swaps the class-rule wear ribs with the coupler class: PROFIL_S30 on S40 was 16.6 % light against the engine, now 4.0 %; max mass error over the 26 validation builds 4.8 % |
 
-## Open questions for Filip (updated 2026-12-04, round 47)
+## Open questions for Filip (updated 2026-12-04, round 48)
 
 1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30 and the new
    PROFIL_S45).
 2. **Profilskopa details (round 46):** cutters t12 (S45) and t15 (S30) from the drawings: t13 instead on the S45 if
    stocked (1873 over the tips); the tips' inner corner ground level or left 8.8 mm proud; drain holes in the roof (SRF
-   has two slots; not built); a shorter roof flange on profile buckets would give back part of the 15 % volume (round 47).
+   has two slots; not built); the roof box is 0.47 / 0.45 of the PL1600's (round 48): a t6 flange 64-67 long on V80.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.

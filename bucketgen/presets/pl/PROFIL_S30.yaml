@@ -9,7 +9,9 @@
 #  - svep: one arc, outer R409 fitted (rms 2.7 mm) -> inside R403, 82.6 deg (floor_deg 7.4), a 26 floor, 635 long as drawn;
 #    roof 21 deg to the floor (the drawing's 21; with 35.5 deg sides it gives the top view's 31)
 #  - bent box roof with Det 5 under it (round 45), its front where SRF's tube front is, 240 behind the skär's tip (tube
-#    centre 275, Ø70), its top 523 at the front (tube top 509) (round 47: round 45 had it 46 further forward, 541 high)
+#    centre 275, Ø70), its top 523 at the front (tube top 509) (round 47: round 45 had it 46 further forward, 541 high);
+#    roof box at 0.45 (round 48): pocket 5 l, 89 / 111 l against SRF's drawing 90 / 111; 0.45 keeps the t6 roof flange
+#    57.1 on V80 (56.6 needed; 0.42 would match the volume to 0.1 l but leave it 53.5)
 #  - separate straight cutters, Hardox 500, 140 wide in the side plane (top view), t15, standing on the skär from 50
 #    behind its tip, raked as drawn, their tips 640 above the ground as drawn, the top cut level across the thickness
 #  - skär 20 x 200 as drawn; svep and sides t6 Hardox 450 (the S30 row); no ribs (class rule: S40 and up)
@@ -27,7 +29,7 @@ keps: {enabled: false}
 thickness: {svep: 6.0, sida: 6.0, slit: 15.0}
 materials: {'06': Hardox 500}
 profile: {scale: null, floor_len: 26.0, floor_deg: 7.4, radius: 403.0, roof_h: 20.0, roof_deg: 13.6, back_rule: roof_underside}
-roof: {length: 374.0}
+roof: {length: 374.0, box: 0.45}
 front: {start: 7.5, floor_ref: null, segs: [{deg: 105.9}]}
 sidoslit: {kind: cutter, width: 140.0, protrude: 178.0}
 wear_ribs: {enabled: null}

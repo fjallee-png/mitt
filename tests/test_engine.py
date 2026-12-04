@@ -825,21 +825,25 @@ def _cutter_edge(B):
     return P, sk, fwd
 
 
-@pytest.mark.parametrize('preset,width,over_tips,half_deg,tip_z,length,mass,struck,tube', [
-    ('PROFIL_S45', 300.0, 1872.0, 47.0, 735.0, 936.0, (215.0, 235.0), (215.0, 232.0), (395.0, 574.0, 51.0)),
-    ('PROFIL_S30', 200.0, 1121.0, 35.5, 640.0, 635.0, (88.0, 100.0), (62.0, 74.0), (275.0, 474.0, 35.0))])
-def test_srf_profilskopa(tmp_path, preset, width, over_tips, half_deg, tip_z, length, mass, struck, tube):
+@pytest.mark.parametrize('preset,width,over_tips,half_deg,tip_z,length,mass,srf_l,tube', [
+    ('PROFIL_S45', 300.0, 1872.0, 47.0, 735.0, 936.0, (200.0, 220.0), (262.0, 327.0), (395.0, 574.0, 51.0)),
+    ('PROFIL_S30', 200.0, 1121.0, 35.5, 640.0, 635.0, (80.0, 95.0), (90.0, 111.0), (275.0, 474.0, 35.0))])
+def test_srf_profilskopa(tmp_path, preset, width, over_tips, half_deg, tip_z, length, mass, srf_l, tube):
     """Filip round 45: profilskopor after SRF's drawings (S45 1600/300 and S30/180 900/200): separate straight Hardox 500
     cutters on straight front edges, past the side tops; bent box roof with Det 5; the V and the length as drawn; every
     check OK. SRF lists 229 kg / 90 kg. Round 46 ("the drawing decides the cutter thickness and tip width"): the drawn
     bottom width is between the cutters' inner faces at the skär's top, the drawn tip width over their outer top corners
     at the drawn height (the plate cut square, its inner corner higher). Round 47 (Filip: the cutters go past the roof
-    edge): the roof's front where SRF's tube front is, its top within 25 of the tube's top, the cutters' tips 90+ above."""
+    edge): the roof's front not ahead of SRF's tube front (round 48's shorter flange ends behind it, within the tube), its
+    top within 25 of the tube's top, the cutters' tips 90+ above.
+    Round 48 (Filip: the volume should correlate with SRF's): struck and heaped within 3 % of SRF's drawing (ISO 7451)."""
     from bucketgen.pipeline import run
     fam, spec = registry.resolve(preset=preset)
     summary, B = run(spec, str(tmp_path))
     assert summary['status'] == 'OK', B.report['checks']
-    assert mass[0] < B.report['mass_total'] < mass[1] and struck[0] < B.report['capacity']['struck_l'] < struck[1]
+    cap = B.report['capacity']
+    assert mass[0] < B.report['mass_total'] < mass[1]
+    assert abs(cap['struck_l'] / srf_l[0] - 1) < 0.03 and abs(cap['heaped_l'] / srf_l[1] - 1) < 0.03
     P, sk, fwd = _cutter_edge(B)
     ground = sk[:, 2].min()
     assert abs(sk[:, 2].max() - ground - 20.0) < 0.5                         # the skär (20 x 200) lies level
@@ -856,7 +860,7 @@ def test_srf_profilskopa(tmp_path, preset, width, over_tips, half_deg, tip_z, le
     y_tip = sk[:, 1].min() if fwd < 0 else sk[:, 1].max()                   # the skär's tip
     front = (R[:, 1].min() - y_tip) if fwd < 0 else (y_tip - R[:, 1].max())  # the roof's front behind it
     yc, zc, rt = tube
-    assert abs(front - (yc - rt)) < 3.0                                      # the roof's front at SRF's tube front
+    assert yc - rt - 3.0 < front < yc                                        # the roof's front within SRF's tube, not ahead
     assert 0.0 <= R[:, 2].max() - ground - (zc + rt) < 25.0                  # its top at the tube's top
     assert o[2] - R[:, 2].max() > 90.0                                       # the cutters stand clear past the roof
     assert abs(B.geometry.W_CUT - width - 2 * T / math.cos(math.radians(half_deg))) < 0.01   # the skär under the cutters

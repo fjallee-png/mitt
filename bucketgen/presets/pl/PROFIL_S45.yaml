@@ -9,7 +9,9 @@
 #  - Filip round 45: bent box roof with Det 5 under it as usual (SRF has a tube and a flat roof); round 47 (Filip: the
 #    cutters go past the roof edge): the roof's front where SRF's tube front is, 344 behind the skär's tip (tube centre
 #    395, Ø102), its top 633 at the front (tube top 625): the cutters stand 23 ahead of it and 100 above (round 45 had
-#    it 49 further forward, ahead of the cutting edge, 652 high)
+#    it 49 further forward, ahead of the cutting edge, 652 high); round 48 (Filip: the volume should correlate with SRF's):
+#    roof box (flange and Det 5's legs) at 0.47 of the PL1600's: its closed pocket 10 l, about SRF's tube, so the bucket
+#    holds what SRF's drawing does (262 / 329 l against 262 / 327; the full-size box closed off 41 l)
 #  - separate straight cutters, Hardox 500 (round 45), 150 wide in the side plane (top and side views agree), t12 (round
 #    46: 1872 = 300 + 2 x 715 tan 47 + 2 t / cos 47 gives t 12.75; the end face reads 18 mm wide = t 12.4; t12 stock gives
 #    1870 over the tips),
@@ -31,7 +33,7 @@ keps: {enabled: false}
 thickness: {svep: 8.0, sida: 8.0, slit: 12.0}
 materials: {'06': Hardox 500}
 profile: {scale: null, floor_len: 68.0, floor_deg: 28.8, radius: 740.0, roof_h: 20.0, roof_deg: -7.2, back_rule: roof_underside}
-roof: {length: 585.0}
+roof: {length: 585.0, box: 0.47}
 front: {start: -6.7, floor_ref: null, segs: [{deg: 106.7}]}
 sidoslit: {kind: cutter, width: 150.0, protrude: 195.0}
 wear_ribs: {enabled: null, width: 80.0}
