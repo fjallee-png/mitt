@@ -1179,6 +1179,34 @@ What the numbers say (inference, moderate confidence):
   overall length with the sidoslit's 22 mm proud at the back. The svep's back is where drawn: 1116 behind the skär's front
   on the tandskopor, 1327 from the skär tip on the kabel (the test checks both).
 
+## Round 52 (2026-12-04): confirmations, and a new filler queue
+
+| # | Filip | Consequence |
+|---|---|---|
+| 1 | Kabelskopa 450 over, 410 inside: "This is OK." | Confirmed as built in round 51 |
+| 2 | "Between means the measured distance between inner and inner." | Confirms round 51's `clear_sidoslit_tips`: TAND1200_S60 / TAND900_S60 are 1200 / 900 between the sidoslits' inner faces at their front tips (the VA sidoslit lies on the side's outside, so that is over the side plates there: 1184 / 884 inside). No change |
+| 3 | Ribs t12 / t6: "For which size? S45?" | Answered: the three S60 presets from the drafts only (TAND1200_S60, TAND900_S60 t12; KABEL450_S60 t6). No S45 bucket changed; every other preset keeps the flush rib rule (skär - svep) |
+| - | "Find more tasks for the Filler Queue" and "Sort the Filler Queue out while waiting for inputs" | The queue below (the 2026-11-28 queue is done: see the filler log); worked in order, one commit per item, logged in the filler log |
+
+## Filler queue (no-input work, in order; round 52)
+
+Rules (Filip 2026-11-28): filler never changes confirmed geometry, plates or rules; design questions go to the open
+questions, not decided; one commit per item; each round's report lists the filler done.
+
+| # | Item | Done when |
+|---|---|---|
+| 1 | Snapshots for the presets added since 2026-11-28 (PROFIL_S30, PROFIL_S45, PROFIL1700_S45, GALLER_S45, SALL_S40, TAND1200_S60, TAND900_S60, KABEL450_S60) | `tools/snapshot.py` covers them and the test runs them |
+| 2 | Self-review of the round 44-51 code and a pyflakes tidy (21 findings) | Bugs found are fixed with tests; latent edge cases (a given tooth spacing that puts teeth outside the bucket, `clear_sidoslit_tips` without a sidoslit) refused or warned |
+| 3 | Fuzz the round 45-51 knobs (roof.box, roof.slots, teeth.spacing, clear_sidoslit_tips, the cutter) and a full 80-case sweep | Crashes and bugs fixed; design questions logged |
+| 4 | Report the 2:1 heaped volume (CECE; the suppliers' basis, rounds 45-50) beside ISO 7451's 1:1 | In the report, summary, dialog Check and OPERATOR |
+| 5 | GALLER_S45 with round bars against SRF's gallerskopa 1500 S45 (Ø40 c/c 105, 392 kg, 550 l) | Compared and logged; nothing changed |
+| 6 | Cut-process advice: holes and slots small for the plate thickness are noted for the waterjet (Omax) instead of the plasma | A sourced rule of thumb in the cut-file check (informational), or parked if no source |
+| 7 | Docs pass for rounds 44-51 (OPERATOR, README, SKILL, va.md, tand.md) | The new knobs and width definitions described where an operator looks |
+| 8 | Prototype page: the 5 validation cases over the mass limit | Better estimates for profile changes, or the limits explained on the page |
+| 9 | Test-suite time (about 10 min) | Shared builds or parallel runs, the same tests |
+
+On Filip's go only (new buckets, not filler): PROFIL_S60 from SRF's 520 l drawing (`docs/REFERENCES.md`).
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |
@@ -1203,7 +1231,7 @@ What the numbers say (inference, moderate confidence):
 | 2026-12-04 | Extra documentation: new reference drawings | Seven images Filip added (SRF profilskopa S45 and S60, SRF gallerskopa S45, planeringsskopa / tandskopa / kabelskopa S60, SRF VA grävskopa S60) catalogued in `docs/REFERENCES.md` with their printed dimensions, the preset each can set or check, and a cross-check of the round 45 cutter reading against the fully dimensioned S60 profilskopa (both drawings 38-45 mm wider at the cutter tips than round 45's reading gives: open question 2). Nothing built or changed |
 | 2026-12-04 | Review and prototype pages after round 45 | Both artifacts republished with 13 presets (PROFIL_S30, the SRF PROFIL_S45, PROFIL1700_S45; PROFIL600_S30 removed). The prototype page now swaps the class-rule wear ribs with the coupler class: PROFIL_S30 on S40 was 16.6 % light against the engine, now 4.0 %; max mass error over the 26 validation builds 4.8 % |
 
-## Open questions for Filip (updated 2026-12-04, round 51)
+## Open questions for Filip (updated 2026-12-04, round 52)
 
 1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30, PROFIL_S45,
    TAND1200_S60, TAND900_S60 and KABEL450_S60).
