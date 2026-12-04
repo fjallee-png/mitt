@@ -1,8 +1,9 @@
-"""Snapshot regression for the builds that have no r2/r3 golden (VA500, tandskopor, the S30-S50 PL classes).
+"""Snapshot regression for the builds that have no r2/r3 golden (VA500, tandskopor, the S30-S50 PL classes, and since
+filler 2026-12-04 the profilskopor, galler / såll and the S60 tand / kabel presets).
 
     python tools/snapshot.py             # build every case, compare with tests/snapshots/, exit 1 on a difference
     python tools/snapshot.py --bless     # build and store the snapshots (after a change Filip approved)
-    python tools/snapshot.py --only tand # a subset
+    python tools/snapshot.py --only tand # a subset (comma-separated: --only galler,sall)
 
 A snapshot is a fingerprint of the deliverables, not the files: per 3D part the volume, centroid and mass; per flat DXF
 the outer contour's area, perimeter, extents and centroid, the inner loops, the hole radii and the entity count per
@@ -31,7 +32,8 @@ CASES = [_by_name[n] for n in ('va500', 'va500_s40', 'tand5', 'tand5_noteeth', '
                                'pl_s40_keps', 'pl_s45', 'pl_s50')] + [
     ('tand750', 'TAND750_S40', {}),
     ('tand2000', 'TAND2000_S90', {}),
-]
+] + [_by_name[n] for n in ('profil_s30', 'profil_s45', 'profil1700_s45', 'galler_s45', 'sall_s40',   # filler 2026-12-04:
+                           'tand1200_s60', 'tand900_s60', 'kabel450_s60')]                       # the presets since
 
 
 def _r(x, n=2):
@@ -126,7 +128,8 @@ def main():
     ap.add_argument('--jobs', type=int, default=3)
     ap.add_argument('--out', default=os.path.join(ROOT, 'out', 'snapshot'))
     a = ap.parse_args()
-    cases = [c for c in CASES if a.only in c[0]]
+    names = [n for n in a.only.split(',')] if a.only else ['']
+    cases = [c for c in CASES if any(n in c[0] for n in names)]
     os.makedirs(SNAP, exist_ok=True)
     bad = 0
     with cf.ThreadPoolExecutor(a.jobs) as ex:
