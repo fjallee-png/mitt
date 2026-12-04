@@ -21,7 +21,7 @@ def va_build():
 
 
 def test_va900_builds_with_all_checks_ok(va_build):
-    import json, glob
+    import json
     summary, B, out = va_build
     for k in ('clash', 'plate_fit', 'holes', 'coupler', 'fusion_mock'):
         assert summary['checks'][k] == 'OK', k
@@ -398,3 +398,27 @@ def test_roof_stiffener_legs_by_rule():
     assert VAGeometry(spec).TAKF['legs'] == (100.0, 200.0)
     fam, spec = registry.resolve(preset='VA500_S45', overrides={'roof.stiffener.enabled': False})
     assert VAGeometry(spec).takf is None
+
+
+def test_clear_sidoslit_tips_width_and_its_limits():
+    """Filler 2 (self-review of rounds 50-51): the sidoslit-tips widths are reported only where a sidoslit exists (a
+    kamprofil bottom has none); width_def clear_sidoslit_tips refuses a kamprofil bucket with a plain reason; a given
+    teeth.spacing that puts the outer adapters past the bucket's outside is a warning (it was a note calling them centred
+    on the sidoslit); the shop rule's own reach past the outside stays a note."""
+    from bucketgen.families.va.geometry import VAGeometry
+    fam, s = registry.resolve(preset='TAND1200_S60')
+    m = VAGeometry(s).meta()
+    assert abs(m['clear_sidoslit_tips'] - 1200.0) < 0.01                  # Filip round 51: 1200 inner face to inner face
+    assert 24.0 < m['over_sidoslit_tips'] - m['clear_sidoslit_tips'] < 24.1  # 2 x t12 on the leaning, tapered side
+    fam, s = registry.resolve(preset='GALLER_S45')
+    G = VAGeometry(s)
+    assert not G.HAS_SIDOSLIT and 'clear_sidoslit_tips' not in G.meta() and 'over_sidoslit_tips' not in G.meta()
+    fam, s = registry.resolve(preset='GALLER_S45', overrides={'width_def': 'clear_sidoslit_tips'})
+    with pytest.raises(registry.SpecError, match='kamprofil bottom has none'):
+        VAGeometry(s)
+    fam, s = registry.resolve(preset='TAND900_S60', overrides={'teeth.spacing': 300.0})
+    G = VAGeometry(s)
+    assert any(w.startswith('teeth.spacing 300 x 4 puts the outer J300 adapters') for w in G.warnings)
+    fam, s = registry.resolve(preset='TAND900_S60', overrides={'teeth.spacing': None})
+    G = VAGeometry(s)
+    assert not G.warnings and any(n.startswith('The outer J300 adapters (centred on the sidoslit') for n in G.notes)

@@ -129,9 +129,11 @@ class VAGeometry:
             # Filip round 51 ("1200 between sidoslit tips"), as the PL's clear_tips (round 1): clear between the sidoslits'
             # inner faces at their front tips. The VA sidoslit lies on the side's outside, so its inner face is the side's
             # outer face there
-            if (s.get('sidoslit') or {}).get('enabled', True) is False:
+            kamprofil = self.SCREEN and ((s.get('screen') or {}).get('bar') or 'kamprofil') == 'kamprofil'
+            if (s.get('sidoslit') or {}).get('enabled', True) is False or kamprofil:
                 from ...registry import SpecError
-                raise SpecError('width_def clear_sidoslit_tips needs a sidoslit (sidoslit.enabled is false): use over_sidoskar_front')
+                raise SpecError('width_def clear_sidoslit_tips needs a sidoslit (%s): use over_sidoskar_front'
+                                % ('a kamprofil bottom has none' if kamprofil else 'sidoslit.enabled is false'))
             Yt, Zt = self.sidoslit_tip()
             self.X0 = self.W / 2 - self.b * Yt - self.c * Zt
         else:
@@ -640,7 +642,6 @@ class VAGeometry:
         if cp['type'] in ('S_GRIND', 'PIN_ON'):
             # plain S-class ears (families/s_ears.py, Filip rounds 11-14): seat on the roof top, front pin centred on the
             # roof's front flange
-            from ..s_ears import s_grind_ears
             leg = None
             if cp.get('leg', True):
                 # Filip round 16: a leg down the flange's front face, the flange minus `leg_short` (15): the flange's outer
@@ -874,8 +875,9 @@ class VAGeometry:
                     inner_top_front=2 * x_in(*self.roof_front), svep_front=2 * self.Xout(Y0, -self.T_SV / 2),
                     svep_top=2 * self.Xout(self.Y_back + self.T_SV / 2, self.Z_top_mid),
                     outer_back_top=2 * self.Xout(*self.roof_back),
-                    clear_sidoslit_tips=2 * self.Xout(*self.sidoslit_tip()),
-                    over_sidoslit_tips=2 * self.Xout(*self.sidoslit_tip(), self.T_SL))
+                    **(dict(clear_sidoslit_tips=2 * self.Xout(*self.sidoslit_tip()),
+                            over_sidoslit_tips=2 * self.Xout(*self.sidoslit_tip(), self.T_SL))
+                       if getattr(self, 'HAS_SIDOSLIT', True) else {}))
 
     def meta(self):
         w = self.widths()

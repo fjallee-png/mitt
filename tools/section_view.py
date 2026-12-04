@@ -8,7 +8,6 @@ roof front with the round 25 fit dimensioned: the legs to the bend line, the ben
 (the gap under the flange's inner corner), the long leg's angle to the roof and the weld wedge outside.
 """
 import argparse
-import math
 import os
 import sys
 

@@ -93,8 +93,13 @@ def build_teeth(G, tp):
     lip_end = G.Xout(Yf, Zm, G.T_SK - G.T_SIDE)
     over = Xc + w / 2 - lip_end
     if over > 0.5:
-        notes.append('The outer %s adapters (centred on the sidoslit, %.1f wide) reach %.1f mm past the sidoskär / '
-                     'sidoslit outside.' % (sysname, w, over))
+        if pitch:                                       # a given spacing: the outer teeth past the bucket's outside
+            warnings.append('teeth.spacing %g x %d puts the outer %s adapters (%.1f wide) %.1f mm past the sidoskär / '
+                            'sidoslit outside (the cutter plate grows to carry them): a smaller spacing or fewer teeth '
+                            'keeps them inside.' % (float(pitch), n, sysname, w, over))
+        else:
+            notes.append('The outer %s adapters (centred on the sidoslit, %.1f wide) reach %.1f mm past the sidoskär / '
+                         'sidoslit outside.' % (sysname, w, over))
     notes.append('Teeth: %d x %s, two-strap adapters on the t%g cutter plate, %s (x = +-%.1f), '
                  'spacing %.1f; the sidoskär noses notched round the outer top straps (%.0f x %.0f) where they reach them. The J-system is Filip\'s choice '
                  '(round 25); adapter and tip dimensions partly estimated (library/teeth.json): check against the bought part.' % (n, sysname, t, rule, Xc, spacing, Lt + c, st + c))

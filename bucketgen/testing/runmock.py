@@ -4,7 +4,7 @@ import sys, os, importlib.util, math, json, collections
 pkg, builder = sys.argv[1], sys.argv[2]
 sys.argv = ['x', pkg]
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_adsk'))
-import adsk.core
+import adsk.core  # noqa: F401  (the mock package on sys.path before the builder imports it)
 spec = importlib.util.spec_from_file_location('B', builder); B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
 B.run(None)
 from adsk.core import CALLS

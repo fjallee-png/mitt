@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ezdxf import path as ezpath
 from shapely.geometry import Polygon, LineString, Point
 from shapely.ops import polygonize, unary_union, snap
-from bucketgen.geom.cad import face, prism, common, cut, fuse, halfspace, volume, bbox, poly_segs, mirror_x
+from bucketgen.geom.cad import face, prism, common, fuse, halfspace, volume, bbox, poly_segs, mirror_x
 from bucketgen.geom.occ_util import tris
 D, OUT = sys.argv[1], sys.argv[2]
 

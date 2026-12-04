@@ -165,9 +165,7 @@ def fit(preset):
     tip_seg = (tipB + np.array([0.0, 0.0]), tipB + np.array([0.0, 5.0]))
     _, tip_r = rounding_r(tip_seg, lower)
     upper = []
-    K0 = PR._hit(lower[0], d_l, ups[0][0], st_dirs[i_low + 1])
     _, k0_r = rounding_r(lower, ups[0])
-    kprev = K0
     for j, (a, b) in enumerate(ups):
         d = st_dirs[i_low + 1 + j]
         if j < len(ups) - 1:
@@ -177,7 +175,6 @@ def fit(preset):
             top_n = PR._left(roof_dir) * (1 if PR._left(roof_dir)[1] > 0 else -1)
             below = float((top[0] - Kj) @ top_n)              # corner below the top edge (the nose follows the roof)
             upper.append(dict(deg=round(_ang(d), 6), below_top=round(below, 6), r=round(float(rj), 6)))
-            kprev = Kj
         else:
             upper.append(dict(deg=round(_ang(d), 6)))
     d_top = st_dirs[i_top]
@@ -249,7 +246,7 @@ def compare(spec, G, params, ref):
     d3 = lambda q: G2.det3_to3d(np.asarray(q, float))
     rep = {}
     fp2 = [(s[0],) + tuple(uv2(d3(q)) for q in s[1:]) for s in G2.tpl['side_front']['segs']]
-    a, b = LineString(densify(ref['fp'])), LineString(densify(fp2))
+    b = LineString(densify(fp2))
     end = ref['fp'][-1][-1]                                     # the template stops below the roof: compare up to there
     b = b.intersection(Point(*end).buffer(np.linalg.norm(end - densify(fp2)[0]) + 1e-6)) if False else b
     pa_ = densify(ref['fp'])

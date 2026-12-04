@@ -493,8 +493,8 @@ class PLGeometry:
         self.require_trimmed('02 Tak', tak, XR)
         self.tak = cut(cut(tak, self.sidoslit), mirror_x(self.sidoslit))
         self.ROOF_SLOTS = self.roof_slot_loops()
-        for L in self.ROOF_SLOTS:                            # round 49: SRF's roof slots, cut square through the plate
-            pts = [self.roof_top3(x, u) + 1.0 * self.nu3 for x, u in L]
+        for lp in self.ROOF_SLOTS:                           # round 49: SRF's roof slots, cut square through the plate
+            pts = [self.roof_top3(x, u) + 1.0 * self.nu3 for x, u in lp]
             self.tak = cut(self.tak, prism(face(poly_segs(pts)), tuple(-(self.T_TAK + 2.0) * self.nu3)))
         d5 = self.tpl['det5']
         self.DET5_DEG = DEG = self.spec['det5_deg']
@@ -560,7 +560,11 @@ class PLGeometry:
             up = np.array([0.0, self.nf[0], self.nf[1]])                   # square to the floor (the output frame's z)
             outer = [v for v in vertices(self.sidoslit)
                      if abs(float((v - self.P_inR) @ self.n_out) - self.T_SLIT) < 0.05]
+            if not outer:
+                raise ValueError('cutter: its outer face was not found to cut the tip level (internal limit, report it with '
+                                 'the inputs)')
             top = max(outer, key=lambda v: float(v @ up))
+            # lean_deg is the lean from the floor here: the cutter needs wall_ref floor (every cutter preset has it)
             self.sidoslit = common(self.sidoslit, halfspace(top, -up))
             self.CUTTER_BEVEL_DEG = 90.0 - float(self.spec['lean_deg'])
         self.SLIT_TIP_BEHIND_FRONT = float((self.det3_to3d(self.tipB)[1:] - self.front_top) @ self.uf)

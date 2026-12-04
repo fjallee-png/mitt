@@ -1,5 +1,5 @@
 """Masses of a rounded per-class plate table at SRF's width/volume points."""
-import sys, json, math
+import sys, math
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))))
 from bucketgen import registry
 from bucketgen.families.pl import quick

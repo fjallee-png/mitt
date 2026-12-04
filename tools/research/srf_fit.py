@@ -1,5 +1,5 @@
 """Round 13: fit one common plate factor per SRF bucket (our PL profile scaled to its width and volume). Research script, not part of the engine."""
-import sys, json, math, copy
+import sys, json, math
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))))
 from bucketgen import registry
 from bucketgen.families.pl import quick

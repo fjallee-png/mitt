@@ -12,7 +12,7 @@ from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
 from OCP.OCP.collections import List_TopoDS_Shape
 
 from bucketgen.geom.occ_util import read_step, solids
-from bucketgen.geom.cad import volume, centroid, cut
+from bucketgen.geom.cad import volume, centroid
 
 
 def fuzzy_cut(a, b, fuzz=1e-3):

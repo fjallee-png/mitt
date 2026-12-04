@@ -16,7 +16,7 @@ import ezdxf
 import numpy as np
 from ezdxf import path as ezpath
 from shapely import affinity
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString
 from shapely.ops import polygonize, snap, unary_union
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

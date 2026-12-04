@@ -1,6 +1,6 @@
 """Stricter Fusion API mock: real matrices, strict setWithCoordinateSystem, occurrence moves dropped like an
 uncaptured parametric move, Move features applied, centres of mass computed from sketch + extrude + move."""
-import math, json, sys
+import math, sys
 CALLS = []
 # The design whose command is executing (set by addin_mock while a command's execute handler runs). Fusion refuses
 # importToTarget into that design: the import runs a command of its own (Filip's Fusion test, round 40; Autodesk forum

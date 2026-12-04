@@ -219,7 +219,6 @@ def test_rolled_svep_gets_notches_and_a_clear_valsmall():
 def test_pl_profile_inputs_reproduce_the_templates():
     """Presets as profile inputs (round 10) rebuild their archive templates: every part within 0.2 % (symmetric
     difference), the fitted features within the stated mm (tools/fit_pl_profile.py)."""
-    import copy
     from fit_pl_profile import fit, compare
     from bucketgen.families.pl.geometry import PLGeometry
     from bucketgen.geom.cad import volume, centroid, bbox
@@ -350,7 +349,7 @@ def test_s60_bracket_342_inside():
     fam, s = registry.resolve(preset='PL1600_S60')
     s.pop('preset')
     G = PLGeometry(s)
-    (l0, l1), (r0, r1) = bbox(G.ears[0]), bbox(G.ears[1])
+    (_, l1), (r0, _) = bbox(G.ears[0]), bbox(G.ears[1])
     assert abs((r0[0] - l1[0]) - 342.0) < 1e-6
     z = sorted((a + b) / 2 for a, b, _ in G.keps_slots)
     assert abs((z[1] - z[0]) - 362.0) < 1e-6                       # slot centres on the ear mid-planes (342 + 20)
@@ -458,7 +457,7 @@ def test_s40_keps_is_t6_on_v80_and_still_carries_the_ears():
     from shapely.geometry import Polygon
     from bucketgen.families.pl.geometry import PLGeometry
     from bucketgen.families.pl.flats import flat_keps
-    from bucketgen.families.pl.keps import section, V2
+    from bucketgen.families.pl.keps import section
     from bucketgen.geom.cad import volume, common
     assert section(16.0, 10.0, 'inner')['bend_centre'] == pytest.approx(section(16.0)['bend_centre'], abs=1e-9)  # t10: either reference is V2
     ov = {'coupler.type': 'S_GRIND', 'coupler.pin_cc': None, 'coupler.ear_inside': None, 'coupler.size': 'S40',
@@ -549,7 +548,6 @@ def test_ear_plates_end_before_the_rear():
     """Filip round 27: PL1600 keeps its roof and the ear plates' load-spreading tail is trimmed 10 mm before the rear,
     both pin holes kept; PL1800 is grown so its S70 plates (whose rear end is the pin boss) end 10 mm before it."""
     from bucketgen.families.pl.geometry import PLGeometry
-    from bucketgen.families.pl.__init__ import build
     fam, s = registry.resolve(preset='PL1600_S60')
     G = PLGeometry(s)
     assert abs(G.EAR_INSIDE_ROOF - 10.0) < 0.05 and any('tail trimmed' in n for n in G.notes)
@@ -716,7 +714,6 @@ def test_pl_fixed_roof_longer_floor_has_no_gap_at_the_roof_front():
     sidoslit's top front had ended 14 behind the roof's front, an open gap down to Det 5. Its upper straights now slide
     forward so it stands 34.9 ahead, as on the fitted preset (and on the preset itself nothing moves)."""
     from bucketgen.families.pl.geometry import PLGeometry
-    from bucketgen.families.pl.profile import make_template
     fam, spec = registry.resolve(preset='PL1600_S60')
     G0 = PLGeometry(spec)
     assert not any('round 39' in n for n in G0.notes + G0.warnings)
