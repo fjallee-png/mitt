@@ -1,0 +1,35 @@
+# Reference drawings (Drive › Extra documentation)
+
+Dimensioned drawings of bought-in or market buckets that Filip put in Drive for use as references (added 2026-12-04).
+They are other makers' designs: use their **dimensions and proportions** to set or check presets, not their part
+outlines. Everything in mm. "Drawn" = a dimension printed on the drawing; "read" = measured off the pixels.
+
+| File | Kind | Printed dimensions | Our nearest preset | Use |
+|---|---|---|---|---|
+| `profilskopa-s45-300liter_grande.jpg` (SRF) | Profilskopa S45 1600/300, 300 l | 94° between the cutters, 300 at the bottom, 1602 over the sides, 1872 over the cutter tips; side view: 936 long, 395 / 200 / 50 (cutter foot, skär 200, lip 50), skär t20, heights 574 / 625 / 735, roof 21°, top view 46° | PROFIL_S45 (built from it, round 45) | In use |
+| `profilskopa-s60-520liter_grande.jpg` (SRF) | Profilskopa S60, 520 l | **90°** between the cutters, 300 at the bottom, 1752 over the sides, 2097 over the cutter tips; side view: 1171 long, 440 / 250 / 50 (cutter foot, skär 250, lip 50), skär t25, heights 655 / 700 / 901, roof 19°, top view 38° | none (PROFIL1700_S45 is the nearest size) | A PROFIL_S60 preset in the round 45 construction straight from printed dimensions (no pixel reading); a second fit of the cutter construction (below) |
+| `SRF 150mm gallerskopa S45.png` (SRF shop page) + `galler-s45-s50_grande.jpg` (its drawing) | Gallerskopa S45 1500, 550 l, 392 kg, 10-12 t | Round bars Ø40 at c/c 105 (gap 65), 925 deep, 680 high (ear top), 481 (roof front), back 27.5° from vertical, skär 16 x 150 500 HB, 50 lip | GALLER_S45 (kamprofil 50 x 27 through slots, Filip round 31) | Mass and volume check of the round-bar option (`screen.bar: round`, `bar_d: 40`, `pitch: 105`) at 1500 wide; SRF's bars sit **outside** a banana-shaped rib, ours pass through slots |
+| `1600mm Planeringsskopa S60.jpeg` | Planeringsskopa S60 1600 | 1600 over the skär, 1516 between the sides, 1188 long, 699 to the roof, 789 to the pins, back 30°, skär 200 x 25, wear strips 60 TYP at 130, ears c/c 480.5 Ø60 inside 342, 1009 / 1072 pin to skär tip | PL1600_S60 (r2/r3, the shop's own) | Proportion check only: the shop's PL1600 is the master. Ears agree with the S-standard (E 480.5, I 342; ours L3 480.25 inside its ±0.5) |
+| `1200mm Tandskopa S60.png` | Tandskopa S60 1200, 5 teeth | 1200 over the side cutters, 1108 / 1064 inside, teeth c/c 272, 1401 long, 1056 high, back 25°, skär t30 300 deep, 113.9 tooth reach, wear strips 80 TYP, side lean 2° TYP, ears 480.5 / Ø60 / 342, 1159 / 1227 / 1350 pin to tips | TAND5T_S40 (S40), TAND750, TAND2000_S90 | An S60 tandskopa preset (we have none between S40 and S90); tooth pitch and 2° side lean as a check of the tooth layout rule |
+| `va gravs s60ritning_grande lång botten.jpg` (SRF) | VA grävskopa S60, long bottom | Only 1400 long and 129 (skär past the side) printed; the rest by scale | VA500_S45, VA900_stor | Weak: one printed length. Shows SRF's long-bottom VA proportion (side front edge a straight rake, bolt-on edge) |
+| `450mm Kabelskopa S60.jpeg` | Kabelskopa S60 450 | 450 over, 374 inside, 1327 long, 813 + 350 (floor + skär), 555 to the roof front, 999 high, back 24°, skär t25, ears 480.5 / Ø60 / 342, 1199 / 1357 pin to tip | VA500_S45 (smal) | A narrow S60 bucket (kabelskopa) preset or a VA500-on-S60 check: 450 wide is below our VA range (VA500) |
+
+Already in the folder before 2026-12-04 (in use): the S-standard 2011 (coupler table, `library/couplers.json`
+`s_standard`), Open-S Rev A (`couplers.json` sizes), SSAB *Bending Hardox* and *Hardox Welding* (bend and weld tables).
+
+## Cross-check of the round 45 cutter construction with the S60 drawing
+
+The S45 and S60 drawings print the same set of dimensions, and the S60's are all printed (90°, 300, 901, 2097, skär
+t25). Width over the cutter tips, by how the 300 is read:
+
+| Reading of "300 at the bottom" | S45 at 735 (drawn 1872) | S60 at 901 (drawn 2097) |
+|---|---|---|
+| Inside faces at the skär's top, tips over the inside faces (round 45's reading; the S45 build gives about 1800) | 1834 | 2052 |
+| Inside faces at the ground | 1876 | 2102 |
+| Inside faces at the skär's top, tips over the outside faces, cutter t | 1834 + 2t / cos 47° = 1872 → t ≈ 13 | 2052 + 2t / cos 45° = 2097 → t ≈ 16 |
+
+Inference (moderate confidence): the round 45 reading leaves both drawings 38-45 mm narrow at the tips in the same
+way, so it is the reading, not the drawing, that is off. Either the 300 is taken at the ground, or the tips are
+dimensioned over the outside faces and the cutters are about t13-16 (we assume t20 / t15). The open question on cutter
+thickness (DECISIONS, open questions) now has a way to be settled: Filip says which face SRF's 300 and tip widths
+are measured on, or the cutter thickness.

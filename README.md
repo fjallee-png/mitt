@@ -144,4 +144,4 @@ The VA, tand and såll work follows this route:
 3. Compare the reference preset's flats with the template DXFs (deviation report). Explain every deviation and ask Filip before applying a geometry tweak.
 4. Add the regression case. The dialog picks the new family up from the registry with no add-in change.
 
-See `docs/DECISIONS.md` and `docs/families/pl.md`.
+See `docs/DECISIONS.md` and `docs/families/pl.md`. Reference drawings of market buckets (Drive › Extra documentation): `docs/REFERENCES.md`.
