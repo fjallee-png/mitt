@@ -268,6 +268,27 @@ class PLGeometry:
         }
 
     # ------------------------------------------------------------------ helpers
+    def wall_reach(self, segs2d, margin=100.0):
+        """Half-length a yz-prism of this section needs for the outer wall planes to trim both its ends: the largest X of
+        the right wall's outer plane over the section's points, plus a margin (arcs bulge a little past their points).
+        On a steep profilskopa the walls stand far outside the cutting width at roof height (2026-12-04: PROFIL_S45's
+        roof was extruded to 550 while its walls stood at 691-824, so its ends stayed square and open)."""
+        P, n = self.Pout, self.n_out
+        if abs(n[0]) < 1e-9:
+            return None
+        pts = [p for s in segs2d for p in (s[1:3] if s[0] == 'L' else s[1:4])]
+        return max(P[0] - ((y - P[1]) * n[1] + (z - P[2]) * n[2]) / n[0] for y, z in pts) + margin
+
+    @staticmethod
+    def require_trimmed(name, solid, half):
+        """The wall planes must have cut both ends of a prism extruded to +-half: if the part still reaches the ends of
+        its extrusion, they never met it and its end is square and open (stops the build rather than a gap in the cut
+        files)."""
+        b0, b1 = bbox(solid)
+        if b1[0] > half - 0.5 or b0[0] < -half + 0.5:
+            raise ValueError('%s does not reach the side walls (extruded to +-%.0f mm, the walls stand further out): '
+                             'internal limit, report it with the inputs.' % (name, half))
+
     def yz_prism(self, segs2d, x0, x1):
         segs = []
         for s in segs2d:
@@ -345,12 +366,14 @@ class PLGeometry:
         prof_segs = L([self.lip_in, self.T_in], False) + [('A', self.T_in, self.arcpt(self.R_in, self.thm), self.Bk_in)] + \
             L([self.Bk_in, self.top_in, self.top_out, self.Bk_out], False) + \
             [('A', self.Bk_out, self.arcpt(self.R_out, self.thm), self.T_out)] + L([self.T_out, self.lip_out, self.lip_in], False)
+        self.XB = max(self.XB, self.wall_reach(prof_segs) or 0.0)       # past the walls (the ribs use it too)
         svep = self.yz_prism(prof_segs, -self.XB, self.XB)
         keep = [self.inside_ledge_R, self.inside_ledge_L]
         if self.halfmoon:
             keep += [self.facetkeep_R, self.facetkeep_L]
         for h in keep:
             svep = common(svep, h)
+        self.require_trimmed('01 Svep', svep, self.XB)
         self.svep = svep
 
     # ------------------------------------------------------------------ 03 Sida (front edge) + 06 Sidoslit
@@ -455,10 +478,11 @@ class PLGeometry:
         roof_segs = L([self.RB_top, T_top], False) + [('A', T_top, CR + (RI + T_TAK) * b45, T_fo)] + \
             L([T_fo, P0 - self.L_FL * nu, P0 - self.L_FL * nu + T_TAK * ub, T_fi], False) + [('A', T_fi, CR + RI * b45, T_bi)] + \
             L([T_bi, self.RB_top - T_TAK * nu, self.RB_top], False)
-        XR = 0.5 * self.W_CUT + 400.0
+        XR = max(0.5 * self.W_CUT + 400.0, self.wall_reach(roof_segs) or 0.0)     # past the walls, which trim it
         tak = self.yz_prism(roof_segs, -XR, XR)
         for h_ in (self.inside_out_R, self.inside_out_L):
             tak = common(tak, h_)
+        self.require_trimmed('02 Tak', tak, XR)
         self.tak = cut(cut(tak, self.sidoslit), mirror_x(self.sidoslit))
         d5 = self.tpl['det5']
         self.DET5_DEG = DEG = self.spec['det5_deg']
@@ -479,10 +503,12 @@ class PLGeometry:
         self.Q1, self.Q2, self.Q3, self.s1_, self.s2 = cs['S'], cs['V'], cs['E'], cs['s1'], cs['s2']
         self.DET5_FIT = dict(flange_gap=cs['flange_gap'], roof_angle=cs['roof_angle'], roof_wedge=cs['roof_wedge'], t_end=L2)
         takf_segs, self.C5 = bent_strip(self.Q1, self.s1_, L1, self.Q3, self.s2, T_TAKF, RI, ext_end=0.0)
-        takf = self.yz_prism(takf_segs, -XR, XR)
+        X5 = max(XR, self.wall_reach(takf_segs) or 0.0)
+        takf = self.yz_prism(takf_segs, -X5, X5)
         self.below_roof_bot = halfspace(yz(*(self.RB_top - T_TAK * nu)), np.array([0, -nu[0], -nu[1]]))
         for h_ in (self.inside_in_R, self.inside_in_L):
             takf = common(takf, h_)
+        self.require_trimmed('05 Takförstärkning', takf, X5)
         over = volume(common(takf, self.tak))
         if over > 1.0:
             self.warnings.append('Det 5 overlaps the roof by %.0f mm3: check its placement.' % over)

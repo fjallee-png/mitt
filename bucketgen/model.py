@@ -57,6 +57,8 @@ class FlatDef:
     bend_data: list = field(default_factory=list) # [{'angle':..,'ri':..,'k':..,'punch':..,'die':..,'length':..,'min_flange':..}]
     in_stycklista: bool = True
     ext: Optional[list] = None    # filled by the DXF writer: [B, H]
+    ref_area: float = 0.0         # a flat read off a planar face of its part: that face's area, mm2 (checks.flat3d)
+    volume_allowance: float = 0.0  # mm3 the part's volume differs from t x flat area by design (a rib curved round the svep)
 
 
 @dataclass

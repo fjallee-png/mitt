@@ -9,6 +9,8 @@
   "clash": "OK",
   "cutfiles": "OK",
   "plate_fit": "OK",
+  "joints": "OK",
+  "flat3d": "OK",
   "holes": "OK",
   "bends": "OK",
   "coupler": "OK",
@@ -237,15 +239,15 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 681509.4,
-   "perimeter": 3257.57,
+   "area": 696211.9,
+   "perimeter": 3326.18,
    "ext": [
-    888.9,
+    960.62,
     791.65
    ],
    "centroid": [
-    444.45,
-    404.38
+    480.31,
+    409.15
    ],
    "inner_area": 0.0
   },
@@ -379,7 +381,7 @@
    "area": 36116.5,
    "perimeter": 1062.97,
    "ext": [
-    453.62,
+    453.61,
     80.0
    ],
    "centroid": [
@@ -398,7 +400,7 @@
    "area": 35511.6,
    "perimeter": 1047.85,
    "ext": [
-    446.06,
+    446.05,
     80.0
    ],
    "centroid": [
@@ -433,8 +435,8 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 34366.0,
-   "perimeter": 1019.17,
+   "area": 34339.4,
+   "perimeter": 1019.18,
    "ext": [
     430.93,
     80.0
@@ -452,10 +454,10 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 34769.6,
-   "perimeter": 1029.47,
+   "area": 34732.4,
+   "perimeter": 1029.48,
    "ext": [
-    438.93,
+    438.92,
     80.0
    ],
    "centroid": [
@@ -471,14 +473,14 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 36758.2,
+   "area": 36728.2,
    "perimeter": 1080.16,
    "ext": [
-    469.31,
+    469.3,
     80.0
    ],
    "centroid": [
-    234.66,
+    234.65,
     40.29
    ],
    "inner_area": 0.0
@@ -490,14 +492,14 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 40197.3,
+   "area": 40172.7,
    "perimeter": 1167.58,
    "ext": [
-    517.09,
+    517.07,
     80.0
    ],
    "centroid": [
-    258.55,
+    258.54,
     40.39
    ],
    "inner_area": 0.0
@@ -509,14 +511,14 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 44829.5,
-   "perimeter": 1284.88,
+   "area": 44812.0,
+   "perimeter": 1284.87,
    "ext": [
-    578.69,
+    578.67,
     80.0
    ],
    "centroid": [
-    289.35,
+    289.33,
     40.44
    ],
    "inner_area": 0.0
@@ -528,14 +530,14 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 50307.9,
-   "perimeter": 1422.94,
+   "area": 50298.8,
+   "perimeter": 1422.93,
    "ext": [
-    649.49,
+    649.47,
     80.0
    ],
    "centroid": [
-    324.75,
+    324.73,
     40.44
    ],
    "inner_area": 0.0

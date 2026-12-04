@@ -9,6 +9,8 @@
   "clash": "OK",
   "cutfiles": "OK",
   "plate_fit": "OK",
+  "joints": "OK",
+  "flat3d": "OK",
   "holes": "OK",
   "bends": "OK",
   "coupler": "OK",
@@ -523,7 +525,7 @@
    "area": 126380.5,
    "perimeter": 3319.54,
    "ext": [
-    1581.08,
+    1581.07,
     80.0
    ],
    "centroid": [
@@ -637,7 +639,7 @@
    "area": 124098.5,
    "perimeter": 3262.49,
    "ext": [
-    1552.77,
+    1552.76,
     80.0
    ],
    "centroid": [
@@ -694,7 +696,7 @@
    "area": 122784.9,
    "perimeter": 3229.65,
    "ext": [
-    1536.34,
+    1536.33,
     80.0
    ],
    "centroid": [

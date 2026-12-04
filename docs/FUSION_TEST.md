@@ -70,7 +70,7 @@ In **New bucket**, pick the family first: the Preset list then shows that family
 | `va` / `SALL_S40` (UTKAST) | 171.2 kg, 207 / 271 l, 17 bodies | 10 kamprofil bars 50 × 27 through slots in the sides, rounded top outwards, no svep or sidoskär |
 | `va` / `GALLER_S45` (new, UTKAST) | 266.9 kg, 344 / 470 l, 18 bodies | no sidoskär, sides flush with the cutter and the roof, the S45 ears trimmed to symmetrical and 13 ahead of the roof front, bar ends 10 out of the sides, 11 kamprofil bars, 17 Mittplåt (banana plate) on the centre line, the bars through it |
 | `pl` / `PROFIL600_S30` (UTKAST) | 148.8 kg, 241 / 309 l, 10 bodies | sides 27° from the floor, no plan taper |
-| `pl` / `PROFIL_S45` (new, UTKAST) | 236.0 kg, 349 / 423 l, 17 bodies | sides 45° from the floor: seen along the floor, one straight line from 300 at the skär to 1699 at the top |
+| `pl` / `PROFIL_S45` (new, UTKAST) | 253.1 kg, 314 / 389 l, 17 bodies (round 44: the roof and Det 5 now reach the 45° sides, closing the box behind Det 5) | sides 45° from the floor: seen along the floor, one straight line from 300 at the skär to 1699 at the top |
 
 ## 4. New options (one build)
 

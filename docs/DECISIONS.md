@@ -973,6 +973,36 @@ made in Fusion (step 3 blocked).
 Never caught before: the dialog tests opened each preset with its family already set, and the only build through the
 dialog was a PL. Add-in version line: round 43.
 
+## Round 44 (2026-12-04): roof reach, flats from the solids, two new checks
+
+Filip: "Proceed with A" (the profile probe's findings; the B questions are being answered separately).
+
+| Change | Result |
+|---|---|
+| The roof and Det 5 (and the svep and ribs) are extruded past the side walls, then cut flush with the walls' outer faces (the existing rule). They were extruded to a fixed W_CUT/2 + 400 (svep + 700); on PROFIL_S45 (300 cutting width, 45 deg) that is 550 while the walls stand at 691-824 at roof height, so the ends stayed square and open | PROFIL_S45: the roof reaches +-819.7, Det 5 too, both touch the sides. 253.1 kg (+17.1). 314 / 389 l (was 349 / 423): the open ends had joined the box behind Det 5 to the cavity; closed now, it is excluded as on VA900. Every other preset is bit-identical (the old extent is kept where it was enough) |
+| A part that still reaches the end of its extrusion after the wall cut stops the build ("does not reach the side walls") | Guards the roof, Det 5 and the svep: their ends lie on the wall planes along the whole section, or there is no build |
+| The roof and Det 5 flats (PL and VA) are sampled out to the part's own extent, not a width estimate | PROFIL_S45: the roof flat 1611 wide (was cut at 900) |
+| New check Fogar (`joints`): every joint in the weld list touches within 2 mm (limits.json) | Worst on the 12 presets 1.64 mm (the keps slots round the ears, by design). Joint parts are matched by name first ('11 Tandhållare', not the '11 Tand' tips), then by Det number |
+| New check Plåt mot 3D (`flat3d`): area x t plus the bend allowance theta t^2 (0.5 - K) L against the part's volume, within 2 %; a flat read off a face against that face | Worst on the 12 presets -0.42 % |
+
+Found by `flat3d` on its first run (faults in the cut files, older than this round):
+
+- **PL half-moon ribs too long.** On PL1200_S45, PL1600_S60 and PL1800_S70 (bent half-moon sides) the ribs on the radius end on
+  the half-moon facets, like the svep, but their flats were drawn between the side planes: up to a third too long on
+  PL1600_S60 (rib 05: 1117 mm in the file, 871 in the model on the snapshot case), half again on PL1800_S70. The rib flats
+  are now read off the ribs. The PL presets' rib cut files are shorter from this round on.
+- **VA500 roof flat clipped.** Its flat was sampled to W/2 + 200 = 450 while the roof reaches 480: 889 mm wide in the
+  file, 961 in the model. Fixed by the same change as the PL roof.
+- Not a fault: the ribs on the radius are arc strips in the model (t x (1 + t/2R) per unit width), 1.2-2.0 % more than
+  their flat; the flats carry that allowance.
+
+Limit (stated to Filip): the joint check measures the smallest gap per joint, so a joint that touches at one end and
+opens along its length (PROFIL_S45 at a 33-36 deg lean, before this round) passes it. For the roof and Det 5 the reach
+guard covers that case; for other joints it is not checked.
+
+Snapshots re-blessed for the rib flats (pl_s40, pl_s40_keps, pl_s45, pl_s50) and the VA500 roof flat (va500, va500_s40);
+the r2/r3 regression is unchanged (0 unexplained).
+
 ## Filler log (no-input work between rounds)
 
 | Date | Item | Result |

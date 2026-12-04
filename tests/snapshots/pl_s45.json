@@ -9,6 +9,8 @@
   "clash": "OK",
   "cutfiles": "OK",
   "plate_fit": "OK",
+  "joints": "OK",
+  "flat3d": "OK",
   "holes": "OK",
   "bends": "OK",
   "coupler": "OK",
@@ -308,11 +310,11 @@
    "area": 85077.4,
    "perimeter": 2289.24,
    "ext": [
-    1077.1,
+    1077.08,
     80.0
    ],
    "centroid": [
-    538.55,
+    538.54,
     39.83
    ],
    "inner_area": 0.0
@@ -324,15 +326,15 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 81259.7,
-   "perimeter": 2193.8,
+   "area": 80904.1,
+   "perimeter": 2175.81,
    "ext": [
-    1029.39,
+    1029.37,
     80.0
    ],
    "centroid": [
     514.69,
-    39.82
+    39.68
    ],
    "inner_area": 0.0
   },
@@ -343,15 +345,15 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 77670.5,
-   "perimeter": 2103.39,
+   "area": 63997.9,
+   "perimeter": 1801.37,
    "ext": [
-    982.34,
+    858.46,
     80.0
    ],
    "centroid": [
-    491.17,
-    39.84
+    429.23,
+    39.08
    ],
    "inner_area": 0.0
   },
@@ -362,15 +364,15 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 75068.2,
-   "perimeter": 2037.32,
+   "area": 54100.1,
+   "perimeter": 1523.65,
    "ext": [
-    945.35,
+    695.05,
     80.0
    ],
    "centroid": [
-    472.68,
-    39.9
+    347.53,
+    39.71
    ],
    "inner_area": 0.0
   },
@@ -381,15 +383,15 @@
    },
    "holes": [],
    "inner_loops": 0,
-   "area": 73846.6,
-   "perimeter": 2006.2,
+   "area": 55832.7,
+   "perimeter": 1572.94,
    "ext": [
-    924.75,
+    728.87,
     80.0
    ],
    "centroid": [
-    462.37,
-    39.98
+    364.43,
+    40.52
    ],
    "inner_area": 0.0
   },

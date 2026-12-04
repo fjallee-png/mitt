@@ -209,7 +209,7 @@ The regression still builds from the templates. `test_pl_profile_inputs_reproduc
   - Plan 0 puts the floor direction in the side plane, so every point of the front edge cuts the same slope.
   - The default stays GA, so every template and preset is unchanged.
 - **PROFIL_S45** (UTKAST): 45° from the floor, plan 0, 300 cutting width, 1699 over the sidoslits at the top
-  (profile × 0.945), svep and sides t8 Hardox 450, ribs t12. 236.0 kg, 349 / 423 l. Reference Steelwrist VB8-S45:
+  (profile × 0.945), svep and sides t8 Hardox 450, ribs t12. 253.1 kg, 314 / 389 l (round 44; 236.0 kg, 349 / 423 l while its roof stopped short of the walls). Reference Steelwrist VB8-S45:
   1700 / 300, 400 l, 290 kg.
 
 ## Away work 2026-11-29: new options (UTKAST until Filip confirms them on a PL)

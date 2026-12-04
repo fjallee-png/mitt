@@ -1,5 +1,9 @@
 {
   "_source": "Filip 2026-11-26",
   "plate": {"width": 2000, "length": 4000, "margin": 10},
-  "clash_report_min_mm3": 50
+  "clash_report_min_mm3": 50,
+  "joint_gap_mm": 2.0,
+  "_joint_gap_mm": "Filip 2026-12-04 (round 44): every welded joint's parts touch within about 2 mm; the keps slots clear the ears by 1-2 mm by design",
+  "flat3d_pct": 2.0,
+  "_flat3d_pct": "2026-12-04 (round 44): a flat's area x t plus the bend allowance against its 3D part's volume"
 }

@@ -14,8 +14,8 @@ from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.TopAbs import TopAbs_IN, TopAbs_ON
 from OCP.gp import gp_Pnt, gp_Trsf, gp_Vec
 
-from ...geom.cad import face, prism, common, fuse, transform, volume, poly_segs
-from ...geom.flats import simplify, planar_outline, loops2d, x_right, largest, clean2d
+from ...geom.cad import face, prism, common, fuse, transform, volume, poly_segs, bbox
+from ...geom.flats import simplify, planar_outline, plane_face_area, loops2d, x_right, largest, clean2d
 from ...geom.bend import die_min_flange
 from ...geom.rolling import notch_positions, cut_notches, valsmall, valsmall_clear, NOTCH
 from ...model import FlatDef
@@ -111,13 +111,19 @@ def flat_valsmall(G, tag):
                    note='Kontrollmall för valsad svep', volume=P.area * t, subdir='verktyg/', in_stycklista=False, report=info)
 
 
+def _reach_x(solid, hi):
+    """How far out along X a flat's edge is searched: the solid's own extent, never less than the old fixed limit (the
+    limit alone cut PROFIL_S45's roof and Det 5 flats at 900 mm while the parts were 1100, 2026-12-04)."""
+    return max(float(hi), float(max(abs(v) for v in (bbox(solid)[0][0], bbox(solid)[1][0]))) + 10.0)
+
+
 # ---------------------------------------------------------------------------------------------- 02 Tak
 def flat_tak(G, tag, mat):
     RI, KF, T = G.RI, G.KF, G.T_TAK
     OSSB90 = RI + T
     BA90 = math.pi / 2 * (RI + KF * T)
     y_b0 = G.L_MAIN - OSSB90
-    hi = 0.5 * G.W_CUT + 300.0
+    hi = _reach_x(G.tak, 0.5 * G.W_CUT + 300.0)
 
     def roof_mid(u):
         return G.RB_top + u * G.d - (T / 2) * G.nu
@@ -163,7 +169,7 @@ def flat_takf(G, tag, mat):
     t_end = G.DET5_FIT['t_end']                                    # square-cut ends, placed by contact (round 26)
     SB = (RI + T / 2) * math.tan(math.radians(DEG / 2))
     BA = math.radians(DEG) * (RI + KF * T)
-    hi = 0.5 * G.W_CUT + 300.0
+    hi = _reach_x(G.takf, 0.5 * G.W_CUT + 300.0)
     pts = []
     for t in np.linspace(0, L1 - SB, 110):
         xr = x_right(G.takf, *(G.Q1 + max(t, 1e-3) * s1), hi=hi)
@@ -439,4 +445,5 @@ def planar_flat(shape, det, title, qty, mat, t, label, note, pt=None, nrm=None, 
     polys, circles = loops2d(o, ex_, ey_, loops)
     polys = [simplify(np.vstack([P_, P_[:1]]), 0.02) for P_ in polys]
     return FlatDef(det=det, title=title, qty=qty, material=mat, thickness=t, loops=polys, circles=circles, label=label, note=note,
-                   volume=volume(shape) if volume_ is None else volume_, subdir=subdir, report=report or {})
+                   volume=volume(shape) if volume_ is None else volume_, subdir=subdir, report=report or {},
+                   ref_area=plane_face_area(shape, pt, nrm))

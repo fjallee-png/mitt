@@ -51,6 +51,109 @@ def clash(build, limit_cm3, contacts=None):
                 overlaps=bad, detail=sorted(thick, key=lambda r: -r['cm3']))
 
 
+def _side(name):
+    t = name.rsplit(' ', 1)[-1]
+    return t if t in ('H', 'V') else None
+
+
+def joints(build, tol_mm=None):
+    """Every welded joint of the family's joint list touches (Filip round 44: within about 2 mm; the keps slots clear
+    the ears by 1-2 mm by design). Joints name Det numbers ('02 Tak – 03 Sida', '09 Keps – 02 Tak / 08 Öra'); parts are
+    found by their Det number, H pairs with H and V with V. Each part on the left must meet a part on the right; with
+    one Det on the right, each of its parts must also meet a part on the left (each side plate meets the roof).
+    2026-12-04: PROFIL_S45's roof stood 94-198 mm off its 45 deg sides and every check passed."""
+    from ..geom.cad import min_distance
+    tol = float(_lib('limits.json')['joint_gap_mm'] if tol_mm is None else tol_mm)
+    by = {}
+    for k in build.parts:
+        by.setdefault(k[:2], []).append(k)
+    sol = {k: v.solid for k, v in build.parts.items()}
+    bb = {k: bbox(s) for k, s in sol.items()}
+    cache = {}
+
+    def lower(a, b):                                          # box gap: a lower bound of the distance
+        (a0, a1), (b0, b1) = bb[a], bb[b]
+        return float(np.linalg.norm(np.maximum(0.0, np.maximum(a0 - b1, b0 - a1))))
+
+    def dist(a, b):
+        key = (a, b) if a < b else (b, a)
+        if key not in cache:
+            cache[key] = min_distance(sol[a], sol[b])
+        return cache[key]
+
+    def nearest(p, pool):
+        sp = _side(p)
+        best = (None, float('inf'))
+        for q in sorted((q for q in pool if q != p and not (sp and _side(q) and _side(q) != sp)), key=lambda q: lower(p, q)):
+            if lower(p, q) >= best[1] or best[1] <= tol:
+                break
+            d = dist(p, q)
+            if d < best[1]:
+                best = (q, d)
+        return best
+
+    def named(label):                                         # '11 Tandhållare' (not the '11 Tand' tips), else by Det
+        hit = [k for k in build.parts if k.lower().startswith(label.lower())]
+        return hit or by.get(label[:2], [])
+
+    rows, bad = [], []
+    for j in getattr(build, 'joints', None) or []:
+        left, right = [s.strip() for s in j['joint'].split('–', 1)]
+        A = named(left)
+        labels = [s.strip() for s in right.split('/')]
+        dets = [lb[:2] for lb in labels]
+        Bs = [n for lb in labels for n in named(lb)]
+        if not A or not Bs:
+            continue                                          # a joint of parts this bucket does not have
+        meets = [(p,) + nearest(p, Bs) for p in A]
+        if len(dets) == 1:
+            meets += [(q,) + nearest(q, A) for q in Bs]
+        meets = [m for m in meets if m[1] is not None]
+        if not meets:
+            continue
+        p, q, d = max(meets, key=lambda m: m[2])
+        row = dict(joint=j['joint'], worst=[p, q], gap_mm=round(d, 2))
+        rows.append(row)
+        if d > tol:
+            bad.append(row)
+    return dict(status='OK' if not bad else 'FAIL', tol_mm=tol, open=bad, joints=rows)
+
+
+def flat3d(build, tol_pct=None):
+    """Each flat against its 3D part: the flat's area x t, plus the bend allowance theta*t^2*(0.5-K)*L per bend (the
+    flat is developed on the neutral axis, the part's volume is its mid-surface times t), equals the part's volume
+    within tol_pct. 2026-12-04: PROFIL_S45's roof and Det 5 flats were sampled only out to 900 mm while the parts were
+    1100 mm (and should have been 1640): the cut files would have been short and nothing said so."""
+    import math
+    tol = float(_lib('limits.json')['flat3d_pct'] if tol_pct is None else tol_pct)
+    rows, bad = [], []
+    for f in build.flats:
+        if not f.loops or not f.thickness or not f.volume or (f.subdir or '').startswith('verktyg'):
+            continue
+        a = Polygon(f.loops[0]).area - sum(Polygon(lp).area for lp in f.loops[1:]) - \
+            sum(math.pi * r * r for _, _, r in (f.circles or []))
+        name = '%s %s' % (f.det, f.title) + (' (%s)' % f.subdir.strip('/') if f.subdir else '')
+        if f.ref_area:                                        # read off its part's face: the flat must be that face (its
+            pct = 100.0 * (a - f.ref_area) / f.ref_area       # edges may be bevelled in 3D, e.g. the half-moon on the svep)
+            row = dict(flat=name, diff_pct=round(pct, 2), against='3D face')
+            rows.append(row)
+            if abs(pct) > tol:
+                bad.append(row)
+            continue
+        allow = float(f.volume_allowance or 0.0)
+        for bd in f.bend_data or []:
+            ang, k, L = bd.get('angle'), bd.get('k'), bd.get('length')
+            if ang is None or k is None or not L:
+                continue
+            allow += math.radians(float(ang)) * f.thickness ** 2 * (0.5 - float(k)) * float(L)
+        pct = 100.0 * (a * f.thickness + allow - f.volume) / f.volume
+        row = dict(flat=name, diff_pct=round(pct, 2), against='3D volume')
+        rows.append(row)
+        if abs(pct) > tol:
+            bad.append(row)
+    return dict(status='OK' if not bad else 'FAIL', tol_pct=tol, off=bad, flats=rows)
+
+
 def plate_fit(build):
     lim = _lib('limits.json')['plate']
     L, W = lim['length'] - 2 * lim['margin'], lim['width'] - 2 * lim['margin']

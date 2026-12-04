@@ -15,7 +15,7 @@ from ...geom.cad import volume
 from ...geom.flats import simplify, x_right
 from ...geom.rolling import notch_positions, cut_notches, valsmall, valsmall_clear, NOTCH
 from ...model import FlatDef
-from ..pl.flats import planar_flat, _fmt
+from ..pl.flats import planar_flat, _fmt, _reach_x
 
 
 def svep_halfwidth(G, s):
@@ -76,7 +76,7 @@ def flat_valsmall(G, tag):
 
 def flat_tak(G, tag, mat):
     d, nu, T, RI, KF = G.d, G.nu, G.T_TAK, G.RI, G.KF
-    hi = G.W / 2 + 200.0
+    hi = _reach_x(G.tak, G.W / 2 + 200.0)
     e = 0.05
 
     def xr(Q):
@@ -127,6 +127,19 @@ def flat_ribs(G, tag, mat):
     for i, ((sa, sb), sol) in enumerate(zip(G.rib_s, G.ribs)):
         La, Lb = G.rib_length(sa, t / 2), G.rib_length(sb, t / 2)
         poly = np.array([(-La / 2, 0.0), (La / 2, 0.0), (Lb / 2, w), (-Lb / 2, w)])
+        if getattr(G, 'RIB_KIND', 'ribs') != 'plate':
+            # the rib's own ends, read off the solid across its width at mid-thickness: on a PL with a half-moon side
+            # the ribs end on the half-moon facets, inside the side planes (2026-12-04: the trapezoid between the
+            # planes made PL1600_S60's ribs up to 33 % too long in the cut files)
+            hi = _reach_x(sol, max(La, Lb) / 2 + 50.0)
+            half = []
+            for s_ in np.linspace(sa + 0.05, sb - 0.05, 41):
+                xr = x_right(sol, *G.out_pt(s_, t / 2), hi=hi)
+                if xr is not None:
+                    half.append((xr, s_ - sa))
+            if len(half) >= 2:
+                R_ = simplify(np.array([(half[0][0], 0.0)] + half[1:-1] + [(half[-1][0], w)]), 0.1)
+                poly = np.vstack([R_, (R_ * [-1, 1])[::-1]])            # as the roof flat: up the right, back down the left
         Lfo = getattr(G, 'RIB_FLOOR', None) or (G.Yc - G.Y0)
         where = 'golvet' if sb <= Lfo else ('radien' if sa >= Lfo else 'golvet/radien')
         plate = getattr(G, 'RIB_KIND', 'ribs') == 'plate'
@@ -143,8 +156,13 @@ def flat_ribs(G, tag, mat):
             wroll = max(La, Lb)
             bd = [dict(part='14 Slitplåt botten', angle=round(deg, 2), length=wroll, ri=R_sv, k=0.5, t=t, mat=mat, kind='rolled',
                        plate_width=wroll)]
+        allow = 0.0
+        s_arc = max(0.0, sb - max(sa, Lfo_))
+        if not plate and s_arc > 0.0:                         # on the radius the rib is an arc strip r = 0..t outside the
+            R_sv = (G.R_out if hasattr(G, 'R_out') else G.Ri + G.T_SV)   # svep: t x (1 + t/2R) per unit width there
+            allow = Polygon(poly).area / w * s_arc * t * t / (2.0 * R_sv)
         out.append(FlatDef(det=det, title=nm, qty=1, material=mat, thickness=t, loops=[poly], label=label, bend_data=bd,
-                           note='%.0f mm från framkant' % sa, volume=volume(sol),
+                           note='%.0f mm från framkant' % sa, volume=volume(sol), volume_allowance=allow,
                            report=dict(s_from_front=round(sa, 1), length_front=round(La, 1), length_back=round(Lb, 1))))
     return out
 
@@ -191,7 +209,7 @@ def flat_takf(G, tag, mat):
     t_end = float(D['t_end'])                                     # square-cut ends (Filip round 25: fits as cut)
     SB = (RI + T / 2) * math.tan(math.radians(DEG / 2))
     BA = D['BA']
-    hi = G.W / 2 + 300.0
+    hi = _reach_x(G.takf, G.W / 2 + 300.0)
     pts = []
     for t in np.linspace(0, L1 - SB, 90):
         xr = x_right(G.takf, *(Q1 + max(t, 1e-3) * s1), hi=hi)         # just inside the square end

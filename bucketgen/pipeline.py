@@ -89,6 +89,8 @@ def run(spec, out_dir, do_checks=True, log=print):
         from .checks.cutfiles import cutfiles
         chk['cutfiles'] = cutfiles(flats_dir)                 # the written DXFs as the CAM will import them
         chk['plate_fit'] = C.plate_fit(B)
+        chk['joints'] = C.joints(B, cs.get('joint_gap_mm'))     # every welded joint touches (Filip round 44)
+        chk['flat3d'] = C.flat3d(B, cs.get('flat3d_pct'))      # every flat is its 3D part (round 44)
         hole_cc = dict(cs.get('hole_cc') or {})
         cp_ = spec.get('coupler') or {}
         if cp_.get('type') == 'S_GRIND':                    # the S class sets the ear pins, whatever the preset said

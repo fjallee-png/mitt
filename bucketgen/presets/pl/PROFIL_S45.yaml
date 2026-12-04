@@ -8,7 +8,8 @@
 #    top (profile x 0.945; 1594 over the side plates)
 #  - svep and sides t8 Hardox 450: the 45 deg sides cut the slope and wear as the bottom does (t6: about 20 kg less)
 #  - ribs on by the S40+ class rule: t = skär 20 - svep 8 = 12, width 80 (Filip's shop rule for t10-20)
-# Result: 349 l struck / 423 l heaped (ISO 7451), 236 kg.
+# Result: 314 l struck / 389 l heaped (ISO 7451), 253 kg (round 44: the roof and Det 5 reach the 45 deg sides; before, they
+# stopped 94-198 mm short, the box behind Det 5 counted as volume: 349 / 423 l, 236 kg).
 base: PROFIL600_S30
 tag: PROFIL_S45
 title: profilskopa 45 grader + S45 (utkast)

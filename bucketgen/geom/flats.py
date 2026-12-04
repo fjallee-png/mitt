@@ -75,10 +75,12 @@ def square_edged(shape, pt_a, pt_b, nrm, reach=2000.0):
     return common(out, shape) if out is not None else shape
 
 
-def planar_outline(shape, pt=None, nrm=None, tol=0.1):
-    """Outline loops of the largest planar face (optionally the one on a given plane).
+def plane_face_area(shape, pt=None, nrm=None, tol=0.1):
+    """Area of the planar face planar_outline() reads (the largest, optionally the one on a given plane)."""
+    return _plane_face(shape, pt, nrm, tol)[0]
 
-    Returns (origin, ex, ey, n, loops) where loops = [[(is_arc, pts3d, radius), ...], ...]."""
+
+def _plane_face(shape, pt, nrm, tol):
     best = None
     ex = TopExp_Explorer(shape, TopAbs_FACE)
     while ex.More():
@@ -99,7 +101,14 @@ def planar_outline(shape, pt=None, nrm=None, tol=0.1):
                 if best is None or g.Mass() > best[0]:
                     best = (g.Mass(), f, n_, o)
         ex.Next()
-    _, f, n_, o = best
+    return best
+
+
+def planar_outline(shape, pt=None, nrm=None, tol=0.1):
+    """Outline loops of the largest planar face (optionally the one on a given plane).
+
+    Returns (origin, ex, ey, n, loops) where loops = [[(is_arc, pts3d, radius), ...], ...]."""
+    _, f, n_, o = _plane_face(shape, pt, nrm, tol)
     a = np.array([1.0, 0, 0]) if abs(n_[0]) < 0.9 else np.array([0, 0, 1.0])
     exv = np.cross(n_, a)
     exv /= np.linalg.norm(exv)

@@ -642,8 +642,15 @@ def test_profilskopa_s45_45deg(tmp_path):
     assert abs(n[1]) < 1e-3 and abs(abs(n[0]) - abs(n[2])) < 1e-3              # 45 deg from the floor, no plan angle
     xs = [bbox(getattr(q, 'solid', q)) for q in B.parts.values() if q is not None]
     assert 1690.0 < max(hi[0] for lo, hi in xs) - min(lo[0] for lo, hi in xs) < 1710.0
-    assert 335.0 < B.report['capacity']['struck_l'] < 365.0 and 225.0 < B.report['mass_total'] < 250.0
+    # round 44: the roof and Det 5 reach the 45 deg walls (they stopped at +-550, 94-198 mm short, ends open), which
+    # closes the box behind Det 5: it is no longer counted as volume (349 / 423 l before), and the mass gains 17 kg
+    assert 305.0 < B.report['capacity']['struck_l'] < 325.0 and 245.0 < B.report['mass_total'] < 262.0
     assert G.RIBS_ON and any(f.det == '13' and abs(f.thickness - 12.0) < 1e-9 for f in B.flats)
+    ch = B.report['checks']
+    assert ch['joints']['status'] == 'OK' and ch['flat3d']['status'] == 'OK', (ch['joints'], ch['flat3d'])
+    lo, hi = bbox(next(q.solid for n, q in B.parts.items() if n.startswith('02')))
+    assert hi[0] > 800.0 and lo[0] < -800.0
+    assert next(f for f in B.flats if f.det == '02').ext[0] > 1600.0           # its cut file too (it was cut at 900)
 
 
 def test_ribs_refused_on_halfmoon_profile_bucket():
@@ -730,3 +737,59 @@ def test_pin_on_teeth_warning_names_the_system_built():
     w = [x for x in G.warnings if 'No tooth system' in x]
     assert len(w) == 1 and 'J250 used (the largest that takes the t25 skär)' in w[0], G.warnings
     assert not any('J350' in x for x in G.warnings + G.notes), (G.warnings, G.notes)
+
+
+def test_joint_and_flat_checks_catch_a_gap_and_a_short_flat():
+    """Round 44: the two checks that would have caught PROFIL_S45 (its roof 94-198 mm off the walls, its roof and Det 5
+    flats cut at 900 mm while the parts were 1100): a joint more than 2 mm apart fails, a touching one passes; a flat
+    that is not its part fails."""
+    from types import SimpleNamespace as NS
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
+    from OCP.gp import gp_Pnt
+    from bucketgen.checks import joints, flat3d
+    from bucketgen.model import FlatDef
+
+    def box(x0, x1):
+        return NS(solid=BRepPrimAPI_MakeBox(gp_Pnt(x0, 0, 0), gp_Pnt(x1, 100, 10)).Shape())
+    for gap, want in ((0.0, 'OK'), (1.5, 'OK'), (5.0, 'FAIL')):
+        b = NS(parts={'02 Tak': box(0, 100), '03 Sida H': box(100 + gap, 110 + gap), '11 Tand 1': box(500, 510)},
+               joints=[dict(joint='02 Tak – 03 Sida'), dict(joint='11 Tandhållare – 07 Skär')], flats=[])
+        r = joints(b)
+        assert r['status'] == want and [j['joint'] for j in r['joints']] == ['02 Tak – 03 Sida'], (gap, r)
+    sq = [(0, 0), (100, 0), (100, 100), (0, 100)]
+    ok = FlatDef(det='02', title='Tak', qty=1, material='S355', thickness=10.0, loops=[sq], volume=1e5)
+    short = FlatDef(det='02', title='Tak', qty=1, material='S355', thickness=10.0, loops=[[(0, 0), (82, 0), (82, 100), (0, 100)]],
+                    volume=1e5)
+    assert flat3d(NS(flats=[ok]))['status'] == 'OK'
+    r = flat3d(NS(flats=[short]))
+    assert r['status'] == 'FAIL' and abs(r['off'][0]['diff_pct'] + 18.0) < 0.01
+
+
+def test_halfmoon_rib_flats_end_on_the_facets():
+    """Round 44, found by the new flat check: on a PL with a bent half-moon the ribs on the radius end on the half-moon
+    facets, inside the side planes (as the svep does), but their flats were drawn between the side planes: PL1600_S60's
+    ribs were up to a third too long in the cut files. The flats are now read off the ribs."""
+    from bucketgen.families import pl
+    from bucketgen.checks import flat3d
+    fam, spec = registry.resolve(preset='PL1600_S60')
+    B = pl.build(spec)
+    G = B.geometry
+    rows = [r for r in flat3d(B)['flats'] if r['flat'].startswith('13')]
+    assert len(rows) == 7 and max(abs(r['diff_pct']) for r in rows) < 0.2, rows
+    for f, (sa, sb) in zip([f for f in B.flats if f.det == '13'], G.rib_s):
+        width = float(np.ptp(np.array(f.loops[0])[:, 0]))
+        assert width <= max(G.rib_length(sa, G.T_RIB / 2), G.rib_length(sb, G.T_RIB / 2)) + 0.5   # never past the planes
+    f5 = next(f for f in B.flats if f.title == 'Slitlist 05')
+    assert float(np.ptp(np.array(f5.loops[0])[:, 0])) < G.rib_length(G.rib_s[4][1], G.T_RIB / 2) - 150.0
+
+
+def test_va500_roof_flat_reaches_the_roof_ends():
+    """Round 44, found by the new flat check: VA500's roof flat was sampled only out to W/2 + 200 = 450 mm while the roof
+    reaches 480: the cut file was 889 mm wide instead of 961. The flats now follow the solids."""
+    from bucketgen.families import va
+    from bucketgen.checks import flat3d
+    fam, spec = registry.resolve(preset='VA500_S45')
+    B = va.build(spec)
+    f = next(f for f in B.flats if f.det == '02')
+    assert float(np.ptp(np.array(f.loops[0])[:, 0])) > 950.0
+    assert next(r for r in flat3d(B)['flats'] if r['flat'] == '02 Tak')['diff_pct'] > -0.5

@@ -58,6 +58,14 @@ def volume(s):
 
 def area(s):
     g=GProp_GProps(); BRepGProp.SurfaceProperties_s(s,g); return g.Mass()
+
+
+def min_distance(a, b):
+    """Smallest distance between two shapes' boundaries (0 where they touch or cross)."""
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    d = BRepExtrema_DistShapeShape(a, b)
+    d.Perform()
+    return float(d.Value()) if d.IsDone() else float('nan')
 def centroid(s):
     g=GProp_GProps(); BRepGProp.VolumeProperties_s(s,g); c=g.CentreOfMass(); return np.array([c.X(),c.Y(),c.Z()])
 def bbox(s):

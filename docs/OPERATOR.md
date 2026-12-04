@@ -37,6 +37,8 @@ Every build runs every check. A build is FAIL if any check fails, and WARN if an
 | Fäste (coupler) | Ears outside the S-standard (spacing, pin centres, plate) | — |
 | Skärfiler (cut files) | A DXF that would import wrong: open or crossing contours, repeated points, holes outside the outline or touching, wrong units | Cut length and narrowest web per file |
 | Fusion-paket | The package would not place correctly in Fusion (tested against a mock of Fusion's API) | — |
+| Fogar (joints) | Two parts that the weld list joins are more than 2 mm apart somewhere none of them touch (round 44) | The worst gap per joint; designed clearances such as the keps slots round the ears (1-2 mm) |
+| Plåt mot 3D (flat3d) | A flat is not its 3D part: area × t plus the bend allowance differs from the part's volume by more than 2 %, or a flat read off a face differs from that face (round 44) | The difference per flat |
 
 The two failures you will see in the size sweep are real shop limits, not bugs:
 - a PL1800 wider than about 2050 has a svep plate wider than the 2000 mm rolls;
