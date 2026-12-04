@@ -34,3 +34,48 @@ top corners, and the end face at each tip is about 18 mm wide and level (t = 18 
 t 12.75 by the dimensions, t12 built (stock; 1870 over the tips, 2 mm short; t13 would give 1873). The S30 drawing read
 the same way gives t 14.9 from its 1121 over the tips: the t15 assumed in round 45, a check of the reading. The S60's
 2097 gives t ≈ 16 the same way.
+
+## Our S60 buckets against the S60 drafts (2026-12-04)
+
+Printed dimensions against our builds, measured the same way (exact on our side; the drafts' printed figures). BucketGen
+has one S60 bucket, PL1600_S60; the tandskopa and kabelskopa rows are our nearest presets re-classed to S60 at the
+drafts' widths (TAND5T_S40 at 1200, VA500_S45 at 450). Dimensions whose end points the drafts leave unclear (1009, 1159,
+1199, 1227, 555, the back angles) are not compared.
+
+**1600 planeringsskopa vs PL1600_S60** (the shop's own archive model)
+
+| | Draft | Ours | Difference |
+|---|---|---|---|
+| Over the skär | 1600 | 1600 | 0 |
+| Inside between the sides | 1516 | 1511 (svep), 1474 at the lip, 1538 between the sidoslit tips | -5 |
+| Back to the skär tip | 1188 | 1169 | -19 (-1.6 %) |
+| Front pin centre to the skär tip | 1072 | 1015 | -57 (-5.3 %) |
+| Roof top (front view) | 699 | 732 | +33 |
+| Top (front view; ours: front pin top) | 789 | 873 | +84 |
+| Pin c/c, inside the ears | 480.5, 342 | 480.25, 341.5 | within the S-standard |
+| Skär | 200 x 25 | 250 x 25 | +50 deep |
+| Wear strips | 60 wide | 80 wide (Filip round 7), 7 | +20 |
+
+**1200 tandskopa vs TAND5T_S40 re-classed to S60, 1200 wide** (a 5 t bucket; the build warns its S60 ears pass the roof)
+
+| | Draft | Ours | Difference |
+|---|---|---|---|
+| Over the side cutters | 1200 | 1200 | set |
+| Inside (body) | 1064 | 1180 (svep) | +116 |
+| Back to the tooth tip | 1401 | 1186 | -215 (-15 %) |
+| Front pin centre to the tooth tip | 1350 | 1069 | -281 (-21 %) |
+| Top (front view; ours: front pin top) | 1056 | 822 | -234 |
+| Teeth | 5 at 272 | 7 at 200 | |
+| Skär | 300 x 30 | 151 x 20 | -149 deep, -10 thick |
+| Wear strips | 80 | 80 | 0 |
+
+**450 kabelskopa vs VA500_S45 re-classed to S60, 450 wide** (a V-sided bucket; the draft's sides are straight)
+
+| | Draft | Ours | Difference |
+|---|---|---|---|
+| Over the front | 450 | 450 | set |
+| Over the top / inside | 450 / 374 | 949 / 742 (V sides) | a different shape |
+| Back to the skär tip | 1327 | 1349 | +22 (+1.7 %) |
+| Front pin centre to the skär tip | 1357 | 1326 | -31 (-2.3 %) |
+| Top (front view; ours: front pin top) | 999 | 1172 | +173 |
+| Skär | 350 x 25 | 280 x 25 | -70 deep |
