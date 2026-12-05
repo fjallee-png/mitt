@@ -54,3 +54,31 @@ def test_prototype_core_rules():
     # the cutter front moved 100 forward (-Y) on sides with |x| = 500 - 0.1 y: holding the width there narrows the
     # bucket by 2 x 0.1 x 100 = 20 mm everywhere else
     assert abs(o['dWe'] - (-20.0)) < 1e-9
+
+
+CLS = r"""
+const C = require(process.argv[1]);
+const P = (det) => ({ det, tris: [] });
+const data = { cls: 'S60', keps: true, spec: { coupler: { size: 'S60' }, keps: { enabled: true } },
+               parts: [P('01'), P('08'), P('09'), P('10'), P('13')],
+               classes: { 'S60': { parts: [P('08')], ear_x: 1 }, 'S70+keps': { parts: [P('08'), P('09')], ear_x: 2 } } };
+const r = (job) => { const o = C.classData(data, job); return [o.cls, o.data.variant || null, o.data.parts.map((p) => p.det).join(','), o.error || null]; };
+console.log(JSON.stringify({
+  same: r({ coupler: { size: 'S60' }, keps: { enabled: true } }),
+  off: r({ coupler: { size: 'S60' }, keps: { enabled: false } }),
+  up: r({ coupler: { size: 'S70' }, keps: { enabled: true } }),
+  none: r({ coupler: { size: 'S80' }, keps: { enabled: true } }) }));
+"""
+
+
+@pytest.mark.skipif(shutil.which('node') is None, reason='node not installed')
+def test_class_variants_follow_the_keps():
+    """Round 55: a planeringsskopa's class variants are keyed 'S60' (keps off) and 'S60+keps'; the coupler parts swap
+    when the class or the keps changes, the cache key carries the keps, and a missing variant is an error."""
+    r = subprocess.run(['node', '-e', CLS, os.path.join(ROOT, 'tools', 'prototype_core.js')], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    o = json.loads(r.stdout)
+    assert o['same'] == [None, None, '01,08,09,10,13', None]
+    assert o['off'] == ['S60', 'S60', '01,13,08', None]
+    assert o['up'] == ['S70+keps', 'S70+keps', '01,13,08,09', None]
+    assert o['none'][0] == 'S80+keps' and 'no engine ears' in o['none'][3]

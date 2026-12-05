@@ -23,7 +23,7 @@ const THICK = {
         'coupler.ear_t': ['08'] },
 };
 const LIVE = {
-  pl: ['width', 'width_def', 'profile.floor_len', 'profile.roof_h', 'profile.scale', 'profile.radius', 'coupler.size', 'tag', 'rev', 'sizing.target_l',
+  pl: ['width', 'width_def', 'profile.floor_len', 'profile.roof_h', 'profile.scale', 'profile.radius', 'coupler.size', 'keps.enabled', 'tag', 'rev', 'sizing.target_l',
        'sizing.basis', 'sizing.vary', 'materials.*', 'welds.mode', 'checks.clash_max_cm3', 'sweep.valsmall', 'sweep.roll_notches',
        'sweep.notch_step_deg'],
   va: ['width', 'profile.floor_len', 'profile.back_len', 'profile.Ri', 'coupler.size', 'tag', 'rev', 'sizing.target_l', 'sizing.basis', 'sizing.vary',
@@ -463,16 +463,20 @@ function sizeWidth(data, pos, job, target, basis, lo, hi) {
 // data.classes[size] holds the ears (and keps / stag) the engine builds for that S class on this bucket; a job with another
 // class swaps them in (exact parts, then stretched like the preset's ears). Returns { data, cls, error }.
 function classData(data, job) {
-  const want = get(job, 'coupler.size'), have = get(data.spec, 'coupler.size');
-  if (!data.classes || want == null || want === have) return { data, cls: null };
-  const v = data.classes[want];
-  if (!v || v.error) return { data, cls: want, error: v ? v.error : 'no engine ears for ' + want + ' on this bucket' };
+  // the coupler class's own ears; on a planeringsskopa also with or without a keps (round 55: 'S60' / 'S60+keps')
+  const want = get(job, 'coupler.size'), have = data.cls != null ? data.cls : get(data.spec, 'coupler.size');
+  const kw = !!get(job, 'keps.enabled'), kh = data.keps != null ? !!data.keps : !!get(data.spec, 'keps.enabled');
+  const kepsVar = !!(data.classes && Object.keys(data.classes).some((k) => k.endsWith('+keps')));
+  if (!data.classes || want == null || (want === have && (!kepsVar || kw === kh))) return { data, cls: null };
+  const key = want + (kepsVar && kw ? '+keps' : '');
+  const v = data.classes[key];
+  if (!v || v.error) return { data, cls: key, error: v ? v.error : 'no engine ears for ' + key + ' on this bucket' };
   const COUPLER = v.ribs ? ['08', '09', '10', '13'] : ['08', '09', '10'];   // class-rule wear ribs follow the class too
   const ref = data.parts.find((p) => p.det === '08') || {};
   const keep = data.parts.filter((p) => !COUPLER.includes(p.det));
   const extra = v.parts.map((p) => Object.assign({ color: ref.color || '#c8a24a', material: ref.material || 'S355J2+N', cap: [], seg: [] }, p));
-  return { data: Object.assign({}, data, { parts: keep.concat(extra), ear_x: v.ear_x, cls: want, clsWarnings: v.warnings || [],
-                                            clsNotes: v.notes || [] }), cls: want };
+  return { data: Object.assign({}, data, { parts: keep.concat(extra), ear_x: v.ear_x, variant: key, clsWarnings: v.warnings || [],
+                                            clsNotes: v.notes || [] }), cls: key };
 }
 
 // ------------------------------------------------------------------ registry validation (bucketgen/registry.py validate)

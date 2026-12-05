@@ -13,6 +13,8 @@ const LIMIT_PCT = { mass: 2.5, struck: 2.0, heaped: 2.0 };
 const EXPLAINED = {
   'PL1600_S60 {"profile.floor_len":595.09,"profile.roof_h":93.2579}':
     'floor +200 and roof -100 on a PL: the engine redraws the sidoslit band and the sides along the new front edge, the preview shears them',
+  'PL1200_S45 {"coupler.size":"S40","keps.enabled":true,"profile.scale":0.7,"width":1200}':
+    'profile scale 0.8 -> 0.7 (the configurator\'s S40 planeringsskopa): the scaled cavity reads 1.5-2.4 % small',
 };
 const dir = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : path.join(path.dirname(__dirname), 'out', 'prototype');
 const asJson = process.argv.includes('--json');

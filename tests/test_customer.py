@@ -68,3 +68,19 @@ def test_customer_command_line():
     r = json.loads(out)
     assert r['preset'] == 'KABEL450_S60' and r['cls'] == 'S40' and r['tag'] == 'KABEL450_S40'
     assert any('No kabelskopa for S40' in n for n in r['notes'])
+
+
+def test_planeringsskopa_keps_on_and_off():
+    """Round 55: the keps is a baseline choice. S60 with keps is PL1600_S60 as it stands; without it the shop's own
+    S_GRIND S60 plates; S30 has none; a tandskopa refuses the field."""
+    r = brief_to_spec(dict(type='planering', machine_t=14, keps=True), quick=False, grow=False)
+    assert r['preset'] == 'PL1600_S60' and r['overrides'] == {} and r['spec']['keps']['enabled'] is True
+    r = brief_to_spec(dict(type='planering', machine_t=14, keps=False), quick=False, grow=False)
+    assert r['spec']['keps']['enabled'] is False and r['spec']['coupler']['type'] == 'S_GRIND'
+    assert r['spec']['coupler']['size'] == 'S60'
+    r = brief_to_spec(dict(type='planering', machine_t=3, keps=True), quick=False, grow=False)
+    assert r['cls'] == 'S40' and r['spec']['keps']['enabled'] is True
+    for brief, msg in ((dict(type='planering', machine_t=0.8, keps=True), 'from S40 up'),
+                       (dict(type='tand', machine_t=14, keps=True), 'planeringsskopa')):
+        with pytest.raises(registry.SpecError, match=msg):
+            brief_to_spec(brief, quick=False)

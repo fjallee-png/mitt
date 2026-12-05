@@ -1212,6 +1212,25 @@ supports, mark it UTKAST, record it here, and keep it easy to overrule.
 | 6 | Languages (4d): Swedish, then Finnish, then English | Markets in round 53 | Customer text (the måttskiss) in Swedish now, kept apart for translation |
 | 7 | VA rib width off the table (open question 5): the nearest width with a warning, as the PL | The PL's rule; the table's 80 for t10-t20 | t6 / t12 ribs without `wear_ribs.width` build at 80 with a warning. The PL called the VA's rule and added its warning on the exception; now one rule serves both (the snapshots caught the PL S40-S50 builds losing the warning on the way) |
 
+## Round 55 (2026-12-05): the customer configurator on the prototype page
+
+Filip: "I want the customer to be able to adjust parameters and sliders on a chosen model and size while seeing the
+result in a preview window. For example: Planeringsskopa S60 With keps. After locking those baseline choices in the
+customer/me/colleague should be able to tweak and adjust the width, length, profile, height etc. All while a preview
+window shows the result."
+
+| # | Built | Choice made here (UTKAST, overrule any) |
+|---|---|---|
+| 1 | The prototype page opens in **Kund** mode: step 1 picks the type, the coupler class (or the machine weight, by the round 54 load table) and, on a planeringsskopa, the keps; the baseline is `brief_to_spec` with the full figures. **Lås grunden** opens step 2 | The page's default is planering S60 with keps (Filip's example). The workshop dialog is one click away (**Verkstad**, or `#verkstad` in the link); opening a bucket's link goes straight to it |
+| 2 | Step 2: sliders over the live preview. PL: width, floor length, roof height over the radius, svep radius, size (profile scale). VA: width, floor length, back length, svep radius. Each has a number box beside it; the figures under the model show the 2:1 heap, mass and width with the change from the baseline, then struck, ISO 1:1 and B x D x H | Slider span 0.5-1.6 x the baseline (size 75-130 %), cut to the registry's limits. The 2:1 heap leads (the suppliers' basis, round 54 #4) |
+| 3 | Outside the range tried by the validation builds the value turns amber with "utanför provat område: verkstaden kontrollerar"; the engine's warnings show under the sliders | A warning, not a stop: the engine build is the judge, as on the workshop page |
+| 4 | **Skapa förfrågan**: a plain Swedish request text (type, class, keps, each changed figure against the baseline, the figures) and the job JSON, both with copy buttons. Nothing is sent anywhere | Round 54 #5 (a quote request, no order, no prices). The page has no back end; the text is pasted into a mail or the web form later |
+| 5 | The keps is a baseline choice (engine): `brief_to_spec(keps=...)`, planeringsskopa only, from S40 (none on S30, S30/180, round 14). Off on PL1600 / PL1800 / PL1200 takes the shop's own S_GRIND plates for the class | The page carries the coupler parts of each class with and without keps (`S60` / `S60+keps`) from engine builds, so the ears and the keps swap without a rebuild. 3 more validation builds (31): PL1600 without keps 507.0 kg on the page against 507.1 by the engine; PL1200 S40 with keps at scale 0.7 reads the heap 2.35 % low (the scale stretch), explained on the page |
+
+Open from this round: the engine's warnings are in English in Kund mode (the round 54 language order puts Swedish first;
+translating them is the i18n step of `docs/WEB.md`). The phone layout keeps the model at the top (36 % of the screen)
+and the three main figures under it while the sliders scroll.
+
 ## Filler queue (no-input work, in order; rounds 52-53)
 
 Rules (Filip 2026-11-28): filler never changes confirmed geometry, plates or rules; design questions go to the open
@@ -1274,7 +1293,7 @@ On Filip's go only (new buckets, not filler): PROFIL_S60 from SRF's 520 l drawin
 | 2026-12-05 | Queue 13: the web feasibility note | `docs/WEB.md`: what exists (the engine, the customer level, the live preview, the måttskiss, the quote basis, the validation), what is missing (a strength basis, a validated public range, a calibrated price model, translations), the checkout points (the Åland tax border, CE under 2023/1230 to be confirmed, no public DXF / STEP) and the order: the seller first, a quote-request page next, a direct order last. Docs only |
 | 2026-12-05 | Filler (Filip): the commands and skills installed | No custom commands; 11 synced plugins and the account's skills, reviewed for this work. Use: `plate-cutting-quote` (Filip's own: OmniWin plan reports -> cutting time and plate, the half of the quote BucketGen leaves to OmniWin; past jobs calibrate the web price model), `deep-research` (the CE status of a bucket under 2023/1230, FI / SE market prices), a fresh session per round with `/session-report` once (the usage limit). Replace: `bucket-dxf-to-fusion` (Filip's own, pre-BucketGen: drives pl_bucket_toolkit r3, PL1600 / PL1800 only, none of the later rounds) with this repo's `skill/bucket-generator`, the package on Drive as the skill expects. Trim: `superpowers` (its rules load into every session and overlap zizi-skills and engineering). Later (web phase): design, i18n, marketing. Not for this work: reverse engineering, Meshy, app store, grant writing, plugin and keybinding tools |
 
-## Open questions for Filip (updated 2026-12-05, round 54)
+## Open questions for Filip (updated 2026-12-05, round 55)
 
 1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30, PROFIL_S45,
    TAND1200_S60, TAND900_S60 and KABEL450_S60).
@@ -1293,6 +1312,10 @@ On Filip's go only (new buckets, not filler): PROFIL_S60 from SRF's 520 l drawin
 5. **Wear-rib width off the shop table:** decided by extrapolation in round 54: the VA takes the nearest width with a
    warning, as the PL (the table's 80 from t10 to t20 carried to its neighbours). Overrule if a t6 or t12 rib should be
    another width.
+
+6. **Customer configurator (round 55):** try Kund mode on the prototype page (phone and PC). To judge: which sliders a
+   customer should get (now width, floor length, roof height, svep radius, size), how far they may go (now 0.5-1.6 x the
+   baseline, amber outside the validated builds), and what the request text should say.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.

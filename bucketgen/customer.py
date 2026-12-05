@@ -18,6 +18,7 @@ The brief (every field but type optional):
   edge        teeth | plain (default: the preset's)
   wear        standard | ribs | double (cross wear ribs, or a wear plate under the svep)
   slope_deg   profilskopa: the ditch side's slope from the horizontal (the sides lean 90 - slope from the vertical)
+  keps        planeringsskopa: True / False (from S40)
 
 What it decides (round 54, by extrapolation from the shop's own data; Filip may overrule each):
   - class: the smallest S class whose load-table maximum covers the machine (S30 2, S40 6, S40/240 7, S45 11, S60 18,
@@ -131,9 +132,10 @@ def scale_va(spec, s):
     return sp
 
 
-def brief_to_spec(brief, quick=True, log=None):
+def brief_to_spec(brief, quick=True, log=None, grow=True):
     """Returns dict(preset, family, cls, overrides, spec, notes, warnings, figures) for a customer's brief (see the module
-    text). Raises registry.SpecError with a plain reason when the brief cannot become a bucket."""
+    text). Raises registry.SpecError with a plain reason when the brief cannot become a bucket. grow=False keeps the
+    base's profile on a larger class (the configurator page: its sliders do the sizing, round 55)."""
     b = dict(brief or {})
     kind = (b.get('type') or '').strip().lower()
     if kind not in TYPES:
@@ -182,8 +184,22 @@ def brief_to_spec(brief, quick=True, log=None):
                 ov['skar_w'] = float(pc['skar_w'])
                 notes.append('Profile scale %.2f and the %s plates (the shop\'s class variants, the SRF-fitted plate table)'
                              % (PL_SCALE[cls], 'light S40' if light else cls))
-    grow = None
-    if cls and not pin_on and cls != have and 'profile.scale' not in ov:
+    # ---- keps (planeringsskopor, offered from S40, round 14; the shop's own S60 / S70 couplers carry one)
+    if b.get('keps') is not None:
+        k = bool(b['keps'])
+        if kind != 'planering':
+            raise registry.SpecError('keps is offered on a planeringsskopa')
+        if k and (cls or have) in ('S30', 'S30/180'):
+            raise registry.SpecError('A keps is offered from S40 up (round 14)')
+        own = bool((registry.resolve(preset=base)[1].get('keps') or {}).get('enabled'))
+        if k != ov.get('keps.enabled', own):
+            if base in PRESET_CLASS and not pin_on and 'coupler.type' not in ov:   # the shop's own coupler -> plain S ears
+                ov.update({'coupler.type': 'S_GRIND', 'coupler.size': cls or have, 'coupler.pin_cc': None,
+                           'coupler.ear_inside': None})
+            ov['keps.enabled'] = k
+            notes.append('Keps %s' % ('on' if k else 'off'))
+    grow_ok, grow = grow, None
+    if grow_ok and cls and not pin_on and cls != have and 'profile.scale' not in ov:
         if MID_T[cls] > MID_T[have]:
             # a larger machine than the preset's: the profile grows with the cube root of the machine weight, so the
             # volume follows the weight and the proportions stay (round 54, interpolation on the shop's preset)

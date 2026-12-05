@@ -131,16 +131,73 @@ pre.job { margin: 0; max-height: 280px; overflow: auto; background: var(--sunk);
 #flatsvg .bend { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
 #flatsvg .dim { fill: var(--muted); font: 500 12px var(--font-data); }
 footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; max-width: 80ch; }
+/* customer mode (round 55): lock a baseline (type, coupler class, keps), then sliders over the live preview */
+body.mode-kund .ws-only, body.mode-verk .kund-only { display: none !important; }
+.modes { display: flex; gap: 0; margin-left: auto; }
+.modes button { border-radius: 0; }
+.modes button:first-child { border-radius: 4px 0 0 4px; }
+.modes button:last-child { border-radius: 0 4px 4px 0; border-left: none; }
+.modes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.draft { font: 600 0.7rem var(--font-data); letter-spacing: 0.06em; color: var(--warn); border: 1px solid var(--warn); border-radius: 3px; padding: 1px 6px; }
+.kund { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.khead { display: flex; align-items: center; gap: 10px; }
+.khead h2 { font-size: 1.25rem; font-weight: 600; margin: 0; flex: 1; }
+.kno { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--surface); font: 600 0.9rem var(--font-data); }
+.klabel { font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { padding: 8px 12px; font-size: 0.88rem; min-height: 40px; }
+.chips button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.krow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.kmach { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+.kmach input { width: 90px; font-size: 16px; }
+.kcheck { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; min-height: 40px; }
+.kcheck input { width: 20px; height: 20px; }
+.knote { margin: 0; font-size: 0.85rem; color: var(--muted); }
+button.big { padding: 11px 18px; font-size: 0.95rem; }
+.kbase { margin: 0; font-weight: 600; }
+.slider { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 2px 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.slider label { font-size: 0.92rem; font-weight: 500; }
+.slider .sub { grid-column: 1 / -1; font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.slider .sub .out { color: var(--warn); }
+.slider input[type="number"] { font-size: 16px; padding: 6px 8px; }
+.slider input[type="range"] { grid-column: 1 / -1; width: 100%; height: 32px; accent-color: var(--accent); margin: 0; }
+.slider.changed label { color: var(--accent); }
+.kvol { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.88rem; }
+.kvol input { width: 96px; font-size: 16px; }
+.kfigs { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+.kfig { background: var(--sunk); border: 1px solid var(--line); border-radius: 5px; padding: 8px 10px; min-width: 0; }
+.kfig .k { font-size: 0.76rem; color: var(--muted); }
+.kfig .v { font: 600 1.2rem var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kfig .d { font: 0.74rem var(--font-data); color: var(--muted); white-space: nowrap; }
+.kfig .d.up { color: var(--accent); }
+ul.kwarn { margin: 0; padding-left: 18px; font-size: 0.82rem; color: var(--warn); }
+ul.kwarn li.bad { color: var(--fail); }
+.kbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.kreq { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.kreq pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sunk); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-size: 0.82rem; }
+@media (max-width: 900px) {
+  body.mode-kund .left { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 54px); z-index: 4; background: var(--bg); padding-bottom: 6px; }
+  body.mode-kund .viewer { aspect-ratio: auto; height: 36vh; max-height: 36vh; }
+  .kfigs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+  .kfig { padding: 5px 7px; }
+  .kfig .v { font-size: 1rem; }
+  .kfig.kx { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
 </style>
 
 <header class="bar">
-  <h1>BucketGen Prototype</h1>
-  <div class="sel">
+  <h1 id="h1">BucketGen Prototype</h1>
+  <span class="draft kund-only">UTKAST</span>
+  <div class="sel ws-only">
     <select id="family" aria-label="Family"></select>
     <select id="preset" aria-label="Preset"></select>
     <span class="pill" id="status">–</span>
   </div>
+  <nav class="modes" aria-label="Läge">
+    <button type="button" id="m-kund" aria-pressed="true">Kund</button>
+    <button type="button" id="m-verk" aria-pressed="false">Verkstad</button>
+  </nav>
 </header>
 
 <main>
@@ -162,10 +219,40 @@ footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; max-width: 80
       <button type="button" class="engine" id="engine" hidden></button>
       <div class="engine-why" id="engine-why" hidden></div>
     </div>
-    <div class="cards" id="cards"></div>
+    <div class="cards ws-only" id="cards"></div>
+    <div class="kfigs kund-only" id="k-figs"></div>
   </div>
 
-  <div class="dialog" id="dialog">
+  <div class="kund kund-only" id="kund">
+    <div id="k1">
+      <div class="khead"><span class="kno">1</span><h2>Välj grund</h2></div>
+      <div class="klabel">Typ av skopa</div>
+      <div class="chips" id="k-types"></div>
+      <div class="klabel">Snabbfäste</div>
+      <div class="chips" id="k-classes"></div>
+      <div class="krow">
+        <label class="kmach" for="k-mach">eller maskinvikt <input id="k-mach" type="number" min="0.5" max="70" step="0.5" inputmode="decimal" placeholder="t"> ton</label>
+        <label class="kcheck" id="k-keps-row" for="k-keps"><input type="checkbox" id="k-keps"> Med keps</label>
+      </div>
+      <p class="knote" id="k-base">–</p>
+      <div class="kbtns"><button type="button" class="primary big" id="k-lock">Lås grunden och justera</button></div>
+    </div>
+    <div id="k2" hidden>
+      <div class="khead"><span class="kno">2</span><h2>Justera</h2><button type="button" id="k-unlock">Ändra grund</button></div>
+      <p class="kbase" id="k-locked">–</p>
+      <div id="k-sliders"></div>
+      <div class="kvol"><label for="k-vol">Sikta på volym</label><input id="k-vol" type="number" min="10" max="10000" step="10" inputmode="numeric"> l rågad 2:1 <button type="button" id="k-vol-go">Anpassa bredden</button></div>
+      <ul class="kwarn" id="k-warn"></ul>
+      <div class="kbtns"><button type="button" id="k-reset">Återställ grunden</button><button type="button" class="primary big" id="k-req">Skapa förfrågan</button></div>
+      <div class="kreq" id="k-reqbox" hidden>
+        <pre id="k-reqtext"></pre>
+        <div class="kbtns"><button type="button" id="k-copy">Kopiera förfrågan</button><button type="button" id="k-copyjob">Kopiera jobbfil</button><span class="knote" id="k-copymsg"></span></div>
+        <details><summary class="knote">Jobbfil för motorn</summary><pre id="k-job"></pre></details>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog ws-only" id="dialog">
     <div class="dhead">
       <div class="row"><span class="label">Bucket</span><span id="dtitle" class="num">–</span></div>
     </div>
@@ -179,7 +266,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; max-width: 80
   </div>
 </main>
 
-<section class="below">
+<section class="below ws-only">
   <div class="box">
     <div class="label">Checks</div>
     <ul class="checks" id="checks"></ul>
@@ -221,7 +308,8 @@ footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; max-width: 80
   </div>
 </section>
 
-<footer id="foot"></footer>
+<footer id="foot" class="ws-only"></footer>
+<footer id="kfoot" class="kund-only"></footer>
 
 <script>
 /*CORE*/
@@ -715,6 +803,7 @@ function update() {
     ch.length ? ch.length + ' field(s) changed from ' + state.preset + '.' : 'As preset ' + state.preset + '.';
   if (!$('buildbox').hidden) showBuild();
   if (selected) select([...selected]);
+  if (document.body.classList.contains('mode-kund')) renderKund(cd);
 }
 function yzMapFor(m) { return C.yzMap(state.data.datums, m); }                            // the caps follow the same stretch
 function partsFor(row, ps) {
@@ -784,6 +873,151 @@ $('sz-go').addEventListener('click', () => {
     : 'Out of reach: the nearest is ' + fmt(r.volume) + ' l at ' + fmt(r.width, 1) + ' mm (the width range is ' + p.min + '–' + p.max + ' mm).';
 });
 
+// ================================================================ customer mode (round 55)
+const K = M.kund || { types: [], load: [] };
+const kst = { type: 'planering', cls: 'S60', keps: true, locked: false, base: null, figs: null, seq: 0 };
+const KS = {
+  pl: [['width', 'Bredd', 'mm', 10], ['profile.floor_len', 'Golvlängd', 'mm', 5], ['profile.roof_h', 'Höjd, tak över radien', 'mm', 5],
+       ['profile.radius', 'Svepradie', 'mm', 5], ['profile.scale', 'Storlek', '%', 0.01]],
+  va: [['width', 'Bredd', 'mm', 10], ['profile.floor_len', 'Golvlängd', 'mm', 5], ['profile.back_len', 'Höjd, rak bakdel', 'mm', 5],
+       ['profile.Ri', 'Svepradie', 'mm', 5]],
+};
+// the tried range around the baseline (the fuzz's spreads, the preview's validation): outside it the shop checks harder
+const SPREAD = { width: [0.7, 1.3], 'profile.floor_len': [0.65, 1.35], 'profile.roof_h': [0.6, 1.4], 'profile.back_len': [0.6, 1.4],
+                 'profile.radius': [0.8, 1.2], 'profile.Ri': [0.8, 1.2], 'profile.scale': [0.85, 1.2] };
+const WDEF = { cutting: 'skärbredd, skärets längd', clear_tips: 'fritt mellan sidoslitarnas spetsar', clear_lip: 'invändigt vid läppen',
+               over_sidoskar_front: 'över sidoskären vid svepets framkant', clear_sidoslit_tips: 'fritt mellan sidoslitarnas spetsar' };
+const kType = () => K.types.find((t) => t.type === kst.type) || K.types[0];
+const kRow = () => { const t = kType(); return t.classes.find((r) => r.cls === kst.cls) || t.classes.find((r) => r.cls === 'S60') || t.classes[0]; };
+const kOpt = () => { const r = kRow(); return (kst.keps && r.keps) || r.plain || r.keps; };
+const kName = () => kType().name + ' · ' + kRow().cls + (kType().type === 'planering' ? (kOpt() === kRow().keps ? ' · med keps' : ' · utan keps') : '');
+function kRenderStep1() {
+  $('k-types').innerHTML = K.types.map((t) => '<button type="button" data-t="' + esc(t.type) + '" aria-pressed="' + (t.type === kst.type) + '">' + esc(t.name) + '</button>').join('');
+  const t = kType();
+  if (!t.classes.some((r) => r.cls === kst.cls)) kst.cls = (t.classes.find((r) => r.cls === 'S60') || t.classes[0]).cls;
+  $('k-classes').innerHTML = t.classes.map((r) => '<button type="button" data-c="' + esc(r.cls) + '" aria-pressed="' + (r.cls === kst.cls) + '">' + esc(r.cls) + '</button>').join('');
+  const r = kRow();
+  $('k-keps-row').hidden = !(r.keps && r.plain);
+  $('k-keps').checked = !!(r.keps && kst.keps);
+  const o = kOpt();
+  $('k-base').textContent = 'Grund: ' + o.preset + (Object.keys(o.ov).length ? ' omräknad till ' + r.cls : '') + '. ' + (o.notes || []).join(' ');
+  document.querySelectorAll('#k-types button').forEach((b) => b.addEventListener('click', () => { kst.type = b.dataset.t; kRenderStep1(); kLoad(); }));
+  document.querySelectorAll('#k-classes button').forEach((b) => b.addEventListener('click', () => { kst.cls = b.dataset.c; $('k-mach').value = ''; kRenderStep1(); kLoad(); }));
+}
+async function kLoad() {
+  // the chosen baseline in the preview: the preset, then the customer level's overrides (class, keps, PL class scale)
+  const seq = ++kst.seq, t = kType(), o = kOpt();
+  await loadPreset(t.family, o.preset);
+  if (seq !== kst.seq || !state.data) return;
+  for (const [k, v] of Object.entries(o.ov)) C.put(state.job, k, v);
+  state.base = JSON.parse(JSON.stringify(state.job));
+  renderDialog(); update();
+  kst.base = JSON.parse(JSON.stringify(state.job));
+  kst.figs = { mass: state.res.mass, struck: state.res.struck, heaped: state.res.heaped, h21: state.res.struck + state.res.heap / 2, box: state.res.box.slice() };
+  const P = state.res.pos, g = [];                                        // the ghost is the baseline, not the raw preset
+  for (let j = 0; j < state.edges.idx.length; j++) { const i = state.edges.idx[j]; g.push(P[3 * i], P[3 * i + 1], P[3 * i + 2]); }
+  state.ghost = new Float32Array(g); ghostF = ghostOn ? state.ghost : null;
+  if (kst.locked) kSliders();
+  renderKund(null);
+}
+function kLock(on) {
+  kst.locked = on; $('k1').hidden = on; $('k2').hidden = !on; $('k-reqbox').hidden = true;
+  if (on) { $('k-locked').textContent = kName(); kSliders(); renderKund(null); }
+}
+function kSliders() {
+  const f = famDef(), defs = KS[state.family] || [];
+  $('k-sliders').innerHTML = defs.map(([key, lab, unit, step]) => {
+    const p = f.params.find((q) => q.key === key); if (!p) return '';
+    let b = C.get(kst.base, key); if (key === 'profile.scale' && b == null) b = 1;
+    if (b == null) return '';
+    const lo = Math.max(p.min ?? 0, b * (key === 'profile.scale' ? 0.75 : 0.5)), hi = Math.min(p.max ?? b * 2, b * (key === 'profile.scale' ? 1.3 : 1.6));
+    const v = C.get(state.job, key) ?? b, id = 'ks-' + key.replace(/\./g, '_');
+    const show = (x) => key === 'profile.scale' ? Math.round(100 * x / b) : Math.round(x);
+    return '<div class="slider" data-key="' + esc(key) + '"><label for="' + id + '">' + esc(lab) + '</label>' +
+      '<input type="number" id="' + id + '-n" aria-label="' + esc(lab) + '" value="' + show(v) + '">' +
+      '<input type="range" id="' + id + '" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + v + '">' +
+      '<div class="sub"><span>' + (key === 'width' ? esc(WDEF[state.job.width_def || state.data.spec.width_def] || '') : esc(unit === '%' ? 'av grundens' : 'grund ' + show(b) + ' mm')) +
+      '</span><span class="out" hidden>utanför provat område</span></div></div>';
+  }).join('');
+  if (!$('k-sliders').innerHTML) $('k-sliders').innerHTML = '<p class="knote">Den här grunden följer verkstadens mall: storleken justeras i verkstadsläget.</p>';
+  document.querySelectorAll('#k-sliders .slider').forEach((row) => {
+    const key = row.dataset.key, r = row.querySelector('input[type=range]'), n = row.querySelector('input[type=number]');
+    let b = C.get(kst.base, key); if (key === 'profile.scale' && b == null) b = 1;
+    const set = (v) => { C.put(state.job, key, key === 'profile.scale' ? Math.round(v * 1000) / 1000 : Math.round(v * 10) / 10); schedule(); };
+    r.addEventListener('input', () => { n.value = key === 'profile.scale' ? Math.round(100 * r.value / b) : Math.round(+r.value); set(+r.value); });
+    n.addEventListener('change', () => { const x = +String(n.value).replace(',', '.'); if (!(x > 0)) return; const v = key === 'profile.scale' ? b * x / 100 : x; r.value = v; set(v); });
+  });
+}
+function renderKund(cd) {
+  if (!state.res || !kst.figs) return;
+  const res = state.res, F = kst.figs, h21 = res.struck + res.heap / 2;
+  $('source').textContent = res.changed ? 'FÖRHANDSVISNING · ' + state.data.tag : 'GRUND · ' + state.data.tag;
+  const fig = (k, v, v0, unit, dp) => { const dd = v - v0, up = Math.abs(dd) >= Math.pow(10, -dp) / 2;
+    return '<div class="kfig"><div class="k">' + esc(k) + '</div><div class="v">' + fmt(v, dp) + ' <span class="unit">' + unit + '</span></div><div class="d' + (up ? ' up' : '') + '">' +
+      (up ? (dd > 0 ? '+' : '−') + fmt(Math.abs(dd), dp) + ' ' + unit : 'som grunden') + '</div></div>'; };
+  $('k-figs').innerHTML = fig('Rågad 2:1', h21, F.h21, 'l', 0) + fig('Vikt ca', res.mass, F.mass, 'kg', 0) +
+    fig('Bredd', +C.get(state.job, 'width'), +C.get(kst.base, 'width'), 'mm', 0) +
+    fig('Volym struken', res.struck, F.struck, 'l', 0).replace('class="kfig"', 'class="kfig kx"') +
+    fig('Rågad 1:1 (ISO)', res.heaped, F.heaped, 'l', 0).replace('class="kfig"', 'class="kfig kx"') +
+    '<div class="kfig kx"><div class="k">B × D × H</div><div class="v" style="font-size:1rem">' + res.box.map((x) => fmt(x)).join(' × ') + '</div><div class="d">mm</div></div>';
+  const w = [], probs = C.validate(famDef(), state.job);
+  probs.forEach((p) => w.push(['bad', p]));
+  document.querySelectorAll('#k-sliders .slider').forEach((row) => {
+    const key = row.dataset.key, v = C.get(state.job, key); let b = C.get(kst.base, key); if (key === 'profile.scale' && b == null) b = 1;
+    const sp = SPREAD[key], out = sp && v != null && b && (v < b * sp[0] || v > b * sp[1]);
+    row.querySelector('.out').hidden = !out; row.classList.toggle('changed', v != null && Math.abs(v - b) > 1e-6);
+  });
+  if (document.querySelector('#k-sliders .out:not([hidden])')) w.push(['', 'Utanför det provade området: förhandsvisningen kan avvika mer, verkstaden kontrollerar måtten.']);
+  if (cd && cd.error) w.push(['', 'Snabbfäste ' + cd.cls + ': ' + cd.error]);
+  res.notes.forEach((n) => w.push(['', n]));
+  $('k-warn').innerHTML = w.map(([c, x]) => '<li' + (c ? ' class="' + c + '"' : '') + '>' + esc(x) + '</li>').join('');
+  if (!$('k-reqbox').hidden) kRequest();
+}
+function kRequest() {
+  const res = state.res, j = state.job, h21 = res.struck + res.heap / 2, sl = [];
+  document.querySelectorAll('#k-sliders .slider').forEach((row) => { const n = row.querySelector('input[type=number]'); sl.push(row.querySelector('label').textContent + ' ' + n.value + (row.dataset.key === 'profile.scale' ? ' %' : ' mm')); });
+  const text = ['Förfrågan: ' + kName() + ' (UTKAST)', sl.join(' · '),
+    'Bredd räknas ' + (WDEF[j.width_def || state.data.spec.width_def] || ''),
+    'Volym: struken ' + fmt(res.struck) + ' l, rågad ' + fmt(h21) + ' l (2:1), ' + fmt(res.heaped) + ' l (ISO 1:1)',
+    'Vikt ca ' + fmt(res.mass) + ' kg · Största mått B × D × H ' + res.box.map((x) => fmt(x)).join(' × ') + ' mm',
+    'Förhandsvisning från ' + state.data.tag + ': verkstaden bygger det exakta underlaget och återkommer med offert.'].join('\n');
+  const job = JSON.parse(JSON.stringify(j)); job.family = state.family; job.preset = state.preset;
+  kst.text = text; kst.job = JSON.stringify(job, null, 1);
+  $('k-reqtext').textContent = text; $('k-job').textContent = kst.job; $('k-reqbox').hidden = false;
+}
+async function kCopy(text, what) {
+  try { await navigator.clipboard.writeText(text); $('k-copymsg').textContent = what + ' kopierad.'; }
+  catch (e) { $('k-copymsg').textContent = 'Markera texten och kopiera den.'; }
+}
+$('k-keps').addEventListener('change', () => { kst.keps = $('k-keps').checked; kRenderStep1(); kLoad(); });
+$('k-mach').addEventListener('input', () => {
+  const t = +String($('k-mach').value).replace(',', '.'); if (!(t > 0)) return;
+  const hit = K.load.find(([, mx]) => t <= mx + 1e-9); if (!hit) { $('k-base').textContent = 'Över 70 t: en skopa med direkt axelfäste, kontakta verkstaden.'; return; }
+  if (hit[0] !== kst.cls && kType().classes.some((r) => r.cls === hit[0])) { kst.cls = hit[0]; kRenderStep1(); kLoad(); }
+});
+$('k-lock').addEventListener('click', () => kLock(true));
+$('k-unlock').addEventListener('click', () => { kLock(false); kRenderStep1(); state.job = JSON.parse(JSON.stringify(kst.base)); update(); });
+$('k-reset').addEventListener('click', () => { state.job = JSON.parse(JSON.stringify(kst.base)); kSliders(); update(); });
+$('k-req').addEventListener('click', () => { kRequest(); $('k-reqbox').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }); });
+$('k-copy').addEventListener('click', () => kCopy(kst.text, 'Förfrågan'));
+$('k-copyjob').addEventListener('click', () => kCopy(kst.job, 'Jobbfil'));
+$('k-vol-go').addEventListener('click', () => {
+  const p = famDef().params.find((q) => q.key === 'width'), t = +$('k-vol').value; if (!(t > 0)) return;
+  const r = C.sizeWidth(state.data, state.pos0, state.job, t, 'heaped_2to1', p.min, p.max);
+  C.put(state.job, 'width', Math.round(r.width)); kSliders(); update();
+});
+function setMode(m, boot) {
+  document.body.classList.toggle('mode-kund', m === 'kund'); document.body.classList.toggle('mode-verk', m !== 'kund');
+  $('m-kund').setAttribute('aria-pressed', m === 'kund'); $('m-verk').setAttribute('aria-pressed', m !== 'kund');
+  $('h1').textContent = m === 'kund' ? 'Skopkonfigurator' : 'BucketGen Prototype';
+  try { history.replaceState(null, '', m === 'kund' ? location.pathname + location.search : '#verkstad'); } catch (e) { /* sandbox */ }
+  if (m === 'kund') { if (!boot) { kLock(false); kRenderStep1(); kLoad(); } }
+  else if (state.data) update();
+  dirty = true; resize();
+}
+$('m-kund').addEventListener('click', () => setMode('kund'));
+$('m-verk').addEventListener('click', () => setMode('verk'));
+
 // ================================================================ loading
 async function loadPreset(fam, name) {
   state.family = fam; state.preset = name;
@@ -825,7 +1059,12 @@ $('preset').addEventListener('change', () => loadPreset(state.family, $('preset'
   $('foot').innerHTML = 'Each preset is the engine build at ' + esc(M.commit || 'this commit') + ' (' + esc(M.built) + '). Changed inputs are previewed by stretching that build with the engine\'s rules; ' +
     (v ? 'on ' + v.cases + ' engine builds of changed presets the preview\'s mass was within ' + fmt(v.max_err_pct.mass, 1) + ' %, struck volume within ' + fmt(v.max_err_pct.struck, 1) + ' % and heaped within ' + fmt(v.max_err_pct.heaped, 1) + ' %. ' : '') +
     'Fields marked ENGINE go into the job file and are applied by the engine; the preview leaves them out. The job file is the one the Fusion add-in writes: build it with the engine for exact flats, PDFs and STEP. Frame: X across, Y back, Z up.';
-  loadPreset(pick.family, pick.preset);
+  $('kfoot').textContent = 'UTKAST. Förhandsvisningen sträcker en färdigberäknad skopa; ' + (v ? 'på ' + v.cases + ' kontrollbyggen stämde vikten inom ' + fmt(v.max_err_pct.mass, 1) + ' % och volymen inom ' + fmt(Math.max(v.max_err_pct.struck, v.max_err_pct.heaped), 1) + ' %. ' : '') +
+    'Verkstaden räknar fram de exakta måtten, vikten och ritningarna innan offert. Volym rågad 2:1 enligt leverantörernas sätt, 1:1 enligt ISO 7451.';
+  const verk = h === 'verkstad' || M.buckets.some((b) => b.hash === h) || !K.types.length;
+  setMode(verk ? 'verk' : 'kund', true);
+  if (verk) loadPreset(pick.family, pick.preset);
+  else { kRenderStep1(); kLoad(); }
 })();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { dirty = true; });
 })();

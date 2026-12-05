@@ -64,6 +64,11 @@ VALIDATION = [
     ('PROFIL_S45', {'width': 400.0}),                                            # round 31 profilskopa
     ('PL1600_S60', {'profile.radius': 532.5}),
     ('PL1800_S70', {'profile.radius': 422.2}),
+    # round 55, the configurator's keps choice: the shop's S60 without its keps, PL1200 with one, S40 with one
+    ('PL1600_S60', {'coupler.type': 'S_GRIND', 'coupler.size': 'S60', 'coupler.pin_cc': None, 'coupler.ear_inside': None,
+                    'keps.enabled': False}),
+    ('PL1200_S45', {'keps.enabled': True, 'width': 1300.0}),
+    ('PL1200_S45', {'coupler.size': 'S40', 'keps.enabled': True, 'profile.scale': 0.7, 'width': 1200.0}),
     ('VA500_S45', {'profile.Ri': 550.0}),
     ('TAND5T_S40', {'profile.Ri': 400.0}),
 ]
@@ -306,6 +311,7 @@ def build_one(preset, out_root, overrides=None, light=False):
                        for k, v in (rep.get('flats') or {}).items()},
                 checks=checks, status=summary.get('status'), warnings=rep.get('warnings') or [], notes=rep.get('notes') or [],
                 stycklista=_rows(sty[0]) if sty else [], spec=sp, classes=class_variants(preset),
+                cls=preset_class(preset), keps=bool((sp.get('keps') or {}).get('enabled')),
                 flatshapes=flat_shapes(os.path.join(out, 'flats'), B.tag))
     os.makedirs(os.path.join(out_root, 'data'), exist_ok=True)
     fn = os.path.join(out_root, 'data', data['hash'] + '.json')
@@ -316,26 +322,85 @@ def build_one(preset, out_root, overrides=None, light=False):
                 tris=sum(q['ntri'] for q in parts))
 
 
+KEPS_PRESETS = ('PL1200_S45', 'PL1600_S60', 'PL1800_S70')     # the planeringsskopor: a keps offered from S40 (round 14)
+NO_KEPS = ('S30', 'S30/180')
+
+
+def customer_table(available):
+    """The configurator's baselines (round 55): per bucket type, per coupler class (and keps on a planeringsskopa), the
+    preset and the overrides the customer level gives (bucketgen/customer.py, no growth: the page's sliders size it)."""
+    from bucketgen import registry
+    from bucketgen.customer import TYPES, CLASSES, brief_to_spec, MID_T
+    names = {'planering': 'Planeringsskopa', 'profil': 'Profilskopa', 'tand': 'Tandskopa', 'kabel': 'Kabelskopa',
+             'galler': 'Gallerskopa', 'sall': 'Sållskopa', 'smal': 'Smalskopa'}
+    out = []
+    for kind, (fam, presets, _) in TYPES.items():
+        if not any(p in available for p in presets):
+            continue
+        rows = []
+        for cls in CLASSES:
+            opts = {}
+            for keps in ((False, True) if kind == 'planering' and cls not in NO_KEPS else
+                         ((False,) if kind == 'planering' else (None,))):
+                try:
+                    r = brief_to_spec(dict(type=kind, coupler=cls, keps=keps), quick=False, grow=False)
+                except registry.SpecError:
+                    continue
+                if r['preset'] not in available:
+                    continue
+                opts['keps' if keps else 'plain'] = dict(preset=r['preset'], ov=r['overrides'],
+                                                        notes=[n for n in r['notes'][1:] if not n.startswith('Keps')])
+            if opts:
+                rows.append(dict(cls=cls, machine_t=MID_T[cls], **opts))
+        out.append(dict(type=kind, name=names[kind], family=fam, classes=rows))
+    sizes = registry._lib('couplers.json')['sizes']
+    load = [[c, float(sizes[c]['machine_t_max'])] for c in ('S40', 'S40/240', 'S45', 'S60', 'S70', 'S80', 'S90')]
+    return dict(types=out, load=[['S30', 1.0], ['S30/180', 2.0]] + load)
+
+
+def preset_class(preset):
+    from bucketgen.customer import PRESET_CLASS
+    from bucketgen import registry
+    f, s = registry.resolve(preset=preset)
+    return (s.get('coupler') or {}).get('size') or PRESET_CLASS.get(preset)
+
+
 def class_variants(preset):
-    """For a preset on the S-class ear plates (S_GRIND): the engine's ears (and keps / stag where the class has them) for
-    every class in the registry, meshed in the build frame, so the page swaps in the exact parts when the class changes."""
+    """The engine's ears (and keps / stag where the class has them) for every class in the registry, meshed in the build
+    frame, so the page swaps in the exact parts when the class changes. A preset on the shop's own coupler (PL1600_S60,
+    PL1800_S70, VA900_stor) gets the plain S-class ears. A planeringsskopa gets each class with and without a keps
+    ('S60' and 'S60+keps'; round 55, the configurator's keps choice)."""
     from bucketgen import registry
     from bucketgen.model import DENSITY
     fam, spec = registry.resolve(preset=preset)
-    if (spec.get('coupler') or {}).get('type') != 'S_GRIND':
+    own = (spec.get('coupler') or {}).get('type')
+    if own != 'S_GRIND' and preset_class(preset) is None:
         return None
     pdef = next(p for p in registry.params(fam)['params'] if p['key'] == 'coupler.size')
     rib_rule = fam == 'pl' and (spec.get('wear_ribs') or {}).get('enabled') is None
     Gc = __import__('bucketgen.families.%s.geometry' % fam, fromlist=['x'])
     Gcls = getattr(Gc, 'PLGeometry' if fam == 'pl' else 'VAGeometry')
     out = {}
+    combos = []
     for ch in pdef['choices']:
-        size = ch['value']
+        if preset in KEPS_PRESETS:
+            combos.append((ch['value'], False))
+            if ch['value'] not in NO_KEPS:
+                combos.append((ch['value'], True))
+        else:
+            combos.append((ch['value'], None))
+    for size, keps in combos:
+        key = size + ('+keps' if keps else '')
+        ov = {'coupler.size': size}
+        if own != 'S_GRIND':
+            ov.update({'coupler.type': 'S_GRIND', 'coupler.pin_cc': None, 'coupler.ear_inside': None})
+        if keps is not None:
+            ov['keps.enabled'] = keps
         try:
-            f_, sp = registry.resolve(preset=preset, overrides={'coupler.size': size})
+            f_, sp = registry.resolve(preset=preset, overrides=ov)
             G = Gcls(sp)
         except Exception as e:                                  # a class the bucket cannot take: say why on the page
-            out[size] = dict(error=str(e)[:300])
+            out[key] = dict(error=str(e)[:300])
             continue
         parts, ear_x = [], 0.0
         # wear ribs by the class rule (wear_ribs.enabled empty: on from S40) come and go with the class: swapped too
@@ -361,7 +426,7 @@ def class_variants(preset):
         for q in parts:
             q['role'] = role(q['name'], q.pop('cx'), ear_x)
         meta = G.meta() if hasattr(G, 'meta') else {}
-        out[size] = dict(parts=parts, ear_x=round(ear_x, 2), ribs=rib_rule, ear_inside_roof=meta.get('ear_rear_inside_roof'),
+        out[key] = dict(parts=parts, ear_x=round(ear_x, 2), ribs=rib_rule, ear_inside_roof=meta.get('ear_rear_inside_roof'),
                          warnings=[w for w in G.warnings if 'ear' in w.lower() or 'öra' in w.lower() or 'keps' in w.lower()],
                          notes=[n for n in G.notes if ('ear' in n.lower() or 'keps' in n.lower())][:4])
     return out
@@ -454,6 +519,7 @@ def main():
         except Exception:
             vsum = None
     manifest = dict(built=datetime.date.today().isoformat(), commit=commit, validation=vsum,
+                    kund=customer_table([r['preset'] for r in res]),
                     buckets=[{k: r[k] for k in ('tag', 'preset', 'hash', 'title', 'family', 'status', 'mass', 'file')} for r in res])
     tpl = open(os.path.join(ROOT, 'tools', 'prototype_page.html'), encoding='utf-8').read()
     core = open(os.path.join(ROOT, 'tools', 'prototype_core.js'), encoding='utf-8').read()
