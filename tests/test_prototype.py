@@ -82,3 +82,33 @@ def test_class_variants_follow_the_keps():
     assert o['off'] == ['S60', 'S60', '01,13,08', None]
     assert o['up'] == ['S70+keps', 'S70+keps', '01,13,08,09', None]
     assert o['none'][0] == 'S80+keps' and 'no engine ears' in o['none'][3]
+
+
+VIEW = r"""
+const V = require(process.argv[1]);
+// a unit cube as one part: 12 triangles, quantised over lo [0,0,0] span [1,1,1]
+const P = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+const F = [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]];
+const q = new Uint16Array(F.flat().flatMap((i) => P[i].map((c) => c * 65535)));
+const b64 = Buffer.from(q.buffer).toString('base64');
+const d = { lo: [0, 0, 0], span: [1, 1, 1], parts: [{ ntri: 12, q: b64 }] };
+globalThis.atob = (s) => Buffer.from(s, 'base64').toString('binary');
+const pos = V.basePositions(d), E = V.edgePairs(d, pos);
+console.log(JSON.stringify({ n: pos.length, max: Math.max(...pos), edges: E.idx.length / 2, spans: E.spans, lines: V.linesFrom(pos, E).length }));
+"""
+
+
+@pytest.mark.skipif(shutil.which('node') is None, reason='node not installed')
+def test_view3d_geometry():
+    """Round 56: the customer page's viewer decodes an engine build and finds its sharp edges: a cube has 12, the
+    diagonals of its faces are not edges."""
+    js = 'globalThis.window = undefined;' + open(os.path.join(ROOT, 'tools', 'view3d.js'), encoding='utf-8').read() + \
+         ';module.exports = globalThis.BucketGenView;'
+    path = os.path.join(ROOT, 'out', '_view3d_test.js')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write(js)
+    r = subprocess.run(['node', '-e', VIEW, path], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    o = json.loads(r.stdout)
+    assert o == {'n': 108, 'max': 1, 'edges': 12, 'spans': [[0, 12]], 'lines': 72}

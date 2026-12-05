@@ -1,0 +1,488 @@
+<title>Skopkonfigurator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a contractor sizes a bucket with the shop, plainly and exactly
+   IDEA a precision measuring instrument: every dimension a scale with the baseline engraved on it, readouts like a caliper's
+   PICTURE the live bucket, drawn from the engine's own build, stretching as the scales move, the baseline's outline beside it
+   COLOUR aluminium ground, graphite ink, safety orange pointer; the bucket painted graphite with bare Hardox edges
+   TYPE Geist 500 + Geist, tabular figures
+   LAYOUT laptop: the bucket left and tall (sticky), the steps right; phone: the bucket and three readouts stuck on top, steps below */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e9eaec,#141517);--surf:light-dark(#f7f7f8,#1c1e21);--surf2:light-dark(#dfe0e3,#25282c);
+ --ink:light-dark(#111214,#ecedef);--mut:light-dark(#5b6068,#9aa0a8);--line:light-dark(#c9cbd0,#33373c);
+ --acc:#ff4f00;--acc-ink:light-dark(#c23a00,#ff7a3d);--warn:light-dark(#8a5a00,#f0b44c);--warn-bg:light-dark(#fff1d6,#3a2c10);
+ --stage:light-dark(#f3f3f4,#1a1c1f);--paint:light-dark(#4a5058,#6b727b);--steel:light-dark(#b9bdc3,#c3c7cc);--edge:light-dark(#16181b,#0b0c0d);
+ --tried:light-dark(#c4c7cc,#3a3e44);--track:light-dark(#d6d8dc,#2a2d31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-feature-settings:"tnum" 0}
+button,input{font:inherit;color:inherit}
+.num,.ro b,.scale .val input,td.n{font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(3vw,16px,env(safe-area-inset-right,0px)) 12px max(3vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg)}
+header h1{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.1}
+.draft{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:1px 7px}
+.steps{display:flex;margin-left:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surf)}
+.steps button{border:0;background:none;padding:8px 14px;cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.steps button+button{border-left:1px solid var(--line)}
+.steps button i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);font-size:12px}
+.steps button[aria-current=step]{background:var(--ink);color:var(--bg)}
+.steps button[aria-current=step] i{border-color:var(--bg)}
+.steps button:disabled{color:var(--mut);cursor:default}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);gap:0;align-items:start}
+.stage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;padding:16px;gap:12px;border-right:1px solid var(--line)}
+.viewer{position:relative;flex:1;border-radius:12px;background:radial-gradient(120% 90% at 50% 35%,var(--surf) 0%,var(--stage) 60%,var(--surf2) 100%);overflow:hidden;min-height:260px;border:1px solid var(--line)}
+.viewer canvas{position:absolute;inset:0;display:block;cursor:grab}
+.viewer canvas:active{cursor:grabbing}
+.vbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.vbar>*{pointer-events:auto}
+.seg{display:flex;background:color-mix(in srgb,var(--surf) 88%,transparent);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 10px;font-size:13px;cursor:pointer;min-height:34px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip{font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:color-mix(in srgb,var(--surf) 88%,transparent);white-space:nowrap}
+.chip.ch{border-color:var(--acc);color:var(--acc-ink)}
+.ghost-t{display:flex;align-items:center;gap:6px;cursor:pointer}
+.ghost-t span{display:inline-block;width:14px;height:0;border-top:2px dashed var(--acc)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--mut);background:color-mix(in srgb,var(--stage) 70%,transparent)}
+.hint{position:absolute;bottom:8px;left:12px;font-size:13px;color:var(--mut);pointer-events:none}
+.ros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ro{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.ro span{display:block;font-size:13px;color:var(--mut)}
+.ro b{display:block;font-size:clamp(20px,2.6vw,32px);font-weight:500;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.ro b small{font-size:.5em;font-weight:400;color:var(--mut);margin-left:3px}
+.ro em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
+.ro em.up{color:var(--acc-ink)}
+.panel{padding:20px max(3vw,16px,env(safe-area-inset-right,0px)) 40px 24px;display:flex;flex-direction:column;gap:22px}
+.panel h2{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+.panel h3{font-size:15px;font-weight:600;margin:0 0 8px}
+.lead{color:var(--mut);margin:6px 0 0;font-size:15px}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.types button{text-align:left;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}
+.types button b{display:block;font-weight:500;font-size:15px}
+.types button span{display:block;font-size:13px;color:var(--mut);line-height:1.35;margin-top:2px}
+.types button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.types button:hover,.cls button:hover{border-color:var(--mut)}
+.cls{display:flex;flex-wrap:wrap;gap:6px}
+.cls button{border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:8px 0;width:64px;cursor:pointer;font-size:14px;min-height:40px}
+.cls button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.field{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surf);overflow:hidden}
+.field input{border:0;background:none;width:84px;padding:8px 10px;font-size:16px;text-align:right;outline:none}
+.field span{padding:0 10px 0 0;color:var(--mut);font-size:14px}
+.field:focus-within{border-color:var(--ink)}
+.small{font-size:13px;color:var(--mut)}
+.switch{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;padding:6px 0}
+.switch input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--track);position:relative;cursor:pointer;margin:0;border:1px solid var(--line);flex:none}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--surf);box-shadow:0 1px 2px #0004;transition:left .15s}
+.switch input:checked{background:var(--acc);border-color:var(--acc)}
+.switch input:checked::after{left:20px}
+.switch input:disabled{opacity:.5}
+.base{border-left:3px solid var(--acc);padding:4px 0 4px 12px;font-size:14px;color:var(--mut)}
+.base b{color:var(--ink);font-weight:500}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:10px 16px;cursor:pointer;font-size:15px;min-height:44px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.btn.pri:hover{background:color-mix(in srgb,var(--ink) 85%,var(--acc))}
+.btn:focus-visible,.cls button:focus-visible,.types button:focus-visible,.seg button:focus-visible,.steps button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.picked{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.picked b{font-weight:500}
+.link{border:0;background:none;color:var(--acc-ink);cursor:pointer;padding:4px 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.scales{display:flex;flex-direction:column;gap:18px}
+.scale .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.scale label{font-weight:500;font-size:15px}
+.scale .val{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surf)}
+.scale .val input{width:76px;border:0;background:none;padding:6px 8px;font-size:16px;text-align:right;outline:none}
+.scale .val span{color:var(--mut);font-size:14px;padding-right:8px}
+.scale.ch .val{border-color:var(--acc)}
+.rule{position:relative;height:36px;margin-top:4px}
+.rule .tr{position:absolute;left:11px;right:11px;top:16px;height:4px;border-radius:2px;background:var(--track)}
+.rule .tried{position:absolute;top:0;bottom:0;background:var(--tried);border-radius:2px}
+.rule .fill{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:2px}
+.rule .ticks{position:absolute;left:11px;right:11px;top:23px;height:7px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%)}
+.rule .bm{position:absolute;top:-9px;width:2px;height:22px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.rule input{position:absolute;inset:0;width:100%;margin:0;background:none;appearance:none;-webkit-appearance:none;height:36px;cursor:pointer}
+.rule input::-webkit-slider-runnable-track{height:36px;background:none}
+.rule input::-moz-range-track{height:36px;background:none}
+.rule input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:7px;border-radius:50%;background:var(--surf);border:3px solid var(--acc);box-shadow:0 1px 3px #0005}
+.rule input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--surf);border:3px solid var(--acc);box-shadow:0 1px 3px #0005}
+.rule input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--ink);outline-offset:2px}
+.scale .sub{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut);margin-top:2px}
+.scale .out{color:var(--warn)}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:14px;margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:500;color:var(--mut);font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.up{color:var(--acc-ink)}
+.plate{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:18px}
+.plate h3{font-size:20px;letter-spacing:-.01em}
+.req{white-space:pre-wrap;font:14px/1.5 Geist,system-ui,sans-serif;background:var(--surf2);border-radius:8px;padding:12px;margin:0;overflow-wrap:anywhere}
+details summary{cursor:pointer;font-size:14px;color:var(--mut);padding:6px 0}
+details pre{font-size:12.5px;max-height:240px;overflow:auto;background:var(--surf2);border-radius:8px;padding:10px;margin:6px 0}
+.msg{font-size:14px;color:var(--acc-ink);margin:-8px 0 0}
+.msg:empty{display:none}
+footer{font-size:13px;color:var(--mut);line-height:1.5;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:860px){
+ main{grid-template-columns:minmax(0,1fr)}
+ .stage{height:auto;padding:10px 12px;gap:8px;border-right:0;border-bottom:1px solid var(--line);background:var(--bg);z-index:2}
+ .viewer{flex:none;height:min(33svh,340px);min-height:190px}
+ .ros{gap:6px}
+ .ro{padding:5px 9px;border-radius:8px}
+ .ro span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .ro b{font-size:19px}
+ .ro em{font-size:12px}
+ .panel{padding:18px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
+ .hint{display:none}
+}
+@media(max-width:520px){
+ header{gap:10px}.steps{margin-left:0;width:100%}.steps button{flex:1;justify-content:center;padding:8px 6px}
+ .steps button .lb{display:none}.steps button[aria-current=step] .lb{display:inline}
+ .types{grid-template-columns:minmax(0,1fr)}
+ .types button span{display:none}.types button[aria-pressed=true] span{display:block}
+ .vbar .seg button{padding:6px 8px}
+ .ro em{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.switch input::after{transition:none}}
+</style>
+
+<header>
+  <h1>Skopkonfigurator</h1><span class="draft">Utkast</span>
+  <nav class="steps" aria-label="Steg">
+    <button type="button" data-s="1"><i>1</i><span class="lb">Välj grund</span></button>
+    <button type="button" data-s="2" disabled><i>2</i><span class="lb">Anpassa</span></button>
+    <button type="button" data-s="3" disabled><i>3</i><span class="lb">Förfrågan</span></button>
+  </nav>
+</header>
+<main>
+  <section class="stage" aria-label="Förhandsvisning">
+    <div class="viewer" id="viewer">
+      <div class="vbar">
+        <div class="seg" role="group" aria-label="Vy">
+          <button type="button" data-v="iso" aria-pressed="true">3D</button><button type="button" data-v="side" aria-pressed="false">Sida</button><button type="button" data-v="front" aria-pressed="false">Fram</button><button type="button" data-v="top" aria-pressed="false">Ovan</button>
+        </div>
+        <div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap">
+          <label class="chip ghost-t" id="ghost-l" hidden><input type="checkbox" id="ghost" style="margin:0"> <span></span>Grunden</label>
+          <span class="chip" id="state">Grund</span>
+        </div>
+      </div>
+      <div class="loading" id="loading">Laddar modellen…</div>
+      <div class="hint">Dra för att vrida · nyp eller rulla för att zooma</div>
+    </div>
+    <div class="ros" id="ros" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <!-- step 1 -->
+    <div id="s1">
+      <h2>Välj grund</h2>
+      <p class="lead">Börja från en skopa verkstaden redan bygger. Måtten anpassar du i nästa steg.</p>
+    </div>
+    <div id="s1b" style="display:flex;flex-direction:column;gap:22px">
+      <div><h3>Typ av skopa</h3><div class="types" id="types"></div></div>
+      <div>
+        <h3>Maskin och snabbfäste</h3>
+        <div class="row" style="margin-bottom:10px">
+          <label for="mach" class="small">Maskinvikt</label>
+          <div class="field"><input id="mach" inputmode="decimal" autocomplete="off" placeholder="t.ex. 14"><span>ton</span></div>
+          <span class="small" id="mach-msg"></span>
+        </div>
+        <div class="cls" id="cls" role="group" aria-label="Snabbfäste"></div>
+        <p class="small" id="cls-load" style="margin:8px 0 0"></p>
+      </div>
+      <label class="switch" id="keps-row"><input type="checkbox" id="keps"><span><b style="font-weight:500">Keps</b><br><span class="small" id="keps-msg">Skyddsplåt över fästet</span></span></label>
+      <div class="base" id="base"></div>
+      <div class="btns"><button type="button" class="btn pri" id="go2">Anpassa måtten →</button></div>
+    </div>
+
+    <!-- step 2 -->
+    <div id="s2" hidden style="display:flex;flex-direction:column;gap:22px">
+      <div>
+        <h2>Anpassa</h2>
+        <div class="picked" style="margin-top:12px"><b id="picked"></b><button type="button" class="link" id="back1">Ändra grund</button></div>
+      </div>
+      <div class="scales" id="scales"></div>
+      <p class="note" id="outnote" hidden>Ett eller flera mått ligger utanför det område förhandsvisningen är provad för. Det går bra att fråga, verkstaden kontrollerar.</p>
+      <div>
+        <h3>Sikta på en volym</h3>
+        <div class="row">
+          <div class="field"><input id="vol" inputmode="decimal" autocomplete="off" placeholder="t.ex. 800"><span>l rågad 2:1</span></div>
+          <button type="button" class="btn" id="vol-go">Anpassa bredden</button>
+        </div>
+        <p class="small" id="vol-msg" style="margin:6px 0 0"></p>
+      </div>
+      <div>
+        <h3>Mått och volym</h3>
+        <div class="scroll"><table id="tbl"></table></div>
+      </div>
+      <div class="btns"><button type="button" class="btn pri" id="go3">Till förfrågan →</button><button type="button" class="btn" id="reset">Återställ måtten</button></div>
+    </div>
+
+    <!-- step 3 -->
+    <div id="s3" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div><h2>Förfrågan</h2><p class="lead">Kopiera texten och skicka den till verkstaden. Ingenting skickas från den här sidan.</p></div>
+      <div class="plate">
+        <h3 id="p-title"></h3>
+        <div class="scroll"><table id="p-tbl"></table></div>
+      </div>
+      <pre class="req" id="req"></pre>
+      <div class="btns"><button type="button" class="btn pri" id="copy">Kopiera förfrågan</button><button type="button" class="btn" id="back2">← Tillbaka till måtten</button></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <details><summary>För verkstaden: jobbfil</summary><pre id="job"></pre><button type="button" class="btn" id="copyjob">Kopiera jobbfilen</button></details>
+    </div>
+
+    <footer id="foot"></footer>
+  </section>
+</main>
+
+<script>
+/*CORE*/
+</script>
+<script>
+/*VIEW*/
+</script>
+<script>
+{
+const M = /*MANIFEST*/null;
+const C = window.BucketGenCore, V3 = window.BucketGenView;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (v, d = 0) => (v == null || Number.isNaN(+v)) ? '–' : (+v).toLocaleString('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const K = M.kund;
+const DESC = { planering: 'Bred, för planering och släntning', profil: 'Lutande sidor, för dikesprofiler', tand: 'Grävskopa med tänder',
+  kabel: 'Smal, för kabel- och rördiken', galler: 'Galler som sorterar ut sten', sall: 'Sållar jord och grus', smal: 'Smal grävskopa för schakt' };
+// the scales: label, unit, step; the tried range around the baseline (the validation builds): outside it the shop checks harder
+const SC = { width: ['Bredd', 'mm', 10, [0.7, 1.3]], 'profile.floor_len': ['Golvlängd', 'mm', 5, [0.65, 1.35]],
+  'profile.roof_h': ['Höjd över svepet', 'mm', 5, [0.6, 1.4]], 'profile.back_len': ['Höjd bak', 'mm', 5, [0.6, 1.4]],
+  'profile.radius': ['Svepradie', 'mm', 5, [0.8, 1.2]], 'profile.Ri': ['Svepradie', 'mm', 5, [0.8, 1.2]], 'profile.scale': ['Storlek', '%', 0.005, [0.85, 1.2]] };
+const WDEF = { cutting: 'mätt längs skäret', clear_tips: 'fritt mellan sidoslitarnas spetsar', clear_lip: 'invändigt vid läppen',
+  over_sidoskar_front: 'mätt över sidoskären fram', clear_sidoslit_tips: 'fritt mellan sidoslitarnas spetsar' };
+const st = { step: 1, type: 'planering', cls: 'S60', keps: true, seq: 0, files: {}, posc: {} };
+let cur = null;                       // the loaded baseline: { P, data, cd, pos0, edges, job, base, figs, wmin, res }
+const probe = document.createElement('i'); probe.hidden = true; document.body.append(probe);
+const css = (n) => { probe.style.color = 'var(' + n + ')'; const m = (getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3);   // light-dark() resolved
+  return '#' + m.map((x) => Math.round(+x).toString(16).padStart(2, '0')).join(''); };
+const view = V3($('viewer'), { fill: 0.74, colorFor: (p) => /hardox/i.test(p.material || '') ? css('--steel') : css('--paint'), edge: () => css('--edge'), ghost: () => '#ff4f00' });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => cur && redraw());
+new MutationObserver(() => cur && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+const kType = () => K.types.find((t) => t.type === st.type) || K.types[0];
+const kRow = () => { const t = kType(); return t.classes.find((r) => r.cls === st.cls) || t.classes.find((r) => r.cls === 'S60') || t.classes[0]; };
+const kOpt = () => { const r = kRow(); return (st.keps && r.keps) || r.plain || r.keps; };
+const hasKeps = () => kOpt() === kRow().keps && !!kRow().keps;
+const kName = () => kType().name + ' ' + kRow().cls + (kType().type === 'planering' ? (hasKeps() ? ' med keps' : ' utan keps') : '');
+const loadMax = (c) => (K.load.find(([k]) => k === c) || [])[1];
+
+// ---------------------------------------------------------------- data: one trimmed build per preset, class parts on demand
+async function getJSON(path, label) {
+  if (st.files[path]) return st.files[path];
+  const r = await fetch(path); if (!r.ok) throw new Error('HTTP ' + r.status);
+  let got = 0; const chunks = [], rd = r.body && r.body.getReader ? r.body.getReader() : null;
+  if (!rd) return (st.files[path] = await r.json());
+  for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; if (label) $('loading').textContent = label + ' ' + fmt(got / 1e3) + ' kB'; }
+  const u8 = new Uint8Array(got); let o = 0; for (const c of chunks) { u8.set(c, o); o += c.length; }
+  return (st.files[path] = JSON.parse(new TextDecoder().decode(u8)));
+}
+async function classed(data, job) {   // the core's class swap, fetching the class's parts first when they are not here yet
+  for (let i = 0; i < 2; i++) {
+    const cd = C.classData(data, job);
+    if (cd.cls && data.classes && data.classes[cd.cls] === null && data.classFiles[cd.cls]) { data.classes[cd.cls] = await getJSON(data.classFiles[cd.cls], 'Laddar fästet'); continue; }
+    return cd;
+  }
+  return C.classData(data, job);
+}
+async function loadBase() {
+  const seq = ++st.seq, o = kOpt(), P = M.presets[o.preset];
+  $('loading').hidden = false; $('loading').textContent = 'Laddar modellen…';
+  try {
+    const data = await getJSON(P.file, 'Laddar modellen');
+    const job = clone(P.job); for (const [k, v] of Object.entries(o.ov)) C.put(job, k, v);
+    const cd = await classed(data, job);
+    if (seq !== st.seq) return;
+    const key = o.preset + '|' + (cd.cls || '');
+    if (!st.posc[key]) { const p0 = V3.basePositions(cd.data); st.posc[key] = { pos0: p0, edges: V3.edgePairs(cd.data, p0) }; }
+    const { pos0, edges } = st.posc[key];
+    const res = C.evaluate(cd.data, pos0, job);
+    cur = { P, opt: o, data, cd, pos0, edges, job, base: clone(job), wmin: o.w_min || 0, res,
+            figs: { mass: res.mass, struck: res.struck, heaped: res.heaped, h21: res.struck + res.heap / 2, box: res.box.slice() } };
+    view.setGhost(V3.linesFrom(res.pos, edges)); view.frame(res.pos); redraw();
+    $('loading').hidden = true;
+    if (st.step > 1) renderScales();
+    show();
+  } catch (err) { if (seq === st.seq) $('loading').textContent = 'Modellen kunde inte laddas (' + err.message + ').'; }
+}
+
+// ---------------------------------------------------------------- live evaluation: one per animation frame at most
+let queued = false;
+function schedule() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; evaluate(); }); } }
+function evaluate() { if (!cur) return; cur.res = C.evaluate(cur.cd.data, cur.pos0, cur.job); redraw(); show(); }
+function redraw() { view.setMesh(cur.cd.data.parts, cur.res.pos, cur.edges); }
+
+// ---------------------------------------------------------------- what the customer sees
+function figures() {
+  const r = cur.res, F = cur.figs;
+  return { h21: [r.struck + r.heap / 2, F.h21], mass: [r.mass, F.mass], width: [+C.get(cur.job, 'width'), +C.get(cur.base, 'width')],
+           struck: [r.struck, F.struck], heaped: [r.heaped, F.heaped], B: [r.box[0], F.box[0]], D: [r.box[1], F.box[1]], H: [r.box[2], F.box[2]] };
+}
+const delta = (v, b, u) => { const d = v - b; return Math.abs(d) < 0.5 ? '' : (d > 0 ? '+' : '−') + fmt(Math.abs(d)) + ' ' + u; };
+function show() {
+  if (!cur) return;
+  const f = figures(), changed = cur.res.changed;
+  const ro = (k, [v, b], u) => { const d = delta(v, b, u); return '<div class="ro"><span>' + k + '</span><b>' + fmt(v) + '<small>' + u + '</small></b><em class="' + (d ? 'up' : '') + '">' + (d || 'som grunden') + '</em></div>'; };
+  $('ros').innerHTML = ro('Volym 2:1', f.h21, 'l') + ro('Vikt ca', f.mass, 'kg') + ro('Bredd', f.width, 'mm');
+  $('state').textContent = changed ? 'Ändrad' : 'Grund'; $('state').classList.toggle('ch', changed);
+  $('ghost-l').hidden = !changed;
+  if (st.step === 1) renderStep1Base();
+  if (st.step >= 2) { markScales(); renderTable(); }
+  if (st.step === 3) renderRequest();
+  $('foot').textContent = 'Utkast. Förhandsvisningen sträcker en skopa som verkstaden har räknat fram' + (M.validation ? '; på ' + M.validation.cases + ' kontrollbyggen stämde vikten inom ' + fmt(M.validation.max_err_pct.mass, 1) + '\u00a0% och volymen inom ' + fmt(Math.max(M.validation.max_err_pct.struck, M.validation.max_err_pct.heaped), 1) + '\u00a0%' : '') + '. Verkstaden tar fram exakta mått, vikt och ritningar innan offert. Volym rågad 2:1 som leverantörerna anger den; 1:1 enligt ISO 7451.';
+}
+function rows(withBase) {
+  const f = figures(), R = [['Volym struken', f.struck, 'l'], ['Volym rågad 1:1 (ISO 7451)', f.heaped, 'l'], ['Volym rågad 2:1', f.h21, 'l'], ['Vikt ca', f.mass, 'kg'],
+    ['Bredd, ' + (WDEF[cur.job.width_def || cur.cd.data.spec.width_def] || ''), f.width, 'mm'], ['Största bredd', f.B, 'mm'], ['Djup', f.D, 'mm'], ['Höjd', f.H, 'mm']];
+  return '<thead><tr><th></th>' + (withBase ? '<th class="n">Grund</th>' : '') + '<th class="n">' + (withBase ? 'Nu' : 'Värde') + '</th>' + (withBase ? '<th class="n">Ändring</th>' : '') + '</tr></thead><tbody>' +
+    R.map(([k, [v, b], u]) => { const d = delta(v, b, u); return '<tr><td>' + esc(k) + '</td>' + (withBase ? '<td class="n">' + fmt(b) + ' ' + u + '</td>' : '') + '<td class="n">' + fmt(v) + ' ' + u + '</td>' + (withBase ? '<td class="n' + (d ? ' up' : '') + '">' + (d || '–') + '</td>' : '') + '</tr>'; }).join('') + '</tbody>';
+}
+function renderTable() { $('tbl').innerHTML = rows(true); }
+
+// ---------------------------------------------------------------- step 1
+function renderStep1() {
+  $('types').innerHTML = K.types.map((t) => '<button type="button" data-t="' + esc(t.type) + '" aria-pressed="' + (t.type === st.type) + '"><b>' + esc(t.name) + '</b><span>' + esc(DESC[t.type] || '') + '</span></button>').join('');
+  const t = kType();
+  if (!t.classes.some((r) => r.cls === st.cls)) st.cls = (t.classes.find((r) => r.cls === 'S60') || t.classes[0]).cls;
+  $('cls').innerHTML = t.classes.map((r) => '<button type="button" data-c="' + esc(r.cls) + '" aria-pressed="' + (r.cls === st.cls) + '">' + esc(r.cls) + '</button>').join('');
+  const mx = loadMax(st.cls), i = K.load.findIndex(([k]) => k === st.cls), mn = i > 0 ? K.load[i - 1][1] : 0;
+  $('cls-load').textContent = mx ? 'Snabbfäste ' + st.cls + ': maskiner ' + (mn ? fmt(mn, mn % 1 ? 1 : 0) + '–' : 'upp till ') + fmt(mx, mx % 1 ? 1 : 0) + ' t.' : '';
+  const r = kRow(), both = !!(r.keps && r.plain);
+  $('keps-row').hidden = !(kType().type === 'planering');
+  $('keps').disabled = !both; $('keps').checked = hasKeps();
+  $('keps-msg').textContent = both ? 'Skyddsplåt över fästet' : (r.keps ? 'Ingår för ' + r.cls : 'Erbjuds från S40');
+  renderStep1Base();
+}
+function renderStep1Base() {
+  const o = kOpt(), notes = [];
+  if (o.w_min && o.ov.width) notes.push('Bredden är satt så att fästets öron ryms mellan sidorna.');
+  $('base').innerHTML = '<b>' + esc(kName()) + '</b><br>Utgår från verkstadens ' + esc(o.preset.replace(/_/g, ' ')) + (Object.keys(o.ov).length ? ', omräknad till ' + esc(kRow().cls) : '') + '. ' + esc(notes.join(' '));
+}
+$('types').addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (!b) return; st.type = b.dataset.t; renderStep1(); loadBase(); });
+$('cls').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (!b) return; st.cls = b.dataset.c; $('mach').value = ''; $('mach-msg').textContent = ''; renderStep1(); loadBase(); });
+$('keps').addEventListener('change', () => { st.keps = $('keps').checked; renderStep1(); loadBase(); });
+$('mach').addEventListener('input', () => {
+  const t = +String($('mach').value).replace(',', '.'); $('mach-msg').textContent = '';
+  if (!(t > 0)) return;
+  const hit = K.load.find(([, mx]) => t <= mx + 1e-9);
+  if (!hit) { $('mach-msg').textContent = 'Över 70 t: kontakta verkstaden.'; return; }
+  if (!kType().classes.some((r) => r.cls === hit[0])) { $('mach-msg').textContent = hit[0] + ' finns inte för den här typen.'; return; }
+  $('mach-msg').textContent = '→ ' + hit[0];
+  if (hit[0] !== st.cls) { st.cls = hit[0]; renderStep1(); loadBase(); }
+});
+
+// ---------------------------------------------------------------- step 2: the scales
+function scaleDefs() {
+  const keys = M.keys[cur.P.family] || [];
+  return keys.map((key) => {
+    let b = C.get(cur.base, key); if (key === 'profile.scale' && b == null) b = 1;
+    if (b == null || !SC[key]) return null;
+    const [lab, unit, step, tried] = SC[key], [pmin, pmax] = cur.P.limits[key] || [null, null], pct = key === 'profile.scale';
+    const lo = Math.max(pmin ?? 0, b * (pct ? 0.75 : 0.5), key === 'width' ? cur.wmin : 0), hi = Math.min(pmax ?? b * 2, b * (pct ? 1.3 : 1.6));
+    return { key, lab, unit, step, b, lo, hi, tried: [Math.max(lo, b * tried[0]), Math.min(hi, b * tried[1])], pct };
+  }).filter(Boolean);
+}
+const shown = (s, v) => s.pct ? Math.round(100 * v / s.b) : Math.round(v);
+function renderScales() {
+  const S = scaleDefs(), at = (s, v) => (100 * (v - s.lo) / (s.hi - s.lo)).toFixed(2) + '%';
+  $('scales').innerHTML = S.length ? S.map((s) => {
+    const id = 'sc-' + s.key.replace(/\./g, '_'), v = C.get(cur.job, s.key) ?? s.b;
+    return '<div class="scale" data-key="' + esc(s.key) + '"><div class="top"><label for="' + id + '">' + esc(s.lab) + '</label><div class="val"><input id="' + id + '-n" inputmode="decimal" aria-label="' + esc(s.lab) + '" value="' + shown(s, v) + '"><span>' + s.unit + '</span></div></div>' +
+      '<div class="rule"><div class="tr"><div class="tried" style="left:' + at(s, s.tried[0]) + ';right:calc(100% - ' + at(s, s.tried[1]) + ')"></div><div class="fill"></div><div class="bm" style="left:' + at(s, s.b) + '" title="Grund"></div></div><div class="ticks"></div>' +
+      '<input type="range" id="' + id + '" min="' + s.lo + '" max="' + s.hi + '" step="' + s.step + '" value="' + v + '"></div>' +
+      '<div class="sub"><span>' + (s.key === 'width' ? esc(WDEF[cur.job.width_def || cur.cd.data.spec.width_def] || '') + ', grund ' + fmt(s.b) + ' mm' : (s.pct ? 'av grunden' : 'grund ' + fmt(s.b) + ' mm')) + '</span><span class="out" hidden>utanför provat område</span></div></div>';
+  }).join('') : '<p class="small">Den här skopan följer verkstadens ritning: måtten ändras på verkstaden.</p>';
+  for (const s of S) {
+    const row = document.querySelector('.scale[data-key="' + s.key + '"]'), r = row.querySelector('input[type=range]'), n = row.querySelector('.val input');
+    const set = (v) => { C.put(cur.job, s.key, s.pct ? Math.round(v * 1000) / 1000 : Math.round(v * 10) / 10); schedule(); };
+    r.addEventListener('input', () => { n.value = shown(s, +r.value); set(+r.value); });
+    n.addEventListener('change', () => {
+      const x = +String(n.value).replace(',', '.').replace(/\s/g, ''); if (!(x > 0)) { n.value = shown(s, C.get(cur.job, s.key) ?? s.b); return; }
+      let v = s.pct ? s.b * x / 100 : x; v = Math.min(s.hi, Math.max(s.lo, v)); n.value = shown(s, v); r.value = v; set(v);
+    });
+    n.addEventListener('keydown', (e) => { if (e.key === 'Enter') n.blur(); });
+  }
+  markScales();
+}
+function markScales() {
+  let out = false;
+  for (const s of scaleDefs()) {
+    const row = document.querySelector('.scale[data-key="' + s.key + '"]'); if (!row) continue;
+    const v = C.get(cur.job, s.key) ?? s.b, o = v < s.tried[0] - 1e-6 || v > s.tried[1] + 1e-6, a = 100 * (Math.min(v, s.b) - s.lo) / (s.hi - s.lo), z = 100 * (Math.max(v, s.b) - s.lo) / (s.hi - s.lo);
+    row.querySelector('.out').hidden = !o; out = out || o;
+    row.classList.toggle('ch', Math.abs(v - s.b) > 1e-6);
+    const f = row.querySelector('.fill'); f.style.left = a + '%'; f.style.right = (100 - z) + '%';
+  }
+  $('outnote').hidden = !out;
+}
+$('vol-go').addEventListener('click', () => {
+  const t = +String($('vol').value).replace(',', '.').replace(/\s/g, ''); $('vol-msg').textContent = '';
+  if (!(t > 0)) { $('vol-msg').textContent = 'Skriv en volym i liter.'; return; }
+  const ws = scaleDefs().find((s) => s.key === 'width'); if (!ws) return;
+  const r = C.sizeWidth(cur.cd.data, cur.pos0, cur.job, t, 'heaped_2to1', ws.lo, ws.hi);
+  C.put(cur.job, 'width', Math.round(r.width)); renderScales(); evaluate();
+  const got = cur.res.struck + cur.res.heap / 2;
+  $('vol-msg').textContent = Math.abs(got - t) / t > 0.02 ? 'Närmast inom bredderna som går: ' + fmt(got) + ' l vid ' + fmt(C.get(cur.job, 'width')) + ' mm.' : 'Bredden ' + fmt(C.get(cur.job, 'width')) + ' mm ger ' + fmt(got) + ' l.';
+});
+$('reset').addEventListener('click', () => { cur.job = clone(cur.base); $('vol').value = ''; $('vol-msg').textContent = ''; renderScales(); evaluate(); });
+
+// ---------------------------------------------------------------- step 3: the request
+function requestText() {
+  const f = figures(), ch = scaleDefs().filter((s) => Math.abs((C.get(cur.job, s.key) ?? s.b) - s.b) > 1e-6);
+  const L = ['Förfrågan: ' + kName() + ' (utkast från skopkonfiguratorn)', ''];
+  L.push(ch.length ? 'Ändrat från grunden:' : 'Grunden utan ändringar.');
+  for (const s of ch) { const v = C.get(cur.job, s.key); L.push('  ' + s.lab + ': ' + shown(s, v) + ' ' + s.unit + ' (grund ' + shown(s, s.b) + ' ' + s.unit + ')'); }
+  L.push('', 'Bredd ' + fmt(f.width[0]) + ' mm, ' + (WDEF[cur.job.width_def || cur.cd.data.spec.width_def] || ''),
+    'Volym: struken ' + fmt(f.struck[0]) + ' l, rågad 2:1 ' + fmt(f.h21[0]) + ' l, rågad 1:1 (ISO 7451) ' + fmt(f.heaped[0]) + ' l',
+    'Vikt ca ' + fmt(f.mass[0]) + ' kg. Största mått B × D × H ' + [f.B, f.D, f.H].map((x) => fmt(x[0])).join(' × ') + ' mm',
+    '', 'För verkstaden: grund ' + cur.opt.preset + (cur.cd.cls ? ', fäste ' + cur.cd.cls : '') + '.');
+  const notes = (cur.opt.notes || []).concat(cur.res.notes || []); if (notes.length) L.push('Anteckningar: ' + notes.join(' '));
+  return L.join('\n');
+}
+function renderRequest() {
+  $('p-title').textContent = kName(); $('p-tbl').innerHTML = rows(false);
+  $('req').textContent = requestText();
+  const job = clone(cur.job); job.family = cur.P.family; job.preset = cur.opt.preset;
+  $('job').textContent = JSON.stringify(job, null, 1);
+}
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); $('msg').textContent = what + ' är kopierad.'; }
+  catch (e) { $('msg').textContent = 'Kopieringen gick inte här: markera texten och kopiera den.'; }
+}
+$('copy').addEventListener('click', () => copy(requestText(), 'Förfrågan'));
+$('copyjob').addEventListener('click', () => copy($('job').textContent, 'Jobbfilen'));
+
+// ---------------------------------------------------------------- steps and view
+function go(n, boot) {
+  if (n > 1 && !cur) return;
+  st.step = n;
+  $('s1').hidden = $('s1b').hidden = n !== 1; $('s2').hidden = n !== 2; $('s3').hidden = n !== 3;
+  document.querySelectorAll('.steps button').forEach((b) => { const s = +b.dataset.s; b.setAttribute('aria-current', s === n ? 'step' : 'false'); b.disabled = s > 1 && st.step === 1 && s !== 1; });
+  if (n >= 2) { $('picked').textContent = kName(); renderScales(); }
+  $('msg').textContent = '';
+  show();
+  if (!boot && matchMedia('(max-width: 860px)').matches) window.scrollTo({ top: document.querySelector('.panel').offsetTop - document.querySelector('.stage').offsetHeight, behavior: 'auto' });
+}
+document.querySelector('.steps').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (b && !b.disabled) go(+b.dataset.s); });
+$('go2').addEventListener('click', () => go(2)); $('go3').addEventListener('click', () => go(3));
+$('back1').addEventListener('click', () => go(1));
+$('back2').addEventListener('click', () => go(2));
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { view.view(b.dataset.v); document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+$('ghost').addEventListener('change', () => view.ghostOn($('ghost').checked));
+if (view.mode !== 'gl') $('loading').textContent = 'Laddar modellen (utan grafikkort, ritas i programvara)…';
+
+renderStep1(); go(1, true); loadBase();
+}
+</script>

@@ -480,6 +480,66 @@ def _validate(args):
     return r
 
 
+KUND_KEYS = {'pl': ('width', 'profile.floor_len', 'profile.roof_h', 'profile.radius', 'profile.scale'),
+             'va': ('width', 'profile.floor_len', 'profile.back_len', 'profile.Ri')}
+KEEP = ('tag', 'family', 'preset', 'frame', 'lo', 'span', 'figures', 'datums', 'cavity', 'ear_x', 'bends', 'flats', 'spec',
+        'cls', 'keps')
+PART_DROP = ('cap', 'seg')            # the section view's caps: the customer page has no section view
+
+
+def _lean_parts(parts):
+    return [{k: v for k, v in p.items() if k not in PART_DROP} for p in parts]
+
+
+def write_kund(out_kund, out_proto, res, K, commit, vsum):
+    """The customer page (round 56): out_kund/index.html and out_kund/data. Each baseline preset's engine build trimmed to
+    what the core reads (no caps, stycklista, checks, flat shapes), its class variants one file each, fetched when the
+    customer picks that class; the manifest carries the customer table, each preset's input set and the slider limits."""
+    from bucketgen import registry
+    sch = registry.schema()['families']
+    used = sorted({o['preset'] for t in K['types'] for r in t['classes'] for o in (r.get('plain'), r.get('keps')) if o})
+    by = {r['preset']: r for r in res}
+    os.makedirs(os.path.join(out_kund, 'data'), exist_ok=True)
+    presets, files = {}, []
+    for name in used:
+        r = by[name]
+        d = json.load(open(os.path.join(out_proto, r['file']), encoding='utf-8'))
+        slug = r['file'].split('/')[-1][:-5]
+        lean = {k: d[k] for k in KEEP if k in d}
+        lean['parts'] = _lean_parts(d['parts'])
+        lean['classes'], lean['classFiles'] = {}, {}
+        for key, v in (d.get('classes') or {}).items():
+            safe = key.replace('/', '-').replace('+keps', 'k')
+            rel = 'data/%s/%s.json' % (slug, safe)
+            v = dict(v, parts=_lean_parts(v['parts'])) if v.get('parts') else v
+            os.makedirs(os.path.join(out_kund, 'data', slug), exist_ok=True)
+            with open(os.path.join(out_kund, rel), 'w', encoding='utf-8') as fh:
+                json.dump(v, fh, ensure_ascii=False, separators=(',', ':'))
+            lean['classes'][key], lean['classFiles'][key] = None, rel
+            files.append(rel)
+        rel = 'data/%s.json' % slug
+        with open(os.path.join(out_kund, rel), 'w', encoding='utf-8') as fh:
+            json.dump(lean, fh, ensure_ascii=False, separators=(',', ':'))
+        files.append(rel)
+        fam = r['family']
+        params = {q['key']: q for q in sch[fam]['params']}
+        presets[name] = dict(family=fam, file=rel, job=sch[fam]['presets'][name],
+                             limits={k: [params[k].get('min'), params[k].get('max')] for k in KUND_KEYS[fam] if k in params})
+    man = dict(built=datetime.date.today().isoformat(), commit=commit, validation=vsum, kund=K, presets=presets,
+               keys=KUND_KEYS)
+    tpl = open(os.path.join(ROOT, 'tools', 'kund_page.html'), encoding='utf-8').read()
+    for mark, f in (('/*CORE*/', 'prototype_core.js'), ('/*VIEW*/', 'view3d.js')):
+        tpl = tpl.replace(mark, open(os.path.join(ROOT, 'tools', f), encoding='utf-8').read())
+    html = tpl.replace('/*MANIFEST*/null', json.dumps(man, ensure_ascii=False))
+    with open(os.path.join(out_kund, 'index.html'), 'w', encoding='utf-8') as fh:
+        fh.write(html)
+    with open(os.path.join(out_kund, 'files.json'), 'w', encoding='utf-8') as fh:
+        json.dump(sorted(files), fh, indent=0)
+    size = sum(os.path.getsize(os.path.join(out_kund, f)) for f in files)
+    print('wrote %s (%d presets, %d data files, %.1f MB, page %.0f kB)' % (
+        os.path.join(out_kund, 'index.html'), len(used), len(files), size / 1e6, len(html.encode()) / 1e3))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--only', default='')
@@ -487,6 +547,7 @@ def main():
     ap.add_argument('--out', default=os.path.join(ROOT, 'out', 'prototype'))
     ap.add_argument('--no-validate', action='store_true')
     ap.add_argument('--html-only', action='store_true', help='only rewrite index.html from the data already built')
+    ap.add_argument('--kund-out', default='', help='the customer page (default: out/kund beside --out)')
     a = ap.parse_args()
     presets = [p for p in PRESETS if a.only in p]
     os.makedirs(a.out, exist_ok=True)
@@ -519,8 +580,8 @@ def main():
             vsum = json.loads(chk.stdout.strip().splitlines()[-1])
         except Exception:
             vsum = None
+    K = customer_table([r['preset'] for r in res])
     manifest = dict(built=datetime.date.today().isoformat(), commit=commit, validation=vsum,
-                    kund=customer_table([r['preset'] for r in res]),
                     buckets=[{k: r[k] for k in ('tag', 'preset', 'hash', 'title', 'family', 'status', 'mass', 'file')} for r in res])
     tpl = open(os.path.join(ROOT, 'tools', 'prototype_page.html'), encoding='utf-8').read()
     core = open(os.path.join(ROOT, 'tools', 'prototype_core.js'), encoding='utf-8').read()
@@ -530,6 +591,8 @@ def main():
     print('wrote %s (%d buckets, commit %s)' % (os.path.join(a.out, 'index.html'), len(res), commit))
     if vsum:
         print('validation:', json.dumps(vsum))
+    write_kund(a.kund_out or os.path.join(os.path.dirname(a.out.rstrip('/')), 'kund'), a.out, res, K, commit,
+               vsum)
 
 
 if __name__ == '__main__':

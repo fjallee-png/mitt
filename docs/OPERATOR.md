@@ -137,20 +137,23 @@ generator's dialog in a browser, for when the work PC is out of reach:
   a large floor or roof change on a PL (floor +200 and roof -100 reads 2.9 % light), because the engine redraws the
   sidoslit band and the sides along the new front edge. The engine build is the figure.
 
-## The customer configurator (Kund mode, round 55, UTKAST)
+## The customer page (Skopkonfigurator, round 56, UTKAST)
 
-The prototype page opens in **Kund** mode, for a customer, a seller or a colleague:
-1. **Välj grund:** the type, the coupler class (or type the machine weight and the class follows the load table) and,
-   on a planeringsskopa, *Med keps*. The model shows the baseline as the engine built it.
-2. **Lås grunden**, then **Justera:** sliders for the width, floor length, roof height, svep radius and size (PL) or
-   width, floor length, back length and svep radius (VA). The model redraws as a slider moves; the figures under it
-   show the 2:1 heap, mass and width with the change from the baseline. *Sikta på volym* solves the width for a 2:1
-   volume. An amber value is outside the sizes the validation builds tried: allowed, the workshop checks it.
-3. **Skapa förfrågan:** the request text and the job file to copy. Nothing is sent; paste the text into a mail. On the
-   work PC, `python -m bucketgen build --params <job>.json` (or the add-in) makes the exact files.
+A page of its own for a customer, a seller or a colleague (`python tools/prototype_page.py` writes `out/kund`, a
+private artifact; link in `docs/DECISIONS.md`, round 56). The workshop page above links to it (*Kundsidan*).
+1. **Välj grund:** the type, the machine weight (the coupler class follows the load table) or the class itself and, on a
+   planeringsskopa, the keps. The model shows the baseline as the engine built it.
+2. **Anpassa:** a scale per dimension: width, floor length, height over the svep, svep radius and size on a PL; width,
+   floor length, height at the back and svep radius on a VA. The black mark on each scale is the baseline, the grey
+   band the range the validation builds tried (outside it the value turns amber: allowed, the workshop checks it). The
+   model and the three readouts (2:1 volume, mass, width) follow the scale as it moves; *Grunden* draws the baseline's
+   outline over the model. *Sikta på en volym* solves the width for a 2:1 volume. The table lists every figure against
+   the baseline.
+3. **Förfrågan:** the request text and, under *För verkstaden*, the job file. Nothing is sent: copy the text into a
+   mail. On the work PC, `python -m bucketgen build --params <job>.json` (or the add-in) makes the exact files.
 
-*Ändra grund* goes back to step 1; *Återställ grunden* undoes the sliders. **Verkstad** (top right, or `#verkstad` at
-the end of the link) is the full dialog above.
+The page loads the chosen bucket only (90-245 kB) and the coupler parts of the chosen class when it is picked
+(25-85 kB), not every class at once as the workshop page does.
 
 ## Where the decisions are
 

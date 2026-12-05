@@ -1231,6 +1231,22 @@ Open from this round: the engine's warnings are in English in Kund mode (the rou
 translating them is the i18n step of `docs/WEB.md`). The phone layout keeps the model at the top (36 % of the screen)
 and the three main figures under it while the sliders scroll.
 
+## Round 56 (2026-12-05): a working, sleek customer generator, no new options
+
+Filip: "Let's shift focus on to getting a working and sleek looking customer side generator. We have enough buckets as
+references for now. Let's make the generator better and more efficient without adding any new options now."
+
+| # | Built | Choice made here (UTKAST, overrule any) |
+|---|---|---|
+| 1 | The customer side is a page of its own, **Skopkonfigurator** (private artifact https://claude.ai/artifact/6KeTbfDq45fYTP5afumpuQ), built by `tools/prototype_page.py` into `out/kund` from `tools/kund_page.html`, the core and a new viewer module `tools/view3d.js`. The round 55 Kund mode is gone from the workshop page, which links to it | One customer interface, kept free of the workshop's dialog, checks and parts list: it is the page that can later go on the website (`docs/WEB.md`) |
+| 2 | Three steps (Välj grund, Anpassa, Förfrågan) in a step bar; the bucket and three readouts (2:1 volume, mass, width, each with its change) stay in view, pinned at the top on a phone. The same inputs as round 55: type, machine weight or class, keps; width, floor length, height, svep radius, size; a 2:1 volume target | No new options (Filip). Every customer-facing word is Swedish; the engine's English notes go only into the request's line for the workshop |
+| 3 | The scales: the baseline engraved on each as a mark, the tried range as a band, the change filled in orange; a number box beside each, clamped to the scale's ends | The look of a measuring instrument: aluminium ground, graphite, safety orange; the bucket drawn graphite with the Hardox parts bare steel. Light and dark themes |
+| 4 | Efficiency: the customer data is the engine build trimmed to what the core reads (no section caps, parts list, checks or flat shapes), and each class's coupler parts are a file of their own fetched when that class is picked. PL1600_S60 loads 237 kB instead of 1 380 kB (-83 %); a class 25-85 kB. A scale move re-evaluates once per frame and draws only the bucket: under one frame (16 ms) per step in headless Chromium | The workshop page keeps the full files (it shows every class, the checks and the flats) |
+
+Measured (headless Chromium, local server): the model shows 0.3-0.7 s after the page opens; no script errors on PC
+(1366 x 860) or phone (390 x 844) size, in light and dark. The preview's accuracy is unchanged (31 validation builds:
+mass within 2.9 %, volume within 2.4 %).
+
 ## Filler queue (no-input work, in order; rounds 52-53)
 
 Rules (Filip 2026-11-28): filler never changes confirmed geometry, plates or rules; design questions go to the open
@@ -1314,7 +1330,7 @@ On Filip's go only (new buckets, not filler): PROFIL_S60 from SRF's 520 l drawin
    warning, as the PL (the table's 80 from t10 to t20 carried to its neighbours). Overrule if a t6 or t12 rib should be
    another width.
 
-6. **Customer configurator (round 55):** try Kund mode on the prototype page (phone and PC). To judge: which sliders a
+6. **Customer page (rounds 55-56):** try the Skopkonfigurator (phone and PC), link in round 56. To judge: which sliders a
    customer should get (now width, floor length, roof height, svep radius, size), how far they may go (now 0.5-1.6 x the
    baseline, amber outside the validated builds), and what the request text should say.
 
