@@ -330,7 +330,7 @@ def customer_table(available):
     """The configurator's baselines (round 55): per bucket type, per coupler class (and keps on a planeringsskopa), the
     preset and the overrides the customer level gives (bucketgen/customer.py, no growth: the page's sliders size it)."""
     from bucketgen import registry
-    from bucketgen.customer import TYPES, CLASSES, brief_to_spec, MID_T
+    from bucketgen.customer import TYPES, CLASSES, brief_to_spec, MID_T, _ear_width
     names = {'planering': 'Planeringsskopa', 'profil': 'Profilskopa', 'tand': 'Tandskopa', 'kabel': 'Kabelskopa',
              'galler': 'Gallerskopa', 'sall': 'Sållskopa', 'smal': 'Smalskopa'}
     out = []
@@ -349,6 +349,7 @@ def customer_table(available):
                 if r['preset'] not in available:
                     continue
                 opts['keps' if keps else 'plain'] = dict(preset=r['preset'], ov=r['overrides'],
+                                                        w_min=_ear_width(r['spec']) if fam == 'va' else None,
                                                         notes=[n for n in r['notes'][1:] if not n.startswith('Keps')])
             if opts:
                 rows.append(dict(cls=cls, machine_t=MID_T[cls], **opts))

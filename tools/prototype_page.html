@@ -913,6 +913,7 @@ async function kLoad() {
   state.base = JSON.parse(JSON.stringify(state.job));
   renderDialog(); update();
   kst.base = JSON.parse(JSON.stringify(state.job));
+  kst.wmin = o.w_min || 0;                                               // the class ears' least width (round 55)
   kst.figs = { mass: state.res.mass, struck: state.res.struck, heaped: state.res.heaped, h21: state.res.struck + state.res.heap / 2, box: state.res.box.slice() };
   const P = state.res.pos, g = [];                                        // the ghost is the baseline, not the raw preset
   for (let j = 0; j < state.edges.idx.length; j++) { const i = state.edges.idx[j]; g.push(P[3 * i], P[3 * i + 1], P[3 * i + 2]); }
@@ -930,7 +931,7 @@ function kSliders() {
     const p = f.params.find((q) => q.key === key); if (!p) return '';
     let b = C.get(kst.base, key); if (key === 'profile.scale' && b == null) b = 1;
     if (b == null) return '';
-    const lo = Math.max(p.min ?? 0, b * (key === 'profile.scale' ? 0.75 : 0.5)), hi = Math.min(p.max ?? b * 2, b * (key === 'profile.scale' ? 1.3 : 1.6));
+    const lo = Math.max(p.min ?? 0, b * (key === 'profile.scale' ? 0.75 : 0.5), key === 'width' ? kst.wmin || 0 : 0), hi = Math.min(p.max ?? b * 2, b * (key === 'profile.scale' ? 1.3 : 1.6));
     const v = C.get(state.job, key) ?? b, id = 'ks-' + key.replace(/\./g, '_');
     const show = (x) => key === 'profile.scale' ? Math.round(100 * x / b) : Math.round(x);
     return '<div class="slider" data-key="' + esc(key) + '"><label for="' + id + '">' + esc(lab) + '</label>' +
@@ -945,7 +946,9 @@ function kSliders() {
     let b = C.get(kst.base, key); if (key === 'profile.scale' && b == null) b = 1;
     const set = (v) => { C.put(state.job, key, key === 'profile.scale' ? Math.round(v * 1000) / 1000 : Math.round(v * 10) / 10); schedule(); };
     r.addEventListener('input', () => { n.value = key === 'profile.scale' ? Math.round(100 * r.value / b) : Math.round(+r.value); set(+r.value); });
-    n.addEventListener('change', () => { const x = +String(n.value).replace(',', '.'); if (!(x > 0)) return; const v = key === 'profile.scale' ? b * x / 100 : x; r.value = v; set(v); });
+    n.addEventListener('change', () => { const x = +String(n.value).replace(',', '.'); if (!(x > 0)) return; let v = key === 'profile.scale' ? b * x / 100 : x;
+      if (key === 'width' && kst.wmin && v < kst.wmin) { v = kst.wmin; n.value = Math.round(v); }   // the ears must fit between the sides
+      r.value = v; set(v); });
   });
 }
 function renderKund(cd) {
@@ -1003,7 +1006,7 @@ $('k-copy').addEventListener('click', () => kCopy(kst.text, 'Förfrågan'));
 $('k-copyjob').addEventListener('click', () => kCopy(kst.job, 'Jobbfil'));
 $('k-vol-go').addEventListener('click', () => {
   const p = famDef().params.find((q) => q.key === 'width'), t = +$('k-vol').value; if (!(t > 0)) return;
-  const r = C.sizeWidth(state.data, state.pos0, state.job, t, 'heaped_2to1', p.min, p.max);
+  const r = C.sizeWidth(state.data, state.pos0, state.job, t, 'heaped_2to1', Math.max(p.min, kst.wmin || 0), p.max);
   C.put(state.job, 'width', Math.round(r.width)); kSliders(); update();
 });
 function setMode(m, boot) {

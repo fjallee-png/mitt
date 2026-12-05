@@ -32,6 +32,7 @@ What it decides (round 54, by extrapolation from the shop's own data; Filip may 
     preset's (an exact class, a kabel or a smal), or the preset's volume carried by machine weight (litres per tonne)
 """
 import copy
+import math
 
 from . import registry
 
@@ -130,6 +131,21 @@ def scale_va(spec, s):
             st[k] = round(st[k] * s, 4)
     sp['width'] = round(float(sp['width']) * s, 2)
     return sp
+
+
+EAR_SPARE = 58.0     # KABEL450_S60: 450 wide over the S60 ears' 392 (round 50's drawing); round 55's builds
+
+
+def _ear_width(spec):
+    """The least width that holds a class's ears inside the sides: ear inside + 2 x ear plate + EAR_SPARE, rounded up to
+    10 mm (S60 450, S70 570, S80 720, S90 900). None for a pin-on bucket (its ears are the machine's)."""
+    cp = spec.get('coupler') or {}
+    if cp.get('type') == 'PIN_ON' or not cp.get('size'):
+        return None
+    lib = registry._lib('couplers.json')
+    size = cp['size']
+    span = lib['sizes'][size]['L1'] + 0.5 + 2 * float(cp.get('ear_t') or lib['ear_classes'][size.split('/')[0]]['t'])
+    return float(math.ceil((span + EAR_SPARE) / 10.0) * 10)
 
 
 def brief_to_spec(brief, quick=True, log=None, grow=True):
@@ -267,6 +283,18 @@ def brief_to_spec(brief, quick=True, log=None, grow=True):
         warnings += r.get('warnings') or []
         notes.append('Width %.0f mm solved for %g l (%s)' % (r['value'], float(volume),
                      {'heaped_2to1': '2:1 heap', 'heaped': 'ISO 7451 heaped', 'struck': 'struck'}[basis]))
+    w_min = _ear_width(spec) if fam == 'va' else None
+    if w_min and float(spec['width']) < w_min:
+        # a narrow type on a large class (customer range, round 55): the ears must fit between the sides. KABEL450_S60
+        # is 450 over the S60 ears' 392 (58 to spare); 58 less than that clashed on S80 / S90 in full builds
+        if b.get('width') is not None:
+            raise registry.SpecError('A %s on %s needs at least %.0f mm width (the %s ears are %.0f mm over, plus %.0f '
+                                     'mm to the sides): give the width %.0f or more' % (
+                                         name, cls, w_min, cls, w_min - EAR_SPARE, EAR_SPARE, w_min))
+        notes.append('Width raised %.0f -> %.0f mm: the %s ears need it (%.0f over, plus %.0f to the sides)%s' % (
+            float(spec['width']), w_min, cls, w_min - EAR_SPARE, EAR_SPARE,
+            '; the volume grows past the one asked for' if volume is not None else ''))
+        spec['width'] = ov['width'] = w_min
     w = float(spec['width'])
     tag = '%s%d_%s' % (kind.upper(), round(w), (cls or 'PIN').replace('/', '-'))
     spec['tag'], spec['title'] = tag, '%s %d, %s (kund, utkast)' % (name, round(w), cls or 'direkt axel')

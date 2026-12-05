@@ -84,3 +84,15 @@ def test_planeringsskopa_keps_on_and_off():
                        (dict(type='tand', machine_t=14, keps=True), 'planeringsskopa')):
         with pytest.raises(registry.SpecError, match=msg):
             brief_to_spec(brief, quick=False)
+
+
+def test_narrow_type_widened_to_the_class_ears():
+    """Round 55 (customer range): a kabelskopa on S70-S90 gets at least the ears' span + 58 (KABEL450_S60's spare);
+    the S60 kabel stays 450; a width given below it is refused with the least width."""
+    from bucketgen.customer import _ear_width
+    assert [_ear_width(dict(coupler=dict(type='S_GRIND', size=c))) for c in ('S60', 'S70', 'S80', 'S90')] == [450, 570, 720, 900]
+    assert brief_to_spec(dict(type='kabel', machine_t=14), quick=False)['spec']['width'] == 450.0
+    r = brief_to_spec(dict(type='kabel', machine_t=35), quick=False)
+    assert r['spec']['width'] == 720.0 and any('Width raised' in n for n in r['notes'])
+    with pytest.raises(registry.SpecError, match='at least 570 mm'):
+        brief_to_spec(dict(type='kabel', machine_t=25, width=500), quick=False)
