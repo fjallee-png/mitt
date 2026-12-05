@@ -1,4 +1,7 @@
-<title>Skopkonfigurator</title>
+<!-- Holmbergs Skopkonfigurator. © 2026 Holmbergs AB. Utvecklad av Filip Nordlund. -->
+<title>Holmbergs Skopkonfigurator</title>
+<meta name="author" content="Filip Nordlund">
+<meta name="copyright" content="© 2026 Holmbergs AB">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +26,7 @@ button,input{font:inherit;color:inherit}
 header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(3vw,16px,env(safe-area-inset-right,0px)) 12px max(3vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg)}
 header h1{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.1}
 .draft{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:1px 7px}
+.by{font-size:15px;font-weight:500;line-height:1.2;padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}
 .steps{display:flex;margin-left:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surf)}
 .steps button{border:0;background:none;padding:8px 14px;cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:center;white-space:nowrap}
 .steps button+button{border-left:1px solid var(--line)}
@@ -47,6 +51,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);gap:0;
 .ghost-t span{display:inline-block;width:14px;height:0;border-top:2px dashed var(--acc)}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--mut);background:var(--stage);background:color-mix(in srgb,var(--stage) 70%,transparent)}
 .hint{position:absolute;bottom:8px;left:12px;font-size:13px;color:var(--mut);pointer-events:none}
+.wm{position:absolute;right:12px;bottom:9px;text-align:right;line-height:1.15;color:var(--ink);opacity:.4;pointer-events:none;user-select:none}
+.wm b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.wm span{font-size:13px}
+footer p{margin:0 0 6px}
+footer .credit{color:var(--ink)}
 .ros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .ro{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .ro span{display:block;font-size:13px;color:var(--mut)}
@@ -121,7 +130,7 @@ td.up{color:var(--acc-ink)}
 .plate h3{font-size:20px;letter-spacing:-.01em}
 .req{white-space:pre-wrap;font:14px/1.5 Geist,system-ui,sans-serif;background:var(--surf2);border-radius:8px;padding:12px;margin:0;overflow-wrap:anywhere}
 details summary{cursor:pointer;font-size:14px;color:var(--mut);padding:6px 0}
-details pre{font-size:12.5px;max-height:240px;overflow:auto;background:var(--surf2);border-radius:8px;padding:10px;margin:6px 0}
+details pre{font-size:12.5px;max-height:240px;overflow:auto;background:var(--surf2);border-radius:8px;padding:10px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg{font-size:14px;color:var(--acc-ink);margin:-8px 0 0}
 .msg:empty{display:none}
 footer{font-size:13px;color:var(--mut);line-height:1.5;border-top:1px solid var(--line);padding-top:14px}
@@ -136,9 +145,12 @@ footer{font-size:13px;color:var(--mut);line-height:1.5;border-top:1px solid var(
  .ro em{font-size:12px}
  .panel{padding:18px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
  .hint{display:none}
+ .wm{right:8px;bottom:6px}
+ .wm b{font-size:13px}
+ .wm span{font-size:12px}
 }
 @media(max-width:520px){
- header{gap:10px}.steps{margin-left:0;width:100%}.steps button{flex:1;justify-content:center;padding:8px 6px}
+ header{gap:10px}header h1{font-size:20px}.by{padding-left:10px;font-size:14px}.steps{margin-left:0;width:100%}.steps button{flex:1;justify-content:center;padding:8px 6px}
  .steps button .lb{display:none}.steps button[aria-current=step] .lb{display:inline}
  .types{grid-template-columns:minmax(0,1fr)}
  .types button span{display:none}.types button[aria-pressed=true] span{display:block}
@@ -149,7 +161,7 @@ footer{font-size:13px;color:var(--mut);line-height:1.5;border-top:1px solid var(
 </style>
 
 <header>
-  <h1>Skopkonfigurator</h1><span class="draft">Utkast</span>
+  <h1>Skopkonfigurator</h1><span class="by">Holmbergs AB</span><span class="draft">Utkast</span>
   <nav class="steps" aria-label="Steg">
     <button type="button" data-s="1"><i>1</i><span class="lb">Välj grund</span></button>
     <button type="button" data-s="2" disabled><i>2</i><span class="lb">Anpassa</span></button>
@@ -170,6 +182,7 @@ footer{font-size:13px;color:var(--mut);line-height:1.5;border-top:1px solid var(
       </div>
       <div class="loading" id="loading">Laddar modellen…</div>
       <div class="hint">Dra för att vrida · nyp eller rulla för att zooma</div>
+      <div class="wm" aria-hidden="true"><b>Holmbergs AB</b><span>Filip Nordlund</span></div>
     </div>
     <div class="ros" id="ros" aria-live="polite"></div>
   </section>
@@ -222,7 +235,7 @@ footer{font-size:13px;color:var(--mut);line-height:1.5;border-top:1px solid var(
 
     <!-- step 3 -->
     <div id="s3" hidden style="display:flex;flex-direction:column;gap:18px">
-      <div><h2>Förfrågan</h2><p class="lead">Kopiera texten och skicka den till verkstaden. Ingenting skickas från den här sidan.</p></div>
+      <div><h2>Förfrågan</h2><p class="lead">Kopiera texten och skicka den till Holmbergs AB. Ingenting skickas från den här sidan.</p></div>
       <div class="plate">
         <h3 id="p-title"></h3>
         <div class="scroll"><table id="p-tbl"></table></div>
@@ -230,10 +243,13 @@ footer{font-size:13px;color:var(--mut);line-height:1.5;border-top:1px solid var(
       <pre class="req" id="req"></pre>
       <div class="btns"><button type="button" class="btn pri" id="copy">Kopiera förfrågan</button><button type="button" class="btn" id="back2">← Tillbaka till måtten</button></div>
       <p class="msg" id="msg" aria-live="polite"></p>
-      <details><summary>För verkstaden: jobbfil</summary><pre id="job"></pre><button type="button" class="btn" id="copyjob">Kopiera jobbfilen</button></details>
+      <details><summary>För verkstaden: byggkommando</summary><pre id="job"></pre><button type="button" class="btn" id="copyjob">Kopiera kommandot</button></details>
     </div>
 
-    <footer id="foot"></footer>
+    <footer>
+      <p class="credit"><b>© <span id="yr">2026</span> Holmbergs AB.</b> Utvecklad av Filip Nordlund. Får delas vidare i oförändrat skick; ändringar och annan användning kräver tillstånd från Holmbergs AB.</p>
+      <p id="foot"></p>
+    </footer>
   </section>
 </main>
 
@@ -341,6 +357,7 @@ function show() {
   if (st.step === 1) renderStep1Base();
   if (st.step >= 2) { markScales(); renderTable(); }
   if (st.step === 3) renderRequest();
+  $('yr').textContent = M.built.slice(0, 4);
   $('foot').textContent = 'Utkast. Förhandsvisningen sträcker en skopa som verkstaden har räknat fram' + (M.validation ? '; på ' + M.validation.cases + ' kontrollbyggen stämde vikten inom ' + fmt(M.validation.max_err_pct.mass, 1) + '\u00a0% och volymen inom ' + fmt(Math.max(M.validation.max_err_pct.struck, M.validation.max_err_pct.heaped), 1) + '\u00a0%' : '') + '. Verkstaden tar fram exakta mått, vikt och ritningar innan offert. Volym rågad 2:1 som leverantörerna anger den; 1:1 enligt ISO 7451. ' +
     (M.standalone ? 'Fristående kopia, version ' + M.built + (M.commit ? ' (' + M.commit + ')' : '') + ': fråga verkstaden efter den senaste.' : 'Version ' + M.built + (M.commit ? ' (' + M.commit + ')' : '') + '.');
 }
@@ -442,21 +459,27 @@ $('reset').addEventListener('click', () => { cur.job = clone(cur.base); $('vol')
 // ---------------------------------------------------------------- step 3: the request
 function requestText() {
   const f = figures(), ch = scaleDefs().filter((s) => Math.abs((C.get(cur.job, s.key) ?? s.b) - s.b) > 1e-6);
-  const L = ['Förfrågan: ' + kName() + ' (utkast från skopkonfiguratorn)', ''];
+  const L = ['Förfrågan till Holmbergs AB: ' + kName(), ''];
   L.push(ch.length ? 'Ändrat från grunden:' : 'Grunden utan ändringar.');
   for (const s of ch) { const v = C.get(cur.job, s.key); L.push('  ' + s.lab + ': ' + shown(s, v) + ' ' + s.unit + ' (grund ' + shown(s, s.b) + ' ' + s.unit + ')'); }
   L.push('', 'Bredd ' + fmt(f.width[0]) + ' mm, ' + (WDEF[cur.job.width_def || cur.cd.data.spec.width_def] || ''),
     'Volym: struken ' + fmt(f.struck[0]) + ' l, rågad 2:1 ' + fmt(f.h21[0]) + ' l, rågad 1:1 (ISO 7451) ' + fmt(f.heaped[0]) + ' l',
     'Vikt ca ' + fmt(f.mass[0]) + ' kg. Största mått B × D × H ' + [f.B, f.D, f.H].map((x) => fmt(x[0])).join(' × ') + ' mm',
     '', 'För verkstaden: grund ' + cur.opt.preset + (cur.cd.cls ? ', fäste ' + cur.cd.cls : '') + '.');
-  const notes = (cur.opt.notes || []).concat(cur.res.notes || []); if (notes.length) L.push('Anteckningar: ' + notes.join(' '));
+  L.push('', 'Skapad med Holmbergs Skopkonfigurator (utkast), version ' + M.built + '. © ' + M.built.slice(0, 4) + ' Holmbergs AB, utvecklad av Filip Nordlund.');
   return L.join('\n');
+}
+function buildCommand() {                 // the engine rebuilds it exactly: the preset, the customer level's overrides, the changed scales
+  const set = Object.assign({}, cur.opt.ov);
+  for (const s of scaleDefs()) { const v = C.get(cur.job, s.key); if (v != null && Math.abs(v - s.b) > 1e-6) set[s.key] = v; }
+  const tag = (kType().type.toUpperCase() + Math.round(+C.get(cur.job, 'width')) + '_' + kRow().cls).replace(/\//g, '-');
+  const arg = (k, v) => '--set ' + k + '=' + (typeof v === 'string' ? v : JSON.stringify(v));
+  return ['python -m bucketgen build --preset ' + cur.opt.preset].concat(Object.entries(set).map(([k, v]) => arg(k, v)), ['--set tag=' + tag, '--out ' + tag + '_r1']).join(' ');
 }
 function renderRequest() {
   $('p-title').textContent = kName(); $('p-tbl').innerHTML = rows(false);
   $('req').textContent = requestText();
-  const job = clone(cur.job); job.family = cur.P.family; job.preset = cur.opt.preset;
-  $('job').textContent = JSON.stringify(job, null, 1);
+  $('job').textContent = buildCommand();
 }
 function copyOld(text) {                 // a file opened from disk, an older browser: the selection and the copy command
   const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -469,7 +492,7 @@ async function copy(text, what) {
   $('msg').textContent = ok ? what + ' är kopierad.' : 'Kopieringen gick inte här: markera texten och kopiera den.';
 }
 $('copy').addEventListener('click', () => copy(requestText(), 'Förfrågan'));
-$('copyjob').addEventListener('click', () => copy($('job').textContent, 'Jobbfilen'));
+$('copyjob').addEventListener('click', () => copy($('job').textContent, 'Kommandot'));
 
 // ---------------------------------------------------------------- steps and view
 function go(n, boot) {

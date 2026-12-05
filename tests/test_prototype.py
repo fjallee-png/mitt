@@ -125,3 +125,28 @@ def test_standalone_embeds_json_safely():
     assert tag.startswith('<script type="application/json" id="d:data/pl1600-s60/S60k.json">') and tag.endswith('</script>')
     inner = tag[tag.index('>') + 1:-len('</script>')]
     assert '<' not in inner and json.loads(inner) == obj
+
+
+def test_customer_files_keep_what_the_preview_reads():
+    """Round 58: the customer files (shared outside the shop) keep only the spec keys the core reads. If the core starts
+    reading another key from a job or a spec, it must be added to SPEC_KEYS, or the shared file previews it wrong."""
+    import re
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    from prototype_page import SPEC_KEYS, pick_keys, _lean_parts
+    core = open(os.path.join(ROOT, 'tools', 'prototype_core.js'), encoding='utf-8').read()
+    deltas = core[core.index('function deltas('):core.index('\n}\n', core.index('function deltas('))]
+    thick = core[core.index('const THICK = {'):core.index('};', core.index('const THICK = {'))]
+    read = set(re.findall(r"get\((?:job|sp|data\.spec),\s*'([^']+)'\)", core))
+    read |= set(re.findall(r"num\('([^']+)'\)", deltas))
+    read |= {k for pair in re.findall(r"\? '([\w.]+)' : '([\w.]+)'", deltas) for k in pair}
+    read |= set(re.findall(r"'([\w.]+)':", thick))
+    read |= set(re.findall(r'\b(?:job|sp)\.(\w+)\b', deltas))
+    assert read and read <= set(SPEC_KEYS), sorted(read - set(SPEC_KEYS))
+    spec = {'width': 1600, 'profile': {'radius': None, 'scale': 1.0, 'other': 5}, 'welds': {'a': 4}, 'coupler': {'size': 'S60'}}
+    assert pick_keys(spec, SPEC_KEYS) == {'width': 1600, 'profile': {'radius': None, 'scale': 1.0}, 'coupler': {'size': 'S60'}}
+    lean = _lean_parts([{'name': '01 Svep', 'det': '01', 'material': 'Hardox 450', 't': 10, 'color': '#fff', 'q': 'AA',
+                         'ntri': 1, 'mass': 9.0, 'vol': 1.0, 'role': 'svep', 'cap': [1], 'seg': [2]},
+                        {'name': '02 Tak', 'det': '02', 'material': 'S355J2+N', 't': 10, 'q': 'AA', 'ntri': 1}])
+    assert lean == [{'name': '01 Svep', 'det': '01', 'role': 'svep', 'mass': 9.0, 'vol': 1.0, 'ntri': 1, 'q': 'AA', 'material': 'Hardox'},
+                    {'name': '02 Tak', 'det': '02', 'ntri': 1, 'q': 'AA'}]

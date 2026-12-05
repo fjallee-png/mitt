@@ -149,18 +149,23 @@ private artifact; link in `docs/DECISIONS.md`, round 56). The workshop page abov
    model and the three readouts (2:1 volume, mass, width) follow the scale as it moves; *Grunden* draws the baseline's
    outline over the model. *Sikta på en volym* solves the width for a 2:1 volume. The table lists every figure against
    the baseline.
-3. **Förfrågan:** the request text and, under *För verkstaden*, the job file. Nothing is sent: copy the text into a
-   mail. On the work PC, `python -m bucketgen build --params <job>.json` (or the add-in) makes the exact files.
+3. **Förfrågan:** the request text (addressed to Holmbergs AB, with the credit line) and, under *För verkstaden*, the
+   build command: `python -m bucketgen build --preset ... --set ...` with the customer level's overrides and the changed
+   scales, which makes the exact files on the work PC. Nothing is sent: copy the text into a mail.
 
 The page loads the chosen bucket only (90-245 kB) and the coupler parts of the chosen class when it is picked
 (25-85 kB), not every class at once as the workshop page does.
 
-**For colleagues without the artifact:** the same build writes `out/kund/Skopkonfigurator_<date>.html`, one file of
-about 7 MB with everything in it (the buckets, the coupler parts every choice can reach, the font). Send it by mail or
+**For colleagues without the artifact:** the same build writes `out/kund/Holmbergs_Skopkonfigurator_<date>.html`, one
+file of about 7 MB with everything in it (the buckets, the coupler parts every choice can reach, the font). Send it by mail or
 put it on a shared drive; it opens with a double-click in Chrome, Edge or Firefox and works offline. It is a snapshot:
 its footer gives the version (date and commit), so send a new file after a round that changes the buckets. On a phone
 an attached HTML file often opens as a preview that runs no scripts: open it from the phone's files in Chrome, or use the
 artifact link.
+
+The page and the file carry Holmbergs AB and Filip Nordlund: beside the title, as a watermark in the 3D view, in the
+footer (© and the terms for sharing) and in every request text. The customer files hold only what the preview reads
+(round 58): no engine recipe, bend or flat data, plate grades or internal notes.
 
 ## Where the decisions are
 

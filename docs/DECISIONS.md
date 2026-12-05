@@ -1261,6 +1261,22 @@ have access to AI?"
 Checked: opened from file:// with every network request blocked, all 78 type x class x keps choices load with no
 errors, none tries the network, the font is the embedded one, copy works; the model shows 0.5 s after opening.
 
+## Round 58 (2026-12-05): Holmbergs AB and Filip Nordlund on the shared page; the shared file trimmed
+
+Filip: "A good thing to add might be Holmbergs AB & Filip Nordlund watermarks and such. If I share this HTML around
+anyone can use it without crediting me"
+
+| # | Built | Why |
+|---|---|---|
+| 1 | Credit on the customer page and the shared file: "Holmbergs AB" beside the title; a watermark in the 3D view (Holmbergs AB, Filip Nordlund); the footer "© 2026 Holmbergs AB. Utvecklad av Filip Nordlund. Får delas vidare i oförändrat skick; ändringar och annan användning kräver tillstånd från Holmbergs AB."; every request text opens "Förfrågan till Holmbergs AB" and closes with the credit and the version; the page title, author and copyright tags; the file is named `Holmbergs_Skopkonfigurator_<date>.html` | Filip's ask. Claude's assumptions (overrule any): the company holds the copyright and Filip is named as the developer (the usual order for a program made in one's job; Finnish law, upphovsrättslagen 40 b §); the terms sentence is a draft |
+| 2 | The customer files keep only what the preview reads: the spec and the preset input set cut to the 23 keys the core reads (width, profile, plate thicknesses, coupler class, keps), the parts to geometry, mass and number (grade only as "Hardox" for the colour), no bend or flat data, no variant or customer-level notes, the validation as its two summary figures | The shared file carried the engine's full recipe for every bucket (template, grades, weld table, bend tooling), the bend data and flat sizes per part (a cutting list) and internal notes, eight naming SRF, that reached the customer's request text. Checked: all 78 choices and 409 figure states identical to the full data |
+| 3 | The workshop's hand-off is the build command (`python -m bucketgen build --preset ... --set ...`: the customer level's overrides and the changed scales) instead of the full job file | A job file needs the full recipe in the page (the engine merges a job file into its preset section by section, so a partial one would drop the rest of a section). Seven choices' commands resolved by the engine at the page's widths |
+| 4 | `test_customer_files_keep_what_the_preview_reads`: the keys the core reads from a job or a spec must be in the kept list | A new core lookup would otherwise preview the shared file wrong without a sound |
+
+What the credit cannot do (said to Filip): anyone can edit an HTML file and remove it; it marks the work and travels
+with every request, it does not lock the file. The 3D shape of each bucket is in the file by necessity (it is what the
+page shows). The online link has not been republished with the branding: it names a real company, so Filip decides.
+
 ## Filler queue (no-input work, in order; rounds 52-53)
 
 Rules (Filip 2026-11-28): filler never changes confirmed geometry, plates or rules; design questions go to the open

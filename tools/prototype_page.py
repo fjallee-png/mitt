@@ -349,8 +349,7 @@ def customer_table(available):
                 if r['preset'] not in available:
                     continue
                 opts['keps' if keps else 'plain'] = dict(preset=r['preset'], ov=r['overrides'],
-                                                        w_min=_ear_width(r['spec']) if fam == 'va' else None,
-                                                        notes=[n for n in r['notes'][1:] if not n.startswith('Keps')])
+                                                        w_min=_ear_width(r['spec']) if fam == 'va' else None)
             if opts:
                 rows.append(dict(cls=cls, machine_t=MID_T[cls], **opts))
         out.append(dict(type=kind, name=names[kind], family=fam, classes=rows))
@@ -482,13 +481,45 @@ def _validate(args):
 
 KUND_KEYS = {'pl': ('width', 'profile.floor_len', 'profile.roof_h', 'profile.radius', 'profile.scale'),
              'va': ('width', 'profile.floor_len', 'profile.back_len', 'profile.Ri')}
-KEEP = ('tag', 'family', 'preset', 'frame', 'lo', 'span', 'figures', 'datums', 'cavity', 'ear_x', 'bends', 'flats', 'spec',
-        'cls', 'keps')
-PART_DROP = ('cap', 'seg')            # the section view's caps: the customer page has no section view
+# Round 58: the customer files carry only what the preview reads. The engine's recipe (template, grades, welds, bend
+# tooling, sidoslit and roof details), the bend and flat data, part grades and thicknesses and the internal notes stay
+# at home: the customer file is shared outside the shop. tests/test_prototype.py checks the page reads nothing else.
+KEEP = ('family', 'frame', 'lo', 'span', 'figures', 'datums', 'cavity', 'ear_x', 'cls', 'keps')
+PART_KEEP = ('name', 'det', 'role', 'mass', 'vol', 'ntri', 'q', 'lo', 'span')
+VARIANT_KEEP = ('ear_x', 'ribs', 'ear_inside_roof', 'error')
+SPEC_KEYS = ('width_def', 'width', 'profile.radius', 'profile.Ri', 'profile.floor_len', 'profile.roof_h',
+             'profile.back_len', 'profile.scale', 'thickness.svep', 'thickness.tak', 'thickness.sida', 'thickness.takf',
+             'thickness.slit', 'thickness.skar', 'thickness.sidoslit', 'thickness.sidoskar', 'thickness.slitlist',
+             'roof.stiffener.t', 'coupler.ear_t', 'keps.t', 'coupler.size', 'keps.enabled', 'teeth.max_spacing')
+
+
+def pick_keys(d, keys):
+    """The dotted keys of a nested spec that are present (None included), as a nested dict."""
+    out = {}
+    for k in keys:
+        src, path = d, k.split('.')
+        for part in path:
+            if not isinstance(src, dict) or part not in src:
+                break
+            src = src[part]
+        else:
+            dst = out
+            for part in path[:-1]:
+                dst = dst.setdefault(part, {})
+            dst[path[-1]] = src
+    return out
 
 
 def _lean_parts(parts):
-    return [{k: v for k, v in p.items() if k not in PART_DROP} for p in parts]
+    """Geometry, mass and the part's role and number (the core's stretch and class swap); of the grade only whether it is
+    Hardox (drawn as bare steel)."""
+    out = []
+    for p in parts:
+        q = {k: p[k] for k in PART_KEEP if k in p}
+        if 'hardox' in str(p.get('material') or '').lower():
+            q['material'] = 'Hardox'
+        out.append(q)
+    return out
 
 
 GEIST_RANGE = ('U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, '
@@ -506,7 +537,8 @@ def embed_json(path, obj):
 def standalone_kund(out_kund, tpl, man, K):
     """The customer page as one file for people without the artifact (round 57): the data the customer's choices can
     reach (each baseline preset and its class's coupler parts, with and without keps), the core, the viewer and the
-    font in the page, so it opens from a double-click and works offline. Written as Skopkonfigurator_<date>.html."""
+    font in the page, so it opens from a double-click and works offline. Written as
+    Holmbergs_Skopkonfigurator_<date>.html."""
     files = set()
     for t in K['types']:
         for r in t['classes']:
@@ -535,7 +567,7 @@ def standalone_kund(out_kund, tpl, man, K):
     doc = ('<!doctype html>\n<html lang="sv">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, '
            'initial-scale=1, viewport-fit=cover">\n' + face + '\n' + html +
            '\n<script type="text/plain" id="geist-licence">\n' + lic + '</script>\n</html>\n')
-    name = 'Skopkonfigurator_%s.html' % man['built']
+    name = 'Holmbergs_Skopkonfigurator_%s.html' % man['built']
     with open(os.path.join(out_kund, name), 'w', encoding='utf-8') as fh:
         fh.write(doc)
     print('wrote %s (%d data files, %.1f MB)' % (os.path.join(out_kund, name), len(files), len(doc.encode()) / 1e6))
@@ -557,12 +589,13 @@ def write_kund(out_kund, out_proto, res, K, commit, vsum):
         d = json.load(open(os.path.join(out_proto, r['file']), encoding='utf-8'))
         slug = r['file'].split('/')[-1][:-5]
         lean = {k: d[k] for k in KEEP if k in d}
+        lean['spec'] = pick_keys(d['spec'], SPEC_KEYS)
         lean['parts'] = _lean_parts(d['parts'])
         lean['classes'], lean['classFiles'] = {}, {}
         for key, v in (d.get('classes') or {}).items():
             safe = key.replace('/', '-').replace('+keps', 'k')
             rel = 'data/%s/%s.json' % (slug, safe)
-            v = dict(v, parts=_lean_parts(v['parts'])) if v.get('parts') else v
+            v = dict({k: v[k] for k in VARIANT_KEEP if k in v}, **({'parts': _lean_parts(v['parts'])} if v.get('parts') else {}))
             os.makedirs(os.path.join(out_kund, 'data', slug), exist_ok=True)
             with open(os.path.join(out_kund, rel), 'w', encoding='utf-8') as fh:
                 json.dump(v, fh, ensure_ascii=False, separators=(',', ':'))
@@ -574,9 +607,10 @@ def write_kund(out_kund, out_proto, res, K, commit, vsum):
         files.append(rel)
         fam = r['family']
         params = {q['key']: q for q in sch[fam]['params']}
-        presets[name] = dict(family=fam, file=rel, job=sch[fam]['presets'][name],
+        presets[name] = dict(family=fam, file=rel, job=dict(pick_keys(sch[fam]['presets'][name], SPEC_KEYS), family=fam),
                              limits={k: [params[k].get('min'), params[k].get('max')] for k in KUND_KEYS[fam] if k in params})
-    man = dict(built=datetime.date.today().isoformat(), commit=commit, validation=vsum, kund=K, presets=presets,
+    man = dict(built=datetime.date.today().isoformat(), commit=commit, kund=K, presets=presets,
+               validation={k: vsum[k] for k in ('cases', 'max_err_pct')} if vsum else None,
                keys=KUND_KEYS)
     tpl = open(os.path.join(ROOT, 'tools', 'kund_page.html'), encoding='utf-8').read()
     for mark, f in (('/*CORE*/', 'prototype_core.js'), ('/*VIEW*/', 'view3d.js')):
