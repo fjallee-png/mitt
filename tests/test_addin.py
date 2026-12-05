@@ -271,6 +271,17 @@ def test_addin_loads_its_own_code_and_warns_of_a_second_copy(tmp_path):
         BG._running().pop(other, None)
 
 
+def _two_quick(args):
+    """One preset as the dialog's job and straight from the preset: the two quick builds (a process-pool worker)."""
+    fam, pre, job = args
+    from bucketgen import registry
+    from bucketgen.pipeline import family_module
+    f2, spec = registry.resolve(spec=job)
+    ref = family_module(fam).quick(registry.resolve(preset=pre)[1])
+    q = family_module(f2).quick(spec)
+    return fam, pre, q['mass_kg'], ref['mass_kg']
+
+
 def test_every_preset_checks_through_the_dialog():
     """2026-12-04: every VA preset failed when it came through the dialog (a blank optional field was sent as an explicit
     None: VA900_stor went down the parametric-profile path, the S-ears got leg_tip None, Det 5 deg None), while the same
@@ -281,16 +292,16 @@ def test_every_preset_checks_through_the_dialog():
     addin_mock.install()
     sys.path.insert(0, ADDIN)
     from bgaddin import dialog as dlg
-    from bucketgen import registry
-    from bucketgen.pipeline import family_module
+    import concurrent.futures as cf
     schema = json.loads(subprocess.run([sys.executable, '-m', 'bucketgen', 'schema'], cwd=ROOT, capture_output=True, text=True,
                                        check=True).stdout)
+    jobs = []
     for fam, F in schema['families'].items():
         for pre in F['presets']:
             d = dlg.Dialog(schema, family=fam, preset=pre)
             d.create(addin_mock.Command())
-            job = d.read()
-            f2, spec = registry.resolve(spec=job)
-            ref = family_module(fam).quick(registry.resolve(preset=pre)[1])
-            q = family_module(f2).quick(spec)
-            assert abs(q['mass_kg'] - ref['mass_kg']) < 0.05, (fam, pre, q['mass_kg'], ref['mass_kg'])
+            jobs.append((fam, pre, d.read()))
+    # filler 9: the two quick builds per preset in parallel (119 s in series)
+    with cf.ProcessPoolExecutor(min(4, os.cpu_count() or 2)) as ex:
+        for fam, pre, qm, rm in ex.map(_two_quick, jobs):
+            assert abs(qm - rm) < 0.05, (fam, pre, qm, rm)

@@ -127,12 +127,13 @@ skill/                the Claude skill (bucket-generator) that replaces bucket-d
 ## Tests
 
 ```
-python tools/sweep.py            # 47 builds across classes and widths -> docs/sweep_report.md
+python tools/sweep.py            # 80 builds across families, classes and widths -> docs/sweep_report.md
 python tools/review_page.py      # every preset as a 3D review page -> out/review_page (published as a private artifact)
-python -m pytest tests -q        # 57 tests (about 1.5 min): keps rule vs V2, keps flat and radius, keps on plain ears, registry, bends, rolls, tool ratings, short ends per die, hole centres, PL profile inputs vs templates, custom profile, S-class ears, profile scale, capacity, welds, r2/r3, VA vs the shop files, VA profile inputs vs the stor template, VA500, tandskopa 5 t with teeth, add-in
+python tools/run_tests.py        # the tests in parallel, one process per file: about 3.5 min on 4 cores
+python -m pytest tests -q        # the same 114 tests in series (about 10 min): keps rule vs V2, keps flat and radius, keps on plain ears, registry, bends, rolls, tool ratings, short ends per die, hole centres, PL profile inputs vs templates, custom profile, S-class ears, profile scale, capacity, welds, r2/r3, VA vs the shop files, VA profile inputs vs the stor template, VA500, tandskopa 5 t with teeth, add-in
 python tools/check_keps.py       # KEPS_RULE_CHECK: OK
 python tools/regression.py       # REGRESSION: OK (0 unexplained)
-python tools/snapshot.py         # SNAPSHOT: 12 cases, 0 not matching (VA500, tandskopor, S30-S50)
+python tools/snapshot.py         # SNAPSHOT: 20 cases, 0 not matching (VA500, tandskopor, S30-S50, the newer presets)
 ```
 
 ## Adding a family
