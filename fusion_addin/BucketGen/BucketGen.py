@@ -16,7 +16,7 @@ import adsk.core
 import adsk.fusion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'round 43 (2026-12-04)'
+VERSION = 'round 53 (2026-12-04)'
 # Fusion runs every add-in in one Python: a 'bgaddin' already imported by another BucketGen folder (a second entry in
 # Scripts and Add-Ins, or this one before an update) would be reused as it is. Always load this folder's own code.
 for _m in [m for m in sys.modules if m == 'bgaddin' or m.startswith('bgaddin.')]:
@@ -103,6 +103,57 @@ class _Changed(adsk.core.InputChangedEventHandler):
             _msg('Failed:\n' + traceback.format_exc())
 
 
+# how each width definition reads in a status line (the registry's width_def choices, short)
+WIDTH_DEF = {'cutting': 'cutting width', 'clear_tips': 'clear between the sidoslit tips', 'clear_lip': 'inside at the lip',
+             'over_sidoskar_front': 'over the sidosk\u00e4r at the svep front', 'clear_sidoslit_tips': 'clear between the sidoslit tips'}
+
+
+def _volume_line(cap, approx=False):
+    """ISO 7451 (1:1 heap) and the 2:1 heap that SRF and the drafts quote (filler 4); an older engine gives no 2:1."""
+    s = 'Volume%s: struck %.0f l, heaped %.0f l (ISO 7451, 1:1)' % (' approx.' if approx else '', cap['struck_l'], cap['heaped_l'])
+    if cap.get('heaped_2to1_l') is not None:
+        s += ' / %.0f l (2:1, as the suppliers quote)' % cap['heaped_2to1_l']
+    return s
+
+
+def _width_line(m):
+    """The widths a Check shows: a PL's three; on the VA engine (VA, tand, kabel, galler, sall) over the sidoskar (or the
+    sides), between the sidoslit tips where it has them and inside at the svep front (filler 4: it showed the PL's three
+    as 0.0)."""
+    if 'W_cut' in m:
+        return 'Cutting width %.1f | clear tips %.1f | clear at lip %.1f mm' % (m['W_cut'], m.get('clear_tips', 0), m.get('clear_lip', 0))
+    parts = []
+    if 'over_sidoskar_front' in m:
+        parts.append('Over the %s at the front %.1f' % ('sidosk\u00e4r' if m.get('sidoskar', 1.0) else 'sides', m['over_sidoskar_front']))
+    if 'clear_sidoslit_tips' in m:
+        parts.append('clear between the sidoslit tips %.1f' % m['clear_sidoslit_tips'])
+    if 'inner_front' in m:
+        parts.append('inside at the front %.1f' % m['inner_front'])
+    return ' | '.join(parts) + ' mm' if parts else 'Width %.1f mm' % m.get('width', 0)
+
+
+def _check_lines(r):
+    cap = r.get('capacity') or {}
+    lines = [_width_line(r['meta']), 'Mass approx. %.0f kg' % r['mass_kg']]
+    if cap:
+        lines.append(_volume_line(cap, approx=True))
+    return lines + ['! ' + w for w in r.get('warnings', [])]
+
+
+def _result_head(summary):
+    """The first lines of the build message: status, mass, the width as ordered and how it is measured, the volumes."""
+    w, wd = summary.get('width_nominal'), summary.get('width_def')
+    if w is not None:
+        width = 'width %g mm (%s)' % (round(float(w), 1), WIDTH_DEF.get(wd, wd or ''))
+    else:                                                            # an engine older than filler 4
+        width = 'cutting width %.1f mm' % (summary.get('width') or 0)
+    head = ['%s %s: %s' % (summary['tag'], summary['rev'], summary['status']), 'Mass %.1f kg, %s' % (summary['mass_kg'], width)]
+    cap = summary.get('capacity') or {}
+    if cap:
+        head.append(_volume_line(cap))
+    return head
+
+
 def _check_text(job):
     s = _state['settings']
     tmp = os.path.join(s['out_root'], '_check')
@@ -110,13 +161,7 @@ def _check_text(job):
         r = engine.check(s, engine.write_job(job, tmp))
     except engine.EngineError as e:
         return 'Not valid:\n' + str(e)
-    m, cap = r['meta'], r.get('capacity') or {}
-    lines = ['Cutting width %.1f | clear tips %.1f | clear at lip %.1f mm' % (m.get('W_cut', 0), m.get('clear_tips', 0), m.get('clear_lip', 0)),
-             'Mass approx. %.0f kg' % r['mass_kg']]
-    if cap:
-        lines.append('ISO 7451 approx.: struck %.0f l, heaped %.0f l' % (cap['struck_l'], cap['heaped_l']))
-    lines += ['! ' + w for w in r.get('warnings', [])]
-    return '\n'.join(lines)
+    return '\n'.join(_check_lines(r))
 
 
 class _Execute(adsk.core.CommandEventHandler):
@@ -150,11 +195,7 @@ class _Execute(adsk.core.CommandEventHandler):
             msg, _design = imp.import_package(pkg, job=job, progress=on_part, design=_state.get('edit_design'))
             prog.hide()
             prog = None
-            cap = summary.get('capacity') or {}
-            head = ['%s %s: %s' % (summary['tag'], summary['rev'], summary['status']),
-                    'Mass %.1f kg, cutting width %.1f mm' % (summary['mass_kg'], summary.get('width') or 0)]
-            if cap:
-                head.append('ISO 7451: struck %.0f l, heaped %.0f l' % (cap['struck_l'], cap['heaped_l']))
+            head = _result_head(summary)
             head.append('Checks: ' + ', '.join('%s %s' % kv for kv in summary['checks'].items()))
             for w in summary.get('warnings', []):
                 head.append('! ' + w)

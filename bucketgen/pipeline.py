@@ -123,7 +123,9 @@ def run(spec, out_dir, do_checks=True, log=print):
             status = 'FAIL'
         elif c['status'] == 'WARN' and status == 'OK':
             status = 'WARN'
+    # width: the PL's cutting width (None on a VA); width_nominal / width_def: the width as ordered and how it is measured
     summary = dict(tag=tag, rev=rev, file_tag=ftag, status=status, mass_kg=mass, width=B.meta.get('W_cut'), clear_tips=B.meta.get('clear_tips'),
+                   width_nominal=B.spec.get('width'), width_def=B.spec.get('width_def'),
                    capacity=cap, checks={k: v['status'] for k, v in chk.items()},
                    clash=chk.get('clash', {}).get('pairs'), mock=chk.get('fusion_mock', {}).get('lines'),
                    warnings=B.warnings,

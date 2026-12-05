@@ -55,6 +55,19 @@ The two failures you will see in the size sweep are real shop limits, not bugs:
 - **Accepted by Filip**: a condition outside a rule that Filip has accepted for a part on a die, for example the keps'
   short tapered ends on V160. It is listed, but the build stays OK.
 
+## Volumes and widths as reported
+
+- **Volumes.** Every build gives ISO 7451: *struck* (to the plane through the cutting edge and the roof's front edge) and
+  *heaped* (plus a heap at 1:1, 45°). Beside them is the **2:1 heap** (26.6°), the basis SRF and the S60 drafts quote
+  (CECE): struck plus half the 1:1 heap. Compare a supplier's heaped figure with the 2:1 one unless the supplier states
+  ISO 7451. Size to volume solves on ISO (struck or 1:1 heaped). In the Check, the build message, `report.json`
+  (`capacity`: `struck_l`, `heaped_l`, `heaped_2to1_l`) and the assembly sheet (filler 4).
+- **Widths.** The width typed is measured as *Width definition* says. The assembly sheet starts Huvudmått with it, for
+  example "Nominell bredd 1200 mm: fritt mellan sidoslitarnas spetsar", and lists the other widths below. The Check
+  shows a PL's cutting width, clear between the tips and clear at the lip; on the VA engine (tandskopa, kabel, galler,
+  såll) the width over the sidoskär (or the sides) at the front, clear between the sidoslit tips where there are
+  sidoslits, and inside at the front. The build message says the width as ordered and how it is measured.
+
 ## Options beyond the presets (confirmed by Filip, round 38)
 
 | You want | Set (dialog group) | What happens |

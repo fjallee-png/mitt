@@ -902,6 +902,7 @@ class VAGeometry:
         m = dict(width=self.W, X0=self.X0, tilt_deg=self.tilt_deg, b=self.b, c=self.c, Ri=self.Ri, L_svep=self.L_SW,
                  ear_rear_inside_roof=self.EAR_INSIDE_ROOF,
                  roll_deg=90.0, L_nose=self.L_NOSE, roof_L1=self.L1, roof_L2=self.L2, roof_BA=self.BA,
-                 ear_inside=self.EAR_IN, ear_cc=self.EAR_CC)
+                 ear_inside=self.EAR_IN, ear_cc=self.EAR_CC,
+                 sidoskar=1.0 if self.HAS_SIDOSKAR else 0.0)          # filler 4: the widths' labels say over what
         m.update(w)
         return m

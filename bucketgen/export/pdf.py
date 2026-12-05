@@ -194,6 +194,31 @@ def _view(shape, eye, xdir):
     return vis, hid, (xdir, ydir)
 
 
+def main_dims(family, spec, m):
+    """The assembly sheet's main dimensions (Huvudmått): the width as ordered first, with how it is measured, then the
+    widths of the family (filler 4; round 51's S60 tandskopor are 1200 / 900 clear between the sidoslit tips, which the
+    sheet did not show)."""
+    over = 'sidoskären' if m.get('sidoskar', 1.0) else 'sidorna'
+    defs = dict(cutting='skärbredd (skärets längd)', clear_tips='fritt mellan sidoslitarnas spetsar',
+                clear_lip='fritt mellan sidorna vid läppen', over_sidoskar_front='över %s vid svepets framkant' % over,
+                clear_sidoslit_tips='fritt mellan sidoslitarnas spetsar')
+    wd = spec.get('width_def')
+    nominal = ['Nominell bredd %g mm: %s' % (round(float(spec['width']), 1), defs[wd])] if wd in defs else []
+    if family == 'va':
+        dims = nominal + ['Bredd över %s vid svepets framkant %.1f mm' % (over, m.get('over_sidoskar_front', 0))]
+        if 'clear_sidoslit_tips' in m:
+            dims.append('Fritt mellan sidoslitarnas spetsar %.1f mm' % m['clear_sidoslit_tips'])
+        dims += ['Över %s nosar %.1f mm' % ('sidoskärens' if m.get('sidoskar', 1.0) else 'sidornas', m.get('over_sidoskar_nose', 0)),
+                 'Invändigt vid svepets framkant %.1f mm, uppe fram %.1f mm' % (m.get('inner_front', 0), m.get('inner_top_front', 0)),
+                 'Sidornas lutning %.2f° (golv %.3f°, tak %.3f°)' % (m.get('tilt_deg', 0), spec['taper']['floor_deg'],
+                                                                  spec['taper']['roof_deg'])]
+    else:
+        dims = nominal + ['Skärbredd (skärets längd) %.1f mm' % m.get('W_cut', 0),
+                          'Fritt mellan sidoslitarnas spetsar %.1f mm' % m.get('clear_tips', 0),
+                          'Fritt mellan sidorna vid läppen %.1f mm' % m.get('clear_lip', 0)]
+    return dims
+
+
 def assembly_drawing(build, fn):
     parts = {n: p.solid for n, p in build.parts.items() if not p.placeholder}
     comp = _compound(list(parts.values()))
@@ -239,16 +264,7 @@ def assembly_drawing(build, fn):
             pad = 0.18 * max(span)
             ax.set_xlim(mn[0] - pad, mx[0] + pad)
             ax.set_ylim(mn[1] - pad, mx[1] + pad)
-        m = build.meta
-        if build.family == 'va':
-            dims = ['Bredd över sidoskären vid svepets framkant %.1f mm' % m.get('over_sidoskar_front', 0),
-                    'Över sidoskärens nosar %.1f mm' % m.get('over_sidoskar_nose', 0),
-                    'Invändigt vid svepets framkant %.1f mm, uppe fram %.1f mm' % (m.get('inner_front', 0), m.get('inner_top_front', 0)),
-                    'Sidornas lutning %.2f° (golv %.3f°, tak %.3f°)' % (m.get('tilt_deg', 0), build.spec['taper']['floor_deg'],
-                                                                     build.spec['taper']['roof_deg'])]
-        else:
-            dims = ['Skärbredd (skärets längd) %.1f mm' % m.get('W_cut', 0), 'Fritt mellan sidoslitarnas spetsar %.1f mm' % m.get('clear_tips', 0),
-                    'Fritt mellan sidorna vid läppen %.1f mm' % m.get('clear_lip', 0)]
+        dims = main_dims(build.family, build.spec, build.meta)
         dims.append('Största mått B x D x H %.0f x %.0f x %.0f mm' % (size[0], size[1], size[2]))
         cap = getattr(build, 'report', {}).get('capacity') if hasattr(build, 'report') else None
         tx = fig.add_axes([0.72, 0.10, 0.27, 0.84])
@@ -262,6 +278,9 @@ def assembly_drawing(build, fn):
         if cap:
             tx.text(0, y, 'Volym ISO 7451: struken %.0f l, rågad (1:1) %.0f l' % (cap['struck_l'], cap['heaped_l']), fontsize=8.5)
             y -= 0.022
+            if cap.get('heaped_2to1_l') is not None:           # filler 4: the basis SRF and the drafts quote
+                tx.text(0, y, 'Rågad 2:1 (CECE, som leverantörerna anger) %.0f l' % cap['heaped_2to1_l'], fontsize=8.5)
+                y -= 0.022
         y -= 0.02
         tx.text(0, y, 'Stycklista', fontsize=11, weight='bold')
         y -= 0.03

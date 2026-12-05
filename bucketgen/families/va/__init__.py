@@ -186,6 +186,9 @@ def _capacity(G, parts_ga):
     a = float(np.linalg.norm(Bp - A))
     b = float(np.mean([np.linalg.norm(corners[0] - corners[3]), np.linalg.norm(corners[1] - corners[2])]))
     return dict(standard='ISO 7451 (1:1 heap)', struck_l=round(struck / 1e6, 1), heaped_l=round((struck + hv) / 1e6, 1),
+                # the 2:1 heap (CECE; SRF's and the drafts' basis): the same heap at half the height, so half its
+                # volume (every height scales with the slope)
+                heaped_2to1_l=round((struck + hv / 2) / 1e6, 1),
                 heap_l=round(hv / 1e6, 1), opening_a=round(a, 1), opening_b_mean=round(b, 1),
                 heap_formula_l=round((min(a, b) ** 2 * max(a, b) / 4 - min(a, b) ** 3 / 12) / 1e6, 1),
                 pockets_excluded_l=round(sum(volume(p) for p in pieces[1:]) / 1e6, 2))

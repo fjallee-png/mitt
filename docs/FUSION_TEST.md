@@ -9,6 +9,10 @@ Figures updated for round 31 (2026-12-03): PL wear ribs are on by default from S
 not the 462.6 kg of step 1 in round 29), Det 5 is on every VA, the sållskopa has kamprofil bars, and two presets are new
 (GALLER_S45, PROFIL_S45). Take a fresh package for steps 2–6.
 
+Package of round 53 (2026-12-04, filler 4): the Check and the build message also give the volume on the 2:1 heap that
+SRF and the drafts quote, and on the VA engine (VA, tand, kabel, galler, såll) the Check shows that bucket's own widths:
+the older package showed a VA's widths as 0.0 (only the text was wrong; the builds were right). Take it for step 3.
+
 ## 0. Install (once)
 
 1. Unzip `bucketgen_fusion_test.zip` somewhere permanent, for example `C:\BucketGen\mitt`. Do not unzip into Downloads:
@@ -26,14 +30,14 @@ not the 462.6 kg of step 1 in round 29), Det 5 is on every VA, the sållskopa ha
    **Run on Startup**.
    **Expect:** two commands under **Utilities › Add-ins**: *BucketGen: New bucket* and *BucketGen: Edit bucket*.
    The Add-Ins list holds **one** BucketGen, in `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\BucketGen` (remove any
-   other BucketGen entry). Every build message ends with `Add-in: round 43 (2026-12-04), <folder>`: older text, or
+   other BucketGen entry). Every build message ends with `Add-in: round 53 (2026-12-04), <folder>`: older text, or
    no such line, means older code is running.
 
 ## 1. The reference bucket: PL1600_S60
 
 1. Run **BucketGen: New bucket**. Family `pl`, preset `PL1600_S60`.
 2. Tick **Check** on the Main tab.
-   **Expect** (about 5 s): cutting width 1600, **mass ≈ 539.6 kg, ISO 7451 607 l struck / 816 l heaped**.
+   **Expect** (about 5 s): cutting width 1600, **mass ≈ 539.6 kg, ISO 7451 607 l struck / 816 l heaped**, and 712 l on the 2:1 heap.
 3. Press **Build**.
    **Expect** (about 30 s):
    - a new design with 22 bodies, named in Swedish (01 Svep … 10 S60 stag 4, 13 Slitlist 01 … 07);
