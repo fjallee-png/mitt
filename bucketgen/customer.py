@@ -174,7 +174,9 @@ def brief_to_spec(brief, quick=True, log=None):
                 ov['profile.scale'] = PL_SCALE[cls]
                 plates = registry._lib('plates_by_class.json')['classes']
                 light = cls == 'S40' and b.get('machine_t') is not None and float(b['machine_t']) <= 3.5
-                pc = plates['S40-light' if light else cls]
+                # S40/240 (6-7 t) has no row: the S45 plates, as the sweep's S40/240 variant keeps PL1200_S45's (the
+                # SRF fit gives them for 5.5-10 t); the customer range found the KeyError (6.5 t)
+                pc = plates['S40-light' if light else {'S40/240': 'S45'}.get(cls, cls)]
                 for k in ('svep', 'sida', 'tak', 'takf', 'slit', 'skar'):
                     ov['thickness.' + k] = float(pc[k])
                 ov['skar_w'] = float(pc['skar_w'])

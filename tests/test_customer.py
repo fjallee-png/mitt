@@ -47,6 +47,8 @@ def test_planeringsskopa_on_s40_takes_the_class_scale_and_light_plates():
     assert (s['thickness']['svep'], s['thickness']['sida'], s['thickness']['skar']) == (5.0, 4.0, 12.0)
     assert s['coupler'] == dict(s['coupler'], type='S_GRIND', size='S40') and s['keps']['enabled'] is False
     assert 100 < r['figures']['mass_kg'] < 140, r['figures']
+    r = brief_to_spec(dict(type='planering', machine_t=6.5), quick=False)      # S40/240: no plate row, the S45 plates
+    assert r['cls'] == 'S40/240' and r['spec']['profile']['scale'] == 0.75 and r['spec']['thickness']['skar'] == 20.0
 
 
 def test_profilskopa_slope_and_refusals():
