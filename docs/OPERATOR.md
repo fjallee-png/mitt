@@ -56,6 +56,24 @@ The two failures you will see in the size sweep are real shop limits, not bugs:
 - **Accepted by Filip**: a condition outside a rule that Filip has accepted for a part on a die, for example the keps'
   short tapered ends on V160. It is listed, but the build stays OK.
 
+## The customer level (round 54, UTKAST)
+
+For a customer's idea before there are dimensions: `python -m bucketgen customer --type tand --machine 14 --volume 700`
+answers with the preset it starts from, the class, what it changed and why (notes), and the mass, volumes and width;
+`--build OUT` also makes every file, the customer sheet (måttskiss) included.
+
+| Input | Meaning |
+|---|---|
+| `--type` | planering, profil, tand, kabel, galler, sall or smal |
+| `--machine` / `--coupler` / `--pin` | The machine's weight (the class by the S-standard load table), or the class, or pin-on (pin Ø, c/c, ear inside) |
+| `--width` or `--volume` | The width in the type's own definition, or litres (the width is solved); `--basis` heaped_2to1 (default, as the suppliers quote), heaped or struck |
+| `--edge`, `--wear` | teeth or plain; standard, ribs or double (a wear plate under the svep) |
+| `--slope` | A profilskopa's ditch side, degrees from the horizontal |
+
+Between the shop's presets it grows the smaller preset's profile with the machine (the cube root of the weight, at most
+x1.35); a planeringsskopa from S30 to S50 uses the shop's class variants of PL1200_S45. Everything it makes is UTKAST;
+the full build's checks are the judge. The rules are in `docs/DECISIONS.md`, round 54.
+
 ## Volumes and widths as reported
 
 - **Volumes.** Every build gives ISO 7451: *struck* (to the plane through the cutting edge and the roof's front edge) and

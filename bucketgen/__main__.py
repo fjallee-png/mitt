@@ -5,9 +5,11 @@
   python -m bucketgen resolve --preset PL1800_S70 --set width=1850
   python -m bucketgen build --preset PL1800_S70 --set width=1850 --set tag=PL1850_S70 --out ./PL1850_S70_r1
   python -m bucketgen build --params job.json --out DIR         (the Fusion add-in writes job.json)
-  python -m bucketgen size --preset PL1600_S60 --target 700 [--basis heaped|struck] [--vary width]
+  python -m bucketgen size --preset PL1600_S60 --target 700 [--basis heaped|struck|heaped_2to1] [--vary width]
                                                                 solve one parameter for an ISO 7451 volume
   (build with --set sizing.target_l=700 does the same, then builds the solved bucket)
+  python -m bucketgen customer --type tand --machine 14 --volume 700 [--build OUT]
+                                                                a customer's brief -> a bucket (bucketgen/customer.py)
 
 --set key=value uses the dotted keys of params/<family>.yaml (e.g. coupler.ear_inside=452, thickness.svep=12).
 Exit code 0 = build OK or WARN (read the warnings), 2 = a check failed, 1 = invalid input.
@@ -53,11 +55,23 @@ def main(argv=None):
     sub.add_parser('presets')
     s = sub.add_parser('schema')
     s.add_argument('--out')
+    c = sub.add_parser('customer', help="a customer's brief -> a bucket (UTKAST, round 54)")
+    c.add_argument('--type', required=True, help='planering, profil, tand, kabel, galler, sall or smal')
+    c.add_argument('--machine', type=float, help='the machine weight, t (the class by the S-standard load table)')
+    c.add_argument('--coupler', help='S30 ... S90 (instead of --machine)')
+    c.add_argument('--pin', nargs=3, type=float, metavar=('PIN_D', 'PIN_CC', 'EAR_INSIDE'), help='pin-on instead')
+    c.add_argument('--width', type=float)
+    c.add_argument('--volume', type=float, help='litres (the width is solved)')
+    c.add_argument('--basis', choices=['heaped_2to1', 'heaped', 'struck'], default='heaped_2to1')
+    c.add_argument('--edge', choices=['teeth', 'plain'])
+    c.add_argument('--wear', choices=['standard', 'ribs', 'double'], default='standard')
+    c.add_argument('--slope', type=float, help='profilskopa: the ditch side\'s slope from the horizontal, degrees')
+    c.add_argument('--build', metavar='OUT', help='also build the bucket into OUT (all files and checks)')
     for name in ('resolve', 'check', 'build', 'size'):
         p = sub.add_parser(name)
         if name == 'size':
             p.add_argument('--target', type=float, required=True, help='litres')
-            p.add_argument('--basis', choices=['heaped', 'struck'])
+            p.add_argument('--basis', choices=['heaped', 'struck', 'heaped_2to1'])
             p.add_argument('--vary', help='the parameter to solve (default width)')
         p.add_argument('--preset')
         p.add_argument('--params')
@@ -81,6 +95,19 @@ def main(argv=None):
             else:
                 print(js)
             return 0
+        if a.cmd == 'customer':
+            from .customer import brief_to_spec
+            coupler = dict(zip(('pin_d', 'pin_cc', 'ear_inside'), a.pin)) if a.pin else a.coupler
+            r = brief_to_spec(dict(type=a.type, machine_t=a.machine, coupler=coupler, width=a.width, volume_l=a.volume,
+                                   basis=a.basis, edge=a.edge, wear=a.wear, slope_deg=a.slope))
+            out = {k: r[k] for k in ('preset', 'cls', 'overrides', 'notes', 'warnings', 'figures')}
+            out['tag'] = r['spec']['tag']
+            if a.build:
+                from .pipeline import run
+                summary, _ = run(r['spec'], a.build, log=print)
+                out['build'] = dict(status=summary['status'], out=os.path.abspath(a.build), checks=summary['checks'])
+            print(json.dumps(out, indent=1, ensure_ascii=False))
+            return 0 if not a.build or out['build']['status'] != 'FAIL' else 2
         fam, spec = _spec(a)
         if a.cmd == 'resolve':
             print(json.dumps(spec, indent=1, ensure_ascii=False))

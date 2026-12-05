@@ -448,7 +448,8 @@ function recheck(data, job, m, S) {
 
 // ------------------------------------------------------------------ size to volume (the page's version of bucketgen/sizing.py)
 function sizeWidth(data, pos, job, target, basis, lo, hi) {
-  const f = (w) => { const j = JSON.parse(JSON.stringify(job)); j.width = w; const r = evaluate(data, pos, j); return basis === 'struck' ? r.struck : r.heaped; };
+  const f = (w) => { const j = JSON.parse(JSON.stringify(job)); j.width = w; const r = evaluate(data, pos, j);
+                    return basis === 'struck' ? r.struck : basis === 'heaped_2to1' ? r.struck + r.heap / 2 : r.heaped; };
   let x0 = +job.width, v0 = f(x0), x1 = Math.min(hi, Math.max(lo, x0 * target / v0)), v1 = f(x1);
   for (let i = 0; i < 12 && Math.abs(v1 - target) > 0.001 * target && Math.abs(v1 - v0) > 1e-9; i++) {
     const x2 = Math.min(hi, Math.max(lo, x1 + (target - v1) * (x1 - x0) / (v1 - v0)));

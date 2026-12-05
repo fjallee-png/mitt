@@ -1197,6 +1197,21 @@ What the numbers say (inference, moderate confidence):
 | 2 | Future, very low priority: likely a "design and order your own bucket" option on holmbergs.ax, selling in-house made equipment to mainland Finland and Sweden | Nothing built. Kept possible: the engine stays headless (Fusion is only the shop's CAD route) and customer-facing text stays separable for translation. Claude's recommendation, not decided: a quote-request configurator with a person releasing each order, not a self-service order, until a strength basis, the confirmed weld and bend rules and a validated range exist. Filler item 13 (a feasibility note, docs only) |
 | 3 | (Claude's own error) Round 52's queue item 6 asked to note small holes for the waterjet | It contradicts round 26 ("Waterjet is never used for buckets ... no process hint") and the cut-file check's scope (routing is Filip's in OmniWin): withdrawn |
 
+## Round 54 (2026-12-05): "Continue without my input. Use extrapolation and interpolation to your best capacity."
+
+Filip's instruction, taken as: work the queue on, and where a choice is his, take the best answer the shop's own data
+supports, mark it UTKAST, record it here, and keep it easy to overrule.
+
+| # | Choice (by extrapolation) | From | Consequence |
+|---|---|---|---|
+| 1 | Customer inputs (open question 4a): type, machine weight or coupler, width or volume, edge, wear, profilskopa slope | Round 53's proposal | Built, not only proposed: `bucketgen/customer.py`, `python -m bucketgen customer`; the dialog unchanged |
+| 2 | Machine weight to class (4b): the smallest class whose load-table maximum covers the machine; S30 to 1 t, S30/180 to 2 t, light S40 plates for 2-3.5 t | The load table (round 12, `library/couplers.json`) and the SRF plate table | `class_for_machine`: 3 t S40, 9 t S45, 14 t S60, 25 t S70, 35 t S80, 60 t S90; over 70 t a refusal asking for the pins |
+| 3 | A class between presets: the smaller preset's profile grown by the cube root of the machine weight (the volume follows the weight, the proportions stay), at most x1.35; a smaller class than every preset keeps the profile, with a note | Interpolation on the shop's presets; trials: TAND1200_S60 x1.18 / x1.34 and TAND5T_S40 x1.26 build with every check OK, x0.85 fails the Fusion placement check | A tandskopa for 8 t is TAND5T grown x1.21 (784 mm, 454 l, 312 kg) instead of TAND1200 kept (1200 mm, 562 kg). PL S30-S50 keep the shop's class variants (scale 0.50-0.85 with the class plates). The engine's checks stay the judge: a planeringsskopa for 60 t (x1.35, 2430 mm) fails plate fit and bends |
+| 4 | Volume basis for customers: the 2:1 heap by default (the suppliers' basis); `sizing.basis` gains `heaped_2to1` | Rounds 45-51, filler 4 | Dialog, CLI, page and customer level size on it |
+| 5 | Website (4c): quote request, no direct order, no prices shown | My round 53 recommendation | The working assumption for filler 13 |
+| 6 | Languages (4d): Swedish, then Finnish, then English | Markets in round 53 | Customer text (the måttskiss) in Swedish now, kept apart for translation |
+| 7 | VA rib width off the table (open question 5): the nearest width with a warning, as the PL | The PL's rule; the table's 80 for t10-t20 | t6 / t12 ribs without `wear_ribs.width` build at 80 with a warning. The PL called the VA's rule and added its warning on the exception; now one rule serves both (the snapshots caught the PL S40-S50 builds losing the warning on the way) |
+
 ## Filler queue (no-input work, in order; rounds 52-53)
 
 Rules (Filip 2026-11-28): filler never changes confirmed geometry, plates or rules; design questions go to the open
@@ -1214,7 +1229,7 @@ questions, not decided; one commit per item; each round's report lists the fille
 | 8 | ~~Prototype page: the 5 validation cases over the mass limit~~ (done: filler log) | Better estimates for profile changes, or the limits explained on the page |
 | 9 | ~~Test-suite time (about 10 min)~~ (done: filler log) | Shared builds or parallel runs, the same tests |
 | 10 | ~~Customer dimension sheet (måttritning)~~ (done: filler log): one A4 PDF per build like the suppliers' (SRF's, the S60 drafts): side and front views with the main dimensions, ISO 1:1 and 2:1 heaped volume, mass, coupler, teeth; marked UTKAST until Filip has seen the layout (round 53) | Written by every build; a test checks its figures against the report |
-| 11 | Customer inputs: a proposal (docs only) for a short customer level of about six inputs (type, coupler class, width or volume, edge, profile angle where it applies, wear package) and how each maps onto the presets, class rules and size to volume (round 53) | The proposal and its open questions written; no dialog change before Filip decides |
+| 11 | ~~Customer inputs: a proposal (docs only)~~ (built in round 54: filler log) for a short customer level of about six inputs (type, coupler class, width or volume, edge, profile angle where it applies, wear package) and how each maps onto the presets, class rules and size to volume (round 53) | The proposal and its open questions written; no dialog change before Filip decides |
 | 12 | Plain messages: every refusal and warning says what is wrong and what to do, in shop terms; the engineering detail stays in the build log (round 53) | Audited across the registry and the engine; tests updated |
 | 13 | Web configurator feasibility note (docs only): the engine as a server behind a quote request, the prototype page as the live front end, and what is missing (strength basis, validated range, price model, translations, the Åland tax border) (round 53) | Written; nothing built |
 
@@ -1253,8 +1268,9 @@ On Filip's go only (new buckets, not filler): PROFIL_S60 from SRF's 520 l drawin
 | 2026-12-05 | Queue 8: the prototype page's mass estimate | Five of the 28 validation builds were over the 2.5 % mass limit (worst +4.8 %); now none is, one explained, worst 2.85 %, volumes within 2 % as before. Per part against the engine: (1) the page added fractional wear ribs (+1.4) where the engine lays whole ones (+1, 0, 0): it now counts them by the engine's rule (first gap, rib width, pitch, ribs while one still ends within the span to the radius' end) and adds or takes the last rib's mass; (2) the floor's shear stretched ribs straddling the arc's start (27 kg on PL1600): ribs now move as whole bodies; (3) a narrow bottom (PROFIL_S30's 200 mm skär) lay inside the ear zone and did not widen: bottom plates stretch from the centre line, the zone holds only the roof's parts, and a part on the centre line (the banana plate) keeps its thickness; (4) a VA's Det 5 stretched with the floor: it rides under the roof front as one body; (5) a VA sidoslit keeps its inner arc's radius about the svep centre (`families/va/profile.py`), so a bigger radius thickens the band, as in the engine (VA500 at Ri 550: -3.8 % -> -1.6 %). The one left, Filip's custom PL1600 (floor +200, roof -100), reads 2.9 % light: the engine redraws the PL sidoslit band and the sides along the new front edge. It is listed as explained in `tools/prototype_check.js`, and the page notes it for large floor or roof changes on a PL. Republished |
 | 2026-12-05 | Queue 9: test-suite time | The suite took 585 s in series; 25 tests made 465 s of it, the dialog's every-preset check alone 119 s. (1) That test now runs its two quick builds per preset in a process pool (the dialog work stays in the test): 32 s, the same assertion. (2) `tools/run_tests.py` runs the test files in parallel, one pytest process per file, longest first by the last run's times: 114 tests in 227 s on 4 cores, the same tests; a failing file's output is printed whole. pytest-xdist (parallel tests within pytest) was not installed: the session's auto mode refused the install, so the runner uses the standard library only. CI keeps `python -m pytest tests -q` (its pytest job runs beside the regression job). README and SKILL had stale counts (57 tests, 47 sweep builds, 12 snapshots): updated |
 | 2026-12-05 | Queue 10: the customer dimension sheet | Every build writes `TAG_r1_mattskiss.pdf` (UTKAST, A4), the page a seller sends for the customer's yes, like the suppliers' sheets: the side view with the depth, height, pin c/c and the tip to the front pin; the front view with the overall and the ordered width; a table with the type, the width as ordered and how it is measured, the largest dimensions, the volume (ISO 7451 struck and 1:1 heaped, and the 2:1 heap), mass, coupler and teeth; a note that it is for quoting and approving the dimensions and that the build's workshop files are the manufacturing basis. The pins are the ear plate's full-turn holes (a PL ear's outline rounds are part turns: the first try took one for a pin). Checked: TAND1200_S60 480.25 c/c and 1304 tip to the front pin (round 50's figure), PL1600 / PL1800 / PROFIL_S45 / GALLER_S45 / VA900 c/c by their class. Layout and content are a draft for Filip to judge. Test: `test_customer_sheet_dimensions` |
+| 2026-12-05 | Queue 11 (built, round 54): the customer level | `bucketgen/customer.py` turns a brief - type, machine weight or coupler, width or volume (2:1 by default), edge, wear, a profilskopa's slope - into a preset and overrides by round 54's rules, and gives the quick figures; `python -m bucketgen customer ... [--build OUT]` also builds it with every file (the måttskiss included). Examples: tand 14 t at 700 l -> TAND1200_S60 at 1125 mm; tand 25 t -> TAND1200 grown x1.20 to S70, 1439 mm, 1298 l, 760 kg; planering 3 t at 1100 -> PL1200_S45 at S40 scale 0.7 with the light plates, 121 kg; kabel 4 t -> KABEL450 on S40 ears with a size note. `sizing.basis` gained the 2:1 heap (dialog, CLI, prototype page). Test: `tests/test_customer.py` |
 
-## Open questions for Filip (updated 2026-12-04, round 53)
+## Open questions for Filip (updated 2026-12-05, round 54)
 
 1. **Fusion:** steps 3–6 of `docs/FUSION_TEST.md` (steps 1–2 passed in round 42; step 3 now has PROFIL_S30, PROFIL_S45,
    TAND1200_S60, TAND900_S60 and KABEL450_S60).
@@ -1263,14 +1279,16 @@ On Filip's go only (new buckets, not filler): PROFIL_S60 from SRF's 520 l drawin
 3. **S60 tand / kabel (rounds 50-51):** settled (450 over on the kabel, 1200 / 900 clear between the sidoslit tips, ribs
    t12 / t6); next is the Fusion test of the three presets (step 3).
 
-4. **Customer use (round 53, low priority, not blocking):** (a) which inputs a customer sees: filler 11 drafts a
-   proposal of about six; (b) for a customer who knows the machine but not the coupler, whose machine-weight → coupler
-   class table; (c) the website: a quote request (recommended) or a direct order, and prices shown or not; (d) the
-   customer languages: Swedish and Finnish, English too?
+4. **Customer use (round 53):** decided by extrapolation in round 54 (UTKAST: overrule any of it): (a) the customer level's
+   inputs are type, machine or coupler, width or volume, edge, wear and the profilskopa's slope (`bucketgen/customer.py`);
+   (b) machine weight to class by the S-standard load table already confirmed in round 12; (c) the website asks for a
+   quote, no direct order, no prices shown until a price model is calibrated; (d) Swedish first, Finnish next, English
+   last, customer text kept apart for translation. The profile growth for a class above a preset (round 54) is the one
+   to look at first: it makes buckets no shop drawing has.
 
-5. **Wear-rib width off the shop table (filler 3, small):** ribs t10-t20 are 80 wide and t30 100 (round 7). For another
-   thickness the PL takes the nearest width with a warning; the VA refuses and asks for `wear_ribs.width`. Make both
-   take the nearest with a warning (my suggestion), or both refuse?
+5. **Wear-rib width off the shop table:** decided by extrapolation in round 54: the VA takes the nearest width with a
+   warning, as the PL (the table's 80 from t10 to t20 carried to its neighbours). Overrule if a t6 or t12 rib should be
+   another width.
 
 **Data for later phases:** Combi adapter models and STEP; bolt-on edge supplier drawings; coupler sources (OQ,
 Lehnhoff, tilt brackets); the 90 l S30 tandskopa DWG.

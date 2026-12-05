@@ -188,7 +188,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; max-width: 80
     <div class="label">Size to volume</div>
     <div class="sizer">
       <label for="sz-target">Target litres<input id="sz-target" type="number" min="10" max="10000" step="1" value="700"></label>
-      <label for="sz-basis">Basis<select id="sz-basis"><option value="heaped">Heaped (1:1)</option><option value="struck">Struck</option></select></label>
+      <label for="sz-basis">Basis<select id="sz-basis"><option value="heaped">Heaped (1:1)</option><option value="struck">Struck</option><option value="heaped_2to1">Heaped 2:1 (as the suppliers quote)</option></select></label>
       <button type="button" id="sz-go">Solve width</button>
     </div>
     <div class="msg" id="sz-msg" style="font-size:0.82rem;color:var(--muted)">Solves the width for an ISO 7451 volume, as <code>sizing.target_l</code> does in the engine.</div>

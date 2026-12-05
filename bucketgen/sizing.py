@@ -20,6 +20,7 @@ import copy
 from . import registry
 
 EXPONENT = {'width': 1.0, 'profile.scale': 2.0}          # first-guess law v ~ x^n; other keys ~ x^1
+BASES = ('struck', 'heaped', 'heaped_2to1')             # round 54: the 2:1 heap (CECE) that SRF and the drafts quote
 
 
 def _pdef(family, key):
@@ -43,8 +44,9 @@ def size_to_volume(spec, target_l, basis='heaped', vary='width', tol=0.003, max_
     """Returns dict(spec, value, volume_l, basis, vary, iterations=[(x, struck, heaped)], converged, warnings)."""
     from .pipeline import family_module
     family = spec['family']
-    if basis not in ('struck', 'heaped'):
-        raise registry.SpecError("sizing.basis: 'struck' or 'heaped'")
+    if basis not in BASES:
+        raise registry.SpecError("sizing.basis: 'struck', 'heaped' (ISO 7451, 1:1) or 'heaped_2to1' (the 2:1 heap the suppliers "
+                                 "quote)")
     target = float(target_l)
     if target <= 0:
         raise registry.SpecError('sizing.target_l: a volume in litres > 0')

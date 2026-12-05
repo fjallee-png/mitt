@@ -447,12 +447,20 @@ def test_bar_band_stops_at_the_sidoskar():
     assert G.sidoskar is not None and volume(common(G.side, G.sidoskar)) < 1e-3
 
 
-def test_rib_thickness_without_a_shop_width_is_refused():
+def test_rib_thickness_without_a_shop_width_takes_the_nearest():
     """Filler 3's wider fuzz (seeds 1-8): t6 / t12 ribs on a VA preset without wear_ribs.width stopped on a bare ValueError
-    (5 of 192 cases); now a refusal with the same advice, and the S60 drafts' presets (width 80 given) build."""
+    (5 of 192 cases). Round 54 (open question 5, by extrapolation): the nearest thickness's width with a warning, as the
+    PL; a given width wins without one."""
     from bucketgen.families.va.geometry import VAGeometry
     fam, s = registry.resolve(preset='TAND750_S40', overrides={'thickness.slitlist': 6.0})
-    with pytest.raises(registry.SpecError, match='Wear ribs t6: no shop rib width'):
-        VAGeometry(s)
+    G = VAGeometry(s)
+    assert G.rib_w == 80.0 and any(w.startswith('Wear ribs t6: no shop width for that thickness; the t10 width 80') for w in G.warnings)
+    fam, s = registry.resolve(preset='TAND750_S40', overrides={'thickness.slitlist': 26.0})
+    assert VAGeometry(s).rib_w == 100.0                                   # nearest t30
     fam, s = registry.resolve(preset='TAND750_S40', overrides={'thickness.slitlist': 6.0, 'wear_ribs.width': 80.0})
-    assert VAGeometry(s).rib_w == 80.0
+    G = VAGeometry(s)
+    assert G.rib_w == 80.0 and not any(w.startswith('Wear ribs t6') for w in G.warnings)
+    # the PL shares the rule and keeps its warning (PL1200_S45's t14 ribs, skär 20 - svep 6): the snapshots caught it lost
+    from bucketgen.families.pl.geometry import PLGeometry
+    fam, s = registry.resolve(preset='PL1200_S45')
+    assert any(w.startswith('Wear ribs t14: no shop width for that thickness; the t15 width 80') for w in PLGeometry(s).warnings)

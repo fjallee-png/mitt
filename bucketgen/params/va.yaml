@@ -22,7 +22,8 @@ params:
      group: Sizing, nullable: true,
      help: "Empty = build as given. A value solves the parameter below so the bucket holds this ISO 7451 volume (about 3 s a step)"}
   - {key: sizing.basis, label: "Volume basis", type: choice, tab: main, group: Sizing, default: heaped,
-     choices: [{value: heaped, label: "Heaped (1:1)"}, {value: struck, label: "Struck"}]}
+     choices: [{value: heaped, label: "Heaped (1:1)"}, {value: struck, label: "Struck"},
+              {value: heaped_2to1, label: "Heaped 2:1 (as the suppliers quote)"}]}
   - {key: sizing.vary, label: "Solve for", type: choice, tab: main, group: Sizing, default: width,
      choices: [{value: width, label: "width"}, {value: profile.floor_len, label: "profile.floor_len"}, {value: profile.Ri, label: "profile.Ri"}, {value: profile.back_len, label: "profile.back_len"}],
      help: "The width keeps the profile; a profile length keeps the width"}

@@ -34,18 +34,20 @@ def load_template(name):
         return json.load(fh)
 
 
-def _rib_width(t):
-    """Shop rule (Filip 2026-11-27): ribs t10, t15 and t20 are 80 wide, t30 is 100 (library/wear_parts.json)."""
+def _rib_width(t, warnings=None):
+    """Shop rule (Filip 2026-11-27): ribs t10, t15 and t20 are 80 wide, t30 is 100 (library/wear_parts.json). Off the table
+    the nearest thickness's width, with a warning, as the PL does (round 54, open question 5 decided by extrapolation: the
+    table's own rule, 80 from t10 to t20, carried to its neighbours; filler 3 had made it a refusal)."""
     lib = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'library', 'wear_parts.json')
     with open(lib, encoding='utf-8') as fh:
         table = {float(k): v for k, v in json.load(fh)['rib_width_by_t'].items()}
     if t in table:
         return table[t]
-    # filler 3 (wider fuzz): a rib thickness outside the shop table was a bare ValueError (a crash); a refusal with the
-    # same advice. The PL takes the nearest width with a warning instead: open question 5
-    from ...registry import SpecError
-    raise SpecError('Wear ribs t%g: no shop rib width for that thickness (known: %s): give wear_ribs.width (the S60 drafts\' '
-                    't12 / t6 ribs give 80)' % (t, ', '.join('%g' % k for k in sorted(table))))
+    near = min(table, key=lambda k: abs(k - t))
+    if warnings is not None:
+        warnings.append('Wear ribs t%g: no shop width for that thickness; the t%g width %g used (give wear_ribs.width).'
+                        % (t, near, table[near]))
+    return table[near]
 
 
 def unit(v):
@@ -644,7 +646,7 @@ class VAGeometry:
         if wr.get('enabled', True) and not self.SCREEN:
             w = wr.get('width')
             if w in (None, 0):
-                w = _rib_width(self.T_RIB)
+                w = _rib_width(self.T_RIB, self.warnings)
             w, g0, g = float(w), float(wr['first_gap']), float(wr['gap'])
             Ro = Ri + T
             s_end = self.Yc - self.Y0 + Ro * math.pi / 2               # end of the radius on the svep's outside
