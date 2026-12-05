@@ -1287,6 +1287,22 @@ page shows). The online link has not been republished with the branding: it name
 | 4 | The online link: hold off | Untouched (round 57's page and data) |
 | 5 | "Förfrågan till Filip Nordlund (filip@holmbergs.ax) - Skärhallen/Södra Verkstaden Holmbergs AB" | The request's first line, word for word, then the bucket; step 3 names Filip and the address, and *Öppna i e-post* opens the mail program with the subject and the request filled in (it sends nothing by itself). The standalone file's footer says the latest copy is with Filip |
 
+## Round 60 (2026-12-05): Skopguiden, a simple customer prototype to share and collect input with
+
+Filip: "Make an easy to use, customer prototype, generator for non tech savvy people. For me to share and collect input
+from". Confirmed: the input comes by e-mail; the three feedback questions are in the form.
+
+| # | Built | Why |
+|---|---|---|
+| 1 | `tools/enkel_page.html`, built by `tools/prototype_page.py` into `out/kund/Holmbergs_Skopguiden_<date>.html`: one self-contained file (7.5 MB) with the same data, core and viewer as the Skopkonfigurator, opens with a double-click, works offline | Customers have no claude.ai account, so an online form that gathers answers is out; a file and e-mail reach everyone |
+| 2 | Four steps, one question each, plain Swedish: (1) the machine's weight (nine ranges from the S-standard load table, or a number; the coupler is chosen and shown small), (2) the use, as picture cards drawn from the engine builds (`render_thumb`, at build time), with the keps as a plain yes/no on a planeringsskopa, (3) the size: the 3D bucket, three readouts (rymmer, väger, bredd), the width with large - / + buttons and a slider, the other dimensions folded under *Finjustera* in plain words, (4) send | No S-classes, profile terms or engineering text on screen; large targets (56 px) and 18 px text; a step bar; Tillbaka / Nästa on every step |
+| 3 | Step 4: name, company, phone, e-mail, message; the three feedback questions (how easy, 1-5; what was hard; what was missing); *Skicka till Filip* opens the mail program with the subject and one fixed text layout (KUND / SKOPA / SYNPUNKTER PÅ GUIDEN / FÖR VERKSTADEN, one "key: value" a line, so the answers gather into a spreadsheet); *Kopiera texten* for when no mail program opens; the text can be seen before sending | Filip's two confirmations. The page never says a mail was sent: the person presses Skicka in the mail program. A filled-in mail is about 1 300 characters as a link, inside what mail programs take |
+| 4 | The same maker's mark, the request line to Filip (round 59), the build data for the workshop (`--preset ... --set ...`) and the version in every mail | The workshop can rebuild any answer exactly; the version tells which copy a tester used |
+
+Checked (headless Chromium, the file opened from disk, network blocked): every machine class x use x keps (70) loads,
+no script errors, no network requests, PC (1366 x 900) and phone (390 x 844), copy works on both. Not tried: a real
+phone, an old browser, a real mail program (the link is standard mailto).
+
 ## Filler queue (no-input work, in order; rounds 52-53)
 
 Rules (Filip 2026-11-28): filler never changes confirmed geometry, plates or rules; design questions go to the open

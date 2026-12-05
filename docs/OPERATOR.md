@@ -169,6 +169,15 @@ watermark in the 3D view, and "Utvecklad av Filip Nordlund för Holmbergs AB" in
 Requests are addressed to Filip Nordlund (filip@holmbergs.ax), Skärhallen/Södra Verkstaden, Holmbergs AB. The customer files hold only what the preview reads
 (round 58): no engine recipe, bend or flat data, plate grades or internal notes.
 
+## Skopguiden: the simple page to share (round 60)
+
+`out/kund/Holmbergs_Skopguiden_<date>.html` (written by the same build) is the page for customers and colleagues who
+are not used to such tools: four steps (machine weight, use, size, send), picture cards, large buttons. Send the file
+(or the .zip for mail); it opens with a double-click and works offline. Every answer arrives as an e-mail to
+filip@holmbergs.ax in one fixed layout: the customer, the bucket (with the build data under FÖR VERKSTADEN) and the
+three feedback answers, one "key: value" a line, ready to paste into a spreadsheet. The Skopkonfigurator stays for
+those who want every scale.
+
 ## Where the decisions are
 
 `docs/DECISIONS.md` opens with the current rules (what holds today). Below them is every round of answers, oldest

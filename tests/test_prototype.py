@@ -150,3 +150,26 @@ def test_customer_files_keep_what_the_preview_reads():
                         {'name': '02 Tak', 'det': '02', 'material': 'S355J2+N', 't': 10, 'q': 'AA', 'ntri': 1}])
     assert lean == [{'name': '01 Svep', 'det': '01', 'role': 'svep', 'mass': 9.0, 'vol': 1.0, 'ntri': 1, 'q': 'AA', 'material': 'Hardox'},
                     {'name': '02 Tak', 'det': '02', 'ntri': 1, 'q': 'AA'}]
+
+
+def test_skopguiden_picture_card():
+    """Round 60: the Skopguiden's picture cards are drawn from the engine build at build time: a PNG of the right size
+    with the part drawn (opaque pixels) on a transparent ground, Hardox parts in steel grey, the rest in graphite."""
+    import base64 as b64
+    import io
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    from PIL import Image
+    from prototype_page import render_thumb
+    import numpy as np
+    P = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]])
+    F = [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]]
+    q = b64.b64encode((P[np.array(F).ravel()] * 65535).astype('<u2').tobytes()).decode()
+    for mat, grey in (('Hardox', True), (None, False)):
+        part = dict(ntri=12, q=q, **({'material': mat} if mat else {}))
+        im = Image.open(io.BytesIO(render_thumb(dict(lo=[0, 0, 0], span=[500, 500, 500], parts=[part]))))
+        assert im.size == (320, 210) and im.mode == 'RGBA'
+        px = [tuple(p) for p in np.asarray(im).reshape(-1, 4) if p[3] == 255]
+        assert len(px) > 5000 and im.getpixel((0, 0))[3] == 0
+        r = sorted(p[0] for p in px)[len(px) // 2]
+        assert (r > 90) == grey, r            # bare steel is light, the paint is graphite

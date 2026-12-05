@@ -1,0 +1,456 @@
+<!-- Holmbergs Skopguiden. Utvecklad av Filip Nordlund för Holmbergs AB. -->
+<title>Holmbergs Skopguiden</title>
+<meta name="author" content="Filip Nordlund">
+<style>
+/* VOICE everyday: a contractor who is not used to computers asks the shop for a bucket; calm, plain, large
+   IDEA a counter conversation at the shop: one question at a time, a picture for each answer, the bucket on the bench
+   PICTURE the bucket itself, drawn from the engine's build, on the cards and live in step 3
+   COLOUR aluminium ground, graphite ink, safety orange for the one thing to press; graphite bucket, bare Hardox
+   TYPE Geist 500 + Geist, 18 px body, large buttons
+   LAYOUT one column with the question on top and Tillbaka / Nästa at the bottom; step 3: the bucket left, the size right */
+:root{color-scheme:light dark;--acc:#ff4f00;--bg:#e9eaec;--surf:#f7f7f8;--surf2:#dfe0e3;--ink:#111214;--mut:#565b63;--line:#c4c6cb;--acc-ink:#b83700;--warn:#7a4f00;--warn-bg:#fff1d6;--stage:#f3f3f4;--paint:#4a5058;--steel:#b9bdc3;--edge:#16181b;--ok:#1d6b3a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141517;--surf:#1c1e21;--surf2:#25282c;--ink:#ecedef;--mut:#a3a9b1;--line:#3a3e44;--acc-ink:#ff8a52;--warn:#f0b44c;--warn-bg:#3a2c10;--stage:#1a1c1f;--paint:#6b727b;--steel:#c3c7cc;--edge:#0b0c0d;--ok:#6fd39a}}
+:root[data-theme=dark]{--bg:#141517;--surf:#1c1e21;--surf2:#25282c;--ink:#ecedef;--mut:#a3a9b1;--line:#3a3e44;--acc-ink:#ff8a52;--warn:#f0b44c;--warn-bg:#3a2c10;--stage:#1a1c1f;--paint:#6b727b;--steel:#c3c7cc;--edge:#0b0c0d;--ok:#6fd39a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:14px}
+header h1{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.1}
+.by{font-size:16px;font-weight:500;padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}
+.prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mut);white-space:nowrap}
+.prog i{display:inline-block;width:34px;height:6px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--acc)}
+main{padding-block:28px 40px}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.12;letter-spacing:-.02em;margin:0 0 8px;font-weight:600}
+.lead{color:var(--mut);margin:0 0 22px;max-width:60ch}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.choice{border:2px solid var(--line);background:var(--surf);border-radius:14px;padding:16px 14px;cursor:pointer;text-align:left;min-height:72px;font-size:19px;font-weight:500}
+.choice small{display:block;font-size:15px;font-weight:400;color:var(--mut);margin-top:2px}
+.choice:hover{border-color:var(--mut)}
+.choice[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.type{border:2px solid var(--line);background:var(--surf);border-radius:16px;padding:10px 14px 16px;cursor:pointer;text-align:left}
+.type img{display:block;width:100%;aspect-ratio:320/210;object-fit:contain}
+.type b{display:block;font-size:20px;font-weight:600;margin-top:4px}
+.type span{display:block;font-size:16px;color:var(--mut);line-height:1.4}
+.type:hover{border-color:var(--mut)}
+.type[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.field{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--surf);overflow:hidden}
+.field input{border:0;background:none;width:110px;padding:12px 14px;font-size:20px;text-align:right;outline:none}
+.field span{padding-right:14px;color:var(--mut)}
+.field:focus-within{border-color:var(--ink)}
+.note{background:var(--surf2);border-radius:12px;padding:12px 16px;margin:18px 0 0;font-size:17px}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.yn{margin-top:26px}
+.yn h3{font-size:21px;margin:0 0 4px;font-weight:600}
+.yn p{margin:0 0 12px;color:var(--mut);font-size:16px}
+.yn .row button{min-width:120px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.btn{border:2px solid var(--line);background:var(--surf);border-radius:12px;padding:14px 24px;font-size:19px;font-weight:500;cursor:pointer;min-height:56px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:disabled{background:var(--surf2);border-color:var(--line);color:var(--mut);cursor:not-allowed}
+.btn:focus-visible,.choice:focus-visible,.type:focus-visible,.pm:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.size{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{position:sticky;top:12px}
+.viewer{position:relative;height:min(56vh,480px);min-height:260px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 35%,var(--surf) 0%,var(--stage) 60%,var(--surf2) 100%);overflow:hidden}
+.viewer canvas{position:absolute;inset:0;cursor:grab;touch-action:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:16px}
+.vhint{position:absolute;left:12px;bottom:8px;font-size:14px;color:var(--mut);pointer-events:none}
+.wm{position:absolute;right:12px;bottom:8px;text-align:right;line-height:1.15;color:var(--ink);opacity:.4;pointer-events:none;user-select:none}
+.wm b{display:block;font-size:15px;font-weight:600}.wm span{font-size:13px}
+.vreset{position:absolute;top:10px;right:10px;font-size:15px;padding:8px 12px;min-height:40px;border-radius:10px}
+.ros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.ro{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ro span{display:block;font-size:15px;color:var(--mut)}
+.ro b{display:block;font-size:clamp(22px,3vw,30px);font-weight:600;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro em{font-style:normal;font-size:14px;color:var(--mut)}
+.ctl{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:18px}
+.ctl h3{margin:0;font-size:21px}
+.big{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px}
+.pm{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:30px;line-height:1;cursor:pointer;flex:none}
+.pm:hover{border-color:var(--mut)}
+.bigv{text-align:center;font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bigv small{display:block;font-size:15px;font-weight:400;color:var(--mut);letter-spacing:0}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:8px 0 0}
+details.more{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+details.more summary{cursor:pointer;font-size:18px;font-weight:500;padding:6px 0;color:var(--acc-ink)}
+.fine{margin-top:14px;display:flex;flex-direction:column;gap:16px}
+.fine .lab{display:flex;justify-content:space-between;gap:10px;font-size:17px}
+.fine .lab b{font-weight:500}.fine .lab span{font-variant-numeric:tabular-nums}
+.fine .sub{font-size:14px;color:var(--mut)}
+.fine .rowc{display:flex;align-items:center;gap:10px}
+.fine .pm{width:44px;height:44px;font-size:24px}
+.link{border:0;background:none;color:var(--acc-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:16px;padding:8px 0}
+.sum{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;align-items:center}
+.sum img{width:130px}
+.sum b{display:block;font-size:21px}
+.sum p{margin:2px 0 0;color:var(--mut);font-size:16px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:22px}
+form .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:17px;font-weight:500}
+label.f input,label.f textarea{border:2px solid var(--line);border-radius:12px;background:var(--surf);padding:12px 14px;font-size:18px;font-weight:400;outline:none}
+label.f input:focus,label.f textarea:focus{border-color:var(--ink)}
+label.f textarea{min-height:96px;resize:vertical}
+fieldset{border:0;margin:0;padding:0}
+legend{font-size:17px;font-weight:500;margin-bottom:8px;padding:0}
+.ease{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ease button{border:2px solid var(--line);background:var(--surf);border-radius:12px;padding:10px 4px;cursor:pointer;font-size:22px;font-weight:600;min-height:64px}
+.ease button small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.ease button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+h3.sec{font-size:22px;margin:30px 0 0}
+.sendrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.done{margin-top:16px;font-size:17px}
+.done b{color:var(--ok)}
+pre.mail{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surf2);border-radius:12px;padding:14px;font:15px/1.5 Geist,system-ui,sans-serif;max-height:320px;overflow:auto}
+footer{border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
+footer .wrap{padding-block:18px 28px}
+footer p{margin:0 0 6px}
+footer .mark{color:var(--ink);font-weight:600}
+@media(max-width:820px){
+ .size{grid-template-columns:minmax(0,1fr)}
+ .stage{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:6px;margin:0 calc(-1*max(4vw,16px));padding-inline:max(4vw,16px)}
+ .viewer{height:min(34vh,300px);min-height:190px}
+ .ros{gap:6px;margin-top:8px}.ro{padding:6px 10px}.ro span{font-size:13px}.ro b{font-size:20px}.ro em{font-size:12px}
+ .vhint{display:none}
+ form{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+ body{font-size:17px}
+ .prog{margin-left:0;width:100%}
+ .prog i{flex:1}
+ .types{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .type{padding:8px 10px 12px}.type b{font-size:17px}.type span{font-size:14px}
+ .sum{grid-template-columns:90px minmax(0,1fr)}.sum img{width:90px}
+ .ease button small{font-size:12px}
+ .btn{padding:12px 18px;font-size:18px}
+}
+</style>
+
+<header><div class="wrap">
+  <h1>Skopguiden</h1><span class="by">Holmbergs AB</span>
+  <div class="prog" aria-live="polite"><span id="prog-t">Steg 1 av 4</span><i></i><i></i><i></i><i></i></div>
+</div></header>
+
+<main><div class="wrap">
+  <!-- 1 the machine -->
+  <section id="s1">
+    <h2>Hur tung är maskinen?</h2>
+    <p class="lead">Välj grävmaskinens vikt, eller skriv den. Då väljer vi rätt fäste åt dig.</p>
+    <div class="choices" id="loads" role="group" aria-label="Maskinens vikt"></div>
+    <div class="row" style="margin-top:18px">
+      <label for="ton">Eller skriv vikten:</label>
+      <div class="field"><input id="ton" inputmode="decimal" autocomplete="off" placeholder="t.ex. 14"><span>ton</span></div>
+    </div>
+    <p class="note" id="s1-msg" hidden></p>
+    <div class="nav"><span></span><button type="button" class="btn pri" id="n1" disabled>Nästa →</button></div>
+  </section>
+
+  <!-- 2 the use -->
+  <section id="s2" hidden>
+    <h2>Vad ska skopan användas till?</h2>
+    <p class="lead">Tryck på den bild som passar bäst. Storleken ändrar du i nästa steg.</p>
+    <div class="types" id="types" role="group" aria-label="Typ av skopa"></div>
+    <div class="yn" id="keps-q" hidden>
+      <h3>Ska skopan ha keps?</h3>
+      <p>En keps är en skyddsplåt över fästet.</p>
+      <div class="row"><button type="button" class="choice" id="keps-y" aria-pressed="true">Ja</button><button type="button" class="choice" id="keps-n" aria-pressed="false">Nej</button></div>
+    </div>
+    <div class="nav"><button type="button" class="btn" data-back="1">← Tillbaka</button><button type="button" class="btn pri" id="n2" disabled>Nästa →</button></div>
+  </section>
+
+  <!-- 3 the size -->
+  <section id="s3" hidden>
+    <h2>Välj storlek</h2>
+    <p class="lead">Ändra bredden med knapparna. Bilden och siffrorna följer med.</p>
+    <div class="size">
+      <div class="stage">
+        <div class="viewer" id="viewer">
+          <div class="loading" id="loading">Laddar skopan…</div>
+          <div class="vhint">Dra i bilden för att vrida skopan</div>
+          <div class="wm" aria-hidden="true"><b>Holmbergs AB</b><span>Filip Nordlund</span></div>
+          <button type="button" class="btn vreset" id="vreset">Vrid tillbaka</button>
+        </div>
+        <div class="ros" id="ros" aria-live="polite"></div>
+      </div>
+      <div class="ctl">
+        <h3>Bredd</h3>
+        <div class="big">
+          <button type="button" class="pm" id="w-minus" aria-label="Smalare">−</button>
+          <div class="bigv" id="w-val">–</div>
+          <button type="button" class="pm" id="w-plus" aria-label="Bredare">+</button>
+        </div>
+        <input type="range" id="w-range" aria-label="Bredd">
+        <p class="note warn" id="outnote" hidden>Det här är större eller mindre än vi har provat. Det går bra att fråga, vi kontrollerar det.</p>
+        <details class="more" id="more">
+          <summary>Finjustera (valfritt)</summary>
+          <div class="fine" id="fine"></div>
+        </details>
+        <button type="button" class="link" id="reset">Börja om med storleken</button>
+      </div>
+    </div>
+    <div class="nav"><button type="button" class="btn" data-back="2">← Tillbaka</button><button type="button" class="btn pri" id="n3">Nästa →</button></div>
+  </section>
+
+  <!-- 4 send -->
+  <section id="s4" hidden>
+    <h2>Skicka till oss</h2>
+    <p class="lead">Fyll i det du vill och tryck på knappen längst ner. Då öppnas ditt e-postprogram med allt ifyllt till Filip Nordlund, <b>filip@holmbergs.ax</b>. Ingenting skickas förrän du själv trycker Skicka där.</p>
+    <div class="sum" id="sum"></div>
+    <form id="form" autocomplete="on" onsubmit="return false">
+      <label class="f">Namn<input id="f-name" autocomplete="name"></label>
+      <label class="f">Företag<input id="f-org" autocomplete="organization"></label>
+      <label class="f">Telefon<input id="f-tel" type="tel" autocomplete="tel"></label>
+      <label class="f">E-post<input id="f-mail" type="email" autocomplete="email"></label>
+      <label class="f full">Meddelande, önskemål eller frågor<textarea id="f-msg" placeholder="Till exempel vad skopan ska användas till"></textarea></label>
+    </form>
+    <h3 class="sec">Hjälp oss att bli bättre</h3>
+    <p class="lead" style="margin:4px 0 14px">Tre korta frågor om den här guiden. Svara på det du vill.</p>
+    <fieldset>
+      <legend>Hur lätt var det att använda?</legend>
+      <div class="ease" id="ease"></div>
+    </fieldset>
+    <form style="margin-top:16px" onsubmit="return false">
+      <label class="f full">Var något svårt eller oklart?<textarea id="f-hard"></textarea></label>
+      <label class="f full">Saknade du något?<textarea id="f-miss"></textarea></label>
+    </form>
+    <div class="sendrow">
+      <a class="btn pri" id="send" href="mailto:filip@holmbergs.ax">Skicka till Filip</a>
+      <button type="button" class="btn" id="copy">Kopiera texten</button>
+    </div>
+    <p class="done" id="done" hidden></p>
+    <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--mut);font-size:16px">Visa texten som skickas</summary><pre class="mail" id="mailtext"></pre></details>
+    <div class="nav"><button type="button" class="btn" data-back="3">← Tillbaka</button><span></span></div>
+  </section>
+</div></main>
+
+<footer><div class="wrap">
+  <p class="mark">Utvecklad av Filip Nordlund för Holmbergs AB.</p>
+  <p id="foot"></p>
+</div></footer>
+
+<!--DATA-->
+<script>
+/*CORE*/
+</script>
+<script>
+/*VIEW*/
+</script>
+<script>
+{
+const M = /*MANIFEST*/null;
+const C = window.BucketGenCore, V3 = window.BucketGenView;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (v, d = 0) => (v == null || Number.isNaN(+v)) ? '–' : (+v).toLocaleString('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const K = M.kund, TO = 'filip@holmbergs.ax';
+const USE = { planering: ['Planera och slänta', 'Bred skopa för att jämna till ytor och slänter'], profil: ['Dika med lutande kanter', 'Gör diken med sneda sidor'],
+  tand: ['Gräva', 'Grävskopa med tänder för hård mark'], kabel: ['Kabel- och rördiken', 'Smal skopa för smala diken'],
+  galler: ['Sortera ut sten', 'Galler som släpper igenom jord'], sall: ['Sålla jord och grus', 'Sållar fram finare material'],
+  smal: ['Smalt schakt', 'Smal grävskopa'] };
+// the scales in plain words; the tried range around the baseline (the validation builds)
+const SC = { width: ['Bredd', 'mm', 50, [0.7, 1.3]], 'profile.floor_len': ['Längre eller kortare botten', 'mm', 10, [0.65, 1.35]],
+  'profile.roof_h': ['Högre eller lägre bakkant', 'mm', 10, [0.6, 1.4]], 'profile.back_len': ['Högre eller lägre bakkant', 'mm', 10, [0.6, 1.4]],
+  'profile.radius': ['Rundare eller rakare botten', 'mm', 10, [0.8, 1.2]], 'profile.Ri': ['Rundare eller rakare botten', 'mm', 10, [0.8, 1.2]],
+  'profile.scale': ['Hela skopan större eller mindre', '%', 0.02, [0.85, 1.2]] };
+const st = { step: 1, cls: null, ton: null, type: null, keps: true, ease: null, seq: 0, files: {}, posc: {} };
+let cur = null;
+
+// ---------------------------------------------------------------- the machine: weight -> coupler class (the S-standard load table)
+const loads = K.load.map(([c, mx], i) => ({ cls: c, lo: i ? K.load[i - 1][1] : 0, hi: mx }));
+const tonLabel = (l) => (l.lo ? fmt(l.lo, l.lo % 1 ? 1 : 0) + '–' : 'upp till ') + fmt(l.hi, l.hi % 1 ? 1 : 0) + ' ton';
+function renderLoads() {
+  $('loads').innerHTML = loads.map((l) => '<button type="button" class="choice" data-c="' + esc(l.cls) + '" aria-pressed="' + (l.cls === st.cls) + '">' +
+    tonLabel(l) + '<small>fäste ' + esc(l.cls) + '</small></button>').join('');
+  $('n1').disabled = !st.cls;
+}
+$('loads').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (!b) return;
+  st.cls = b.dataset.c; st.ton = null; $('ton').value = ''; $('s1-msg').hidden = true; renderLoads(); changed(); });
+$('ton').addEventListener('input', () => {
+  const t = +String($('ton').value).replace(',', '.'); const m = $('s1-msg');
+  if (!(t > 0)) { m.hidden = true; return; }
+  const l = loads.find((x) => t <= x.hi + 1e-9);
+  if (!l) { st.cls = null; m.hidden = false; m.className = 'note warn'; m.textContent = 'Över 70 ton: skriv vikten i meddelandet i sista steget, så hör vi av oss.'; renderLoads(); return; }
+  st.cls = l.cls; st.ton = t; m.hidden = false; m.className = 'note'; m.textContent = fmt(t, t % 1 ? 1 : 0) + ' ton: vi väljer fäste ' + l.cls + '.'; renderLoads(); changed();
+});
+
+// ---------------------------------------------------------------- the use
+const kType = () => K.types.find((t) => t.type === st.type);
+const kRow = () => { const t = kType(); return t && (t.classes.find((r) => r.cls === st.cls) || t.classes.find((r) => r.cls === 'S60') || t.classes[0]); };
+const kOpt = () => { const r = kRow(); return r && ((st.keps && r.keps) || r.plain || r.keps); };
+const hasKeps = () => { const r = kRow(); return !!(r && r.keps && kOpt() === r.keps); };
+const name = () => kType() ? kType().name + (kType().type === 'planering' ? (hasKeps() ? ' med keps' : ' utan keps') : '') : '';
+function renderTypes() {
+  $('types').innerHTML = K.types.map((t) => { const u = USE[t.type] || [t.name, ''];
+    return '<button type="button" class="type" data-t="' + esc(t.type) + '" aria-pressed="' + (t.type === st.type) + '">' +
+      (M.thumbs && M.thumbs[t.type] ? '<img alt="" src="' + M.thumbs[t.type] + '">' : '') + '<b>' + esc(u[0]) + '</b><span>' + esc(t.name) + '. ' + esc(u[1]) + '</span></button>'; }).join('');
+  const r = kRow(), both = !!(r && r.keps && r.plain);
+  $('keps-q').hidden = !(st.type === 'planering' && both);
+  $('keps-y').setAttribute('aria-pressed', String(st.keps)); $('keps-n').setAttribute('aria-pressed', String(!st.keps));
+  $('n2').disabled = !st.type;
+}
+$('types').addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (!b) return; st.type = b.dataset.t; renderTypes(); changed(); });
+$('keps-y').addEventListener('click', () => { st.keps = true; renderTypes(); changed(); });
+$('keps-n').addEventListener('click', () => { st.keps = false; renderTypes(); changed(); });
+function changed() { if (st.type && st.cls) loadBase(); }   // a new baseline: the size starts again from it
+
+// ---------------------------------------------------------------- data (in the file) and the live bucket
+async function getJSON(path) {
+  if (st.files[path]) return st.files[path];
+  const emb = document.getElementById('d:' + path);
+  if (emb) return (st.files[path] = JSON.parse(emb.textContent));
+  const r = await fetch(path); if (!r.ok) throw new Error('HTTP ' + r.status);
+  return (st.files[path] = await r.json());
+}
+async function classed(data, job) {
+  for (let i = 0; i < 2; i++) {
+    const cd = C.classData(data, job);
+    if (cd.cls && data.classes && data.classes[cd.cls] === null && data.classFiles[cd.cls]) { data.classes[cd.cls] = await getJSON(data.classFiles[cd.cls]); continue; }
+    return cd;
+  }
+  return C.classData(data, job);
+}
+const probe = document.createElement('i'); probe.hidden = true; document.body.append(probe);
+const css = (n) => { probe.style.color = 'var(' + n + ')'; const m = (getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3);
+  return '#' + m.map((x) => Math.round(+x).toString(16).padStart(2, '0')).join(''); };
+const view = V3($('viewer'), { fill: 0.74, colorFor: (p) => /hardox/i.test(p.material || '') ? css('--steel') : css('--paint'), edge: () => css('--edge'), ghost: () => '#ff4f00' });
+async function loadBase() {
+  const seq = ++st.seq, o = kOpt(), P = M.presets[o.preset];
+  $('loading').hidden = false;
+  try {
+    const data = await getJSON(P.file);
+    const job = clone(P.job); for (const [k, v] of Object.entries(o.ov)) C.put(job, k, v);
+    const cd = await classed(data, job);
+    if (seq !== st.seq) return;
+    const key = o.preset + '|' + (cd.cls || '');
+    if (!st.posc[key]) { const p0 = V3.basePositions(cd.data); st.posc[key] = { pos0: p0, edges: V3.edgePairs(cd.data, p0) }; }
+    const res = C.evaluate(cd.data, st.posc[key].pos0, job);
+    cur = { P, opt: o, cd, pos0: st.posc[key].pos0, edges: st.posc[key].edges, job, base: clone(job), wmin: o.w_min || 0, res,
+            figs: { mass: res.mass, h21: res.struck + res.heap / 2, width: +C.get(job, 'width') } };
+    view.frame(res.pos); draw(); $('loading').hidden = true;
+    renderSize();
+  } catch (err) { if (seq === st.seq) $('loading').textContent = 'Skopan kunde inte visas (' + err.message + ').'; }
+}
+let queued = false;
+function schedule() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; evaluate(); }); } }
+function evaluate() { if (!cur) return; cur.res = C.evaluate(cur.cd.data, cur.pos0, cur.job); draw(); readouts(); marks(); }
+function draw() { view.setMesh(cur.cd.data.parts, cur.res.pos, cur.edges); }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => cur && draw()); } catch (e) { /* older browser */ }
+
+// ---------------------------------------------------------------- step 3: the size
+function scales() {
+  return (M.keys[cur.P.family] || []).map((key) => {
+    let b = C.get(cur.base, key); if (key === 'profile.scale' && b == null) b = 1;
+    if (b == null || !SC[key]) return null;
+    const [lab, unit, step, tried] = SC[key], [pmin, pmax] = cur.P.limits[key] || [null, null], pct = key === 'profile.scale';
+    const lo = Math.max(pmin ?? 0, b * (pct ? 0.75 : 0.5), key === 'width' ? cur.wmin : 0), hi = Math.min(pmax ?? b * 2, b * (pct ? 1.3 : 1.6));
+    return { key, lab, unit, step: pct ? step * b : step, b, lo, hi, tried: [b * tried[0], b * tried[1]], pct };
+  }).filter(Boolean);
+}
+const val = (s) => C.get(cur.job, s.key) ?? s.b;
+const shown = (s, v) => s.pct ? Math.round(100 * v / s.b) + ' %' : fmt(v) + ' mm';
+function setVal(s, v) { v = Math.min(s.hi, Math.max(s.lo, v)); C.put(cur.job, s.key, s.pct ? Math.round(v * 1000) / 1000 : Math.round(v * 10) / 10); schedule(); }
+function renderSize() {
+  if (!cur) return;
+  const S = scales(), W = S.find((s) => s.key === 'width');
+  const r = $('w-range'); r.min = W.lo; r.max = W.hi; r.step = 10; r.value = val(W);
+  $('fine').innerHTML = S.filter((s) => s.key !== 'width').map((s) => '<div data-key="' + esc(s.key) + '"><div class="lab"><b>' + esc(s.lab) + '</b><span class="v"></span></div>' +
+    '<div class="rowc"><button type="button" class="pm" data-d="-1" aria-label="Mindre">−</button><input type="range" min="' + s.lo + '" max="' + s.hi + '" step="' + (s.pct ? 0.005 : 5) + '" value="' + val(s) + '" aria-label="' + esc(s.lab) + '"><button type="button" class="pm" data-d="1" aria-label="Större">+</button></div>' +
+    '<div class="sub">Från början ' + shown(s, s.b) + '</div></div>').join('') || '<p class="sub">Den här skopan har inga fler mått att ändra här. Skriv önskemål i meddelandet.</p>';
+  document.querySelectorAll('#fine [data-key]').forEach((row) => {
+    const s = S.find((x) => x.key === row.dataset.key), rr = row.querySelector('input');
+    rr.addEventListener('input', () => setVal(s, +rr.value));
+    row.querySelectorAll('.pm').forEach((b) => b.addEventListener('click', () => { setVal(s, val(s) + (+b.dataset.d) * s.step); rr.value = val(s); }));
+  });
+  readouts(); marks();
+}
+$('w-range').addEventListener('input', () => { const W = scales().find((s) => s.key === 'width'); setVal(W, +$('w-range').value); });
+for (const [id, d] of [['w-minus', -1], ['w-plus', 1]]) $(id).addEventListener('click', () => { const W = scales().find((s) => s.key === 'width'); setVal(W, val(W) + d * W.step); $('w-range').value = val(W); });
+$('reset').addEventListener('click', () => { if (!cur) return; cur.job = clone(cur.base); renderSize(); evaluate(); });
+$('vreset').addEventListener('click', () => view.view('iso'));
+function figs() { const r = cur.res; return { h21: r.struck + r.heap / 2, mass: r.mass, width: +C.get(cur.job, 'width'), box: r.box }; }
+function readouts() {
+  const f = figs(), F = cur.figs, d = (v, b, u) => { const x = v - b; return Math.abs(x) < 0.5 ? 'som från början' : (x > 0 ? '+' : '−') + fmt(Math.abs(x)) + ' ' + u; };
+  $('ros').innerHTML = [['Rymmer ca', fmt(f.h21) + ' l', d(f.h21, F.h21, 'l')], ['Väger ca', fmt(f.mass) + ' kg', d(f.mass, F.mass, 'kg')], ['Bredd', fmt(f.width) + ' mm', d(f.width, F.width, 'mm')]]
+    .map(([k, v, x]) => '<div class="ro"><span>' + k + '</span><b>' + v + '</b><em>' + x + '</em></div>').join('');
+  $('w-val').innerHTML = fmt(f.width) + ' mm<small>ca ' + fmt(f.width / 1000, 2) + ' meter</small>';
+  document.querySelectorAll('#fine [data-key]').forEach((row) => { const s = scales().find((x) => x.key === row.dataset.key); if (s) row.querySelector('.v').textContent = shown(s, val(s)); });
+}
+function marks() { $('outnote').hidden = !scales().some((s) => { const v = val(s); return v < s.tried[0] - 1e-6 || v > s.tried[1] + 1e-6; }); }
+
+// ---------------------------------------------------------------- step 4: the e-mail (one fixed layout, easy to gather in a spreadsheet)
+$('ease').innerHTML = [['1', 'Svårt'], ['2', ''], ['3', 'Okej'], ['4', ''], ['5', 'Mycket lätt']]
+  .map(([n, t]) => '<button type="button" data-n="' + n + '" aria-pressed="false">' + n + '<small>' + (t || '&nbsp;') + '</small></button>').join('');
+$('ease').addEventListener('click', (e) => { const b = e.target.closest('button[data-n]'); if (!b) return; st.ease = st.ease === b.dataset.n ? null : b.dataset.n;
+  document.querySelectorAll('#ease button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.n === st.ease))); mail(); });
+['f-name', 'f-org', 'f-tel', 'f-mail', 'f-msg', 'f-hard', 'f-miss'].forEach((id) => $(id).addEventListener('input', mail));
+function changes() {
+  return scales().filter((s) => Math.abs(val(s) - s.b) > 1e-6).map((s) => s.lab + ': ' + shown(s, val(s)) + ' (från ' + shown(s, s.b) + ')');
+}
+function command() {
+  const set = Object.assign({}, cur.opt.ov);
+  for (const s of scales()) { const v = C.get(cur.job, s.key); if (v != null && Math.abs(v - s.b) > 1e-6) set[s.key] = v; }
+  return ['--preset ' + cur.opt.preset].concat(Object.entries(set).map(([k, v]) => '--set ' + k + '=' + (typeof v === 'string' ? v : JSON.stringify(v)))).join(' ');
+}
+function mailText() {
+  const f = figs(), v = (id) => $(id).value.trim(), l = loads.find((x) => x.cls === st.cls), one = (s) => s.replace(/\s*\n\s*/g, ' / ');
+  return ['Förfrågan till Filip Nordlund (filip@holmbergs.ax) - Skärhallen/Södra Verkstaden Holmbergs AB', '',
+    'KUND', 'Namn: ' + v('f-name'), 'Företag: ' + v('f-org'), 'Telefon: ' + v('f-tel'), 'E-post: ' + v('f-mail'), '',
+    'SKOPA', 'Typ: ' + name(), 'Användning: ' + (USE[st.type] || [''])[0],
+    'Maskin: ' + (st.ton ? fmt(st.ton, st.ton % 1 ? 1 : 0) + ' ton' : tonLabel(l)) + ' (fäste ' + st.cls + ')',
+    'Bredd: ' + fmt(f.width) + ' mm', 'Rymmer ca: ' + fmt(f.h21) + ' l (rågad 2:1)', 'Väger ca: ' + fmt(f.mass) + ' kg',
+    'Ändrat: ' + (changes().join('; ') || 'inget'), 'Meddelande: ' + one(v('f-msg')), '',
+    'SYNPUNKTER PÅ GUIDEN', 'Lätt att använda (1-5): ' + (st.ease || ''), 'Svårt eller oklart: ' + one(v('f-hard')), 'Saknades: ' + one(v('f-miss')), '',
+    'FÖR VERKSTADEN', 'Bygg: ' + command(), 'Version: Skopguiden ' + M.built + (M.commit ? ' (' + M.commit + ')' : ''), '',
+    'Skapad med Holmbergs Skopguiden, utvecklad av Filip Nordlund för Holmbergs AB.'].join('\n');
+}
+function mail() {
+  if (!cur) return;
+  const text = mailText(), subj = 'Skopguiden: ' + name() + ', ' + fmt(figs().width) + ' mm' + ($('f-name').value.trim() ? ' - ' + $('f-name').value.trim() : '');
+  $('mailtext').textContent = text;
+  $('send').href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(text.replace(/\n/g, '\r\n'));
+  const f = figs();
+  $('sum').innerHTML = (M.thumbs && M.thumbs[st.type] ? '<img alt="" src="' + M.thumbs[st.type] + '">' : '<span></span>') + '<div><b>' + esc(name()) + '</b><p>' +
+    esc('Bredd ' + fmt(f.width) + ' mm, rymmer ca ' + fmt(f.h21) + ' liter, väger ca ' + fmt(f.mass) + ' kg. Fäste ' + st.cls + '.') + '</p></div>';
+}
+$('send').addEventListener('click', () => {
+  mail(); const d = $('done'); d.hidden = false;
+  d.innerHTML = '<b>Ditt e-postprogram öppnas nu med allt ifyllt.</b> Tryck på Skicka där. Öppnades inget? Tryck på <i>Kopiera texten</i> och klistra in den i ett mejl till ' + TO + '.';
+});
+function copyOld(text) { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); return ok; }
+$('copy').addEventListener('click', async () => {
+  const text = mailText(); let ok = false;
+  try { if (navigator.clipboard && window.isSecureContext !== false) { await navigator.clipboard.writeText(text); ok = true; } } catch (e) { ok = false; }
+  if (!ok) ok = copyOld(text);
+  const d = $('done'); d.hidden = false;
+  d.innerHTML = ok ? '<b>Texten är kopierad.</b> Klistra in den i ett mejl till ' + TO + ' och skicka.' : 'Kopieringen gick inte. Öppna <i>Visa texten som skickas</i> nedan, markera texten och kopiera den.';
+});
+
+// ---------------------------------------------------------------- the steps
+const TITLES = ['Maskinen', 'Användning', 'Storlek', 'Skicka'];
+function go(n) {
+  st.step = n;
+  for (let i = 1; i <= 4; i++) $('s' + i).hidden = i !== n;
+  $('prog-t').textContent = 'Steg ' + n + ' av 4: ' + TITLES[n - 1];
+  document.querySelectorAll('.prog i').forEach((x, i) => x.classList.toggle('on', i < n));
+  if (n === 2) renderTypes();
+  if (n === 3) { renderSize(); view.redraw(); }
+  if (n === 4) { $('done').hidden = true; mail(); }
+  window.scrollTo(0, 0);
+}
+$('n1').addEventListener('click', () => go(2)); $('n2').addEventListener('click', () => go(3)); $('n3').addEventListener('click', () => go(4));
+document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => go(+b.dataset.back)));
+$('foot').textContent = 'Utkast, version ' + M.built + (M.commit ? ' (' + M.commit + ')' : '') + '. Siffrorna är ungefärliga' +
+  (M.validation ? ' (vikt och volym inom ca ' + fmt(Math.ceil(Math.max(M.validation.max_err_pct.mass, M.validation.max_err_pct.heaped, M.validation.max_err_pct.struck))) + ' %)' : '') +
+  '. Vi räknar fram exakta mått, vikt och pris innan offert. Volymen är rågad 2:1, som skopor brukar anges. Den senaste versionen finns hos Filip Nordlund, ' + TO + '.';
+renderLoads(); go(1);
+}
+</script>

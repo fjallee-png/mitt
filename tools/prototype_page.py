@@ -534,7 +534,44 @@ def embed_json(path, obj):
     return '<script type="application/json" id="d:%s">%s</script>' % (path, text)
 
 
-def standalone_kund(out_kund, tpl, man, K):
+def render_thumb(d, w=320, h=210, ss=2):
+    """A picture card for the Skopguiden (round 60): the engine build drawn from the 3D view's start angle (az 35, el 26),
+    flat-shaded with its light, painted graphite with the Hardox parts bare steel, on a transparent ground. Painter's
+    order, drawn at ss x and scaled down for smooth edges. Returns PNG bytes."""
+    from io import BytesIO
+    from PIL import Image, ImageDraw
+    pos, col = [], []
+    for p in d['parts']:
+        q = np.frombuffer(base64.b64decode(p['q']), dtype='<u2').astype(float).reshape(-1, 3)
+        lo, sp = np.array(p.get('lo') or d['lo']), np.array(p.get('span') or d['span'])
+        pos.append(lo + q / 65535.0 * sp)
+        col += [(0xb9, 0xbd, 0xc3) if p.get('material') == 'Hardox' else (0x4a, 0x50, 0x58)] * (len(q) // 3)
+    P = np.vstack(pos).reshape(-1, 3, 3)
+    a, e = math.radians(35), math.radians(26)
+    v = np.array([math.cos(e) * math.sin(a), -math.cos(e) * math.cos(a), math.sin(e)])
+    r = np.array([math.cos(a), math.sin(a), 0.0])
+    u = np.cross(v, r)
+    L = -0.40 * r + 0.55 * u + 0.73 * v
+    n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+    k = np.abs(n @ L)
+    shade = 0.34 + 0.56 * k + 0.10 * k * k
+    X, Y, Z = P @ r, -(P @ u), (P @ v).mean(axis=1)
+    x0, x1, y0, y1 = X.min(), X.max(), Y.min(), Y.max()
+    sc = 0.92 * min(w / (x1 - x0), h / (y1 - y0)) * ss
+    ox, oy = (w * ss - (x1 - x0) * sc) / 2 - x0 * sc, (h * ss - (y1 - y0) * sc) / 2 - y0 * sc
+    img = Image.new('RGBA', (w * ss, h * ss), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    for i in np.argsort(Z):
+        c = tuple(int(min(255, ch * shade[i])) for ch in col[i]) + (255,)
+        pts = [(X[i, j] * sc + ox, Y[i, j] * sc + oy) for j in range(3)]
+        dr.polygon(pts, fill=c, outline=c)
+    out = BytesIO()
+    img.resize((w, h), Image.LANCZOS).save(out, 'PNG', optimize=True)
+    return out.getvalue()
+
+
+def standalone_kund(out_kund, tpl, man, K, name_fmt='Holmbergs_Skopkonfigurator_%s.html'):
     """The customer page as one file for people without the artifact (round 57): the data the customer's choices can
     reach (each baseline preset and its class's coupler parts, with and without keps), the core, the viewer and the
     font in the page, so it opens from a double-click and works offline. Written as
@@ -567,7 +604,7 @@ def standalone_kund(out_kund, tpl, man, K):
     doc = ('<!doctype html>\n<html lang="sv">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, '
            'initial-scale=1, viewport-fit=cover">\n' + face + '\n' + html +
            '\n<script type="text/plain" id="geist-licence">\n' + lic + '</script>\n</html>\n')
-    name = 'Holmbergs_Skopkonfigurator_%s.html' % man['built']
+    name = name_fmt % man['built']
     with open(os.path.join(out_kund, name), 'w', encoding='utf-8') as fh:
         fh.write(doc)
     print('wrote %s (%d data files, %.1f MB)' % (os.path.join(out_kund, name), len(files), len(doc.encode()) / 1e6))
@@ -621,6 +658,17 @@ def write_kund(out_kund, out_proto, res, K, commit, vsum):
     with open(os.path.join(out_kund, 'files.json'), 'w', encoding='utf-8') as fh:
         json.dump(sorted(files), fh, indent=0)
     standalone_kund(out_kund, tpl, man, K)
+    # Skopguiden (round 60): the same data and core, a simple four-step page for people who are not used to such tools
+    g = open(os.path.join(ROOT, 'tools', 'enkel_page.html'), encoding='utf-8').read()
+    for mark, f in (('/*CORE*/', 'prototype_core.js'), ('/*VIEW*/', 'view3d.js')):
+        g = g.replace(mark, open(os.path.join(ROOT, 'tools', f), encoding='utf-8').read())
+    thumbs = {}
+    for t in K['types']:
+        row = next((r for r in t['classes'] if r['cls'] == 'S60'), t['classes'][0])
+        o = row.get('plain') or row.get('keps')
+        d = json.load(open(os.path.join(out_kund, man['presets'][o['preset']]['file']), encoding='utf-8'))
+        thumbs[t['type']] = 'data:image/png;base64,' + base64.b64encode(render_thumb(d)).decode()
+    standalone_kund(out_kund, g, dict(man, thumbs=thumbs), K, 'Holmbergs_Skopguiden_%s.html')
     size = sum(os.path.getsize(os.path.join(out_kund, f)) for f in files)
     print('wrote %s (%d presets, %d data files, %.1f MB, page %.0f kB)' % (
         os.path.join(out_kund, 'index.html'), len(used), len(files), size / 1e6, len(html.encode()) / 1e3))
