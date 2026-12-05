@@ -205,13 +205,22 @@ def datums(B):
     rib_pitch = (float(G.rib_w) + float((B.spec.get('wear_ribs') or {}).get('gap') or 60.0)) if ribs and getattr(G, 'rib_w', None) \
         and getattr(G, 'RIB_KIND', 'ribs') != 'plate' else None
     arc_rad = math.radians(float(G.dth)) if fam == 'pl' else math.pi / 2
+    # filler 8: the engine's own rib rule (first gap, rib width, pitch, ribs while one still ends within the span to the
+    # radius' end) so the page counts whole ribs as the engine does
+    rib_end = rib_first = None
+    if rib_pitch:
+        rib_end = float(G.Lf + G.R_out * math.radians(G.dth)) if fam == 'pl' else float(G.Yc - G.Y0 + (G.Ri + G.T_SV) * math.pi / 2)
+        rib_first = float(G.rib_s[0][0])
     h_top = float((Bp - arc0) @ nf)                                    # the floor stretch fades out at the roof's front
     return dict(lip=_yz(lip), uf=_yz(uf), nf=_yz(nf), arc0=_yz(arc0), back0=_yz(back0), ub=_yz(ub), C=_yz(C), A=_yz(A),
                 B=_yz(Bp), scale_o=_yz(scale_o), h_top=round(h_top, 3), floor_rule=floor_rule,
                 h_shear=round(h_shear, 3) if h_shear else None, wref=_yz(wref),
                 side_plane=[round(float(x), 6) for x in side_plane],
                 roof_slope=round(roof_slope, 6), h_corner=round(h_corner, 3), roof_follows=roof_follows,
-                roof_dir=_yz(rot(G.d)), rib_pitch=rib_pitch, arc_rad=round(arc_rad, 6), width_in=round(width_in, 3),
+                roof_dir=_yz(rot(G.d)), rib_pitch=rib_pitch, arc_rad=round(arc_rad, 6),
+                rib_end=round(rib_end, 3) if rib_end is not None else None,
+                rib_first=round(rib_first, 3) if rib_first is not None else None,
+                rib_w=round(float(G.rib_w), 3) if rib_pitch else None, width_in=round(width_in, 3),
                 width_def=width_def, width=float(B.spec['width']), width_ref={k: round(float(v), 3) for k, v in ref.items()})
 
 

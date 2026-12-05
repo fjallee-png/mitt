@@ -112,10 +112,11 @@ generator's dialog in a browser, for when the work PC is out of reach:
   checks marked LIVE are recomputed for the change, PRESET ones are the preset's result until the engine re-runs them;
 - Size to volume solves the width for a target struck or heaped volume;
 - Build shows the files and the job file to copy; on the work PC, `python -m bucketgen build --params <job>.json` (or the
-  add-in) makes the exact files. The preview is within 2 % of the engine on volume (26 engine builds, round 38). Mass is
-  within 2.5 % unless the change switches a rule on or off the preview cannot follow: a rib more or less on a longer
-  floor or a wider bucket, the ear trim (up to 5 %). The class-rule wear ribs (on from S40) now come with the class:
-  PROFIL_S30 at 300 wide on S40 is 4 % low (it was 17 %). The engine build is the figure.
+  add-in) makes the exact files. Over the 28 validation builds the preview is within 2 % of the
+  engine on volume and 2.5 % on mass (filler 8, 2026-12-05: whole wear ribs counted by the engine's rule, narrow
+  bottoms widened, a VA's Det 5 and sidoslit following their rules). One known exception, shown as a note on the page:
+  a large floor or roof change on a PL (floor +200 and roof -100 reads 2.9 % light), because the engine redraws the
+  sidoslit band and the sides along the new front edge. The engine build is the figure.
 
 ## Where the decisions are
 

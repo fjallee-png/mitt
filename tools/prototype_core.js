@@ -114,10 +114,13 @@ function yzMap(D, m) {
     dB = [C1[0] + (D.back0[0] - C0[0]) * (Rb + m.dR) / Rb - D.back0[0], C1[1] + (D.back0[1] - C0[1]) * (Rb + m.dR) / Rb - D.back0[1]];
   }
   const roofFront = (D.floor_rule === 'shift' && D.roof_follows === 'front');
-  const radius = (y, z, roof) => {
+  const radius = (y, z, roof, innerArc) => {
     const s = (y - a0[0]) * uf[0] + (z - a0[1]) * uf[1];
     const q = (y - b0[0]) * ub[0] + (z - b0[1]) * ub[1];
     const isRoof = roof == null ? nearRoof(y, z) : roof;
+    // filler 8: a VA sidoslit's inner arc is Rin about the svep centre + inner_c (families/va/profile.py): it rides with
+    // the centre and keeps its radius, while the outer edge follows the svep out, so the band thickens by dR
+    if (innerArc && s >= -0.5 && q <= 0.5) return [y + m.dR * nf[0], z + m.dR * nf[1]];
     if (isRoof) {
       if (!roofFront) return [y + dB[0], z + dB[1]];
       const lam = Math.min(1, Math.max(0, (y - B[0]) / ((b0[0] - B[0]) || 1)));       // 0 at the roof front, 1 at the back
@@ -137,8 +140,8 @@ function yzMap(D, m) {
     if (!roofFront) return [y + dB[0] * u, z + dB[1] * u];
     return [y, z + u * (dB[1] + (D.roof_slope || 0) * dB[0])];
   };
-  return function (y, z, roof) {
-    if (m.dR) { const q = radius(y, z, roof); y = q[0]; z = q[1]; }
+  return function (y, z, roof, innerArc) {
+    if (m.dR) { const q = radius(y, z, roof, innerArc); y = q[0]; z = q[1]; }
     if (m.dFloor) {
       const s = (y - a0[0]) * uf[0] + (z - a0[1]) * uf[1];
       const isRoof = roof == null ? nearRoof(y, z) : roof;
@@ -180,11 +183,12 @@ function stretch(data, pos, m) {
   const [, pb, pc] = D.side_plane || [0, 0, 0];                               // the sides' plane: |x| = a + b y + c z
   const slide = (dy, dz) => pb * dy + pc * dz;                                // a point moved in the side view stays on its side
   let o = 0, xOut = 0;
-  const cx = [];
+  const cx = [], xmax = [];
   for (const p of data.parts) {                                               // part centres (X) and the outermost tooth
-    let s = 0, n = 0;
-    for (let i = 9 * o; i < 9 * (o + p.ntri); i += 3) { s += pos[i]; n++; }
+    let s = 0, n = 0, xm = 0;
+    for (let i = 9 * o; i < 9 * (o + p.ntri); i += 3) { s += pos[i]; n++; xm = Math.max(xm, Math.abs(pos[i])); }
     cx.push(n ? s / n : 0);
+    xmax.push(xm);
     if (p.role === 'tooth') xOut = Math.max(xOut, Math.abs(s / n));
     o += p.ntri;
   }
@@ -193,7 +197,12 @@ function stretch(data, pos, m) {
   o = 0;
   data.parts.forEach((p, k) => {
     const a = 9 * o, b = 9 * (o + p.ntri);
-    const rigid = p.role === 'ear' || p.role === 'mid' || p.role === 'tooth';
+    // filler 8: a VA's Det 5 keeps its rule legs under the roof front, so it rides there as one body (it stretched with
+    // the floor: VA500 at floor +100 put it 8 kg heavy)
+    // and a wear rib is laid out whole by the engine, never stretched: it moves as one body (the floor's shear stretched
+    // the ribs across the arc's start, PL1600 at floor 595: 27 kg)
+    const rigid = p.role === 'ear' || p.role === 'mid' || p.role === 'tooth' || p.det === '13' ||
+                  (p.det === '05' && D.floor_rule === 'shift');
     let dy = 0, dz = 0;
     if (rigid) {                                                               // ears ride on the roof, teeth on the cutter
       let ay = 0, az = 0, n = 0, zmin = Infinity;
@@ -203,16 +212,33 @@ function stretch(data, pos, m) {
       const q = map(anchor[0], anchor[1], ROOF_DETS.includes(p.det)); dy = q[0] - anchor[0]; dz = q[1] - anchor[1];
     }
     const sx = Math.sign(cx[k]) || 1, isRoof = ROOF_DETS.includes(p.det);
+    // a VA sidoslit under a radius change: within the arc's sector, its points inside the outer edge (3 mm in from the
+    // farthest from the svep centre there) belong to the inner arc and its ends (the bottom tangent ahead of the arc is
+    // farther from the centre than the arc, so the sector bounds the search)
+    let rOut = 0;
+    const vaSlit = p.det === '06' && data.family === 'va' && m.dR;
+    const inSector = (y, z) => (y - D.arc0[0]) * D.uf[0] + (z - D.arc0[1]) * D.uf[1] >= -0.5 &&
+                               (y - D.back0[0]) * D.ub[0] + (z - D.back0[1]) * D.ub[1] <= 0.5;
+    if (vaSlit) for (let i = a; i < b; i += 3) {
+      if (inSector(pos[i + 1], pos[i + 2])) rOut = Math.max(rOut, Math.hypot(pos[i + 1] - D.C[0], pos[i + 2] - D.C[1]));
+    }
     for (let i = a; i < b; i += 3) {
       let x = pos[i], y = pos[i + 1], z = pos[i + 2];
       let vy = dy, vz = dz;
-      if (!rigid) { const q = map(y, z, isRoof); vy = q[0] - y; vz = q[1] - z; }
+      if (!rigid) {
+        const inner = vaSlit && inSector(y, z) && Math.hypot(y - D.C[0], z - D.C[1]) < rOut - 3;
+        const q = map(y, z, isRoof, inner); vy = q[0] - y; vz = q[1] - z;
+      }
       y += vy; z += vz;
       if (p.role === 'side') x += sx * (m.dWe / 2 + slide(vy, vz));
       else if (p.role === 'mid') x += sx * (m.dWe / 2 + slide(vy, vz)) / 2;
       else if (p.role === 'tooth') x += cx[k] * (kT - 1);
       else if (p.role === 'centre') {
-        const ax = Math.abs(x), r = Math.min(1, Math.max(0, ax - xs));
+        // the ear zone holds the roof's parts at the coupler; a bottom plate (svep, skär, ribs, bars) stretches from the
+        // centre line (filler 8: a narrow profilskopa's 200 mm skär lay inside the zone and did not widen at all)
+        // a part on the centre line (the gallerskopa's banana plate) keeps its thickness
+        const lim = isRoof ? xs : (xmax[k] < 20 ? Infinity : 0);
+        const ax = Math.abs(x), r = Math.min(1, Math.max(0, ax - lim));
         x += (Math.sign(x) || 1) * (m.dWe / 2 + slide(vy, vz)) * r;
       }
       out[i] = x; out[i + 1] = y; out[i + 2] = z;
@@ -273,15 +299,31 @@ function evaluate(data, pos, job) {
   });
   // wear ribs: the engine fills a longer floor / radius with whole ribs at their pitch; the stretch only spaces the
   // existing ones out, so the page adds the expected number of ribs (an estimate within half a rib)
+  if (data.family === 'pl' && (Math.abs(m.dFloor) > 150 || Math.abs(m.dRoof) > 75) && data.parts.some((p) => p.det === '06'))
+    m.notes = m.notes.concat(['A large floor or roof change on a PL: the engine redraws the sidoslit band and the sides along the new ' +
+                              'front edge, the preview shears them - the mass may read up to 3 % light (the engine build is exact)']);
   const ribs = data.parts.filter((p) => p.det === '13');
   if (ribs.length && D.rib_pitch) {
     const span = m.dFloor + m.dR * (D.arc_rad || Math.PI / 2);
-    const n = span / D.rib_pitch;
-    if (Math.abs(n) > 0.05) {
-      const mean = ribs.reduce((a, p) => a + partMass[p.name], 0) / ribs.length;
-      mass += n * mean;
-      m.notes = m.notes.concat(['About ' + (n > 0 ? '+' : '') + n.toFixed(1) + ' wear ribs (' + (n * mean).toFixed(1) +
-                                ' kg) for the ' + (span > 0 ? 'longer' : 'shorter') + ' svep: the engine places whole ribs']);
+    if (D.rib_end != null && D.rib_first != null && D.rib_w != null) {
+      // filler 8: whole ribs by the engine's rule (from the first gap at the pitch, while a rib still ends within the
+      // span to the radius' end); a rib added or taken away is the last one, on the radius: its mass
+      const count = (end) => (end + 1e-6 >= D.rib_first + D.rib_w ? Math.floor((end + 1e-6 - D.rib_first - D.rib_w) / D.rib_pitch) + 1 : 0);
+      const n = count(D.rib_end + span) - count(D.rib_end);
+      if (n) {
+        const last = ribs.reduce((a, p) => (p.name > a.name ? p : a), ribs[0]);
+        mass += n * partMass[last.name];
+        m.notes = m.notes.concat([(n > 0 ? '+' : '') + n + ' wear rib' + (Math.abs(n) > 1 ? 's' : '') + ' (' +
+                                  (n * partMass[last.name]).toFixed(1) + ' kg) for the ' + (span > 0 ? 'longer' : 'shorter') + ' svep']);
+      }
+    } else {
+      const n = span / D.rib_pitch;                                           // an older page's data: the estimate
+      if (Math.abs(n) > 0.05) {
+        const mean = ribs.reduce((a, p) => a + partMass[p.name], 0) / ribs.length;
+        mass += n * mean;
+        m.notes = m.notes.concat(['About ' + (n > 0 ? '+' : '') + n.toFixed(1) + ' wear ribs (' + (n * mean).toFixed(1) +
+                                  ' kg) for the ' + (span > 0 ? 'longer' : 'shorter') + ' svep: the engine places whole ribs']);
+      }
     }
   }
   // ISO 7451: the cavity's section at the centre plane, stretched, times the local inside width 2 (x0 + b y + c z) of the
