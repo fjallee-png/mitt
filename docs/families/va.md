@@ -157,12 +157,19 @@ here, the rules, the check against the shop files and the open points. Figures w
 - **Sides.** Flat plates; outer face X = X0 + bY + cZ.
   - b = −tan(floor taper), c from the roof taper along the roof line. VA900 stor: 1.5467° / 1.8126° → tilt 1.834°.
   - Width = over the sidoskär at the svep's front edge (Filip): X0 = W/2 − (t_sidoskär − t_sida)·√(1+b²+c²).
+  - Or `width_def: clear_sidoslit_tips` (Filip rounds 51-52, the S60 tandskopor): the clear distance between the
+    sidoslits' inner faces at their front tips, inner face to inner face. The VA sidoslit lies on the side's outside, so
+    that is over the side plates there. Refused on a kamprofil bottom, which has no sidoslit.
+  - A floor taper with a level roof taper leans the sides in with height (c < 0: 5° on the kabel gives 11°). Where the
+    sides would cross below the roof, the build stops and says what to change (filler 3).
   - Template outlines are stored projected onto the side view. Projecting the shop's true-shape side by this tilt makes its svep curve a circle (R 575.018, residual 0.002 mm against 0.016 mm unprojected), which confirms the model.
 - **Svep.** Rolled Ri 575.02 through 90°. The sides sit on it, flush outside; its top is trimmed to the roof underside.
   - Flat developed on the mid-surface (K 0.5), with roll notches every 5° (19 × 50.6 mm, as the shop's) and a valsmall.
 - **Sidoskär.** In the side's plane, flush inside, with the side's own front-edge curve. Its noses reach 357 mm ahead of the side tip.
 - **Sidoslit.** On the side's outside, proud of the svep by the wear-rib thickness (template 20.0).
 - **Skär.** Hardox 500, t = svep + wear rib (30). Under the sidoskär noses, top flush with the floor, flush with the sidoskär outsides, 357 deep.
+  - A skär that is not svep + rib is a warning, or a note where the preset records Filip's acceptance
+    (`accepted: {skar_not_flush: true}`: the S60 drafts' t12 / t6 ribs on t30 / t25 skär, round 51).
 - **Wear ribs (13 Slitlist).** Cross ribs, Hardox 500, t20 × 80. The width follows the shop rule: t10/15/20 → 80, t30 → 100. The sidoslit and the skär's underside are flush with them.
   - The first is 100 mm behind the skär, then a 60 mm gap (spacer jig), measured on the svep's outside and developed, until the radius ends: 12 ribs on VA900 stor.
   - Each rib's ends sit on the sides' outer planes, so every rib has its own length and flat.

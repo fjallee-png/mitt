@@ -38,7 +38,8 @@ python -m bucketgen build --preset PL1600_S60 --set sizing.target_l=700    # siz
 
 Customer variants that need no new code: a direct pin-on bucket (`coupler.type=PIN_ON`, `coupler.pin_d`, `coupler.pin_cc`,
 `coupler.ear_inside`), conical / profile sides on a PL (`lean_deg` up to 50, `wall_ref: floor`; `sidoslit.kind: cutter` for straight separate cutters; presets PROFIL_S30, PROFIL_S45, PROFIL1700_S45), a sållskopa
-(`sweep.kind=bars` on the VA engine; preset SALL_S40), teeth or wear ribs on a PL (`teeth.enabled`, `wear_ribs.enabled`),
+(`sweep.kind=bars` on the VA engine; preset SALL_S40), teeth or wear ribs on a PL (`teeth.enabled`, `wear_ribs.enabled`), teeth at a given spacing (`teeth.spacing`), a
+profilskopa's roof box and drain slots (`roof.box`, `roof.slots.*`),
 a double bottom (`wear_ribs.kind=plate`). All are UTKAST until Filip confirms them: say so in the summary.
 
 1. **Settle the inputs:**
@@ -47,6 +48,8 @@ a double bottom (`wear_ribs.kind=plate`). All are UTKAST until Filip confirms th
      - `cutting`: cutter length over the sidoslit outer planes at the cutter front
      - `clear_tips`: between the sidoslit inner faces at their bottom tips
      - `clear_lip`: between the side plates' inner faces at the lip
+     - VA engine (VA, tand, kabel, galler, såll): `over_sidoskar_front` (over the sidoskär, or the sides, at the svep's
+       front edge) or `clear_sidoslit_tips` (inner face to inner face at the sidoslits' front tips; the S60 tandskopor)
    - Anything else as `--set key=value`, using the keys in `bucketgen/params/<family>.yaml`.
    - **PL profile** (customer geometry): `profile.floor_len`, `profile.floor_deg`, `profile.radius`, `profile.roof_h`, `profile.roof_deg`, `front.segs.<i>.deg|len|r`, `sidoslit.*`, `halfmoon.*`, `roof.front_behind_slit`. Rules and meaning: `docs/families/pl.md` › Profile from inputs; the sketch is `docs/families/pl_profile_parameters.png`.
 
@@ -63,7 +66,8 @@ a double bottom (`wear_ribs.kind=plate`). All are UTKAST until Filip confirms th
    - `_bockunderlag.pdf`
    - `_sammanstallning.pdf`
 
-   Add a short summary: mass, widths, ISO 7451 capacity, bend data, checks, open questions.
+   Add a short summary: mass, widths (say which is the width as ordered), capacity (ISO 7451 struck / 1:1 heaped, and the
+   2:1 heap that SRF and the drafts quote: `heaped_2to1_l`), bend data, checks, open questions.
 4. **Ask before deciding:** propose any geometry tweak and ask Filip before applying it. Templates are not guaranteed to fit.
 
 ## Families
