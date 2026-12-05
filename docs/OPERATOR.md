@@ -155,6 +155,13 @@ private artifact; link in `docs/DECISIONS.md`, round 56). The workshop page abov
 The page loads the chosen bucket only (90-245 kB) and the coupler parts of the chosen class when it is picked
 (25-85 kB), not every class at once as the workshop page does.
 
+**For colleagues without the artifact:** the same build writes `out/kund/Skopkonfigurator_<date>.html`, one file of
+about 7 MB with everything in it (the buckets, the coupler parts every choice can reach, the font). Send it by mail or
+put it on a shared drive; it opens with a double-click in Chrome, Edge or Firefox and works offline. It is a snapshot:
+its footer gives the version (date and commit), so send a new file after a round that changes the buckets. On a phone
+an attached HTML file often opens as a preview that runs no scripts: open it from the phone's files in Chrome, or use the
+artifact link.
+
 ## Where the decisions are
 
 `docs/DECISIONS.md` opens with the current rules (what holds today). Below them is every round of answers, oldest

@@ -1247,6 +1247,20 @@ Measured (headless Chromium, local server): the model shows 0.3-0.7 s after the 
 (1366 x 860) or phone (390 x 844) size, in light and dark. The preview's accuracy is unchanged (31 validation builds:
 mass within 2.9 %, volume within 2.4 %).
 
+## Round 57 (2026-12-05): the Skopkonfigurator as a file for colleagues without AI access
+
+Filip: "Can you provide the Skopkonfigurator in a downloadable form so that I can share it with colleagues that don't
+have access to AI?"
+
+| # | Built | Why |
+|---|---|---|
+| 1 | `tools/prototype_page.py` also writes `out/kund/Skopkonfigurator_<date>.html`: one self-contained file (7.3 MB) with the 13 baseline buckets and the 78 coupler variants the choices can reach as JSON script tags, the core, the viewer and the Geist font (OFL 1.1, `tools/fonts/`, licence at the end of the file). No network use at all | A page opened from disk cannot `fetch()` its data files (browsers block file:// requests), so a zipped folder would not work from a double-click. Only the reachable variants are embedded: 91 of the 167 files, 7.3 MB instead of 11.8 |
+| 2 | Its footer says "Fristående kopia, version <date> (<commit>): fråga verkstaden efter den senaste" | Copies spread and go stale; the version tells which one a colleague has |
+| 3 | Copy works from a local file (the clipboard API, else the browser's copy command); the colours no longer need `light-dark()` (light values, dark under `prefers-color-scheme` and `data-theme`), with plain fallbacks for `color-mix()` and `svh` | Shop PCs may run older browsers: Chrome / Edge 90 or Firefox 90 (2021) is enough now, where `light-dark()` needed 2024 releases |
+
+Checked: opened from file:// with every network request blocked, all 78 type x class x keps choices load with no
+errors, none tries the network, the font is the embedded one, copy works; the model shows 0.5 s after opening.
+
 ## Filler queue (no-input work, in order; rounds 52-53)
 
 Rules (Filip 2026-11-28): filler never changes confirmed geometry, plates or rules; design questions go to the open

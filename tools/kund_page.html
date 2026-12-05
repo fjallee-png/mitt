@@ -10,12 +10,9 @@
    COLOUR aluminium ground, graphite ink, safety orange pointer; the bucket painted graphite with bare Hardox edges
    TYPE Geist 500 + Geist, tabular figures
    LAYOUT laptop: the bucket left and tall (sticky), the steps right; phone: the bucket and three readouts stuck on top, steps below */
-:root{color-scheme:light dark;
- --bg:light-dark(#e9eaec,#141517);--surf:light-dark(#f7f7f8,#1c1e21);--surf2:light-dark(#dfe0e3,#25282c);
- --ink:light-dark(#111214,#ecedef);--mut:light-dark(#5b6068,#9aa0a8);--line:light-dark(#c9cbd0,#33373c);
- --acc:#ff4f00;--acc-ink:light-dark(#c23a00,#ff7a3d);--warn:light-dark(#8a5a00,#f0b44c);--warn-bg:light-dark(#fff1d6,#3a2c10);
- --stage:light-dark(#f3f3f4,#1a1c1f);--paint:light-dark(#4a5058,#6b727b);--steel:light-dark(#b9bdc3,#c3c7cc);--edge:light-dark(#16181b,#0b0c0d);
- --tried:light-dark(#c4c7cc,#3a3e44);--track:light-dark(#d6d8dc,#2a2d31)}
+:root{color-scheme:light dark;--acc:#ff4f00;--bg:#e9eaec;--surf:#f7f7f8;--surf2:#dfe0e3;--ink:#111214;--mut:#5b6068;--line:#c9cbd0;--acc-ink:#c23a00;--warn:#8a5a00;--warn-bg:#fff1d6;--stage:#f3f3f4;--paint:#4a5058;--steel:#b9bdc3;--edge:#16181b;--tried:#c4c7cc;--track:#d6d8dc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141517;--surf:#1c1e21;--surf2:#25282c;--ink:#ecedef;--mut:#9aa0a8;--line:#33373c;--acc-ink:#ff7a3d;--warn:#f0b44c;--warn-bg:#3a2c10;--stage:#1a1c1f;--paint:#6b727b;--steel:#c3c7cc;--edge:#0b0c0d;--tried:#3a3e44;--track:#2a2d31}}
+:root[data-theme=dark]{--bg:#141517;--surf:#1c1e21;--surf2:#25282c;--ink:#ecedef;--mut:#9aa0a8;--line:#33373c;--acc-ink:#ff7a3d;--warn:#f0b44c;--warn-bg:#3a2c10;--stage:#1a1c1f;--paint:#6b727b;--steel:#c3c7cc;--edge:#0b0c0d;--tried:#3a3e44;--track:#2a2d31}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -34,21 +31,21 @@ header h1{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0;line-hei
 .steps button[aria-current=step] i{border-color:var(--bg)}
 .steps button:disabled{color:var(--mut);cursor:default}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);gap:0;align-items:start}
-.stage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;padding:16px;gap:12px;border-right:1px solid var(--line)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;padding:16px;gap:12px;border-right:1px solid var(--line)}
 .viewer{position:relative;flex:1;border-radius:12px;background:radial-gradient(120% 90% at 50% 35%,var(--surf) 0%,var(--stage) 60%,var(--surf2) 100%);overflow:hidden;min-height:260px;border:1px solid var(--line)}
 .viewer canvas{position:absolute;inset:0;display:block;cursor:grab}
 .viewer canvas:active{cursor:grabbing}
 .vbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none}
 .vbar>*{pointer-events:auto}
-.seg{display:flex;background:color-mix(in srgb,var(--surf) 88%,transparent);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg{display:flex;background:var(--surf);background:color-mix(in srgb,var(--surf) 88%,transparent);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:none;padding:6px 10px;font-size:13px;cursor:pointer;min-height:34px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.chip{font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:color-mix(in srgb,var(--surf) 88%,transparent);white-space:nowrap}
+.chip{font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surf);background:color-mix(in srgb,var(--surf) 88%,transparent);white-space:nowrap}
 .chip.ch{border-color:var(--acc);color:var(--acc-ink)}
 .ghost-t{display:flex;align-items:center;gap:6px;cursor:pointer}
 .ghost-t span{display:inline-block;width:14px;height:0;border-top:2px dashed var(--acc)}
-.loading{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--mut);background:color-mix(in srgb,var(--stage) 70%,transparent)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--mut);background:var(--stage);background:color-mix(in srgb,var(--stage) 70%,transparent)}
 .hint{position:absolute;bottom:8px;left:12px;font-size:13px;color:var(--mut);pointer-events:none}
 .ros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .ro{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
@@ -131,7 +128,7 @@ footer{font-size:13px;color:var(--mut);line-height:1.5;border-top:1px solid var(
 @media(max-width:860px){
  main{grid-template-columns:minmax(0,1fr)}
  .stage{height:auto;padding:10px 12px;gap:8px;border-right:0;border-bottom:1px solid var(--line);background:var(--bg);z-index:2}
- .viewer{flex:none;height:min(33svh,340px);min-height:190px}
+ .viewer{flex:none;height:min(33vh,340px);height:min(33svh,340px);min-height:190px}
  .ros{gap:6px}
  .ro{padding:5px 9px;border-radius:8px}
  .ro span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -240,6 +237,7 @@ footer{font-size:13px;color:var(--mut);line-height:1.5;border-top:1px solid var(
   </section>
 </main>
 
+<!--DATA-->
 <script>
 /*CORE*/
 </script>
@@ -266,10 +264,10 @@ const WDEF = { cutting: 'mätt längs skäret', clear_tips: 'fritt mellan sidosl
 const st = { step: 1, type: 'planering', cls: 'S60', keps: true, seq: 0, files: {}, posc: {} };
 let cur = null;                       // the loaded baseline: { P, data, cd, pos0, edges, job, base, figs, wmin, res }
 const probe = document.createElement('i'); probe.hidden = true; document.body.append(probe);
-const css = (n) => { probe.style.color = 'var(' + n + ')'; const m = (getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3);   // light-dark() resolved
+const css = (n) => { probe.style.color = 'var(' + n + ')'; const m = (getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3);   // the theme colour, resolved
   return '#' + m.map((x) => Math.round(+x).toString(16).padStart(2, '0')).join(''); };
 const view = V3($('viewer'), { fill: 0.74, colorFor: (p) => /hardox/i.test(p.material || '') ? css('--steel') : css('--paint'), edge: () => css('--edge'), ghost: () => '#ff4f00' });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => cur && redraw());
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => cur && redraw()); } catch (e) { /* an older browser: redrawn on the next change */ }
 new MutationObserver(() => cur && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 const kType = () => K.types.find((t) => t.type === st.type) || K.types[0];
@@ -282,6 +280,8 @@ const loadMax = (c) => (K.load.find(([k]) => k === c) || [])[1];
 // ---------------------------------------------------------------- data: one trimmed build per preset, class parts on demand
 async function getJSON(path, label) {
   if (st.files[path]) return st.files[path];
+  const emb = document.getElementById('d:' + path);                       // the standalone file's own copy
+  if (emb) return (st.files[path] = JSON.parse(emb.textContent));
   const r = await fetch(path); if (!r.ok) throw new Error('HTTP ' + r.status);
   let got = 0; const chunks = [], rd = r.body && r.body.getReader ? r.body.getReader() : null;
   if (!rd) return (st.files[path] = await r.json());
@@ -341,7 +341,8 @@ function show() {
   if (st.step === 1) renderStep1Base();
   if (st.step >= 2) { markScales(); renderTable(); }
   if (st.step === 3) renderRequest();
-  $('foot').textContent = 'Utkast. Förhandsvisningen sträcker en skopa som verkstaden har räknat fram' + (M.validation ? '; på ' + M.validation.cases + ' kontrollbyggen stämde vikten inom ' + fmt(M.validation.max_err_pct.mass, 1) + '\u00a0% och volymen inom ' + fmt(Math.max(M.validation.max_err_pct.struck, M.validation.max_err_pct.heaped), 1) + '\u00a0%' : '') + '. Verkstaden tar fram exakta mått, vikt och ritningar innan offert. Volym rågad 2:1 som leverantörerna anger den; 1:1 enligt ISO 7451.';
+  $('foot').textContent = 'Utkast. Förhandsvisningen sträcker en skopa som verkstaden har räknat fram' + (M.validation ? '; på ' + M.validation.cases + ' kontrollbyggen stämde vikten inom ' + fmt(M.validation.max_err_pct.mass, 1) + '\u00a0% och volymen inom ' + fmt(Math.max(M.validation.max_err_pct.struck, M.validation.max_err_pct.heaped), 1) + '\u00a0%' : '') + '. Verkstaden tar fram exakta mått, vikt och ritningar innan offert. Volym rågad 2:1 som leverantörerna anger den; 1:1 enligt ISO 7451. ' +
+    (M.standalone ? 'Fristående kopia, version ' + M.built + (M.commit ? ' (' + M.commit + ')' : '') + ': fråga verkstaden efter den senaste.' : 'Version ' + M.built + (M.commit ? ' (' + M.commit + ')' : '') + '.');
 }
 function rows(withBase) {
   const f = figures(), R = [['Volym struken', f.struck, 'l'], ['Volym rågad 1:1 (ISO 7451)', f.heaped, 'l'], ['Volym rågad 2:1', f.h21, 'l'], ['Vikt ca', f.mass, 'kg'],
@@ -457,9 +458,15 @@ function renderRequest() {
   const job = clone(cur.job); job.family = cur.P.family; job.preset = cur.opt.preset;
   $('job').textContent = JSON.stringify(job, null, 1);
 }
+function copyOld(text) {                 // a file opened from disk, an older browser: the selection and the copy command
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); return ok;
+}
 async function copy(text, what) {
-  try { await navigator.clipboard.writeText(text); $('msg').textContent = what + ' är kopierad.'; }
-  catch (e) { $('msg').textContent = 'Kopieringen gick inte här: markera texten och kopiera den.'; }
+  let ok = false;
+  try { if (navigator.clipboard && window.isSecureContext !== false) { await navigator.clipboard.writeText(text); ok = true; } } catch (e) { ok = false; }
+  if (!ok) ok = copyOld(text);
+  $('msg').textContent = ok ? what + ' är kopierad.' : 'Kopieringen gick inte här: markera texten och kopiera den.';
 }
 $('copy').addEventListener('click', () => copy(requestText(), 'Förfrågan'));
 $('copyjob').addEventListener('click', () => copy($('job').textContent, 'Jobbfilen'));

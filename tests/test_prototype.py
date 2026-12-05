@@ -112,3 +112,16 @@ def test_view3d_geometry():
     assert r.returncode == 0, r.stderr
     o = json.loads(r.stdout)
     assert o == {'n': 108, 'max': 1, 'edges': 12, 'spans': [[0, 12]], 'lines': 72}
+
+
+def test_standalone_embeds_json_safely():
+    """Round 57: the standalone customer file carries its data as JSON script tags; no '<' may stand in them (a
+    '</script' would end the tag, a '<!--' with '<script' would swallow it), and the text must read back the same."""
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    from prototype_page import embed_json
+    obj = {'name': '</script><!--<script>å ä ö', 'q': 'AAEC/+==', 'n': [1, 2.5]}
+    tag = embed_json('data/pl1600-s60/S60k.json', obj)
+    assert tag.startswith('<script type="application/json" id="d:data/pl1600-s60/S60k.json">') and tag.endswith('</script>')
+    inner = tag[tag.index('>') + 1:-len('</script>')]
+    assert '<' not in inner and json.loads(inner) == obj

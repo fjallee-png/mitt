@@ -491,6 +491,57 @@ def _lean_parts(parts):
     return [{k: v for k, v in p.items() if k not in PART_DROP} for p in parts]
 
 
+GEIST_RANGE = ('U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, '
+               'U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD')   # Google Fonts' latin subset
+
+
+def embed_json(path, obj):
+    """A data file as a JSON script tag the page reads by id ('d:' + path). Every '<' is written as the JSON escape
+    \\u003c (JSON has '<' only inside strings, where the escape reads back the same), so neither '</script' nor '<!--'
+    can upset the tag."""
+    text = json.dumps(obj, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    return '<script type="application/json" id="d:%s">%s</script>' % (path, text)
+
+
+def standalone_kund(out_kund, tpl, man, K):
+    """The customer page as one file for people without the artifact (round 57): the data the customer's choices can
+    reach (each baseline preset and its class's coupler parts, with and without keps), the core, the viewer and the
+    font in the page, so it opens from a double-click and works offline. Written as Skopkonfigurator_<date>.html."""
+    files = set()
+    for t in K['types']:
+        for r in t['classes']:
+            for o in (r.get('plain'), r.get('keps')):
+                if not o:
+                    continue
+                f = man['presets'][o['preset']]['file']
+                files.add(f)
+                d = json.load(open(os.path.join(out_kund, f), encoding='utf-8'))
+                for key in (r['cls'], r['cls'] + '+keps'):
+                    if key in d.get('classFiles', {}):
+                        files.add(d['classFiles'][key])
+    data = '\n'.join(embed_json(f, json.load(open(os.path.join(out_kund, f), encoding='utf-8'))) for f in sorted(files))
+    fonts = os.path.join(ROOT, 'tools', 'fonts')
+    woff = base64.b64encode(open(os.path.join(fonts, 'geist-latin.woff2'), 'rb').read()).decode()
+    face = ("<style>/* Geist, Copyright 2026 The Geist Project Authors (https://github.com/vercel/geist-font), SIL Open Font "
+            "License 1.1: the licence is at the end of this file */\n@font-face{font-family:'Geist';font-style:normal;"
+            "font-weight:400 600;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s}</style>"
+            % (woff, GEIST_RANGE))
+    head = [l for l in tpl.split('\n') if 'fonts.googleapis.com' in l or 'fonts.gstatic.com' in l or 'claude:viewport' in l]
+    html = tpl
+    for l in head:
+        html = html.replace(l + '\n', '')
+    html = html.replace('/*MANIFEST*/null', json.dumps(dict(man, standalone=True), ensure_ascii=False)).replace('<!--DATA-->', data)
+    lic = open(os.path.join(fonts, 'OFL-Geist.txt'), encoding='utf-8').read().replace('</', '<\\/')
+    doc = ('<!doctype html>\n<html lang="sv">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, '
+           'initial-scale=1, viewport-fit=cover">\n' + face + '\n' + html +
+           '\n<script type="text/plain" id="geist-licence">\n' + lic + '</script>\n</html>\n')
+    name = 'Skopkonfigurator_%s.html' % man['built']
+    with open(os.path.join(out_kund, name), 'w', encoding='utf-8') as fh:
+        fh.write(doc)
+    print('wrote %s (%d data files, %.1f MB)' % (os.path.join(out_kund, name), len(files), len(doc.encode()) / 1e6))
+    return name
+
+
 def write_kund(out_kund, out_proto, res, K, commit, vsum):
     """The customer page (round 56): out_kund/index.html and out_kund/data. Each baseline preset's engine build trimmed to
     what the core reads (no caps, stycklista, checks, flat shapes), its class variants one file each, fetched when the
@@ -530,11 +581,12 @@ def write_kund(out_kund, out_proto, res, K, commit, vsum):
     tpl = open(os.path.join(ROOT, 'tools', 'kund_page.html'), encoding='utf-8').read()
     for mark, f in (('/*CORE*/', 'prototype_core.js'), ('/*VIEW*/', 'view3d.js')):
         tpl = tpl.replace(mark, open(os.path.join(ROOT, 'tools', f), encoding='utf-8').read())
-    html = tpl.replace('/*MANIFEST*/null', json.dumps(man, ensure_ascii=False))
+    html = tpl.replace('/*MANIFEST*/null', json.dumps(man, ensure_ascii=False)).replace('<!--DATA-->', '')
     with open(os.path.join(out_kund, 'index.html'), 'w', encoding='utf-8') as fh:
         fh.write(html)
     with open(os.path.join(out_kund, 'files.json'), 'w', encoding='utf-8') as fh:
         json.dump(sorted(files), fh, indent=0)
+    standalone_kund(out_kund, tpl, man, K)
     size = sum(os.path.getsize(os.path.join(out_kund, f)) for f in files)
     print('wrote %s (%d presets, %d data files, %.1f MB, page %.0f kB)' % (
         os.path.join(out_kund, 'index.html'), len(used), len(files), size / 1e6, len(html.encode()) / 1e3))
