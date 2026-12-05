@@ -378,7 +378,11 @@ def sidoslit_outline(A, ss, fpieces, fcentres, fsegs, top_line, notes=None):
     down along the front edge to A."""
     w = float(ss['width'])
     if not fcentres or fcentres[0] is None:
-        raise ValueError('sidoslit: the front edge needs a fillet after its first straight')
+        # CI fuzz (seed 11, after filler 3 added sidoslit.kind to the knobs): a profilskopa's single straight front edge
+        # turned to a band sidoslit was a bare ValueError (a crash); refuse it as the cutter's mirror case is refused
+        from ...registry import SpecError
+        raise SpecError('sidoslit.kind band needs a side front edge with a round after its first straight (front.segs: two '
+                        'or more straights with a radius); on a straight front edge use sidoslit.kind cutter.')
     Cf, Rf = fcentres[0]
     rho = Rf - w
     d_low = _dir(float(ss['low_deg']))

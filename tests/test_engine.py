@@ -931,3 +931,13 @@ def test_s60_buckets_from_the_drafts(tmp_path, preset, mass, struck, back, teeth
     assert all(abs(bbox(s)[1][2] - bbox(s)[0][2]) >= rib_t - 0.01 for n, s in P.items() if n.startswith('13'))
     assert B.spec['thickness']['slitlist'] == rib_t
     assert abs(B.meta['ear_cc'] - 480.25) < 0.01 and abs(B.meta['ear_inside'] - 342.0) < 0.01   # our S60 ear plates
+
+
+def test_band_sidoslit_on_a_straight_front_edge_is_refused():
+    """CI fuzz seed 11 (after filler 3 added sidoslit.kind to the knobs): PROFIL_S45 turned to a band sidoslit crashed
+    with a bare ValueError (its single straight front edge has no round for the band); now a refusal that says what to
+    use, the mirror of the cutter's."""
+    from bucketgen.families.pl.geometry import PLGeometry
+    fam, s = registry.resolve(preset='PROFIL_S45', overrides={'sidoslit.kind': 'band'})
+    with pytest.raises(registry.SpecError, match='sidoslit.kind band needs a side front edge with a round'):
+        PLGeometry(s)

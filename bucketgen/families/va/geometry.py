@@ -41,7 +41,11 @@ def _rib_width(t):
         table = {float(k): v for k, v in json.load(fh)['rib_width_by_t'].items()}
     if t in table:
         return table[t]
-    raise ValueError('no shop rib width for t%g (known: %s): give wear_ribs.width' % (t, ', '.join('%g' % k for k in sorted(table))))
+    # filler 3 (wider fuzz): a rib thickness outside the shop table was a bare ValueError (a crash); a refusal with the
+    # same advice. The PL takes the nearest width with a warning instead: open question 5
+    from ...registry import SpecError
+    raise SpecError('Wear ribs t%g: no shop rib width for that thickness (known: %s): give wear_ribs.width (the S60 drafts\' '
+                    't12 / t6 ribs give 80)' % (t, ', '.join('%g' % k for k in sorted(table))))
 
 
 def unit(v):

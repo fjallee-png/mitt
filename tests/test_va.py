@@ -445,3 +445,14 @@ def test_bar_band_stops_at_the_sidoskar():
                                                                'wear_ribs.enabled': False})
     G = VAGeometry(s)
     assert G.sidoskar is not None and volume(common(G.side, G.sidoskar)) < 1e-3
+
+
+def test_rib_thickness_without_a_shop_width_is_refused():
+    """Filler 3's wider fuzz (seeds 1-8): t6 / t12 ribs on a VA preset without wear_ribs.width stopped on a bare ValueError
+    (5 of 192 cases); now a refusal with the same advice, and the S60 drafts' presets (width 80 given) build."""
+    from bucketgen.families.va.geometry import VAGeometry
+    fam, s = registry.resolve(preset='TAND750_S40', overrides={'thickness.slitlist': 6.0})
+    with pytest.raises(registry.SpecError, match='Wear ribs t6: no shop rib width'):
+        VAGeometry(s)
+    fam, s = registry.resolve(preset='TAND750_S40', overrides={'thickness.slitlist': 6.0, 'wear_ribs.width': 80.0})
+    assert VAGeometry(s).rib_w == 80.0
