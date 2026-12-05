@@ -76,3 +76,24 @@ def test_dialog_lines_on_both_engines():
     old = BG._result_head(dict(tag='PL1600_S60', rev='r1', status='OK', mass_kg=539.6, width=1600.0,
                                capacity=dict(struck_l=607.1, heaped_l=816.0)))
     assert old[1] == 'Mass 539.6 kg, cutting width 1600.0 mm' and old[2].endswith('(ISO 7451, 1:1)')
+
+
+def test_customer_sheet_dimensions(tmp_path):
+    """Filler 10: the customer's dimension sheet (måttskiss, UTKAST) is written with every build; its pin c/c is the ear
+    plates' hole centres (TAND1200_S60: S60 480.25) and the tip to the front pin is the draft's comparison figure (1304,
+    round 50); a PL's outline rounds are not taken for pins (PL1600_S60: 480.25, not the 319 of a round's axis)."""
+    from bucketgen.pipeline import run, family_module
+    from bucketgen.export.customer import pin_centres
+    import numpy as np
+    fam, s = registry.resolve(preset='TAND1200_S60')
+    summary, B = run(s, str(tmp_path / 't1200'), do_checks=False, log=lambda *a, **k: None)
+    d = B.customer_dims
+    assert abs(d['pin_cc'] - 480.25) < 0.05 and abs(d['tip_front_pin'] - 1304.3) < 1.0, d
+    assert abs(d['B'] - 1244.4) < 1.0 and abs(d['D'] - 1371.6) < 1.0 and abs(d['H'] - 1101.3) < 1.0, d
+    assert (tmp_path / 't1200' / 'TAND1200_S60_r1_mattskiss.pdf').stat().st_size > 10000
+    assert 'TAND1200_S60_r1_mattskiss.pdf' in summary['deliverables']
+    fam, s = registry.resolve(preset='PL1600_S60')
+    B = family_module(fam).build(s)
+    ear = [p.solid for n, p in B.parts.items() if n.startswith('08')][0]
+    pc = pin_centres(ear)
+    assert len(pc) == 2 and abs(np.linalg.norm(np.subtract(pc[1], pc[0])) - 480.25) < 0.05, pc

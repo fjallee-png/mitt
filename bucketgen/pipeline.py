@@ -80,6 +80,9 @@ def run(spec, out_dir, do_checks=True, log=print):
     from .export.pdf import bend_sheets, assembly_drawing
     bend_sheets(B, os.path.join(out_dir, f'{ftag}_{frev}_bockunderlag.pdf'))
     assembly_drawing(B, os.path.join(out_dir, f'{ftag}_{frev}_sammanstallning.pdf'))
+    from .export.customer import customer_sheet                     # filler 10: the customer's dimension sheet (UTKAST)
+    B.customer_dims = customer_sheet(B, os.path.join(out_dir, f'{ftag}_{frev}_mattskiss.pdf'),
+                                     mass=round(sum(e['mass_kg'] for e in pack['parts']), 1))
     log('  geometry + exports %.1f s' % (time.time() - t0))
     chk = {}
     if do_checks:
@@ -131,7 +134,8 @@ def run(spec, out_dir, do_checks=True, log=print):
                    warnings=B.warnings,
                    deliverables=[f'{ftag}_{frev}.step', f'{ftag}_{frev}_flats.zip', f'{ftag}_{frev}_fusion.zip', f'{ftag}_{frev}_report.json',
                                  f'flats/{ftag}_{frev}_stycklista.csv', f'flats/{ftag}_{frev}_underlag_offert.csv',
-                                 f'{ftag}_{frev}_bockunderlag.pdf', f'{ftag}_{frev}_sammanstallning.pdf'],
+                                 f'{ftag}_{frev}_bockunderlag.pdf', f'{ftag}_{frev}_sammanstallning.pdf',
+                                 f'{ftag}_{frev}_mattskiss.pdf'],
                    seconds=round(time.time() - t0, 1))
     summary = _clean(summary)
     with open(os.path.join(out_dir, f'{ftag}_{frev}_summary.json'), 'w', encoding='utf-8') as fh:

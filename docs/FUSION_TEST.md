@@ -42,7 +42,7 @@ the older package showed a VA's widths as 0.0 (only the text was wrong; the buil
    **Expect** (about 30 s):
    - a new design with 22 bodies, named in Swedish (01 Svep … 10 S60 stag 4, 13 Slitlist 01 … 07);
    - a final message that says *Placement check: all … parts within 1.0 mm*;
-   - the output folder opens: STEP, `_flats.zip`, `_fusion.zip`, `_sammanstallning.pdf`, `_bockunderlag.pdf`,
+   - the output folder opens: STEP, `_flats.zip`, `_fusion.zip`, `_sammanstallning.pdf`, `_mattskiss.pdf`, `_bockunderlag.pdf`,
      `_report.json`.
 4. Look at the plates in the browser tree. **Expect:** each is a sketch + extrude + move, so you can edit the sketch.
    The bent parts (svep, roof, keps) are bodies.

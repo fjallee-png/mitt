@@ -11,7 +11,8 @@ A build of tag `TAG` and revision `r1` writes one folder:
 |---|---|---|
 | `TAG_r1_flats.zip` | One DXF per part, plus `TAG_r1_stycklista.csv` and `TAG_r1_underlag_offert.csv` | OmniWin / Intelli-MAX import, ordering, quoting |
 | `flats/verktyg/` (inside the zip) | Shop aids that are not parts: the valsmall (roll check gauge) | Cut once, keep |
-| `TAG_r1_sammanstallning.pdf` | Assembly sheet: four views, main dimensions, ISO 7451 volume, stycklista; page 2 the weld list (ISO 2553, riktvärden, SSAB preheat) | The shop floor, the customer |
+| `TAG_r1_sammanstallning.pdf` | Assembly sheet: four views, main dimensions, ISO 7451 volume, stycklista; page 2 the weld list (ISO 2553, riktvärden, SSAB preheat) | The shop floor |
+| `TAG_r1_mattskiss.pdf` | Customer dimension sheet (UTKAST, A4): side and front views with depth, height, pin c/c, tip to the front pin, the overall and the ordered width; the width as ordered and how it is measured, the volume (ISO 7451 and 2:1), mass, coupler, teeth | The customer: the quote and their yes to the dimensions |
 | `TAG_r1_bockunderlag.pdf` | One page per bent or rolled part: flat, bend lines, angle, Ri/K, tooling, position, force | The press brake and the rolls |
 | `TAG_r1.step` | The assembly, one solid per part | Fusion, or any CAD |
 | `TAG_r1_fusion.zip` | The Fusion package: parts placed, plates as sketches | The add-in builds it into a new design (BucketGen: New bucket), or regenerates the open one in place (Edit bucket) |
