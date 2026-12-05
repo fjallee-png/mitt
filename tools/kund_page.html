@@ -1,7 +1,6 @@
-<!-- Holmbergs Skopkonfigurator. © 2026 Holmbergs AB. Utvecklad av Filip Nordlund. -->
+<!-- Holmbergs Skopkonfigurator. Utvecklad av Filip Nordlund för Holmbergs AB. -->
 <title>Holmbergs Skopkonfigurator</title>
 <meta name="author" content="Filip Nordlund">
-<meta name="copyright" content="© 2026 Holmbergs AB">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -92,6 +91,8 @@ footer .credit{color:var(--ink)}
 .base b{color:var(--ink);font-weight:500}
 .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .btn{border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:10px 16px;cursor:pointer;font-size:15px;min-height:44px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.lead a{color:var(--acc-ink)}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
 .btn.pri:hover{background:color-mix(in srgb,var(--ink) 85%,var(--acc))}
 .btn:focus-visible,.cls button:focus-visible,.types button:focus-visible,.seg button:focus-visible,.steps button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -235,19 +236,19 @@ footer{font-size:13px;color:var(--mut);line-height:1.5;border-top:1px solid var(
 
     <!-- step 3 -->
     <div id="s3" hidden style="display:flex;flex-direction:column;gap:18px">
-      <div><h2>Förfrågan</h2><p class="lead">Kopiera texten och skicka den till Holmbergs AB. Ingenting skickas från den här sidan.</p></div>
+      <div><h2>Förfrågan</h2><p class="lead">Kopiera texten och skicka den till Filip Nordlund, <a href="mailto:filip@holmbergs.ax">filip@holmbergs.ax</a> (Skärhallen/Södra Verkstaden, Holmbergs AB). Ingenting skickas från den här sidan.</p></div>
       <div class="plate">
         <h3 id="p-title"></h3>
         <div class="scroll"><table id="p-tbl"></table></div>
       </div>
       <pre class="req" id="req"></pre>
-      <div class="btns"><button type="button" class="btn pri" id="copy">Kopiera förfrågan</button><button type="button" class="btn" id="back2">← Tillbaka till måtten</button></div>
+      <div class="btns"><button type="button" class="btn pri" id="copy">Kopiera förfrågan</button><a class="btn" id="mail" href="mailto:filip@holmbergs.ax">Öppna i e-post</a><button type="button" class="btn" id="back2">← Tillbaka till måtten</button></div>
       <p class="msg" id="msg" aria-live="polite"></p>
       <details><summary>För verkstaden: byggkommando</summary><pre id="job"></pre><button type="button" class="btn" id="copyjob">Kopiera kommandot</button></details>
     </div>
 
     <footer>
-      <p class="credit"><b>© <span id="yr">2026</span> Holmbergs AB.</b> Utvecklad av Filip Nordlund. Får delas vidare i oförändrat skick; ändringar och annan användning kräver tillstånd från Holmbergs AB.</p>
+      <p class="credit"><b>Utvecklad av Filip Nordlund för Holmbergs AB.</b></p>
       <p id="foot"></p>
     </footer>
   </section>
@@ -269,6 +270,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const fmt = (v, d = 0) => (v == null || Number.isNaN(+v)) ? '–' : (+v).toLocaleString('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const K = M.kund;
+const TO = { mail: 'filip@holmbergs.ax', line: 'Förfrågan till Filip Nordlund (filip@holmbergs.ax) - Skärhallen/Södra Verkstaden Holmbergs AB' };   // Filip, round 59
 const DESC = { planering: 'Bred, för planering och släntning', profil: 'Lutande sidor, för dikesprofiler', tand: 'Grävskopa med tänder',
   kabel: 'Smal, för kabel- och rördiken', galler: 'Galler som sorterar ut sten', sall: 'Sållar jord och grus', smal: 'Smal grävskopa för schakt' };
 // the scales: label, unit, step; the tried range around the baseline (the validation builds): outside it the shop checks harder
@@ -357,9 +359,8 @@ function show() {
   if (st.step === 1) renderStep1Base();
   if (st.step >= 2) { markScales(); renderTable(); }
   if (st.step === 3) renderRequest();
-  $('yr').textContent = M.built.slice(0, 4);
   $('foot').textContent = 'Utkast. Förhandsvisningen sträcker en skopa som verkstaden har räknat fram' + (M.validation ? '; på ' + M.validation.cases + ' kontrollbyggen stämde vikten inom ' + fmt(M.validation.max_err_pct.mass, 1) + '\u00a0% och volymen inom ' + fmt(Math.max(M.validation.max_err_pct.struck, M.validation.max_err_pct.heaped), 1) + '\u00a0%' : '') + '. Verkstaden tar fram exakta mått, vikt och ritningar innan offert. Volym rågad 2:1 som leverantörerna anger den; 1:1 enligt ISO 7451. ' +
-    (M.standalone ? 'Fristående kopia, version ' + M.built + (M.commit ? ' (' + M.commit + ')' : '') + ': fråga verkstaden efter den senaste.' : 'Version ' + M.built + (M.commit ? ' (' + M.commit + ')' : '') + '.');
+    (M.standalone ? 'Fristående kopia, version ' + M.built + (M.commit ? ' (' + M.commit + ')' : '') + ': den senaste finns hos Filip Nordlund, filip@holmbergs.ax.' : 'Version ' + M.built + (M.commit ? ' (' + M.commit + ')' : '') + '.');
 }
 function rows(withBase) {
   const f = figures(), R = [['Volym struken', f.struck, 'l'], ['Volym rågad 1:1 (ISO 7451)', f.heaped, 'l'], ['Volym rågad 2:1', f.h21, 'l'], ['Vikt ca', f.mass, 'kg'],
@@ -459,14 +460,14 @@ $('reset').addEventListener('click', () => { cur.job = clone(cur.base); $('vol')
 // ---------------------------------------------------------------- step 3: the request
 function requestText() {
   const f = figures(), ch = scaleDefs().filter((s) => Math.abs((C.get(cur.job, s.key) ?? s.b) - s.b) > 1e-6);
-  const L = ['Förfrågan till Holmbergs AB: ' + kName(), ''];
+  const L = [TO.line, 'Skopa: ' + kName(), ''];
   L.push(ch.length ? 'Ändrat från grunden:' : 'Grunden utan ändringar.');
   for (const s of ch) { const v = C.get(cur.job, s.key); L.push('  ' + s.lab + ': ' + shown(s, v) + ' ' + s.unit + ' (grund ' + shown(s, s.b) + ' ' + s.unit + ')'); }
   L.push('', 'Bredd ' + fmt(f.width[0]) + ' mm, ' + (WDEF[cur.job.width_def || cur.cd.data.spec.width_def] || ''),
     'Volym: struken ' + fmt(f.struck[0]) + ' l, rågad 2:1 ' + fmt(f.h21[0]) + ' l, rågad 1:1 (ISO 7451) ' + fmt(f.heaped[0]) + ' l',
     'Vikt ca ' + fmt(f.mass[0]) + ' kg. Största mått B × D × H ' + [f.B, f.D, f.H].map((x) => fmt(x[0])).join(' × ') + ' mm',
     '', 'För verkstaden: grund ' + cur.opt.preset + (cur.cd.cls ? ', fäste ' + cur.cd.cls : '') + '.');
-  L.push('', 'Skapad med Holmbergs Skopkonfigurator (utkast), version ' + M.built + '. © ' + M.built.slice(0, 4) + ' Holmbergs AB, utvecklad av Filip Nordlund.');
+  L.push('', 'Skapad med Holmbergs Skopkonfigurator (utkast, version ' + M.built + '), utvecklad av Filip Nordlund för Holmbergs AB.');
   return L.join('\n');
 }
 function buildCommand() {                 // the engine rebuilds it exactly: the preset, the customer level's overrides, the changed scales
@@ -479,6 +480,8 @@ function buildCommand() {                 // the engine rebuilds it exactly: the
 function renderRequest() {
   $('p-title').textContent = kName(); $('p-tbl').innerHTML = rows(false);
   $('req').textContent = requestText();
+  $('mail').href = 'mailto:' + TO.mail + '?subject=' + encodeURIComponent('Förfrågan: ' + kName()) +            // the mail program, filled in
+    '&body=' + encodeURIComponent(requestText().replace(/\n/g, '\r\n'));
   $('job').textContent = buildCommand();
 }
 function copyOld(text) {                 // a file opened from disk, an older browser: the selection and the copy command

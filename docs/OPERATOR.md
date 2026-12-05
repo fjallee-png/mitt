@@ -149,7 +149,8 @@ private artifact; link in `docs/DECISIONS.md`, round 56). The workshop page abov
    model and the three readouts (2:1 volume, mass, width) follow the scale as it moves; *Grunden* draws the baseline's
    outline over the model. *Sikta på en volym* solves the width for a 2:1 volume. The table lists every figure against
    the baseline.
-3. **Förfrågan:** the request text (addressed to Holmbergs AB, with the credit line) and, under *För verkstaden*, the
+3. **Förfrågan:** the request text (addressed to Filip Nordlund, with the maker's mark), *Öppna i e-post* (the mail
+   program opens with it filled in) and, under *För verkstaden*, the
    build command: `python -m bucketgen build --preset ... --set ...` with the customer level's overrides and the changed
    scales, which makes the exact files on the work PC. Nothing is sent: copy the text into a mail.
 
@@ -163,8 +164,9 @@ its footer gives the version (date and commit), so send a new file after a round
 an attached HTML file often opens as a preview that runs no scripts: open it from the phone's files in Chrome, or use the
 artifact link.
 
-The page and the file carry Holmbergs AB and Filip Nordlund: beside the title, as a watermark in the 3D view, in the
-footer (© and the terms for sharing) and in every request text. The customer files hold only what the preview reads
+The page and the file carry a maker's mark, no copyright notice (Filip, round 59): "Holmbergs AB" beside the title, a
+watermark in the 3D view, and "Utvecklad av Filip Nordlund för Holmbergs AB" in the footer and in every request text.
+Requests are addressed to Filip Nordlund (filip@holmbergs.ax), Skärhallen/Södra Verkstaden, Holmbergs AB. The customer files hold only what the preview reads
 (round 58): no engine recipe, bend or flat data, plate grades or internal notes.
 
 ## Where the decisions are
