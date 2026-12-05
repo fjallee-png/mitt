@@ -122,7 +122,7 @@ def _coerce(pdef, v):
     if v is None or v == '':
         if pdef.get('nullable'):
             return None
-        raise SpecError(f'{pdef["key"]}: a value is required')
+        raise SpecError(f'{pdef.get("label") or pdef["key"]} [{pdef["key"]}] needs a value: type one')
     if t in ('float',):
         v = float(v)
     elif t == 'int':
@@ -152,17 +152,28 @@ def validate(family, spec):
             v = p['default']
         if absent and v is None and p.get('nullable'):
             continue                                        # optional and not given: leave the spec as it is
+        # filler 12: in the dialog's words (its label), what to do, and the key in brackets for the command line
+        lab = p.get('label') or p['key']
         try:
             v = _coerce(p, v)
-        except (SpecError, ValueError, TypeError) as e:
-            problems.append(f'{p["key"]}: {e}')
+        except SpecError as e:
+            problems.append(str(e))
+            continue
+        except (ValueError, TypeError):
+            problems.append(f'{lab} [{p["key"]}]: {v!r} is not a {"number" if p["type"] in ("float", "int") else "value it takes"}')
             continue
         ch = _choices(p)
         if ch is not None and v is not None and v not in ch:
-            problems.append(f'{p["key"]}: {v!r} not one of {ch}')
+            opts = [c.get('label') or c['value'] for c in p['choices']] if p['type'] == 'choice' else ch
+            problems.append(f'{lab} [{p["key"]}]: {v!r} is not an option; choose one of: {"; ".join(map(str, opts))}')
         if v is not None and p['type'] in ('float', 'int'):
             if 'min' in p and v < p['min'] or 'max' in p and v > p['max']:
-                problems.append(f'{p["key"]}: {v} outside {p.get("min")}..{p.get("max")} {p.get("unit", "")}')
+                u = (' ' + p['unit']) if p.get('unit') else ''
+                lo, hi = p.get('min'), p.get('max')
+                rng = (f'{lo:g}-{hi:g}' if lo is not None and hi is not None else
+                       f'from {lo:g}' if lo is not None else f'up to {hi:g}')
+                problems.append(f'{lab} [{p["key"]}]: {v:g}{u} is outside the range the generator builds, {rng}{u}: '
+                                f'type a value in it')
         put(spec, p['key'], v)
     return problems
 
@@ -186,7 +197,7 @@ def resolve(preset=None, overrides=None, spec=None):
     spec['family'] = family
     problems = validate(family, spec)
     if problems:
-        raise SpecError('; '.join(problems))
+        raise SpecError('\n'.join(problems))   # one problem a line (filler 12)
     return family, spec
 
 

@@ -27,7 +27,8 @@ def _pdef(family, key):
     for p in registry.params(family)['params']:
         if p['key'] == key:
             return p
-    raise registry.SpecError(f'{key!r} is not a parameter of {family}')
+    raise registry.SpecError(f'Size to volume: {key!r} is not a parameter of the {family} buckets (the list: '
+                             f'python -m bucketgen schema)')
 
 
 def _current(family, spec, key):
@@ -49,10 +50,11 @@ def size_to_volume(spec, target_l, basis='heaped', vary='width', tol=0.003, max_
                                  "quote)")
     target = float(target_l)
     if target <= 0:
-        raise registry.SpecError('sizing.target_l: a volume in litres > 0')
+        raise registry.SpecError('Size to volume [sizing.target_l]: give the volume in litres, above 0')
     pd = _pdef(family, vary)
     if pd['type'] not in ('float', 'int'):
-        raise registry.SpecError(f'{vary}: only a numeric parameter can be solved for')
+        raise registry.SpecError(f'Size to volume can solve a length, an angle or the scale, not {vary!r} (choose Solve '
+                                 f'for = Width, or another number)')
     lo, hi = float(pd.get('min', -1e9)), float(pd.get('max', 1e9))
     nd = 2 if pd.get('unit') else 4                         # mm to 0.01, a scale factor to 0.0001
     fam = family_module(family)
@@ -69,7 +71,7 @@ def size_to_volume(spec, target_l, basis='heaped', vary='width', tol=0.003, max_
         registry.put(sp, vary, x)
         problems = registry.validate(family, sp)
         if problems:
-            raise registry.SpecError('; '.join(problems))
+            raise registry.SpecError('\n'.join(problems))
         cap = fam.quick(sp)['capacity']
         its.append((x, cap['struck_l'], cap['heaped_l']))
         if log:

@@ -432,7 +432,8 @@ def flat_keps(G, tag, mat):
         label.append('Avfasade ändar smalare än %s kräver (%.0f mm från bocklinjen) på %.0f / %.0f mm: %s.'
                      % (die, need, *short_ends, verdict))
     if leg1_min < need:
-        G.warnings.append('Keps: leg 1 only %.1f mm from the bend line at the slots; %s needs %.1f.' % (leg1_min, die, need))
+        G.warnings.append('Keps: leg 1 only %.1f mm from the bend line at the slots; %s needs %.1f: check the bend with the '
+                          'press brake (a smaller die needs less flange) [keps.bend.die].' % (leg1_min, die, need))
     bd = [dict(part='09 Keps', angle=F['angle'], length=G.L_KEPS, ri=ri, k=kf, t=tk, mat=mat, punch=punch, die=die,
                flange=float(min(f1.max(), f2.max())), short_ends=short_ends if max(short_ends) > 0 else None)]
     return FlatDef(det='09', title='Keps', qty=1, material=mat, thickness=tk, loops=[P], bends=[(*F['bend'], '%.0f° (Ri %s, K %s)'

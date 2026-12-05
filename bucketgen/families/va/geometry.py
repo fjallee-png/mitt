@@ -63,7 +63,8 @@ def _no_empty_parts(parts):
     empty = [n for n, sh in parts.items() if sh is not None and volume(sh) < 1.0]
     if empty:
         raise SpecError('%s come(s) out empty for these inputs: the outline does not close into a plate. Change the profile '
-                        'inputs (radius, floor, roof) or give the part its own dimensions.' % ', '.join(empty))
+                        '(the svep radius, the floor length, the roof height or back straight) on the Profile tab, or give the '
+                        'part its own dimensions.' % ', '.join(empty))
 
 
 class VAGeometry:
@@ -138,8 +139,9 @@ class VAGeometry:
             kamprofil = self.SCREEN and ((s.get('screen') or {}).get('bar') or 'kamprofil') == 'kamprofil'
             if (s.get('sidoslit') or {}).get('enabled', True) is False or kamprofil:
                 from ...registry import SpecError
-                raise SpecError('width_def clear_sidoslit_tips needs a sidoslit (%s): use over_sidoskar_front'
-                                % ('a kamprofil bottom has none' if kamprofil else 'sidoslit.enabled is false'))
+                raise SpecError('This bucket has no sidoslits (%s), so its width cannot be measured between them: set Width '
+                                'definition to "Over the sidoskär at the svep\'s front edge" [width_def over_sidoskar_front]'
+                                % ('a kamprofil bottom has none' if kamprofil else 'they are switched off'))
             Yt, Zt = self.sidoslit_tip()
             self.X0 = self.W / 2 - self.b * Yt - self.c * Zt
         else:
@@ -802,7 +804,8 @@ class VAGeometry:
         from ...geom.bend import contact_strip
         cs = contact_strip(P_ol, ub, nu, Tt, T5, L1, L2, DEG, self.roof_back)
         if cs is None:
-            self.warnings.append('Roof stiffener: legs %g / %g at %g deg cannot reach the roof underside: not built.'
+            self.warnings.append('Roof stiffener: legs %g / %g at %g deg cannot reach the roof underside: not built. Give '
+                                 'longer legs [roof.stiffener.leg_flange, leg_roof] or leave them empty for the rule.'
                                  % (stf['leg_flange'], stf['leg_roof'], DEG))
             return
         th1, s1, s2, S, V, E = cs['th1'], cs['s1'], cs['s2'], cs['S'], cs['V'], cs['E']

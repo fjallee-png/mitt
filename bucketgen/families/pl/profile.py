@@ -381,8 +381,9 @@ def sidoslit_outline(A, ss, fpieces, fcentres, fsegs, top_line, notes=None):
         # CI fuzz (seed 11, after filler 3 added sidoslit.kind to the knobs): a profilskopa's single straight front edge
         # turned to a band sidoslit was a bare ValueError (a crash); refuse it as the cutter's mirror case is refused
         from ...registry import SpecError
-        raise SpecError('sidoslit.kind band needs a side front edge with a round after its first straight (front.segs: two '
-                        'or more straights with a radius); on a straight front edge use sidoslit.kind cutter.')
+        raise SpecError('A band sidoslit (9 Sidoslit kind = Band) needs a side front edge with a round after its first '
+                        'straight [front.segs: two or more straights with a radius]; on a straight front edge choose '
+                        'Sidoslit kind = Straight cutter.')
     Cf, Rf = fcentres[0]
     rho = Rf - w
     d_low = _dir(float(ss['low_deg']))
@@ -448,8 +449,8 @@ def sidoslit_outline(A, ss, fpieces, fcentres, fsegs, top_line, notes=None):
         # (PL1800 below radius ~400, away fuzz 6). A real limit of this profile: refuse with what to change.
         from ...registry import SpecError
         raise SpecError('The roof is down on the side\'s front-edge round (%.1f mm of its last straight left): the sidoslit '
-                        'cannot close. Raise profile.roof_h, use a larger profile.radius, or shorten the front edge\'s rounds '
-                        '(front.segs.*.r).' % avail)
+                        'cannot close. Raise the roof (4 Roof height above the radius) [profile.roof_h], take a larger svep '
+                        'radius (3 Svep inside radius) [profile.radius], or smaller front-edge rounds [front.segs.*.r].' % avail)
     if sb > avail - 1.0:
         f_ = max(avail - 1.0, 1.0) / sb
         ra, rb, sb = ra * f_, rb * f_, sb * f_
@@ -481,7 +482,8 @@ def cutter_outline(A, ss, fpieces, roof_top):
     crosses the roof's top line."""
     if len(fpieces) != 1 or fpieces[0][0] != 'L':
         from ...registry import SpecError
-        raise SpecError('sidoslit.kind cutter needs a straight side front edge: front.segs with one straight (no rounds).')
+        raise SpecError('A straight cutter (9 Sidoslit kind = Straight cutter) needs a straight side front edge: give the side '
+                        'front edge one straight and no radius [front.segs], or choose Sidoslit kind = Band.')
     d = fpieces[0][2] - fpieces[0][1]
     d = d / np.linalg.norm(d)
     if d[1] <= 0:

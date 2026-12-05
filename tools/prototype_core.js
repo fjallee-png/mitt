@@ -489,7 +489,8 @@ function validate(fam, job) {
     if (p.type === 'float' || p.type === 'int') {
       v = +v;
       if (Number.isNaN(v)) { probs.push(p.key + ': not a number'); continue; }
-      if ((p.min != null && v < p.min) || (p.max != null && v > p.max)) probs.push(p.label + ': ' + v + ' outside ' + p.min + '..' + p.max + ' ' + (p.unit || ''));
+      if ((p.min != null && v < p.min) || (p.max != null && v > p.max)) probs.push(p.label + ' [' + p.key + ']: ' + v + (p.unit ? ' ' + p.unit : '') + ' is outside the range the generator builds, ' +
+                                                                 p.min + '-' + p.max + (p.unit ? ' ' + p.unit : '') + ': type a value in it');
     }
     if (p.type === 'choice' && p.choices && !p.choices.some((c) => c.value === v)) probs.push(p.label + ': ' + v + ' is not one of the choices');
   }

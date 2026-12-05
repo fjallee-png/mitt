@@ -53,7 +53,8 @@ def build_teeth(G, tp):
     A, T = S['adapter'], S['tip']
     lo, hi = A['lip_t']
     if not (lo - 1.0 <= t <= hi + 1.0):
-        warnings.append('Cutter plate t%g is outside the %s adapter range %g-%g mm.' % (t, sysname, lo, hi))
+        warnings.append('Cutter plate t%g is outside the %s adapter range %g-%g mm: choose a tooth system for that '
+                        'thickness [teeth.system] or a cutter in the range [thickness.skar].' % (t, sysname, lo, hi))
     Yf, Zt, Zb = -G.L_NOSE, 0.0, -t                     # cutter plate front edge, top (flush with the floor), bottom
     Zm = (Zt + Zb) / 2
     st, Lt, Lb = A['strap_t'], A['top_strap'], A['bottom_strap']

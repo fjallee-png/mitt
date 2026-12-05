@@ -939,5 +939,5 @@ def test_band_sidoslit_on_a_straight_front_edge_is_refused():
     use, the mirror of the cutter's."""
     from bucketgen.families.pl.geometry import PLGeometry
     fam, s = registry.resolve(preset='PROFIL_S45', overrides={'sidoslit.kind': 'band'})
-    with pytest.raises(registry.SpecError, match='sidoslit.kind band needs a side front edge with a round'):
+    with pytest.raises(registry.SpecError, match='A band sidoslit .9 Sidoslit kind = Band. needs a side front edge with a round'):
         PLGeometry(s)

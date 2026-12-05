@@ -100,7 +100,8 @@ def _no_empty_parts(parts):
     empty = [n for n, sh in parts.items() if sh is not None and volume(sh) < 1.0]
     if empty:
         raise SpecError('%s come(s) out empty for these inputs: the outline does not close into a plate. Change the profile '
-                        'inputs (radius, floor, roof) or give the part its own dimensions.' % ', '.join(empty))
+                        '(the svep radius, the floor length, the roof height or back straight) on the Profile tab, or give the '
+                        'part its own dimensions.' % ', '.join(empty))
 
 
 class PLGeometry:
@@ -973,11 +974,13 @@ class PLGeometry:
         t = self.T_SKAR
         lo, hi = A['lip_t']
         if not (lo - 1.0 <= t <= hi + 1.0):
-            warnings.append('Skär t%g is outside the %s adapter range %g-%g mm.' % (t, sysname, lo, hi))
+            warnings.append('Skär t%g is outside the %s adapter range %g-%g mm: choose a tooth system for that thickness '
+                            '[teeth.system] or a skär in the range [thickness.skar].' % (t, sysname, lo, hi))
         st, Lt, Lb = A['strap_t'], A['top_strap'], A['bottom_strap']
         Ln, Hn, w = A['length'] - Lb, A['nose_h'], A['width']
         if Lb > self.W_SKAR + 1.0:
-            warnings.append('The %s bottom strap (%g) is longer than the skär is wide (%g): it reaches under the svep.'
+            warnings.append('The %s bottom strap (%g) is longer than the skär is wide (%g): it reaches under the svep; a '
+                            'wider skär [skar_w] keeps it on the skär.'
                             % (sysname, Lb, self.W_SKAR))
         ch = min(10.0, st)
         Zm = -t / 2
